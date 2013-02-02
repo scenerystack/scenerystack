@@ -1,32 +1,20 @@
 
 (function(){
-
+    
     var main = $( '#main' );
-
-    var suite = new Benchmark.Suite( 'current', {
-        onCycle: function( event ) {
-            console.log( event );
-            main.empty();
-        }
+    
+    sceneBench( 'Fast On Current', function( deferred ) {
+        deferred.resolve();
     } );
-
-    // var Scene = phet.scene.Scene;
-    // var Node = phet.scene.Node;
-    // var Shape = phet.scene.Shape;
-
-    suite.add( 'canvas/context creation', function() {
+    
+    sceneBench( 'canvas creation', function( deferred ) {
+        var canvas = document.createElement( 'canvas' );
+        deferred.resolve();
+    } );
+    
+    sceneBench( 'canvas/context creation', function( deferred ) {
         var canvas = document.createElement( 'canvas' );
         var context = phet.canvas.initCanvas( canvas );
-        // deferred.resolve();
-    } ).add( 'simple scene creation and iteration', function() {
-        var scene = new phet.scene.Scene( $( '#main' ) );
-        var root = scene.root;
-
-        scene.updateScene();
-        // deferred.resolve();
-    } ).run( {
-        'async': true
+        deferred.resolve();
     } );
-
-    //resultDiv.text( 'boo' );
 })();
