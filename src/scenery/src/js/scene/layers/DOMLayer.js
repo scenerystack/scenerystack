@@ -56,7 +56,6 @@ var scenery = scenery || {};
     },
     
     dispose: function() {
-      // TODO: consider node.removeFromDOMLayer( layer );
       this.$div.detach();
     },
     
