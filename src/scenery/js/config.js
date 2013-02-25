@@ -1,4 +1,13 @@
 
+if ( window.has ) {
+  window.has.add( 'assert.scenery', function( global, document, anElement ) {
+    return true;
+  } );
+  window.has.add( 'assert.scenery.extra', function( global, document, anElement ) {
+    return true;
+  } );
+}
+
 require.config( {
   deps: [ 'main', 'DOT/main' ],
   
