@@ -1,4 +1,10 @@
 
+if ( window.has ) {
+  window.has.add( 'assert.dot', function( global, document, anElement ) {
+    return true;
+  } );
+}
+
 window.loadedDotConfig = true;
 
 require.config( {
