@@ -593,7 +593,7 @@
     // textNodeInstances,
     // textPathInstances,
     textBoundsChanges,
-    // fuzzRecordAddRemoveRender,
+    fuzzRecordAddRemoveRender,
     // rotatedSquaresHardcodedXY,
     // rotatedSquaresTransformXY,
     // rotatedSquaresIndividual,
