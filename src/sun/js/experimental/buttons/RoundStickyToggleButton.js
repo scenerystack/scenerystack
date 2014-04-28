@@ -18,14 +18,15 @@ define( function( require ) {
   // modules
   var inherit = require( 'PHET_CORE/inherit' );
   var RoundButtonView = require( 'SUN/experimental/buttons/RoundButtonView' );
-  var StickyToggleButtonModel = require( 'SUN/experimental/buttons/StickyToggleButtonModel' );
+  var BooleanRoundStickyToggleButton = require( 'SUN/experimental/buttons/BooleanRoundStickyToggleButton' );
+  var ToggleProperty = require( 'AXON/ToggleProperty' );
 
-  function RoundStickyToggleButton( booleanProperty, options ) {
+  function RoundStickyToggleButton( valueA, valueB, property, options ) {
     options = _.extend( {
       toggleOnDown: true
     }, options );
 
-    RoundButtonView.call( this, new StickyToggleButtonModel( booleanProperty ), options );
+    BooleanRoundStickyToggleButton.call( this, new ToggleProperty( valueA, valueB, property ), options );
   }
 
   return inherit( RoundButtonView, RoundStickyToggleButton );
