@@ -4,6 +4,7 @@
  * A horizontal scoreboard 'bar'.
  *
  * @author Chris Malley (PixelZoom, Inc.)
+ * @deprecated use FiniteStatusBar
  */
 define( function( require ) {
   'use strict';
