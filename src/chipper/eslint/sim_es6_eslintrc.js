@@ -8,7 +8,7 @@
  * Eslint config applied only to sims that are completely written in es6, with no es5 code.
  */
 module.exports = {
-  extends: './.eslintrc.js',
+  extends: './sim_eslintrc.js',
   rules: {
     'no-var': 2
   }
