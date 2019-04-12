@@ -4,7 +4,7 @@
  * IO type for Emitter.
  *
  * Providing validators to instrumented Emitters:
- * Instrumented Emitters should have their `validators` for each argument passed via EmitterIO (the phetioType).
+ * Instrumented Emitters should have their `validators` for each argument passed via ActionIO (the phetioType).
  * To provide validators, there are two methods. First, by default each TypeIO has its own
  * validator that will be used. So specifying an argument object like `{ type: NumberIO }` will automatically use
  * `NumberIO.validator` as the validator. This can be overridden with the `validator` key (second option), like
@@ -41,10 +41,10 @@ define( function( require ) {
    * Emitter for 0, 1 or 2 args, or maybe 3.
    *
    * @param {Object[]} argumentObjects, each with {name:string, type: IO type, documentation: string}
-   * @returns {EmitterIOImpl} - the parameterized type
+   * @returns {ActionIOImpl} - the parameterized type
    * @constructor
    */
-  function EmitterIO( argumentObjects ) {
+  function ActionIO( argumentObjects ) {
 
     assert && assert( Array.isArray( argumentObjects ) );
 
@@ -71,13 +71,13 @@ define( function( require ) {
      * @param {string} phetioID
      * @constructor
      */
-    var EmitterIOImpl = function EmitterIOImpl( emitter, phetioID ) {
+    var ActionIOImpl = function ActionIOImpl( emitter, phetioID ) {
       assert && assert( argumentObjects, 'phetioArgumentTypes should be defined' );
 
       ObjectIO.call( this, emitter, phetioID );
     };
 
-    return phetioInherit( ObjectIO, 'EmitterIO', EmitterIOImpl, {
+    return phetioInherit( ObjectIO, 'ActionIO', ActionIOImpl, {
       addListener: {
         returnType: VoidIO,
         parameterTypes: [ FunctionIO( VoidIO, elementTypes ) ],
@@ -122,12 +122,12 @@ define( function( require ) {
        */
       validators: validators,
 
-      validator: { isValidValue: v => v instanceof phet.axon.Emitter || v instanceof phet.axon.Action } // TODO https://github.com/phetsims/axon/issues/222 create ActionIO?
+      validator: { valueType: phet.axon.Action }
     } );
   }
 
-  axon.register( 'EmitterIO', EmitterIO );
+  axon.register( 'ActionIO', ActionIO );
 
-  return EmitterIO;
+  return ActionIO;
 } );
 
