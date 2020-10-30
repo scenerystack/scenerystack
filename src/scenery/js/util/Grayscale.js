@@ -12,9 +12,9 @@ import Filter from './Filter.js';
 
 class Grayscale extends Filter {
   /**
-   * @param {number} amount
+   * @param {number} [amount]
    */
-  constructor( amount ) {
+  constructor( amount = 1 ) {
     assert && assert( typeof amount === 'number', 'Grayscale amount should be a number' );
     assert && assert( isFinite( amount ), 'Grayscale amount should be finite' );
     assert && assert( amount >= 0, 'Grayscale amount should be non-negative' );
