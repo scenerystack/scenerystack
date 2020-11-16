@@ -5,7 +5,6 @@ import Shape from '../../../kite/js/Shape.js';
 import merge from '../../../phet-core/js/merge.js';
 import Orientation from '../../../phet-core/js/Orientation.js';
 import Path from '../../../scenery/js/nodes/Path.js';
-import Text from '../../../scenery/js/nodes/Text.js';
 import griddle from '../griddle.js';
 
 /**
@@ -31,22 +30,7 @@ class TickMarkSet extends Path {
       extent: 10,
 
       // determines whether the rounding is loose, see ChartModel
-      clipped: false,
-
-      // or return null if no label
-      // TODO: It seems the default should be no label?
-      createLabel: value => new Text( value.toFixed( 1 ), { fontSize: 12 } ),
-      positionLabel: ( label, tickBounds, orientation ) => {
-        if ( orientation === Orientation.HORIZONTAL ) {
-
-          // ticks flow horizontally, so tick labels should be below
-          label.centerTop = tickBounds.centerBottom.plusXY( 0, 1 );
-        }
-        else {
-          label.rightCenter = tickBounds.leftCenter.plusXY( -1, 0 );
-        }
-        return label;
-      }
+      clipped: false
     }, options );
 
     if ( options.edge ) {
@@ -54,9 +38,6 @@ class TickMarkSet extends Path {
     }
 
     super( null );
-
-    // cache labels for quick reuse
-    const labelMap = new Map();
 
     chartModel.link( () => {
 
@@ -84,24 +65,7 @@ class TickMarkSet extends Path {
           tickBounds.setMinMax( viewX - options.extent / 2, viewPosition, viewX + options.extent / 2, viewPosition );
         }
 
-        const label = labelMap.has( modelPosition ) ? labelMap.get( modelPosition ) :
-                      options.createLabel ? options.createLabel( modelPosition ) :
-                      null;
-        labelMap.set( modelPosition, label );
-        label && options.positionLabel( label, tickBounds, orientation );
-        label && children.push( label );
         used.add( modelPosition );
-      } );
-
-      // empty cache of unused values
-      const toRemove = [];
-      for ( const key of labelMap.keys() ) {
-        if ( !used.has( key ) ) {
-          toRemove.push( key );
-        }
-      }
-      toRemove.forEach( t => {
-        labelMap.delete( t );
       } );
 
       this.shape = shape;
