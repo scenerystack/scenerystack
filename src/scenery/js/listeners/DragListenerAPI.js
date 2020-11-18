@@ -29,6 +29,7 @@ class DragListenerAPI extends PressListenerAPI {
     }, options );
     super( options );
 
+    // @public (read-only)
     this.dragAction = new ActionAPI( options.dragActionOptions );
   }
 }
