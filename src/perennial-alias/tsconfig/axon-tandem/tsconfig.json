@@ -10,7 +10,7 @@
   "extends": "../../tsconfig-core.json",
   "references": [
     {
-      "path": "../phet-core/tsconfig.json"
+      "path": "../../../phet-core/tsconfig.json"
     }
   ],
   "include": [
