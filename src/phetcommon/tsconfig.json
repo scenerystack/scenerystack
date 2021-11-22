@@ -4,13 +4,10 @@
     {
       // Could potentially be relaxed somewhat. Doesn't depend on scenery directly, but uses
       // some files scenery includes.
-      "path": "../scenery"
+      "path": "../joist/tsconfig.json"
     }
   ],
   "include": [
-    "js/**/*"
-  ],
-  "exclude": [
     "js/**/*Test*",
     "js/**/*test*",
     // Covered elsewhere
