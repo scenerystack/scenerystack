@@ -1,25 +1,14 @@
-// Note this is copied with axon/tsconfig.json
+// Axon and tandem overlap so much, their tsconfig file is centralized in axon
 {
   "extends": "../chipper/tsconfig-core.json",
   "references": [
     {
-      "path": "../phet-core/tsconfig.json"
+      "path": "../axon/tsconfig.json"
     }
   ],
   "include": [
-    "js/**/*",
-    "../axon/js/**/*",
-    "../phet-core/js/EnumerationIO.js",
-    "../dot/js/Range.js",
-    "../dot/js/dot.js",
     "../chipper/phet-types.d.ts",
     "../chipper/node_modules/@types/lodash/index.d.ts",
     "../chipper/node_modules/@types/qunit/index.d.ts"
-  ],
-  "exclude": [
-    "../**/*test*",
-    "../**/*Test*",
-    "../axon/js/**/*test*",
-    "../axon/js/**/*Test*"
   ]
 }
