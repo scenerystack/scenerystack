@@ -23,7 +23,8 @@ export default function demoAquaRadioButtonGroup( layoutBounds: Bounds2 ): Node 
       };
     } );
   const horizontalGroup = new AquaRadioButtonGroup( horizontalProperty, horizontalItems, {
-    orientation: 'horizontal'
+    orientation: 'horizontal',
+    spacing: 20
   } );
 
   const verticalChoices = [ 'top', 'center', 'bottom' ];
@@ -41,7 +42,7 @@ export default function demoAquaRadioButtonGroup( layoutBounds: Bounds2 ): Node 
 
   return new VBox( {
     children: [ horizontalGroup, verticalGroup ],
-    spacing: 40,
+    spacing: 80,
     center: layoutBounds.center
   } );
 }
