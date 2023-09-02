@@ -3,6 +3,8 @@
 /**
  * RenderProgram for a triangular barycentric blend.
  *
+ * NOTE: Does not apply perspective correction, is purely a 2d blend.
+ *
  * @author Jonathan Olson <jonathan.olson@colorado.edu>
  */
 
