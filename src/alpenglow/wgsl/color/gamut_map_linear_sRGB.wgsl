@@ -11,6 +11,8 @@
 /**
  * Relative colorimetric mapping. We could add more of a perceptual intent, but this is a good start.
  *
+ * NOTE: If changing this, also likely should change gamut_map_linear_displayP3
+ *
  * Modeled after https://drafts.csswg.org/css-color-4/#binsearch
  */
 fn gamut_map_linear_sRGB( color: vec3f ) -> vec3f {
