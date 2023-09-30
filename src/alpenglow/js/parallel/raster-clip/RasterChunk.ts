@@ -16,7 +16,7 @@ export default class RasterChunk {
     public readonly edgesOffset: number,
     public readonly numEdges: number,
 
-    // Integer bounds
+    // (Float?) bounds
     public readonly minX: number,
     public readonly minY: number,
     public readonly maxX: number,
