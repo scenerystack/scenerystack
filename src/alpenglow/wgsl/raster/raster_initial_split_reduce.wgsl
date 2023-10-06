@@ -7,9 +7,8 @@
  * @author Jonathan Olson <jonathan.olson@colorado.edu>
  */
 
-// TODO: see what imports we can ditch
 #import ./RasterClippedChunk
-#import ./RasterChunkReduceQuad
+#import ./RasterSplitReduceData
 #import ./RasterStageConfig
 #import ./clipped_chunk_info
 
