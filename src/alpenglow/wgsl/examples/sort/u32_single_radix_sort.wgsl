@@ -53,7 +53,7 @@ fn main(
     earlyLoad: earlyLoad,
   } )}
 
-  // TODO: coalesced writes
+  // coalesced writes
   ${unroll( 0, grainSize, i => `
     {
       let local_index = ${u32( i * workgroupSize )} + local_id.x;
