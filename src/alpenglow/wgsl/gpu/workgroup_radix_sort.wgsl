@@ -1,4 +1,4 @@
-  // Copyright 2023, University of Colorado Boulder
+// Copyright 2023, University of Colorado Boulder
 
 /**
  * @author Jonathan Olson <jonathan.olson@colorado.edu>
@@ -10,8 +10,8 @@ ${template( ( {
   value, // input name (already exists)
   workgroupSize, // number
   numBits, // number
-  bitsScratch, // var<workgroup> array<vec4u> // TODO: can bit-pack this better, especially for smaller workgroup*length sizes
-  valueScratch, // var<workgroup> array<T>
+  bitsScratch, // var<workgroup> array<vec4u, workgroupSize> // TODO: can bit-pack this better, especially for smaller workgroup*length sizes
+  valueScratch, // var<workgroup> array<T, workgroupSize>
   length, // expression: u32
   getTwoBits, // ( T, bitIndex: u32 expr ) => expression: u32
 } ) => `
