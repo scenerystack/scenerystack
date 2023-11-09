@@ -1,7 +1,7 @@
 // Copyright 2023, University of Colorado Boulder
 
 /**
- * A single level of standalone reduction.
+ * A reduction of u32/i32 with atomics so that we can achieve it in a single level.
  *
  * @author Jonathan Olson <jonathan.olson@colorado.edu>
  */
