@@ -198,7 +198,7 @@ ${template( ( {
   // TODO: more unique names to prevent namespace collision!
   return nestSubexpressions ? `
     var ${value} = ${getNestedExpression( grainSize - 1 )};
-  ` :`
+  ` : `
     var ${value}: ${valueType};
     {
       ${outerDeclarations.join( '\n' )}
