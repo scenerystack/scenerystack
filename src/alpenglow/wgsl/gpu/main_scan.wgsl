@@ -27,6 +27,7 @@
 #option valueType
 #option factorOutSubexpressions
 #option exclusive
+#option getAddedValue
 
 @group(0) @binding(0)
 var<storage> input: array<${valueType}>;
@@ -44,6 +45,9 @@ fn main(
   @builtin(workgroup_id) workgroup_id: vec3u
 ) {
   ${scan_comprehensive( {
+    input: `input`,
+    output: `output`,
+    scratch: `scratch`,
     workgroupSize: workgroupSize,
     grainSize: grainSize,
     length: length,
@@ -55,5 +59,6 @@ fn main(
     valueType: valueType,
     factorOutSubexpressions: factorOutSubexpressions,
     exclusive: exclusive,
+    getAddedValue: getAddedValue,
   } )}
 }
