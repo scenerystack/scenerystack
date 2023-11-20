@@ -121,13 +121,14 @@ export default class DoubleRadixSortShader<T> extends ExecutableShader<T[], T[]>
       nestSubexpressions: options.nestSubexpressions
     };
 
-    // If we have a non-commutative reduction (with a striped access order)
+    const scanLength = options.lengthExpression ? `( ( ( ( ${options.lengthExpression} ) + ${u32( options.workgroupSize * options.grainSize - 1 )} ) / ${u32( options.workgroupSize * options.grainSize )} ) << ${u32( options.bitQuantity )} )` : null;
+
     const reduceShader = await ComputeShader.fromSourceAsync(
       deviceContext.device, `${name} reduction`, wgsl_main_reduce, [
         Binding.READ_ONLY_STORAGE_BUFFER,
         Binding.STORAGE_BUFFER
       ], combineOptions<ComputeShaderSourceOptions>( {
-        length: options.lengthExpression,
+        length: scanLength,
         convergent: true,
         convergentRemap: false, // NOTE: could consider trying to enable this, but probably not worth it
         inputOrder: 'blocked',
@@ -141,7 +142,7 @@ export default class DoubleRadixSortShader<T> extends ExecutableShader<T[], T[]>
         Binding.STORAGE_BUFFER
       ], combineOptions<ComputeShaderSourceOptions>( {
         // WGSL "ceil" equivalent
-        length: options.lengthExpression ? `( ${options.lengthExpression} + ${u32( dataCount - 1 )} ) / ${u32( dataCount )}` : null,
+        length: scanLength ? `( ${scanLength} + ${u32( dataCount - 1 )} ) / ${u32( dataCount )}` : null,
         inputOrder: 'blocked',
         inputAccessOrder: 'striped',
         exclusive: options.isReductionExclusive,
@@ -155,7 +156,7 @@ export default class DoubleRadixSortShader<T> extends ExecutableShader<T[], T[]>
         Binding.READ_ONLY_STORAGE_BUFFER,
         Binding.STORAGE_BUFFER
       ], combineOptions<ComputeShaderSourceOptions>( {
-        length: options.lengthExpression,
+        length: scanLength,
         inputOrder: 'blocked',
         inputAccessOrder: 'striped',
         exclusive: true,
