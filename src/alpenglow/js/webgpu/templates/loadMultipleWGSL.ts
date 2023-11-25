@@ -17,7 +17,7 @@ import conditionalIfWGSL from './conditionalIfWGSL.js';
 
 type WGSLExpressionT = WGSLExpression;
 
-export type LoadMultipleWGSLOptions<T> = {
+export type loadMultipleWGSLOptions<T> = {
 
   // wrap with parentheses as needed TODO: should we always do this to prevent errors?
   loadExpression?: ( ( index: WGSLExpressionU32 ) => WGSLExpressionT ) | null;
@@ -78,10 +78,10 @@ const DEFAULT_OPTIONS = {
 } as const;
 
 const loadMultipleWGSL = <T>(
-  providedOptions: LoadMultipleWGSLOptions<T>
+  providedOptions: loadMultipleWGSLOptions<T>
 ): WGSLStatements => {
 
-  const options = optionize3<LoadMultipleWGSLOptions<T>>()( {}, DEFAULT_OPTIONS, providedOptions );
+  const options = optionize3<loadMultipleWGSLOptions<T>>()( {}, DEFAULT_OPTIONS, providedOptions );
 
   const loadExpression = options.loadExpression;
   const loadStatements = options.loadStatements;
@@ -188,7 +188,7 @@ const loadMultipleWGSL = <T>(
     return conditionalIfWGSL( rangeCheckIndexExpression ? `${rangeCheckIndexExpression( i )} < ${length}` : null, trueStatements, falseStatements );
   };
 
-  const indexedLoadStatements = ( varName: WGSLVariableName, i: number, declaration?: WGSLStatements ) => loadExpression ? `
+  const indexedLoadStatements = ( varName: WGSLVariableName, i: number, declaration?: string ) => loadExpression ? `
     ${declaration ? `${declaration} ` : ''}${varName} = ${loadExpression( loadIndexExpression!( i ) )};
   ` : `
     ${declaration ? `
