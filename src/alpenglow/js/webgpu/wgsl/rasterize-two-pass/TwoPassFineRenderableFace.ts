@@ -12,6 +12,7 @@ type TwoPassFineRenderableFace = {
   needsFace: boolean;
   isConstant: boolean;
   isFullArea: boolean;
+
   edgesIndex: number;
   numEdges: number;
   minXCount: number;

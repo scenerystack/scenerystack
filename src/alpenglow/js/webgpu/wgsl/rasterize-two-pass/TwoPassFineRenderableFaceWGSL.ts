@@ -18,6 +18,7 @@ import { wgsl, WGSLReferenceModule } from '../../../imports.js';
  *   0x0000ff00: minYCount
  *   0x00ff0000: maxXCount
  *   0xff000000: maxYCount
+ * nextAddress
  *
  * @author Jonathan Olson <jonathan.olson@colorado.edu>
  */
