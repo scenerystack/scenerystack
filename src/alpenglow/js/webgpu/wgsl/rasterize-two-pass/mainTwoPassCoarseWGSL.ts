@@ -115,6 +115,9 @@ const mainTwoPassCoarseWGSL = (
             area += ( p1.x + p0.x ) * ( p1.y - p0.y );
             
             if ( is_edge_clipped_count( p0, p1, min, max ) ) {
+              // TODO: consider NOT writing the clip counts in this (hopefully faster) loop?
+              // TODO: would require writing the face AFTER the edges (waiting for 2nd pass)
+              
               // sum should only increase if we are adding a count
               let count_delta = select( -1i, 1i, p0.x + p0.y < p1.x + p1.y );
               let index = select( select( 3u, 1u, p0.y == min.y ), select( 2u, 0u, p0.x == min.x ), p0.x == p1.x );
