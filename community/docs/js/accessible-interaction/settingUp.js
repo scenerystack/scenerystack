@@ -36,4 +36,4 @@ export class View extends Node {
   }
 }
 /*END*/
-` );
+`, { showPDOM: false } );
