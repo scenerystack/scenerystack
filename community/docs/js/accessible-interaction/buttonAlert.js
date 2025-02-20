@@ -15,8 +15,7 @@ export class View extends Node {
       accessibleName: 'Acceleration',
       accessibleHelpText: 'Adjust the acceleration of the cyclist',
       pdomCreateAriaValueText: value => \`\${toFixed( value / 2, 1 )} meters per second squared\`,
-      thumbTouchAreaXDilation: 20,
-      thumbTouchAreaYDilation: 15
+      thumbTouchAreaYDilation: 7
     } );
     
     /*START*/
@@ -30,6 +29,7 @@ export class View extends Node {
       accessibleName: 'Stop',
       accessibleHelpText: 'Stop all motion of the cyclist'
     } );
+    /*END*/
     
     const controlsNode = new Panel( new VBox( {
       spacing: 7,
@@ -42,7 +42,6 @@ export class View extends Node {
       top: cyclistNode.bottom + 7,
       xMargin: 20
     } );
-    /*END*/
 
     const scaledNode = new Node( {
       children: [
