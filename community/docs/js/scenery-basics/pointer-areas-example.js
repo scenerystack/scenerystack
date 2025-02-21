@@ -11,7 +11,8 @@ export const initialize = div => createSandbox( div, ( scene, stepEmitter, displ
         new Text( 'Drag me', {
           center: Vector2.ZERO,
           font: 'bold 20px sans-serif',
-          fill: '#eee'
+          fill: '#eee',
+          pickable: false
         } )
       ],
       // For rectanglar areas, Bounds2 can be provided
