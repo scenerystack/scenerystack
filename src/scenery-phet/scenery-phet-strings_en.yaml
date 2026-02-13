@@ -1,0 +1,918 @@
+scenery-phet:
+  title: scenery-phet demo
+screen:
+  buttons:    Buttons
+  components: Components
+  dialogs:    Dialogs
+  keyboard:   Keyboard
+  sliders:    Sliders
+  spinners:   Spinners
+WavelengthSlider:
+  pattern_0wavelength_1units: '{0} {1}'
+frequencyUnitsPattern:       '{{frequency}} THz'
+stopwatchValueUnitsPattern:  '{{value}} {{units}}'
+units_nm:                    nm
+shortCircuit:                Short circuit!
+heat:                        Heat
+cool:                        Cool
+key:
+  tab:             Tab
+  shift:           Shift
+  alt:             Alt
+  option:          Option
+  capsLock:        Caps Lock
+  enter:           Enter
+  return:          Return
+  backspace:       Backspace
+  delete:          Delete
+  space:           Space
+  esc:             Esc
+  fn:              Fn
+  pageUp:          Pg Up
+  pageDown:        Pg Dn
+  home:            Home
+  end:             End
+  a:               A
+  b:               B
+  c:               C
+  d:               D
+  e:               E
+  f:               F
+  g:               G
+  h:               H
+  i:               I
+  j:               J
+  k:               K
+  l:               L
+  m:               M
+  n:               N
+  o:               O
+  p:               P
+  q:               Q
+  r:               R
+  s:               S
+  t:               T
+  u:               U
+  v:               V
+  w:               W
+  x:               X
+  y:               Y
+  z:               Z
+  zero:            '0'
+  one:             '1'
+  two:             '2'
+  three:           '3'
+  four:            '4'
+  five:            '5'
+  six:             '6'
+  seven:           '7'
+  eight:           '8'
+  nine:            '9'
+  toGrabOrRelease: to <b>Grab</b> or <b>Release</b>
+webglWarning:
+  title:              Running with low graphics quality
+  body:               WebGL is not enabled or not available. Click to learn more.
+  contextLossFailure: Sorry, a graphics error has occurred.
+  contextLossReload:  Reload
+  ie11StencilBody:    Update Internet Explorer by installing recommended Windows Update patches.
+keyboardHelpDialog:
+  sliderControls:                      Slider Controls
+  adjustSlider:                        Adjust slider
+  spinnerControls:                     Spinner Controls
+  adjustInSmallerSteps:                Adjust in smaller steps
+  adjustInLargerSteps:                 Adjust in larger steps
+  jumpToMinimum:                       Jump to minimum
+  jumpToMaximum:                       Jump to maximum
+  adjust:                              Adjust
+  slider:                              slider
+  spinner:                             spinner
+  heatCoolControls:                    Heat/Cool Controls
+  maximumHeat:                         Maximum heat
+  maximumCool:                         Maximum cool
+  heatCoolOff:                         'Off'
+  verbSliderPattern:                   '{{verb}} {{slider}}'
+  verbInSmallerStepsPattern:           '{{verb}} in smaller steps'
+  verbInLargerStepsPattern:            '{{verb}} in larger steps'
+  minimum:                             minimum
+  maximum:                             maximum
+  jumpToMinimumPattern:                Jump to {{minimum}}
+  jumpToMaximumPattern:                Jump to {{maximum}}
+  generalNavigation:                   General Navigation
+  basicActions:                        Basic Actions
+  moveToNextItem:                      Move to next item
+  moveToPreviousItem:                  Move to previous item
+  moveToNextItemOrGroup:               Move to next item or group
+  moveToPreviousItemOrGroup:           Move to previous item or group
+  pressButtons:                        Press buttons
+  moveBetweenItemsInAGroup:            Move between items in a group
+  setValuesInKeypad:                   Set values within keypad
+  resetAll:                            Reset All
+  exitADialog:                         Exit a dialog
+  toggleCheckboxes:                    Toggle checkboxes
+  or:                                  or
+  hyphen:                              '-'
+  grabOrReleaseHeadingPattern:         Grab or Release {{thing}}
+  grabOrReleaseLabelPattern:           Grab or release {{thing}}
+  comboBox:
+    chooseAThingPattern:  Choose a {{thingTitle}}
+    headingString:        Change Choice
+    popUpListPattern:     1. Show {{thingPlural}}
+    moveThroughPattern:   2. Move through {{thingPlural}}
+    chooseNewPattern:     3. Change {{thingSingular}}
+    closeWithoutChanging: 4. Close without changing
+    options:              choices
+    option:               choice
+  moveDraggableItems:                  Move Draggable Items
+  move:                                Move
+  moveSlower:                          Move slower
+  faucetControls:
+    faucetControls:       Faucet Controls
+    adjustFaucetFlow:     Adjust faucet flow
+    adjustInSmallerSteps: Adjust in smaller steps
+    adjustInLargerSteps:  Adjust in larger steps
+    closeFaucet:          Close faucet
+    openFaucetFully:      Open faucet fully
+    openFaucetBriefly:    Open faucet briefly
+  timingControls:
+    timingControls:       Time Controls
+    pauseOrPlayAction:    Pause or play action
+speed:
+  normal: Normal
+  slow:   Slow
+  fast:   Fast
+symbol:
+  ohms:        Ω
+  resistivity: ρ
+comboBoxDisplay:
+  valueUnits: '{{value}} {{units}}'
+wavelengthNMValuePattern:    '{0} nm'
+measuringTapeReadoutPattern: '{{distance}} {{units}}'
+wavelength:                  Wavelength
+rulerCapitalized:            Ruler
+ruler:                       Ruler
+zero:                        zero
+one:                         one
+two:                         two
+three:                       three
+four:                        four
+five:                        five
+six:                         six
+seven:                       seven
+eight:                       eight
+nine:                        nine
+ten:                         ten
+offScaleIndicator:
+  pointsOffScale: Points<br>off scale!
+ResetAllButton:
+  name:             Reset All
+  name__comment:    See https://github.com/phetsims/chipper/issues/1446
+  name__deprecated: true
+SoundToggleButton:
+  name:             Toggle Sound
+  name__comment:    See https://github.com/phetsims/chipper/issues/1446
+  name__deprecated: true
+scientificNotation:          '{{value}} × {{base}}<sup>{{exponent}}</sup>'
+units:
+  centimeters:
+    symbol:        cm
+    symbolPattern: '{{value}} cm'
+  centimetersSquared:
+    symbol:        cm<sup>2</sup>
+    symbolPattern: '{{value}} cm<sup>2</sup>'
+  hertz:
+    symbol:        Hz
+    symbolPattern: '{{value}} Hz'
+  percent:
+    symbol:        '%'
+    symbolPattern: '{{value}}%'
+  seconds:
+    symbol:        s
+    symbolPattern: '{{value}} s'
+  amperes:
+    symbol:        A
+    symbolPattern: '{{value}} A'
+  volts:
+    symbol:        V
+    symbolPattern: '{{value}} V'
+  newtons:
+    symbol:        N
+    symbolPattern: '{{value}} N'
+  watts:
+    symbol:        W
+    symbolPattern: '{{value}} W'
+  joules:
+    symbol:        J
+    symbolPattern: '{{value}} J'
+  kelvin:
+    symbol:        K
+    symbolPattern: '{{value}} K'
+  degrees:
+    symbol:        '°'
+    symbolPattern: '{{value}} °'
+  degreesCelsius:
+    symbol:        '°C'
+    symbolPattern: '{{value}} °C'
+  degreesFahrenheit:
+    symbol:        '°F'
+    symbolPattern: '{{value}} °F'
+  liters:
+    symbol:        L
+    symbolPattern: '{{value}} L'
+  litersPerSecond:
+    symbol:        L/s
+    symbolPattern: '{{value}} L/s'
+  meters:
+    symbol:        m
+    symbolPattern: '{{value}} m'
+  metersPerSecond:
+    symbol:        m/s
+    symbolPattern: '{{value}} m/s'
+  metersPerSecondSquared:
+    symbol:        m/s<sup>2</sup>
+    symbolPattern: '{{value}} m/s<sup>2</sup>'
+  metersPerSecondPerSecond:
+    symbol:        m/s/s
+    symbolPattern: '{{value}} m/s/s'
+  grams:
+    symbol:        g
+    symbolPattern: '{{value}} g'
+  kilograms:
+    symbol:        kg
+    symbolPattern: '{{value}} kg'
+  kilogramsPerLiter:
+    symbol:        kg/L
+    symbolPattern: '{{value}} kg/L'
+  kilogramsPerCubicMeter:
+    symbol:        kg/m<sup>3</sup>
+    symbolPattern: '{{value}} kg/m<sup>3</sup>'
+  kilopascals:
+    symbol:        kPa
+    symbolPattern: '{{value}} kPa'
+  nanometers:
+    symbol:        nm
+    symbolPattern: '{{value}} nm'
+  nanometersPerPicosecond:
+    symbol:        nm/ps
+    symbolPattern: '{{value}} nm/ps'
+  kilometersPerSecond:
+    symbol:        km/s
+    symbolPattern: '{{value}} km/s'
+  picometers:
+    symbol:        pm
+    symbolPattern: '{{value}} pm'
+  picometersPerSecond:
+    symbol:        pm/s
+    symbolPattern: '{{value}} pm/s'
+  picometersPerSecondSquared:
+    symbol:        pm/s<sup>2</sup>
+    symbolPattern: '{{value}} pm/s<sup>2</sup>'
+  nanoseconds:
+    symbol:        ns
+    symbolPattern: '{{value}} ns'
+  picoseconds:
+    symbol:        ps
+    symbolPattern: '{{value}} ps'
+  molarAbsorptivity:
+    symbol:        1/(cm*M)
+    symbolPattern: '{{value}} 1/(cm*M)'
+  ohms:
+    symbol:        'Ω'
+    symbolPattern: '{{value}} Ω'
+  ohmCentimeters:
+    symbol:        'Ω·cm'
+    symbolPattern: '{{value}} Ω·cm'
+  millivolts:
+    symbol:        mV
+    symbolPattern: '{{value}} mV'
+  milliamperes:
+    symbol:        mA
+    symbolPattern: '{{value}} mA'
+  farads:
+    symbol:        F
+    symbolPattern: '{{value}} F'
+  webers:
+    symbol:        Wb
+    symbolPattern: '{{value}} Wb'
+  gauss:
+    symbol:        G
+    symbolPattern: '{{value}} G'
+  pascalSeconds:
+    symbol:        Pa·s
+    symbolPattern: '{{value}} Pa·s'
+  newtonsPerMeter:
+    symbol:        N/m
+    symbolPattern: '{{value}} N/m'
+  newtonSecondsPerMeter:
+    symbol:        N·s/m
+    symbolPattern: '{{value}} N·s/m'
+  moles:
+    symbol:        mol
+    symbolPattern: '{{value}} mol'
+  molesPerSecond:
+    symbol:        mol/s
+    symbolPattern: '{{value}} mol/s'
+  molar:
+    symbol:        M
+    symbolPattern: '{{value}} M'
+  molesPerLiter:
+    symbol:        mol/L
+    symbolPattern: '{{value}} mol/L'
+  radians:
+    symbol:        radians
+    symbolPattern: '{{value}} radians'
+  radiansPerSecond:
+    symbol:        radians/s
+    symbolPattern: '{{value}} radians/s'
+  radiansPerSecondSquared:
+    symbol:        radians/s<sup>2</sup>
+    symbolPattern: '{{value}} radians/s<sup>2</sup>'
+  years:
+    symbol:        years
+    symbolPattern: '{{value}} years'
+  astronomicalUnits:
+    symbol:        AU
+    symbolPattern: '{{value}} AU'
+  astronomicalUnitsSquared:
+    symbol:        AU<sup>2</sup>
+    symbolPattern: '{{value}} AU<sup>2</sup>'
+  viewCoordinatesPerSecond:
+    symbol:        view-coordinates/s
+    symbolPattern: '{{value}} view-coordinates/s'
+  atomicMassUnits:
+    symbol:        AMU
+    symbolPattern: '{{value}} AMU'
+  coulombs:
+    symbol:        C
+    symbolPattern: '{{value}} C'
+  cubicMeters:
+    symbol:        m<sup>3</sup>
+    symbolPattern: '{{value}} m<sup>3</sup>'
+  cubicPicometers:
+    symbol:        pm<sup>3</sup>
+    symbolPattern: '{{value}} pm<sup>3</sup>'
+  electronVolt:
+    symbol:        eV
+    symbolPattern: '{{value}} eV'
+  millimeters:
+    symbol:        mm
+    symbolPattern: '{{value}} mm'
+  particlesPerPicosecond:
+    symbol:        particles/ps
+    symbolPattern: '{{value}} particles/ps'
+  revolutionsPerMinute:
+    symbol:        rpm
+    symbolPattern: '{{value}} rpm'
+  atmospheres:
+    symbol:        atm
+    symbolPattern: '{{value}} atm'
+  kilogramMetersPerSecond:
+    symbol:        kg·m/s
+    symbolPattern: '{{value}} kg·m/s'
+  picometersPerPicosecond:
+    symbol:        pm/ps
+    symbolPattern: '{{value}} pm/ps'
+a11y:
+  simSection:
+    screenSummary:
+      multiScreenIntro:         >-
+                                The {{screen}} changes as you play with it. It has a Play Area and a
+                                Control Area.
+      singleScreenIntroPattern: >-
+                                {{sim}} is an interactive sim. It changes as you play with it. It has a
+                                Play Area and a Control Area.
+      keyboardShortcutsHint:    This screen has custom interactions. If needed, check out keyboard shortcuts under Sim Resources.
+    playArea:    Play Area
+    controlArea: Control Area
+  resetAll:
+    accessibleName:            Reset All
+    accessibleContextResponse: Everything reset.
+  soundToggle:
+    label: Mute Sound
+    alert:
+      simSoundOn:  Sim sound on.
+      simSoundOff: Sim sound off.
+  keyboardHelpDialog:
+    general:
+      setValuesInKeypadDescription: Set values within keypad using number keys 0-9.
+    comboBox:
+
+      # These descriptions are the same as the visual, but without the numbers. The numbers need to be
+      # displayed visually, but included in the string so that formatting can be localized.
+      # For the accessible content, the numbers are implicit in the accessible markup, so they are not included
+      # in the accessible descriptions. Unfortunately, this means that the strings cannot be shared.
+      popUpListPattern:     Show {{thingPlural}}
+      moveThroughPattern:   Move through {{thingPlural}}
+      chooseNewPattern:     Change {{thingSingular}}
+      closeWithoutChanging: Close without changing
+  keyboard:
+    helpPatterns:
+
+      # A standalone action statement without modifier keys. This should not be used, but is
+      # used as a fallback case.
+      actionStatement:   '{ $action }.'
+
+      # Combines an action with keys/modifiers in a single sentence.
+      actionWithKeys:    '{ $action } with { $keys }.'
+
+      # Combines modifiers plus a list of keys.
+      modifiersPlusKeys: '{ $modifiers } plus { $keys }'
+
+      # Describes a single key or multiple keys. Used in other patterns, no punctuation.
+      singleKey:         '{ $keyLabel } key'
+      multipleKeys:      '{ $keyLabels } keys'
+
+      # Lists of items - when there are two items there is no comma in english.
+      twoItemList:       '{ $first } or { $second }'
+
+      # Lists of items - when there are 3+, items is the joined prefix list, last is the final item.
+      serialList:        '{ $items }, or { $last }'
+
+      # Punctuation for lists of keys so they can be combined into a format like: 'A, B, C, D'
+      commaSpace:        ', '
+
+      # For combining arbitrary items with 'plus' in between.
+      spacePlusSpace:    ' plus '
+    key:
+      leftArrow:  Left Arrow
+      rightArrow: Right Arrow
+      upArrow:    Up Arrow
+      downArrow:  Down Arrow
+      pageUp:     Page Up
+      pageDown:   Page Down
+      escape:     Escape
+      control:    Control
+  keySets:
+    arrowOrWASD:             Arrow keys or W, A, S, or D letter keys
+    arrow:                   Arrow keys
+    leftRightOrUpDownArrows: Left and Right Arrow keys or Up and Down Arrow keys
+    leftRightArrows:         Left and Right Arrow keys
+    leftOrRightArrows:       Left or Right Arrow keys
+    upDownArrows:            Up and Down Arrow keys
+    upOrDownArrows:          Up or Down Arrow keys
+    wasd:                    W, A, S, or D letter keys
+    ad:                      A and D letter keys
+    ws:                      W and S letter keys
+    leftRightOrAD:           Left and Right Arrow keys or A and D letter keys
+    upDownOrWS:              Up and Down Arrow keys or W and S letter keys
+  eraserButton:
+    accessibleName: Erase
+  timerToggleButton:
+    accessibleNameOn:  Timer On
+    accessibleNameOff: Timer Off
+  playControlButton:
+    play:  Play
+    pause: Pause
+    stop:  Stop
+  playPauseButton:
+    playingAccessibleContextResponse: Sim playing.
+    pausedAccessibleContextResponse:  Sim paused.
+  stepBackwardButton:
+    accessibleName: Step Backward
+  stepForwardButton:
+    accessibleName: Step Forward
+  stepButton:
+    playingDescription: Pause sim to step forward little by little.
+    pausedDescription:  Play sim to resume chosen speed.
+  timeControlNode:
+    simSpeedDescription: For closer observations Play sim on slower speed.
+    accessibleHeading:   Time Controls
+    simSpeeds:           Sim Speeds
+  playPauseStepButtonGroup:
+    playingHelpText: Pause sim to step through little by little.
+    pausedHelpText:  Step through little by little.
+  restartButton:
+    accessibleName: Restart
+  movementAlerter:
+    down:              down
+    left:              left
+    right:             right
+    up:                up
+    upAndToTheRight:   up and to the right
+    upAndToTheLeft:    up and to the left
+    downAndToTheRight: down and to the right
+    downAndToTheLeft:  down and to the left
+    leftBorderAlert:   At left edge
+    rightBorderAlert:  At right edge
+    topBorderAlert:    At top
+    bottomBorderAlert: At bottom
+  grabDrag:
+    grabPattern:            Grab {{objectToGrab}}
+    movable:                movable
+    button:                 button
+    defaultObjectToGrab:    Object
+    released:               Released.
+    grabbed:                Grabbed.
+    gestureHelpTextPattern: Double tap and hold to drag {{objectToGrab}}. Lift finger to release.
+    spaceToGrabOrRelease:   Space to Grab or Release.
+  groupSort:
+    sortable:                         sortable
+    navigable:                        navigable
+    grabbedAccessibleObjectResponse:  Grabbed.
+    releasedAccessibleObjectResponse: Released.
+  listItemPunctuation:
+    semicolonPattern: '{{content}};'
+    commaPattern:     '{{content}},'
+    periodPattern:    '{{content}}.'
+  voicing:
+    simSection:
+      screenSummary:
+        singleScreenIntroPattern: '{{sim}} is an interactive sim. It changes as you play with it.'
+    grabDragHintPattern: Tap, hold, and drag to {{manipulation}}.
+    grabbedAlert:        Grabbed.
+    draggableAlert:      Draggable
+  close:              Close
+  zoomIn:             Zoom In
+  zoomOut:            Zoom Out
+  measuringTape:      Measuring Tape
+  measuringTapeTip:   Measuring Tape Tip
+  info:               Info
+  offScaleIndicator:
+    pointsOffScaleUp:    Points off scale up!
+    pointsOffScaleDown:  Points off scale down!
+    pointsOffScaleLeft:  Points off scale to the left!
+    pointsOffScaleRight: Points off scale to the right!
+  stopwatch:
+    accessibleName:     Stopwatch
+    accessibleHelpText: Measure elapsed time.
+    resetButton:
+      accessibleName:            Reset Stopwatch
+      accessibleContextResponse: Stopwatch reset.
+    playButton:
+      accessibleName: Start Stopwatch
+    pauseButton:
+      accessibleName: Pause Stopwatch
+  negativeNumber:     'negative { $value }'
+  scientificNotation: '{ $value } times ${ $base } to the { $exponent } power'
+  units:
+    centimeters:
+      pattern: |-
+               { $value ->
+                 [one] { $value } centimeter
+                 *[other] { $value } centimeters
+               }
+    centimetersSquared:
+      pattern: |-
+               { $value ->
+                 [one] { $value } square centimeter
+                 *[other] { $value } square centimeters
+               }
+    hertz:
+      pattern: '{ $value } hertz'
+    percent:
+      pattern: '{ $value } percent'
+    seconds:
+      pattern: |-
+               { $value ->
+                 [one] { $value } second
+                 *[other] { $value } seconds
+               }
+    kilopascals:
+      pattern: |-
+               { $value ->
+                 [one] { $value } kilopascal
+                 *[other] { $value } kilopascals
+               }
+    amperes:
+      pattern: |-
+               { $value ->
+                 [one] { $value } ampere
+                 *[other] { $value } amperes
+               }
+    volts:
+      pattern: |-
+               { $value ->
+                 [one] { $value } volt
+                 *[other] { $value } volts
+               }
+    newtons:
+      pattern: |-
+               { $value ->
+                 [one] { $value } newton
+                 *[other] { $value } newtons
+               }
+    watts:
+      pattern: |-
+               { $value ->
+                 [one] { $value } watt
+                 *[other] { $value } watts
+               }
+    joules:
+      pattern: |-
+               { $value ->
+                 [one] { $value } joule
+                 *[other] { $value } joules
+               }
+    kelvin:
+      pattern: |-
+               { $value ->
+                 [one] { $value } kelvin
+                 *[other] { $value } kelvins
+               }
+    degrees:
+      pattern: |-
+               { $value ->
+                 [one] { $value } degree
+                 *[other] { $value } degrees
+               }
+    degreesCelsius:
+      pattern: |-
+               { $value ->
+                 [one] { $value } degree Celsius
+                 *[other] { $value } degrees Celsius
+               }
+    degreesFahrenheit:
+      pattern: |-
+               { $value ->
+                 [one] { $value } degree Fahrenheit
+                 *[other] { $value } degrees Fahrenheit
+               }
+    liters:
+      pattern: |-
+               { $value ->
+                 [one] { $value } liter
+                 *[other] { $value } liters
+               }
+    litersPerSecond:
+      pattern: |-
+               { $value ->
+                 [one] { $value } liter per second
+                 *[other] { $value } liters per second
+               }
+    meters:
+      pattern: |-
+               { $value ->
+                 [one] { $value } meter
+                 *[other] { $value } meters
+               }
+    metersPerSecond:
+      pattern: |-
+               { $value ->
+                 [one] { $value } meter per second
+                 *[other] { $value } meters per second
+               }
+    metersPerSecondSquared:
+      pattern: |-
+               { $value ->
+                 [one] { $value } meter per second squared
+                 *[other] { $value } meters per second squared
+               }
+    metersPerSecondPerSecond:
+      pattern: |-
+               { $value ->
+                 [one] { $value } meter per second per second
+                 *[other] { $value } meters per second per second
+               }
+    grams:
+      pattern: |-
+               { $value ->
+                 [one] { $value } gram
+                 *[other] { $value } grams
+               }
+    kilograms:
+      pattern: |-
+               { $value ->
+                 [one] { $value } kilogram
+                 *[other] { $value } kilograms
+               }
+    kilogramsPerLiter:
+      pattern: |-
+               { $value ->
+                 [one] { $value } kilogram per liter
+                 *[other] { $value } kilograms per liter
+               }
+    kilogramsPerCubicMeter:
+      pattern: |-
+               { $value ->
+                 [one] { $value } kilogram per cubic meter
+                 *[other] { $value } kilograms per cubic meter
+               }
+    nanometers:
+      pattern: |-
+               { $value ->
+                 [one] { $value } nanometer
+                 *[other] { $value } nanometers
+               }
+    nanometersPerPicosecond:
+      pattern: |-
+               { $value ->
+                 [one] { $value } nanometer per picosecond
+                 *[other] { $value } nanometers per picosecond
+               }
+    kilometersPerSecond:
+      pattern: |-
+               { $value ->
+                 [one] { $value } kilometer per second
+                 *[other] { $value } kilometers per second
+               }
+    picometers:
+      pattern: |-
+               { $value ->
+                 [one] { $value } picometer
+                 *[other] { $value } picometers
+               }
+    picometersPerSecond:
+      pattern: |-
+               { $value ->
+                 [one] { $value } picometer per second
+                 *[other] { $value } picometers per second
+               }
+    picometersPerSecondSquared:
+      pattern: |-
+               { $value ->
+                 [one] { $value } picometer per second squared
+                 *[other] { $value } picometers per second squared
+               }
+    nanoseconds:
+      pattern: |-
+               { $value ->
+                 [one] { $value } nanosecond
+                 *[other] { $value } nanoseconds
+               }
+    picoseconds:
+      pattern: |-
+               { $value ->
+                 [one] { $value } picosecond
+                 *[other] { $value } picoseconds
+               }
+    molarAbsorptivity:
+      pattern: '{ $value } per centimeter per molar'
+    ohms:
+      pattern: |-
+               { $value ->
+                 [one] { $value } ohm
+                 *[other] { $value } ohms
+               }
+    ohmCentimeters:
+      pattern: |-
+               { $value ->
+                 [one] { $value } ohm-centimeter
+                 *[other] { $value } ohm-centimeters
+               }
+    millivolts:
+      pattern: |-
+               { $value ->
+                 [one] { $value } millivolt
+                 *[other] { $value } millivolts
+               }
+    milliamperes:
+      pattern: |-
+               { $value ->
+                 [one] { $value } milliampere
+                 *[other] { $value } milliamperes
+               }
+    farads:
+      pattern: |-
+               { $value ->
+                 [one] { $value } farad
+                 *[other] { $value } farads
+               }
+    webers:
+      pattern: |-
+               { $value ->
+                 [one] { $value } weber
+                 *[other] { $value } webers
+               }
+    gauss:
+      pattern: '{ $value } gauss'
+    pascalSeconds:
+      pattern: |-
+               { $value ->
+                 [one] { $value } pascal second
+                 *[other] { $value } pascal seconds
+               }
+    newtonsPerMeter:
+      pattern: |-
+               { $value ->
+                 [one] { $value } newton per meter
+                 *[other] { $value } newtons per meter
+               }
+    newtonSecondsPerMeter:
+      pattern: |-
+               { $value ->
+                 [one] { $value } newton-second per meter
+                 *[other] { $value } newton-seconds per meter
+               }
+    moles:
+      pattern: |-
+               { $value ->
+                 [one] { $value } mole
+                 *[other] { $value } moles
+               }
+    molesPerSecond:
+      pattern: |-
+               { $value ->
+                 [one] { $value } mole per second
+                 *[other] { $value } moles per second
+               }
+    molar:
+      pattern: '{ $value } molar'
+    molesPerLiter:
+      pattern: |-
+               { $value ->
+                 [one] { $value } mole per liter
+                 *[other] { $value } moles per liter
+               }
+    radians:
+      pattern: |-
+               { $value ->
+                 [one] { $value } radian
+                 *[other] { $value } radians
+               }
+    radiansPerSecond:
+      pattern: |-
+               { $value ->
+                 [one] { $value } radian per second
+                 *[other] { $value } radians per second
+               }
+    radiansPerSecondSquared:
+      pattern: |-
+               { $value ->
+                 [one] { $value } radian per second squared
+                 *[other] { $value } radians per second squared
+               }
+    years:
+      pattern: |-
+               { $value ->
+                 [one] { $value } year
+                 *[other] { $value } years
+               }
+    astronomicalUnits:
+      pattern: |-
+               { $value ->
+                 [one] { $value } astronomical unit
+                 *[other] { $value } astronomical units
+               }
+    astronomicalUnitsSquared:
+      pattern: |-
+               { $value ->
+                 [one] { $value } square astronomical unit
+                 *[other] { $value } square astronomical units
+               }
+    viewCoordinatesPerSecond:
+      pattern: '{ $value } view-coordinates per second'
+    atomicMassUnits:
+      pattern: |-
+               { $value ->
+                 [one] { $value } atomic mass unit
+                 *[other] { $value } atomic mass units
+               }
+    coulombs:
+      pattern: |-
+               { $value ->
+                 [one] { $value } coulomb
+                 *[other] { $value } coulombs
+               }
+    cubicMeters:
+      pattern: |-
+               { $value ->
+                 [one] { $value } cubic meter
+                 *[other] { $value } cubic meters
+               }
+    cubicPicometers:
+      pattern: |-
+               { $value ->
+                 [one] { $value } cubic picometer
+                 *[other] { $value } cubic picometers
+               }
+    electronVolt:
+      pattern: |-
+               { $value ->
+                 [one] { $value } electron volt
+                 *[other] { $value } electron volts
+               }
+    millimeters:
+      pattern: |-
+               { $value ->
+                 [one] { $value } millimeter
+                 *[other] { $value } millimeters
+               }
+    particlesPerPicosecond:
+      pattern: |-
+               { $value ->
+                 [one] { $value } particle per picosecond
+                 *[other] { $value } particles per picosecond
+               }
+    revolutionsPerMinute:
+      pattern: |-
+               { $value ->
+                 [one] { $value } revolution per minute
+                 *[other] { $value } revolutions per minute
+               }
+    atmospheres:
+      pattern: |-
+               { $value ->
+                 [one] { $value } atmosphere
+                 *[other] { $value } atmospheres
+               }
+    kilogramMetersPerSecond:
+      pattern: |-
+               { $value ->
+                 [one] { $value } kilogram-meter per second
+                 *[other] { $value } kilogram-meters per second
+               }
+    picometersPerPicosecond:
+      pattern: |-
+               { $value ->
+                 [one] { $value } picometer per picosecond
+                 *[other] { $value } picometers per picosecond
+               }
