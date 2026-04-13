@@ -1,4 +1,4 @@
-// Copyright 2013-2024, University of Colorado Boulder
+// Copyright 2013-2026, University of Colorado Boulder
 
 /**
  * A numeric range.
@@ -231,6 +231,14 @@ class Range implements TRange {
    */
   public shifted( n: number ): Range {
     return new Range( this.min + n, this.max + n );
+  }
+
+  /**
+   * Returns a new Range that is the same as this Range, but dilated by the specified amount.
+   * A positive delta will expand the range, a negative delta will contract it.
+   */
+  public dilated( delta: number ): Range {
+    return new Range( this.min - delta, this.max + delta );
   }
 
   /**
