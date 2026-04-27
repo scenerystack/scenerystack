@@ -38,10 +38,10 @@ function getFreePort(): Promise<number> {
  */
 async function startDevServer( monorepoRoot: string ): Promise<{ child: ReturnType<typeof spawn>; port: number }> {
   const port = await getFreePort();
-  const sageBin = path.join( monorepoRoot, 'perennial-alias', 'bin', 'sage' );
-  const devServerScript = path.join( monorepoRoot, 'chipper', 'js', 'grunt', 'tasks', 'dev-server.ts' );
+  const sageScript = '../perennial-alias/bin/sage';
+  const devServerScript = 'js/grunt/tasks/dev-server.ts';
 
-  const child = spawn( sageBin, [ 'run', devServerScript, `--port=${port}` ], {
+  const child = spawn( 'bash', [ sageScript, 'run', devServerScript, `--port=${port}` ], {
     cwd: path.join( monorepoRoot, 'chipper' ),
     stdio: [ 'ignore', 'pipe', 'pipe' ]
   } );
@@ -56,6 +56,12 @@ async function startDevServer( monorepoRoot: string ): Promise<{ child: ReturnTy
     };
     child.stdout.on( 'data', onData );
     child.stderr.on( 'data', onData ); // some builds route the listening message to stderr
+    child.on( 'error', error => {
+      if ( !settled ) {
+        settled = true;
+        reject( error );
+      }
+    } );
     child.on( 'exit', code => {
       if ( !settled ) {
         settled = true;
