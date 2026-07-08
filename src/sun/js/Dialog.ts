@@ -244,9 +244,14 @@ export default class Dialog extends Popupable( Panel, 1 ) {
       options.maxHeight = applyDoubleMargin( options.layoutBounds.height, options.maxHeightMargin );
     }
 
-    // Containers for the accessible heading and accessibleHelpText make it easier to get the desired pdomOrder.
+    // Containers for the accessible heading, accessibleHelpText, and accessibleParagraph make it easier to get the
+    // desired pdomOrder.
     const accessibleHeadingNode = new Node();
     const accessibleHelpTextNode = new Node( { tagName: 'p' } );
+    const accessibleParagraphNode = new Node();
+    const accessibleContentNode = new Node( {
+      children: [ accessibleHeadingNode, accessibleHelpTextNode, accessibleParagraphNode ]
+    } );
 
     if ( options.accessibleNameConfiguration === 'aria-label' ) {
       options.accessibleNameBehavior = ( node, options, accessibleName ) => {
@@ -343,8 +348,17 @@ export default class Dialog extends Popupable( Panel, 1 ) {
     );
 
     // pdom - set the order of content, close button first so remaining content can be read from top to bottom
-    // with virtual cursor
-    let pdomOrder = [ accessibleHeadingNode, accessibleHelpTextNode, options.title, content ];
+    // with virtual cursor.
+    let pdomOrder = [
+      accessibleHeadingNode,
+
+      // accessibleHelpText before accessibleParagraph because the accessibleParagraph for a Dialog is similar
+      // to "content" and Panel typically has help text before content.
+      accessibleHelpTextNode,
+      accessibleParagraphNode,
+      options.title,
+      content
+    ];
     options.closeButtonLastInPDOM ? pdomOrder.push( closeButton ) : pdomOrder.unshift( closeButton );
     pdomOrder = pdomOrder.filter( node => node !== undefined && node !== null );
 
@@ -383,7 +397,11 @@ export default class Dialog extends Popupable( Panel, 1 ) {
 
     // create content for Panel
     const dialogContent = new HBox( {
-      children: [ accessibleHeadingNode, accessibleHelpTextNode, contentAndTitleWithMargins, closeButtonWithMargins ],
+      children: [
+        accessibleContentNode,
+        contentAndTitleWithMargins,
+        closeButtonWithMargins
+      ],
       spacing: options.xSpacing,
       align: 'top'
     } );
@@ -431,6 +449,14 @@ export default class Dialog extends Popupable( Panel, 1 ) {
     this.accessibleHelpTextBehavior = ( node, options, accessibleHelpText, forwardingCallbacks ) => {
       forwardingCallbacks.push( () => {
         accessibleHelpTextNode.accessibleName = accessibleHelpText;
+      } );
+      return options;
+    };
+
+    // When setting the accessibleParagraph on the dialog, it forwards the text to an inner paragraph Node.
+    this.accessibleParagraphBehavior = ( node, options, accessibleParagraph, forwardingCallbacks ) => {
+      forwardingCallbacks.push( () => {
+        accessibleParagraphNode.accessibleParagraph = accessibleParagraph;
       } );
       return options;
     };
