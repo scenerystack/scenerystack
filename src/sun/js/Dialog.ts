@@ -23,7 +23,7 @@ import type StrictOmit from '../../phet-core/js/types/StrictOmit.js';
 import CloseButton from '../../scenery-phet/js/buttons/CloseButton.js';
 import FocusManager from '../../scenery/js/accessibility/FocusManager.js';
 import { findStringProperty } from '../../scenery/js/accessibility/pdom/findStringProperty.js';
-import { type TrimParallelDOMOptions } from '../../scenery/js/accessibility/pdom/ParallelDOM.js';
+import ParallelDOM, { type TrimParallelDOMOptions } from '../../scenery/js/accessibility/pdom/ParallelDOM.js';
 import PDOMPeer from '../../scenery/js/accessibility/pdom/PDOMPeer.js';
 import PDOMUtils from '../../scenery/js/accessibility/pdom/PDOMUtils.js';
 import voicingManager from '../../scenery/js/accessibility/voicing/voicingManager.js';
@@ -454,12 +454,7 @@ export default class Dialog extends Popupable( Panel, 1 ) {
     };
 
     // When setting the accessibleParagraph on the dialog, it forwards the text to an inner paragraph Node.
-    this.accessibleParagraphBehavior = ( node, options, accessibleParagraph, forwardingCallbacks ) => {
-      forwardingCallbacks.push( () => {
-        accessibleParagraphNode.accessibleParagraph = accessibleParagraph;
-      } );
-      return options;
-    };
+    ParallelDOM.forwardAccessibleParagraph( this, accessibleParagraphNode );
 
     // If no accessibleName has been provided, try to find one from the title by default
     if ( !options.accessibleName && options.title ) {

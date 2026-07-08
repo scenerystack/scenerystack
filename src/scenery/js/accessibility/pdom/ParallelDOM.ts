@@ -461,7 +461,7 @@ export type DescriptionResponseOptions = {
 // confusing side effects.
 export type AccessibleNameBehaviorFunction = PDOMBehaviorFunction<'innerContent' | 'ariaLabel' | 'labelContent' | 'labelTagName' | 'appendLabel'>;
 export type AccessibleHelpTextBehaviorFunction = PDOMBehaviorFunction<'descriptionTagName' | 'descriptionContent' | 'appendDescription'>;
-export type AccessibleParagraphBehaviorFunction = PDOMBehaviorFunction<'accessibleParagraphContent'>;
+export type AccessibleParagraphBehaviorFunction = PDOMBehaviorFunction<'accessibleParagraphContent' | 'accessibleParagraph'>;
 
 export default class ParallelDOM extends PhetioObject {
 
@@ -4034,6 +4034,30 @@ export default class ParallelDOM extends PhetioObject {
     node.accessibleHelpTextBehavior = ( node: Node, options: ParallelDOMOptions, accessibleHelpText: PDOMValueType, callbacksForOtherNodes: ( () => void )[] ) => {
       callbacksForOtherNodes.push( () => {
         otherNode.accessibleHelpText = accessibleHelpText;
+      } );
+      return options;
+    };
+  }
+
+  /**
+   * A behavior function for accessible paragraph so that when accessibleParagraph is set on the provided 'node',
+   * it will be forwarded to `otherNode`.
+   * This is useful when a component is composed of other Nodes that implement the accessibility, but the high level
+   * API should be available for the entire component.
+   */
+  public static forwardAccessibleParagraph( node: ParallelDOM, otherNode: ParallelDOM ): void {
+
+    // Clear any lower-level paragraph content that may have been produced by a previous accessibleParagraphBehavior.
+    node.accessibleParagraphContent = null;
+
+    node.accessibleParagraphBehavior = ( node: Node, options: ParallelDOMOptions, accessibleParagraph: PDOMValueType, callbacksForOtherNodes: ( () => void )[] ) => {
+
+      // The source Node accepts accessibleParagraph, but the forwarded paragraph should be rendered on otherNode.
+      options.accessibleParagraph = null;
+      options.accessibleParagraphContent = null;
+
+      callbacksForOtherNodes.push( () => {
+        otherNode.accessibleParagraph = accessibleParagraph;
       } );
       return options;
     };
