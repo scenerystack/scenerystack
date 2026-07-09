@@ -2,6 +2,7 @@
   "name": "perennial",
   "version": "0.0.0",
   "license": "MIT",
+  "type": "module",
   "repository": {
     "type": "git",
     "url": "https://github.com/phetsims/perennial.git"
@@ -57,7 +58,7 @@
     "nodemailer": "^6.9.1",
     "nopt": "~4.0.1",
     "p-limit": "^7.1.1",
-    "playwright": "^1.56.1",
+    "playwright": "^1.61.1",
     "puppeteer": "~19.2.2",
     "qunit": "~2.20.0",
     "rimraf": "~2.5.4",

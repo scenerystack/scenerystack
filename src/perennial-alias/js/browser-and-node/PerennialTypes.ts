@@ -6,11 +6,24 @@
  * @author Jonathan Olson (PhET Interactive Simulations)
  */
 
-export type Sim = string; // "acid-base-solutions" -- a simulation name
-export type Runnable = string; // "joist" -- a runnable package (has a <runnable>_en.html and can by built/deployed)
-export type Dependency = string; // "scenery" -- has code and a package.json
-export type Directory = string; // e.g. "qa" -- a top-level directory in totality
+// Directories at the top level of totality can be categorized by a narrowing type, (sim/runnable/dependency/directory).
+// Every simulation is a runnable. Every runnable is a dependency. Every dependency is a directory.
 
+// Name of a "simulation" (internal name of a PhET publishable simulation), e.g. "acid-base-solutions"
+export type Sim = string;
+
+// Name of a "runnable" package (has a <runnable>_en.html and can by built/deployed), but it might be something internal
+// like "scenery-phet" where the output is meant for testing or showing features. All simulations are runnables.
+export type Runnable = string;
+
+// Name of a "dependency" directory, e.g. "scenery" - Has code and a package.json. Every runnable is a dependency.
+export type Dependency = string;
+
+// Name of a "directory" at the top-level of totality, e.g. "qa". Every dependency is a directory, but others
+// (like "qa") will exist that aren't dependencies and don't have the traditional code or package.json
+export type Directory = string;
+
+// Name of a true "repository" that is still maintained outside of the totality monorepo, e.g. "yotta"
 export type NonTotalityRepo = string;
 // TODO: new perennial data lists, https://github.com/phetsims/totality/issues/140
 

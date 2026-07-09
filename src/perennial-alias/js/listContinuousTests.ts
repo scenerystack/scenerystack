@@ -11,7 +11,10 @@
  */
 
 import fs from 'fs';
+import dirname from './common/dirname.js';
 import { getRepoList } from './common/repos/getRepoList.js';
+
+const __dirname = dirname( import.meta.url );
 
 // --repos=repo1,repo2,... restricts all repo lists to this set (for totality monorepo).
 // Default behavior (no flag) uses the full active-repos list as before.

@@ -21,7 +21,6 @@ import getOption from '../grunt/tasks/util/getOption.js';
 import divideIntoBatches from './divideIntoBatches.js';
 import { DEFAULT_MAX_PROCESSES, LintOptions } from './getLintCLIOptions.js';
 
-// @ts-expect-error - until we have "type": "module" in our package.json
 const __dirname = dirname( import.meta.url );
 
 const lintMainPath = path.join( __dirname, 'lint-main.ts' );
