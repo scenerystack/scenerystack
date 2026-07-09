@@ -2,7 +2,7 @@
 
 /**
  * Display a score as 'N *', where N is a number and '*' is a star.
- * If N is 0, it is hidden and the star is grayed out.
+ * If N is 0, it is hidden and the star is grayed out, unless showZeroScore is enabled.
  * See specification in https://github.com/phetsims/vegas/issues/59.
  *
  * @author Andrea Lin
@@ -29,6 +29,10 @@ type SelfOptions = {
   textFill?: TColor;
   scoreDecimalPlaces?: number;
   starNodeOptions?: StarNodeOptions;
+
+  // Whether to show the number when the score is 0, next to the grayed-out star. By default, the number is hidden
+  // when the score is 0.
+  showZeroScore?: boolean;
 };
 
 export type ScoreDisplayNumberAndStarOptions = SelfOptions & StrictOmit<HBoxOptions, 'children'>;
@@ -57,6 +61,7 @@ export default class ScoreDisplayNumberAndStar extends HBox {
         filledLineWidth: 1.5,
         emptyLineWidth: 1.5
       },
+      showZeroScore: false,
 
       // HBoxOptions
       spacing: 5,
@@ -73,7 +78,7 @@ export default class ScoreDisplayNumberAndStar extends HBox {
     const scorePropertyListener = ( score: number ) => {
       const children = [];
 
-      if ( score === 0 ) {
+      if ( score === 0 && !options.showZeroScore ) {
         children.push( new StarNode( combineOptions<StarNodeOptions>( { value: 0 }, options.starNodeOptions ) ) );
       }
       else {
@@ -81,7 +86,9 @@ export default class ScoreDisplayNumberAndStar extends HBox {
           font: options.font,
           fill: options.textFill
         } ) );
-        children.push( new StarNode( combineOptions<StarNodeOptions>( { value: 1 }, options.starNodeOptions ) ) );
+
+        // A score of 0 (only possible when showZeroScore is enabled) shows the grayed-out star next to the number.
+        children.push( new StarNode( combineOptions<StarNodeOptions>( { value: score === 0 ? 0 : 1 }, options.starNodeOptions ) ) );
       }
 
       this.children = children;
