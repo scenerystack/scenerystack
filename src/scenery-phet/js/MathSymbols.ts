@@ -48,14 +48,15 @@ const MathSymbols = {
   INFINITY: '\u221E' as const,
   PLUS_MINUS: '\u00B1' as const,
 
-  // Greek characters
-  ALPHA: '\u03b1' as const,
-  BETA: '\u03b2' as const,
-  THETA: '\u03b8' as const,
-  PHI: '\u03c6' as const, // Greek small letter phi
-  PHI_SYMBOL: '\u03D5' as const, // Greek phi symbol
-  PI: '\u03c0' as const,
-  PSI: '\u03c8' as const,
+  // Greek letters. Use 'LOWER_' prefix for lowercase, 'UPPER_' prefix for uppercase.
+  LOWER_ALPHA: '\u03b1' as const,
+  LOWER_BETA: '\u03b2' as const,
+  LOWER_PHI: '\u03c6' as const,
+  UPPER_PHI: '\u03D5' as const,
+  LOWER_PI: '\u03c0' as const,
+  LOWER_PSI: '\u03c8' as const,
+  UPPER_PSI: '\u03a8' as const,
+  LOWER_THETA: '\u03b8' as const,
 
   // Used to symbolize 'no value', e.g. on a meter that is not reading anything.
   // See https://github.com/phetsims/scenery-phet/issues/431

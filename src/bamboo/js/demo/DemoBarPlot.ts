@@ -101,7 +101,7 @@ class DemoBarPlot extends Node {
         new TickMarkSet( chartTransform, Orientation.HORIZONTAL, Math.PI * 2, { edge: 'min' } ),
         new TickLabelSet( chartTransform, Orientation.HORIZONTAL, Math.PI * 2, {
           edge: 'min',
-          createLabel: ( value: number ) => new Text( Utils.toFixed( value / Math.PI, 0 ) + MathSymbols.PI, { fontSize: 12 } )
+          createLabel: ( value: number ) => new Text( Utils.toFixed( value / Math.PI, 0 ) + MathSymbols.LOWER_PI, { fontSize: 12 } )
         } )
       ]
     } );

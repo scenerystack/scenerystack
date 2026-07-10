@@ -76,7 +76,7 @@ class DemoLinePlot extends Node {
       chartRectangle,
 
       // span that shows PI/8, at bottom-left of chart
-      new SpanNode( chartTransform, Orientation.HORIZONTAL, Math.PI / 8, new Text( `${MathSymbols.PI}/8`, {
+      new SpanNode( chartTransform, Orientation.HORIZONTAL, Math.PI / 8, new Text( `${MathSymbols.LOWER_PI}/8`, {
         font: new PhetFont( 14 )
       } ), {
         left: chartRectangle.left,
