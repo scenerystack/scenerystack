@@ -46,7 +46,7 @@ export type TimeSpeedRadioButtonGroupOptions = SelfOptions & VerticalAquaRadioBu
 
 export default class TimeSpeedRadioButtonGroup extends VerticalAquaRadioButtonGroup<TimeSpeed> {
 
-  public constructor( timeSpeedProperty: EnumerationProperty<TimeSpeed>, timeSpeeds: TimeSpeed[],
+  public constructor( timeSpeedProperty: EnumerationProperty<TimeSpeed>, timeSpeeds: readonly TimeSpeed[],
                       providedOptions?: TimeSpeedRadioButtonGroupOptions ) {
 
     const options = optionize<TimeSpeedRadioButtonGroupOptions,

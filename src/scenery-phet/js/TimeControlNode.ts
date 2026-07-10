@@ -38,7 +38,7 @@ type SelfOptions = {
   timeSpeedProperty?: EnumerationProperty<TimeSpeed> | null;
 
   // Speeds supported by this TimeControlNode. Vertical radio buttons are created for each in the order provided.
-  timeSpeeds?: TimeSpeed[];
+  timeSpeeds?: readonly TimeSpeed[];
 
   // speed radio buttons placement relative to the play/pause button group
   speedRadioButtonGroupPlacement?: 'left' | 'right' | 'top' | 'bottom';
