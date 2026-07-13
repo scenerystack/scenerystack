@@ -51,8 +51,9 @@ const MathSymbols = {
   // Greek letters. Use 'LOWER_' prefix for lowercase, 'UPPER_' prefix for uppercase.
   LOWER_ALPHA: '\u03b1' as const,
   LOWER_BETA: '\u03b2' as const,
-  LOWER_PHI: '\u03c6' as const,
-  UPPER_PHI: '\u03D5' as const,
+  LOWER_PHI_OPEN: '\u03c6' as const, // standard lowercase Greek letter Phi, usually written with a curly, open shape in modern Greek
+  LOWER_PHI_CLOSED: '\u03D5' as const, // straight, closed glyph (a circle with a vertical line), which is widely used in mathematics and sciences
+  UPPER_PHI: '\u03A6' as const,
   LOWER_PI: '\u03c0' as const,
   LOWER_PSI: '\u03c8' as const,
   UPPER_PSI: '\u03a8' as const,
