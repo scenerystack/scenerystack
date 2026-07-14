@@ -189,6 +189,25 @@ export default class RectangularRadioButton<T> extends RectangularButton {
   }
 
   /**
+   * Adds a listener that runs after this radio button has applied its value and queued its standard button responses.
+   * Use this for ordered interaction follow-ups that must occur after the button's own response.
+   *
+   * @param listener - callback invoked when the button's fire sequence completes
+   */
+  public addFireCompleteListener( listener: () => void ): void {
+    this.buttonModel.fireCompleteEmitter.addListener( listener );
+  }
+
+  /**
+   * Removes a listener previously registered with addFireCompleteListener.
+   *
+   * @param listener - callback to remove
+   */
+  public removeFireCompleteListener( listener: () => void ): void {
+    this.buttonModel.fireCompleteEmitter.removeListener( listener );
+  }
+
+  /**
    * fire on up if the button is enabled, public for use in the accessibility tree
    */
   public fire(): void {
