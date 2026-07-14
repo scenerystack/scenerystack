@@ -50,7 +50,6 @@ export type LaunchpadOptions = {
   autoUpdate?: boolean;
   cacheModulification?: boolean;
   logLevel?: string;
-  useGithubAPI?: boolean;
 };
 
 export type StringMap = Record<Locale, Record<FullStringKey, string>>;
