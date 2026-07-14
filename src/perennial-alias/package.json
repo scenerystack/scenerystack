@@ -12,8 +12,8 @@
     "test-long": "npm run test && bash bin/sage run node_modules/qunit/bin/qunit.js js/test/perennialGruntTest.js",
     "type-check-all": "grunt type-check --all",
     "lint-all": "grunt lint --all",
-    "test-circular-dependencies": "bash bin/sage run js/scripts/report-circular-dependencies.ts --common",
-    "scenerystack-test": "bash bin/sage run js/scripts/scenerystack-test.ts",
+    "test-circular-dependencies": "bash bin/sage run js/scripts/report-circular-dependencies.mts --common",
+    "scenerystack-test": "bash bin/sage run js/scripts/scenerystack-test.mts",
     "init-v1": "bash bin/v1/init.sh",
     "maintenance": "node --import tsx --import ./js/common/maintenance/maintenance-preload.ts -i"
   },
