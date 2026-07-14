@@ -46,7 +46,6 @@ export type IntentionalPerennialAny = any;
 
 export type LaunchpadOptions = {
   port?: number;
-  totalityDirectory?: string;
   autoUpdate?: boolean;
   cacheModulification?: boolean;
   logLevel?: string;
