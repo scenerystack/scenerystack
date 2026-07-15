@@ -3,7 +3,7 @@
 This checklist is intended to guide developers through the process of adding sound to a simulation. It is written at a
 fairly high level, and assumes certain knowledge of how the tambo library works and of PhET's development processes.
 Before using this for the first time, it is highly recommended that a developer reads through the [User Guide for the
-Tambo Sound Library](https://github.com/phetsims/tambo/blob/main/doc/user-guide.md).
+Tambo Sound Library](user-guide.md).
 
 - [ ] Create a sound design document and work with the sound designer(s) to get to the point where enough has been
   worked out that it becomes desirable to start prototyping. For an example, please see
@@ -16,7 +16,7 @@ Tambo Sound Library](https://github.com/phetsims/tambo/blob/main/doc/user-guide.
   cases where that isn't possible, skip the two sub-steps below, and the query parameters `supportsSound` and
   `supportsExtraSound` can be used to turn sound on for testing during development.
   - [ ] Turn on sound by adding the `supportsSound: true` key-value pair to the `phet` sub-object in the package.json
-    file for this simulation. See https://github.com/phetsims/friction/blob/main/package.json. This portion will look
+    file for this simulation. See [package.json](../../friction/package.json). This portion will look
     something like this:
     ```
     {
@@ -32,7 +32,7 @@ Tambo Sound Library](https://github.com/phetsims/tambo/blob/main/doc/user-guide.
     ```
   - [ ] If the sound design includes extra sound, turn this on by adding the `supportsExtraSound: true` key-value pair
     to the `phet` sub-object in the package.json file for this simulation. The main effect that this is has is to add
-    the 'Extra Sound' item to the PhET menu. See https://github.com/phetsims/friction/blob/main/package.json.
+    the 'Extra Sound' item to the PhET menu. See [package.json](../../friction/package.json).
   - [ ] Run `grunt update` to get the updated configuration into the HTML file.
 - [ ] Explicitly turn *off* sound for any common UI components that now produce sounds that are not needed, if there are
   any. This is done by looking at the options and setting any sound players to `SoundPlayer.NO_SOUND`. Search through
@@ -52,7 +52,7 @@ Tambo Sound Library](https://github.com/phetsims/tambo/blob/main/doc/user-guide.
 - [ ] Decide whether a "Sound Options" content is needed to allow designers to compare different sound design ideas in
   context. This has been found to be very useful when iterating on a sound design. There is more information on this in
   the User Guide, and [an example in the Tambo demo]
-  (https://github.com/phetsims/tambo/blob/main/js/demo/AudioCustomPreferencesContent.js).
+  (../js/demo/AudioCustomPreferencesContent.ts).
 - [ ] Add sim-specific sound generation. See previously sonified simulations for examples on how to do this, but the
   general idea is to create sound generators and hook them up to the model and/or view elements that they are meant to
   sonify, all based on the sound design document.
@@ -61,7 +61,7 @@ Tambo Sound Library](https://github.com/phetsims/tambo/blob/main/doc/user-guide.
     how it is generally used.
   - It is preferable to wire up sound and sonification to view-listeners (like user input events) rather than model
     Properties. PhET-iO makes this even more important. Please
-    see [The PhET-iO Technical Guide](https://github.com/phetsims/phet-io/blob/main/doc/phet-io-instrumentation-technical-guide.md)
+    see [The PhET-iO Technical Guide](../../phet-io/doc/phet-io-instrumentation-technical-guide.md)
     for more details.
 - [ ] Iterate on the sound design. Regular meetings and good note taking (generally in GitHub issues) have been found to
   be quite helpful for this. This is basically like the implementation process for all other portions of the sim, and

@@ -16,7 +16,7 @@ Here’s when and why we use accordion boxes:
 
 **Note this design pattern covers multiple PhET Component Types**
 
-* [AccordionBox.ts](https://github.com/phetsims/sun/blob/main/js/AccordionBox.ts)
+* [AccordionBox.ts](../js/AccordionBox.ts)
 * [ExpandCollapseBar.ts](https://github.com/phetsims/sun/blob/main/js/ExpandCollapseBar.ts)
 * [ExpandCollpaseButton.ts](https://github.com/phetsims/sun/blob/main/js/ExpandCollpaseButton.ts)
 

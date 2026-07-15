@@ -17,7 +17,7 @@ We generally use radiobuttons in simulation design:
 
 **Note this design pattern covers multiple PhET Component Types**
 
-* [RectangularRadioButtonGroup.ts](https://github.com/phetsims/sun/blob/main/js/buttons/RectangularRadioButtonGroup.ts) (
+* [RectangularRadioButtonGroup.ts](../js/buttons/RectangularRadioButtonGroup.ts) (
   rectangular radio buttons)
 * [VerticalAquaRadioButtonGroup.ts](../js/VerticalAquaRadioButtonGroup.ts) (radio buttons with the macOS Aqua look)
 

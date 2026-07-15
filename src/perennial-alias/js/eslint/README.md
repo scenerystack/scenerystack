@@ -14,7 +14,7 @@ We use these tools at several stages of development:
 - Automatically highlighting errors and formatting code in our IDEs as we code.
 - Checking code during pre-commit hooks.
 - Checking code during a build process.
-- In continuous integration tests in [aqua](https://github.com/phetsims/aqua).
+- In continuous integration tests in [aqua](../../../aqua).
 
 ## Usage
 
@@ -56,4 +56,4 @@ Before creating a special configuration unique to one repo or sub-directory, ans
 - For a discussion of how PhET decided to use ESLint for formatting, see
   https://github.com/phetsims/phet-info/issues/150
 
-- IDE specific support is described in https://github.com/phetsims/phet-info/tree/main/ide
+- IDE specific support is described in [ide](../../../phet-info/ide)
