@@ -38,6 +38,7 @@ import ResetButton from '../../buttons/ResetButton.js';
 import RestartButton from '../../buttons/RestartButton.js';
 import ReturnButton from '../../buttons/ReturnButton.js';
 import SoundToggleButton from '../../buttons/SoundToggleButton.js';
+import SnapshotButtonGroup from '../../buttons/SnapshotButtonGroup.js';
 import StarButton from '../../buttons/StarButton.js';
 import StepBackwardButton from '../../buttons/StepBackwardButton.js';
 import StepForwardButton from '../../buttons/StepForwardButton.js';
@@ -271,6 +272,26 @@ export default class ButtonsScreenView extends ScreenView {
     } );
     buttonGroups.push( horizontalMagnifyingGlassZoomButtonGroup );
 
+    const maxSnapshots = 4;
+    const numberOfSnapshotsProperty = new NumberProperty( 0, {
+      range: new Range( 0, maxSnapshots )
+    } );
+    const snapshotButtonGroup = new SnapshotButtonGroup( numberOfSnapshotsProperty, maxSnapshots, {
+      takeSnapshot: () => {
+        numberOfSnapshotsProperty.value++;
+        console.log( `numberOfSnapshots=${numberOfSnapshotsProperty.value}` );
+      },
+      viewSnapshots: () => console.log( `View ${numberOfSnapshotsProperty.value} snapshots` ),
+      tandem: Tandem.OPT_OUT
+    } );
+    buttonGroups.push( snapshotButtonGroup );
+
+    const resetSnapshotsButton = new ResetButton( {
+      radius: 16,
+      listener: () => numberOfSnapshotsProperty.reset(),
+      tandem: Tandem.OPT_OUT
+    } );
+
     const buttonGroupsHBox = new HBox( {
       children: buttonGroups,
       spacing: 20,
@@ -310,7 +331,8 @@ export default class ButtonsScreenView extends ScreenView {
         buttonGroupsHBox,
         new VStrut( 20 ),
         new Text( 'Tests:', { font: new PhetFont( 24 ) } ),
-        enabledCheckbox
+        enabledCheckbox,
+        resetSnapshotsButton
       ],
       spacing: 10,
       center: this.layoutBounds.center

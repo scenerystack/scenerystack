@@ -426,6 +426,44 @@ a11y:
   resetAll:
     accessibleName:            Reset All
     accessibleContextResponse: Everything reset.
+
+  snapshotButtonGroup:
+
+    # snapshotCount is the number currently stored, maxSnapshots is the maximum that can be stored, and
+    # snapshotCapacity describes UI state after taking a snapshot.
+    takeSnapshotButton:
+      accessibleName: Take Snapshot
+
+      # Internal helper used only by accessibleHelpText below. Keeping the maximum-capacity phrase in one pattern
+      # avoids duplicating it in every snapshotCount branch. maxSnapshots is the maximum number that can be stored.
+      captureAndStoreHelpText: |-
+        { $maxSnapshots ->
+          [one] Capture and store up to { $maxSnapshots } snapshot.
+         *[other] Capture and store up to { $maxSnapshots } snapshots.
+        }
+
+      accessibleHelpText: |-
+        { $snapshotCount ->
+          [0] { a11y.snapshotButtonGroup.takeSnapshotButton.captureAndStoreHelpText }
+          [one] { $snapshotCount } snapshot stored. { a11y.snapshotButtonGroup.takeSnapshotButton.captureAndStoreHelpText }
+         *[other] { $snapshotCount } snapshots stored. { a11y.snapshotButtonGroup.takeSnapshotButton.captureAndStoreHelpText }
+        }
+
+      accessibleContextResponse:
+        select_snapshotCapacity:
+          maximumReached: Max number of snapshots stored. View snapshots to review or delete.
+          spaceAvailable: Snapshot stored.
+
+    # Accessible content for viewing snapshots. snapshotCount is the number currently stored, including zero while
+    # this button is disabled.
+    viewSnapshotsButton:
+      accessibleName: View Snapshots
+      accessibleHelpText: |-
+        { $snapshotCount ->
+          [0] After taking snapshots, open for comparison or deletion.
+          [one] { $snapshotCount } snapshot stored. Open for comparison or deletion.
+         *[other] { $snapshotCount } snapshots stored. Open for comparison or deletion.
+        }
   soundToggle:
     label: Mute Sound
     alert:

@@ -1160,6 +1160,30 @@
         "value": "Everything reset."
       }
     },
+    "snapshotButtonGroup": {
+      "takeSnapshotButton": {
+        "accessibleName": {
+          "value": "Take Snapshot"
+        },
+        "captureAndStoreHelpText": {
+          "value": "{ $maxSnapshots ->\n  [one] Capture and store up to { $maxSnapshots } snapshot.\n *[other] Capture and store up to { $maxSnapshots } snapshots.\n}"
+        },
+        "accessibleHelpText": {
+          "value": "{ $snapshotCount ->\n  [0] { a11y_snapshotButtonGroup_takeSnapshotButton_captureAndStoreHelpText }\n  [one] { $snapshotCount } snapshot stored. { a11y_snapshotButtonGroup_takeSnapshotButton_captureAndStoreHelpText }\n *[other] { $snapshotCount } snapshots stored. { a11y_snapshotButtonGroup_takeSnapshotButton_captureAndStoreHelpText }\n}"
+        },
+        "accessibleContextResponse": {
+          "value": "{ $snapshotCapacity ->\n  [maximumReached] Max number of snapshots stored. View snapshots to review or delete.\n  *[spaceAvailable] Snapshot stored.\n}"
+        }
+      },
+      "viewSnapshotsButton": {
+        "accessibleName": {
+          "value": "View Snapshots"
+        },
+        "accessibleHelpText": {
+          "value": "{ $snapshotCount ->\n  [0] After taking snapshots, open for comparison or deletion.\n  [one] { $snapshotCount } snapshot stored. Open for comparison or deletion.\n *[other] { $snapshotCount } snapshots stored. Open for comparison or deletion.\n}"
+        }
+      }
+    },
     "soundToggle": {
       "label": {
         "value": "Mute Sound"

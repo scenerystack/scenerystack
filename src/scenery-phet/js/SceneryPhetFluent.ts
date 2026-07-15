@@ -253,6 +253,12 @@ addToMapIfDefined( 'a11y_simSection_playArea', 'a11y.simSection.playAreaStringPr
 addToMapIfDefined( 'a11y_simSection_controlArea', 'a11y.simSection.controlAreaStringProperty' );
 addToMapIfDefined( 'a11y_resetAll_accessibleName', 'a11y.resetAll.accessibleNameStringProperty' );
 addToMapIfDefined( 'a11y_resetAll_accessibleContextResponse', 'a11y.resetAll.accessibleContextResponseStringProperty' );
+addToMapIfDefined( 'a11y_snapshotButtonGroup_takeSnapshotButton_accessibleName', 'a11y.snapshotButtonGroup.takeSnapshotButton.accessibleNameStringProperty' );
+addToMapIfDefined( 'a11y_snapshotButtonGroup_takeSnapshotButton_captureAndStoreHelpText', 'a11y.snapshotButtonGroup.takeSnapshotButton.captureAndStoreHelpTextStringProperty' );
+addToMapIfDefined( 'a11y_snapshotButtonGroup_takeSnapshotButton_accessibleHelpText', 'a11y.snapshotButtonGroup.takeSnapshotButton.accessibleHelpTextStringProperty' );
+addToMapIfDefined( 'a11y_snapshotButtonGroup_takeSnapshotButton_accessibleContextResponse', 'a11y.snapshotButtonGroup.takeSnapshotButton.accessibleContextResponseStringProperty' );
+addToMapIfDefined( 'a11y_snapshotButtonGroup_viewSnapshotsButton_accessibleName', 'a11y.snapshotButtonGroup.viewSnapshotsButton.accessibleNameStringProperty' );
+addToMapIfDefined( 'a11y_snapshotButtonGroup_viewSnapshotsButton_accessibleHelpText', 'a11y.snapshotButtonGroup.viewSnapshotsButton.accessibleHelpTextStringProperty' );
 addToMapIfDefined( 'a11y_soundToggle_label', 'a11y.soundToggle.labelStringProperty' );
 addToMapIfDefined( 'a11y_soundToggle_alert_simSoundOn', 'a11y.soundToggle.alert.simSoundOnStringProperty' );
 addToMapIfDefined( 'a11y_soundToggle_alert_simSoundOff', 'a11y.soundToggle.alert.simSoundOffStringProperty' );
@@ -969,6 +975,24 @@ const SceneryPhetFluent = {
     resetAll: {
       accessibleNameStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_resetAll_accessibleName', _.get( SceneryPhetStrings, 'a11y.resetAll.accessibleNameStringProperty' ) ),
       accessibleContextResponseStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_resetAll_accessibleContextResponse', _.get( SceneryPhetStrings, 'a11y.resetAll.accessibleContextResponseStringProperty' ) )
+    },
+    snapshotButtonGroup: {
+      _comment_0: new FluentComment( {"comment":"snapshotCount is the number currently stored, maxSnapshots is the maximum that can be stored, and","associatedKey":"takeSnapshotButton"} ),
+      _comment_1: new FluentComment( {"comment":"snapshotCapacity describes UI state after taking a snapshot.","associatedKey":"takeSnapshotButton"} ),
+      takeSnapshotButton: {
+        accessibleNameStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_snapshotButtonGroup_takeSnapshotButton_accessibleName', _.get( SceneryPhetStrings, 'a11y.snapshotButtonGroup.takeSnapshotButton.accessibleNameStringProperty' ) ),
+        _comment_0: new FluentComment( {"comment":"Internal helper used only by accessibleHelpText below. Keeping the maximum-capacity phrase in one pattern","associatedKey":"captureAndStoreHelpText"} ),
+        _comment_1: new FluentComment( {"comment":"avoids duplicating it in every snapshotCount branch. maxSnapshots is the maximum number that can be stored.","associatedKey":"captureAndStoreHelpText"} ),
+        captureAndStoreHelpText: new FluentPattern<{ maxSnapshots: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_snapshotButtonGroup_takeSnapshotButton_captureAndStoreHelpText', _.get( SceneryPhetStrings, 'a11y.snapshotButtonGroup.takeSnapshotButton.captureAndStoreHelpTextStringProperty' ), [{"name":"maxSnapshots","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] ),
+        accessibleHelpText: new FluentPattern<{ maxSnapshots: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'>, snapshotCount: 0 | number | 'one' | number | 'other' | TReadOnlyProperty<0 | number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_snapshotButtonGroup_takeSnapshotButton_accessibleHelpText', _.get( SceneryPhetStrings, 'a11y.snapshotButtonGroup.takeSnapshotButton.accessibleHelpTextStringProperty' ), [{"name":"maxSnapshots","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]},{"name":"snapshotCount","variants":[0,{"type":"number","value":"one"},{"type":"number","value":"other"}]}] ),
+        accessibleContextResponse: new FluentPattern<{ snapshotCapacity: 'maximumReached' | 'spaceAvailable' | TReadOnlyProperty<'maximumReached' | 'spaceAvailable'> }>( fluentSupport.bundleProperty, 'a11y_snapshotButtonGroup_takeSnapshotButton_accessibleContextResponse', _.get( SceneryPhetStrings, 'a11y.snapshotButtonGroup.takeSnapshotButton.accessibleContextResponseStringProperty' ), [{"name":"snapshotCapacity","variants":["maximumReached","spaceAvailable"]}] )
+      },
+      _comment_2: new FluentComment( {"comment":"Accessible content for viewing snapshots. snapshotCount is the number currently stored, including zero while","associatedKey":"viewSnapshotsButton"} ),
+      _comment_3: new FluentComment( {"comment":"this button is disabled.","associatedKey":"viewSnapshotsButton"} ),
+      viewSnapshotsButton: {
+        accessibleNameStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_snapshotButtonGroup_viewSnapshotsButton_accessibleName', _.get( SceneryPhetStrings, 'a11y.snapshotButtonGroup.viewSnapshotsButton.accessibleNameStringProperty' ) ),
+        accessibleHelpText: new FluentPattern<{ snapshotCount: 0 | number | 'one' | number | 'other' | TReadOnlyProperty<0 | number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_snapshotButtonGroup_viewSnapshotsButton_accessibleHelpText', _.get( SceneryPhetStrings, 'a11y.snapshotButtonGroup.viewSnapshotsButton.accessibleHelpTextStringProperty' ), [{"name":"snapshotCount","variants":[0,{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
+      }
     },
     soundToggle: {
       labelStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_soundToggle_label', _.get( SceneryPhetStrings, 'a11y.soundToggle.labelStringProperty' ) ),

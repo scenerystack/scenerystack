@@ -523,6 +523,18 @@ type StringsType = {
       'accessibleNameStringProperty': LocalizedStringProperty;
       'accessibleContextResponseStringProperty': LocalizedStringProperty;
     };
+    'snapshotButtonGroup': {
+      'takeSnapshotButton': {
+        'accessibleNameStringProperty': LocalizedStringProperty;
+        'captureAndStoreHelpTextStringProperty': LocalizedStringProperty;
+        'accessibleHelpTextStringProperty': LocalizedStringProperty;
+        'accessibleContextResponseStringProperty': LocalizedStringProperty;
+      };
+      'viewSnapshotsButton': {
+        'accessibleNameStringProperty': LocalizedStringProperty;
+        'accessibleHelpTextStringProperty': LocalizedStringProperty;
+      }
+    };
     'soundToggle': {
       'labelStringProperty': LocalizedStringProperty;
       'alert': {
