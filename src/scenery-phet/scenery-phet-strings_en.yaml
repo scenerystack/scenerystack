@@ -596,7 +596,7 @@ a11y:
     pauseButton:
       accessibleName: Pause Stopwatch
   negativeNumber:     'negative { $value }'
-  scientificNotation: '{ $value } times ${ $base } to the { $exponent } power'
+  scientificNotation: '{ $value } times { $base } to the { $exponent } power'
   units:
     centimeters:
       pattern: |-

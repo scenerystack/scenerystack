@@ -1558,7 +1558,7 @@
       "value": "negative { $value }"
     },
     "scientificNotation": {
-      "value": "{ $value } times ${ $base } to the { $exponent } power"
+      "value": "{ $value } times { $base } to the { $exponent } power"
     },
     "units": {
       "centimeters": {
