@@ -59,6 +59,7 @@ const MathSymbols = {
   LOWER_PSI: '\u03c8' as const,
   UPPER_PSI: '\u03a8' as const,
   LOWER_THETA: '\u03b8' as const,
+  LOWER_NU_OVERLINE: '\u03bd\u0305' as const, // lowercase Nu, combined with an overline, used to denote antineutrinos
 
   // Used to symbolize 'no value', e.g. on a meter that is not reading anything.
   // See https://github.com/phetsims/scenery-phet/issues/431
