@@ -705,10 +705,10 @@ export default class Rectangle extends SuperType {
     }
 
     if ( width !== null ) {
-      this.rectWidth = this.hasStroke() ? width - this.lineWidth : width;
+      this.rectWidth = this.hasStroke() ? Math.max( 0, width - this.lineWidth ) : width;
     }
     if ( height !== null ) {
-      this.rectHeight = this.hasStroke() ? height - this.lineWidth : height;
+      this.rectHeight = this.hasStroke() ? Math.max( 0, height - this.lineWidth ) : height;
     }
   }
 

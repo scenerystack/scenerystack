@@ -19,6 +19,19 @@ import Rectangle from './Rectangle.js';
 
 QUnit.module( 'Node' );
 
+QUnit.test( 'Stroked Rectangle preferred size', assert => {
+  const rectangle = new Rectangle( 0, 0, 10, 10, {
+    stroke: 'black',
+    lineWidth: 1
+  } );
+
+  rectangle.localPreferredWidth = 0.5;
+  rectangle.localPreferredHeight = 0.5;
+
+  assert.equal( rectangle.rectWidth, 0, 'preferred width smaller than the stroke produces zero content width' );
+  assert.equal( rectangle.rectHeight, 0, 'preferred height smaller than the stroke produces zero content height' );
+} );
+
 function fakeTouchPointer( vector: Vector2 ): Touch {
   return new Touch( 0, vector, {} as Event );
 }
