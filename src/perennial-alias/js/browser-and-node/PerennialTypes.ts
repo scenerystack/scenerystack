@@ -47,6 +47,7 @@ export type IntentionalPerennialAny = any;
 export type LaunchpadOptions = {
   port?: number;
   server?: boolean;
+  cors?: boolean;
   cacheModulification?: boolean;
   logLevel?: string;
 };
