@@ -30,16 +30,19 @@ import pictureOShape from '../../../sherpa/js/fontawesome-4/pictureOShape.js';
 import RectangularPushButton, { type RectangularPushButtonOptions } from '../../../sun/js/buttons/RectangularPushButton.js';
 import nullSoundPlayer from '../../../tambo/js/nullSoundPlayer.js';
 import sharedSoundPlayers from '../../../tambo/js/sharedSoundPlayers.js';
-import BooleanIO from '../../../tandem/js/types/BooleanIO.js';
 import sceneryPhet from '../sceneryPhet.js';
 import SceneryPhetFluent from '../SceneryPhetFluent.js';
 import CameraButton, { type CameraButtonOptions } from './CameraButton.js';
 
 export type TakeSnapshotButtonOptions =
-  StrictOmit<CameraButtonOptions, 'enabled' | 'enabledProperty' | 'iconFill' | 'listener' | 'size' | 'tandem'>;
+  StrictOmit<CameraButtonOptions,
+    'enabled' | 'enabledProperty' | 'iconFill' | 'listener' | 'phetioEnabledPropertyInstrumented' |
+    'phetioVisiblePropertyInstrumented' | 'size' | 'tandem'>;
 
 export type ViewSnapshotsButtonOptions =
-  StrictOmit<RectangularPushButtonOptions, 'content' | 'enabled' | 'enabledProperty' | 'listener' | 'size' | 'tandem'>;
+  StrictOmit<RectangularPushButtonOptions,
+    'content' | 'enabled' | 'enabledProperty' | 'listener' | 'phetioEnabledPropertyInstrumented' |
+    'phetioVisiblePropertyInstrumented' | 'size' | 'tandem'>;
 
 // Options for the dots that indicate how many snapshots are currently stored.
 export type SnapshotIndicatorOptions = {
@@ -86,7 +89,7 @@ type SelfOptions = {
 };
 
 export type SnapshotButtonGroupOptions = SelfOptions &
-  StrictOmit<NodeOptions, 'children'> & PickRequired<NodeOptions, 'tandem'>;
+  StrictOmit<NodeOptions, 'children' | 'isDisposable'> & PickRequired<NodeOptions, 'tandem'>;
 
 export default class SnapshotButtonGroup extends Node {
 
@@ -126,7 +129,9 @@ export default class SnapshotButtonGroup extends Node {
       buttonSideLength: 36,
 
       tandemNameSuffix: 'SnapshotButtonGroup',
-      phetioFeatured: true
+      visiblePropertyOptions: {
+        phetioFeatured: true
+      }
     }, providedOptions );
 
     const indicatorOptions = optionize<SnapshotIndicatorOptions>()( {
@@ -146,20 +151,12 @@ export default class SnapshotButtonGroup extends Node {
 
     const takeSnapshotButtonEnabledProperty = new DerivedProperty(
       [ numberOfSnapshotsProperty ],
-      numberOfSnapshots => numberOfSnapshots < maxSnapshots,
-      {
-        tandem: takeSnapshotButtonTandem.createTandem( 'enabledProperty' ),
-        phetioValueType: BooleanIO
-      }
+      numberOfSnapshots => numberOfSnapshots < maxSnapshots
     );
 
     const viewSnapshotsButtonEnabledProperty = new DerivedProperty(
       [ numberOfSnapshotsProperty ],
-      numberOfSnapshots => numberOfSnapshots > 0,
-      {
-        tandem: viewSnapshotsButtonTandem.createTandem( 'enabledProperty' ),
-        phetioValueType: BooleanIO
-      }
+      numberOfSnapshots => numberOfSnapshots > 0
     );
 
     // Avoid allocating default accessibility Properties when clients supply their own content.
@@ -201,6 +198,8 @@ export default class SnapshotButtonGroup extends Node {
       accessibleHelpText: takeSnapshotAccessibleHelpTextProperty,
       accessibleContextResponse: takeSnapshotAccessibleContextResponseProperty,
       soundPlayer: sharedSoundPlayers.get( 'snapshotCaptured' ),
+      phetioEnabledPropertyInstrumented: false,
+      phetioVisiblePropertyInstrumented: false,
       tandem: takeSnapshotButtonTandem
     }, options.takeSnapshotButtonOptions ) );
 
@@ -219,6 +218,8 @@ export default class SnapshotButtonGroup extends Node {
 
       // This button should not produce sound because it often opens a dialog which has its own open sound.
       soundPlayer: nullSoundPlayer,
+      phetioEnabledPropertyInstrumented: false,
+      phetioVisiblePropertyInstrumented: false,
       tandem: viewSnapshotsButtonTandem
     }, options.viewSnapshotsButtonOptions ) );
 
