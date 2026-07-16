@@ -13,6 +13,7 @@ import DerivedProperty from '../../../axon/js/DerivedProperty.js';
 import ReadOnlyProperty from '../../../axon/js/ReadOnlyProperty.js';
 import type { TReadOnlyProperty } from '../../../axon/js/TReadOnlyProperty.js';
 import Dimension2 from '../../../dot/js/Dimension2.js';
+import type Shape from '../../../kite/js/Shape.js';
 import affirm from '../../../perennial-alias/js/browser-and-node/affirm.js';
 import optionize, { combineOptions } from '../../../phet-core/js/optionize.js';
 import PickRequired from '../../../phet-core/js/types/PickRequired.js';
@@ -84,6 +85,9 @@ type SelfOptions = {
   // Fill applied to both button icons.
   iconFill?: TColor;
 
+  // Shape for the view-snapshots button icon. This supports sim-specific icons with different licensing requirements.
+  viewSnapshotsIconShape?: Shape;
+
   // Side length for both square buttons, excluding the stroke width.
   buttonSideLength?: number;
 };
@@ -126,6 +130,7 @@ export default class SnapshotButtonGroup extends Node {
       indicatorButtonSpacing: 4,
 
       iconFill: 'black',
+      viewSnapshotsIconShape: pictureOShape,
       buttonSideLength: 36,
 
       tandemNameSuffix: 'SnapshotButtonGroup',
@@ -203,7 +208,7 @@ export default class SnapshotButtonGroup extends Node {
       tandem: takeSnapshotButtonTandem
     }, options.takeSnapshotButtonOptions ) );
 
-    const viewSnapshotsIcon = new Path( pictureOShape, {
+    const viewSnapshotsIcon = new Path( options.viewSnapshotsIconShape, {
       fill: options.iconFill
     } );
 
