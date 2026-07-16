@@ -35,6 +35,7 @@ import pause_mp3 from '../sounds/pause_mp3.js';
 import playPause_mp3 from '../sounds/playPause_mp3.js';
 import release_mp3 from '../sounds/release_mp3.js';
 import resetAll_mp3 from '../sounds/resetAll_mp3.js';
+import snapshotCaptured_mp3 from '../sounds/snapshotCaptured_mp3.js';
 import stepBack_mp3 from '../sounds/stepBack_mp3.js';
 import stepForward_mp3 from '../sounds/stepForward_mp3.js';
 import switchToLeft_mp3 from '../sounds/switchToLeft_mp3.js';
@@ -62,6 +63,7 @@ export type SharedSoundPlayerName =
   'pushButton' |
   'release' |
   'resetAll' |
+  'snapshotCaptured' |
   'softClick' |
   'stepBackward' |
   'stepForward' |
@@ -260,6 +262,13 @@ const sharedSoundPlayerInfoMap: Map<SharedSoundPlayerName, SoundClipPlayerInfo> 
           },
           soundManagerOptions: { categoryName: 'user-interface' }
         }
+      }
+    ],
+    [
+      'snapshotCaptured',
+      {
+        wrappedAudioBuffer: snapshotCaptured_mp3,
+        soundClipPlayerOptions: DEFAULTS_WITH_OUTPUT_LEVEL( 0.4 )
       }
     ],
     [
