@@ -47,6 +47,7 @@
     "../../../scenery-phet/mipmaps/**/*",
     "../../../scenery-phet/sounds/**/*",
     "../../../scenery/js/**/*",
+    "../../../sherpa/js/fontawesome-4/pictureOShape.js",
     "../../../sherpa/js/fontawesome-4/scissorsShape.js",
     "../../../sherpa/js/fontawesome-5/**/*",
     "../../../sherpa/js/lodash.ts",

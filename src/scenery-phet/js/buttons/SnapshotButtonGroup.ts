@@ -26,7 +26,7 @@ import Node, { type NodeOptions } from '../../../scenery/js/nodes/Node.js';
 import Path from '../../../scenery/js/nodes/Path.js';
 import type TColor from '../../../scenery/js/util/TColor.js';
 import type TPaint from '../../../scenery/js/util/TPaint.js';
-import expandSolidShape from '../../../sherpa/js/fontawesome-5/expandSolidShape.js';
+import pictureOShape from '../../../sherpa/js/fontawesome-4/pictureOShape.js';
 import RectangularPushButton, { type RectangularPushButtonOptions } from '../../../sun/js/buttons/RectangularPushButton.js';
 import BooleanIO from '../../../tandem/js/types/BooleanIO.js';
 import sceneryPhet from '../sceneryPhet.js';
@@ -201,9 +201,7 @@ export default class SnapshotButtonGroup extends Node {
       tandem: takeSnapshotButtonTandem
     }, options.takeSnapshotButtonOptions ) );
 
-    // TODO https://github.com/phetsims/scenery-phet/issues/985 Replace this temporary icon when the shared View
-    //   Snapshots icon is finalized.
-    const viewSnapshotsIcon = new Path( expandSolidShape, {
+    const viewSnapshotsIcon = new Path( pictureOShape, {
       fill: options.iconFill
     } );
 
