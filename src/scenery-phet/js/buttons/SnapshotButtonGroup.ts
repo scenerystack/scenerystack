@@ -28,6 +28,7 @@ import type TColor from '../../../scenery/js/util/TColor.js';
 import type TPaint from '../../../scenery/js/util/TPaint.js';
 import pictureOShape from '../../../sherpa/js/fontawesome-4/pictureOShape.js';
 import RectangularPushButton, { type RectangularPushButtonOptions } from '../../../sun/js/buttons/RectangularPushButton.js';
+import nullSoundPlayer from '../../../tambo/js/nullSoundPlayer.js';
 import sharedSoundPlayers from '../../../tambo/js/sharedSoundPlayers.js';
 import BooleanIO from '../../../tandem/js/types/BooleanIO.js';
 import sceneryPhet from '../sceneryPhet.js';
@@ -215,6 +216,9 @@ export default class SnapshotButtonGroup extends Node {
       enabledProperty: viewSnapshotsButtonEnabledProperty,
       accessibleName: SceneryPhetFluent.a11y.snapshotButtonGroup.viewSnapshotsButton.accessibleNameStringProperty,
       accessibleHelpText: viewSnapshotsAccessibleHelpTextProperty,
+
+      // This button should not produce sound because it often opens a dialog which has its own open sound.
+      soundPlayer: nullSoundPlayer,
       tandem: viewSnapshotsButtonTandem
     }, options.viewSnapshotsButtonOptions ) );
 
