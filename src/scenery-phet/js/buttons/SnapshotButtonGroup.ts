@@ -30,7 +30,6 @@ import type TPaint from '../../../scenery/js/util/TPaint.js';
 import pictureOShape from '../../../sherpa/js/fontawesome-4/pictureOShape.js';
 import RectangularPushButton, { type RectangularPushButtonOptions } from '../../../sun/js/buttons/RectangularPushButton.js';
 import nullSoundPlayer from '../../../tambo/js/nullSoundPlayer.js';
-import sharedSoundPlayers from '../../../tambo/js/sharedSoundPlayers.js';
 import sceneryPhet from '../sceneryPhet.js';
 import SceneryPhetFluent from '../SceneryPhetFluent.js';
 import CameraButton, { type CameraButtonOptions } from './CameraButton.js';
@@ -202,7 +201,6 @@ export default class SnapshotButtonGroup extends Node {
       accessibleName: SceneryPhetFluent.a11y.snapshotButtonGroup.takeSnapshotButton.accessibleNameStringProperty,
       accessibleHelpText: takeSnapshotAccessibleHelpTextProperty,
       accessibleContextResponse: takeSnapshotAccessibleContextResponseProperty,
-      soundPlayer: sharedSoundPlayers.get( 'snapshotCaptured' ),
       phetioEnabledPropertyInstrumented: false,
       phetioVisiblePropertyInstrumented: false,
       tandem: takeSnapshotButtonTandem

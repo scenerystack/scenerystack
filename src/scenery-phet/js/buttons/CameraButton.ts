@@ -13,6 +13,7 @@ import Path from '../../../scenery/js/nodes/Path.js';
 import TColor from '../../../scenery/js/util/TColor.js';
 import RectangularPushButton, { RectangularPushButtonOptions } from '../../../sun/js/buttons/RectangularPushButton.js';
 import cameraSolidShape from '../../../sun/js/shapes/cameraSolidShape.js';
+import sharedSoundPlayers from '../../../tambo/js/sharedSoundPlayers.js';
 import PhetColorScheme from '../PhetColorScheme.js';
 import sceneryPhet from '../sceneryPhet.js';
 
@@ -38,7 +39,8 @@ export default class CameraButton extends RectangularPushButton {
       // RectangularPushButtonOptions
       baseColor: PhetColorScheme.BUTTON_YELLOW,
       xMargin: 8,
-      yMargin: 4
+      yMargin: 4,
+      soundPlayer: sharedSoundPlayers.get( 'snapshotCaptured' )
     }, providedOptions );
 
     options.content = new Path( cameraSolidShape, {
