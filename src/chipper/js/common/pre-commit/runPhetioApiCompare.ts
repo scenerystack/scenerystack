@@ -1,7 +1,8 @@
 // Copyright 2026, University of Colorado Boulder
 
 /**
- * Compare PhET-iO APIs for a repo and any phet-io-stable sim that depends on it.
+ * Compare PhET-iO APIs for a repo and any phet-io-stable sim that depends on it, or for an exact
+ * caller-provided set of stable sims.
  * Extracted from pre-commit-task.ts so it can be called from both the legacy pre-commit
  * path and the totality `bin/check` path.
  *
@@ -16,7 +17,25 @@ import generatePhetioMacroAPI from '../../phet-io/generatePhetioMacroAPI.js';
 import phetioCompareAPISets from '../../phet-io/phetioCompareAPISets.js';
 import transpile from '../transpile.js';
 
-export default async function runPhetioApiCompare( repo: string, monorepoRoot: string ): Promise<boolean> {
+export type RunPhetioApiCompareOptions = {
+
+  // Restrict comparison to these exact stable sims. Omit to retain the legacy behavior of
+  // comparing every stable sim whose phetLibs contain repo.
+  targetSimRepos?: string[];
+};
+
+/**
+ * Compare stable PhET-iO APIs affected by a repo, optionally restricted to exact target sims.
+ * @param repo - changed repo used by the legacy dependency-based selection
+ * @param monorepoRoot - absolute monorepo root
+ * @param options - exact-target override for callers that already planned their sim set
+ * @returns whether every selected API matches its stable baseline
+ */
+export default async function runPhetioApiCompare(
+  repo: string,
+  monorepoRoot: string,
+  options: RunPhetioApiCompareOptions = {}
+): Promise<boolean> {
 
   // If running git hooks in phet-io-sim-specific, it isn't worth regenerating the API for every
   // single stable sim. Rely on the hooks from the repos where the API changes come from.
@@ -31,7 +50,8 @@ export default async function runPhetioApiCompare( repo: string, monorepoRoot: s
   process.chdir( path.join( monorepoRoot, 'chipper' ) );
   try {
     const phetioAPIStable = getRepoList( 'phet-io-api-stable' );
-    const reposToTest = phetioAPIStable.filter( ( phetioSimRepo: string ) => getPhetLibs( phetioSimRepo ).includes( repo ) );
+    const reposToTest = options.targetSimRepos ??
+                        phetioAPIStable.filter( ( phetioSimRepo: string ) => getPhetLibs( phetioSimRepo ).includes( repo ) );
 
     if ( reposToTest.length === 0 ) {
       return true;
