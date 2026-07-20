@@ -86,12 +86,21 @@ export default class InfiniteStatusBar extends StatusBar {
       tandem: options.tandem?.createTandem( 'backButton' )
     } );
 
+    // Constrain the width of the message only, so that a long message shrinks the text and not the back button.
+    // A wrapper is used (rather than setting maxWidth on messageNode) so that any maxWidth set by the client on
+    // messageNode remains in effect. excludeInvisibleChildrenFromBounds matches leftNodes below, so that an invisible
+    // messageNode still occupies space, see https://github.com/phetsims/number-pairs/issues/327
+    const messageNodeWrapper = new HBox( {
+      children: [ messageNode ],
+      maxWidth: 0.7 * layoutBounds.width - backButton.width - options.spacing,
+      excludeInvisibleChildrenFromBounds: false
+    } );
+
     // Nodes on the left end of the bar
     const leftNodes = new HBox( {
       spacing: options.spacing,
       align: 'center',
-      children: [ backButton, messageNode ],
-      maxWidth: 0.7 * layoutBounds.width,
+      children: [ backButton, messageNodeWrapper ],
       excludeInvisibleChildrenFromBounds: false
     } );
 
