@@ -51,8 +51,8 @@ Tambo Sound Library](user-guide.md).
   versus mouse or touch interaction.
 - [ ] Decide whether a "Sound Options" content is needed to allow designers to compare different sound design ideas in
   context. This has been found to be very useful when iterating on a sound design. There is more information on this in
-  the User Guide, and [an example in the Tambo demo]
-  (../js/demo/AudioCustomPreferencesContent.ts).
+  the User Guide, and
+  [an example in the Tambo demo](../js/demo/AudioCustomPreferencesContent.ts).
 - [ ] Add sim-specific sound generation. See previously sonified simulations for examples on how to do this, but the
   general idea is to create sound generators and hook them up to the model and/or view elements that they are meant to
   sonify, all based on the sound design document.
