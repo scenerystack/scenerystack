@@ -92,7 +92,7 @@ type SelfOptions = {
 };
 
 export type SnapshotButtonGroupOptions = SelfOptions &
-  StrictOmit<NodeOptions, 'children' | 'isDisposable'> & PickRequired<NodeOptions, 'tandem'>;
+  StrictOmit<NodeOptions, 'children'> & PickRequired<NodeOptions, 'tandem'>;
 
 export default class SnapshotButtonGroup extends Node {
 
