@@ -133,6 +133,17 @@ type SelfOptions<ThisValueType, InnerValueType, OuterValueType> = {
 
 export type DynamicPropertyOptions<ThisValueType, InnerValueType, OuterValueType> = SelfOptions<ThisValueType, InnerValueType, OuterValueType> & PropertyOptions<ThisValueType>;
 
+/**
+ * The derive/map/inverseMap options accept either a function or the name (key) of a property to read. Resolves either
+ * form into a function, defaulting to identity when undefined. Exported for subclasses that need the resolved
+ * functions before calling super (e.g. RangedDynamicProperty computes its initial derived range with them).
+ */
+export function resolveMapOption<Input, Output>( option: ( ( input: Input ) => Output ) | KeysMatching<Input, Output> | undefined ): ( input: Input ) => Output {
+  return option === undefined ? _.identity :
+         typeof option === 'function' ? option :
+         ( input => input[ option ] as unknown as Output );
+}
+
 // ThisValueType: The value type of the resulting DynamicProperty
 // InnerValueType: The value type of the inner (derived) Property, whose value gets mapped to ThisValueType and back
 // OuterValueType: The value type of the main passed-in Property (whose value may be derived to the InnerValueType)
@@ -154,7 +165,7 @@ export default class DynamicProperty<ThisValueType, InnerValueType, OuterValueTy
   protected readonly map: ( v: InnerValueType ) => ThisValueType;
   protected readonly inverseMap: ( t: ThisValueType ) => InnerValueType;
   protected readonly bidirectional: boolean;
-  private readonly valuePropertyProperty: TNullableProperty<OuterValueType>;
+  protected readonly valuePropertyProperty: TNullableProperty<OuterValueType>;
   private readonly propertyPropertyListener: ( value: InnerValueType, oldValue: InnerValueType | null, innerProperty: TReadOnlyProperty<InnerValueType> | null ) => void;
   private readonly propertyListener: ( newPropertyValue: OuterValueType | null, oldPropertyValue: OuterValueType | null | undefined ) => void;
 
@@ -172,13 +183,9 @@ export default class DynamicProperty<ThisValueType, InnerValueType, OuterValueTy
       inverseMap: _.identity
     }, providedOptions );
 
-    const optionsDerive = options.derive;
-    const optionsMap = options.map;
-    const optionsInverseMap = options.inverseMap;
-
-    const derive: ( ( u: OuterValueType ) => TReadOnlyProperty<InnerValueType> ) = typeof optionsDerive === 'function' ? optionsDerive : ( ( u: OuterValueType ) => u[ optionsDerive ] as unknown as TProperty<InnerValueType> );
-    const map: ( ( v: InnerValueType ) => ThisValueType ) = typeof optionsMap === 'function' ? optionsMap : ( ( v: InnerValueType ) => v[ optionsMap ] as unknown as ThisValueType );
-    const inverseMap: ( ( t: ThisValueType ) => InnerValueType ) = typeof optionsInverseMap === 'function' ? optionsInverseMap : ( ( t: ThisValueType ) => t[ optionsInverseMap ] as unknown as InnerValueType );
+    const derive = resolveMapOption<OuterValueType, TReadOnlyProperty<InnerValueType>>( options.derive );
+    const map = resolveMapOption<InnerValueType, ThisValueType>( options.map );
+    const inverseMap = resolveMapOption<ThisValueType, InnerValueType>( options.inverseMap );
 
     // Use the Property's initial value
     const initialValue = valuePropertyProperty.value === null ?
@@ -209,14 +216,16 @@ export default class DynamicProperty<ThisValueType, InnerValueType, OuterValueTy
   }
 
   /**
-   * Listener added to the active inner Property.
+   * Listener added to the active inner Property. Protected so that subclasses can hook the update path (e.g.
+   * RangedDynamicProperty commits value+range changes atomically). NOTE for overrides: this is called during the
+   * DynamicProperty constructor, before subclass fields are initialized.
    *
    * @param value - Should be either our defaultValue (if valuePropertyProperty.value is null), or
    *                derive( valuePropertyProperty.value ).value otherwise.
    * @param oldValue - Ignored for our purposes, but is the 2nd parameter for Property listeners.
    * @param innerProperty
    */
-  private onPropertyPropertyChange( value: InnerValueType, oldValue: InnerValueType | null, innerProperty: TReadOnlyProperty<InnerValueType> | null ): void {
+  protected onPropertyPropertyChange( value: InnerValueType, oldValue: InnerValueType | null, innerProperty: TReadOnlyProperty<InnerValueType> | null ): void {
 
     // If the value of the inner Property is already the inverse of our value, we will never attempt to update our
     // own value in an attempt to limit "ping-ponging" cases mainly due to numerical error. Otherwise it would be

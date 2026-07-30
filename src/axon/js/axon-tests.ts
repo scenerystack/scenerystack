@@ -22,6 +22,7 @@ import './NumberPropertyTests.js';
 import './PatternStringPropertyTests.js';
 import './PropertyStateHandlerTests.js';
 import './PropertyTests.js';
+import './RangedDynamicPropertyTests.js';
 import './StringPropertyTests.js';
 import './TinyEmitterTests.js';
 import './TinyForwardingPropertyTests.js';
