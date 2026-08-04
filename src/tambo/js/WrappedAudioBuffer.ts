@@ -17,8 +17,19 @@ class WrappedAudioBuffer {
   // should set this to the resultant AudioBuffer.  Once this is set to an AudioBuffer, it should not be set again.
   public readonly audioBufferProperty: TinyProperty<AudioBuffer | null>;
 
-  public constructor() {
+  // Fully path-namespaced identifier of the sound asset this buffer wraps, e.g.
+  // 'tambo/sounds/brightMarimba_mp3', embedded by modulify so that observation/logging facilities can
+  // identify sounds automatically (see soundEventEmitter.ts). Null for artifacts generated before names
+  // were embedded.
+  public readonly name: string | null;
 
+  /**
+   * @param name - fully path-namespaced identifier of the wrapped sound asset, e.g.
+   *   'tambo/sounds/brightMarimba_mp3'; null when unknown
+   */
+  public constructor( name: string | null = null ) {
+
+    this.name = name;
     this.audioBufferProperty = new TinyProperty<AudioBuffer | null>( null );
 
     // Make sure that the audio buffer is only ever set once.
