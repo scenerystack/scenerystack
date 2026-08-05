@@ -88,6 +88,7 @@ export type PackageJSON = {
     supportsOutputJS?: boolean;
     requireJSNamespace?: string;
     'phet-io'?: {
+      compareDesignedAPIChanges?: boolean;
       wrappers?: string[];
       validation?: boolean;
     };
