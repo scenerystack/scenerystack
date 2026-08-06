@@ -554,6 +554,136 @@ QUnit.test( 'pdomOrder tests', assert => {
   display.domElement.parentElement!.removeChild( display.domElement );
 } );
 
+QUnit.test( 'pdomOrder mutation tests', assert => {
+
+  const rootNode = new Node( { tagName: 'div' } );
+  var display = new Display( rootNode ); // eslint-disable-line no-var
+  document.body.appendChild( display.domElement );
+
+  const arraysEqual = ( a: ( Node | null )[], b: ( Node | null )[] ) => {
+    return a.length === b.length && a.every( ( value, index ) => value === b[ index ] );
+  };
+
+  // A fresh container with four button children. A Node may only appear in one pdomOrder, so each section below
+  // needs its own set of Nodes rather than sharing.
+  const createContainer = () => {
+    const a = new Node( { tagName: 'button' } );
+    const b = new Node( { tagName: 'button' } );
+    const c = new Node( { tagName: 'button' } );
+    const d = new Node( { tagName: 'button' } );
+    const container = new Node( { tagName: 'div', children: [ a, b, c, d ] } );
+    rootNode.addChild( container );
+    return { container: container, a: a, b: b, c: c, d: d };
+  };
+
+  //------------------------------------------------------------------
+  // pdomOrderAppend - a placeholder is added only to an empty order, so appended Nodes are never put ahead of Nodes
+  // that the caller positioned
+  //------------------------------------------------------------------
+  const nullOrder = createContainer();
+  assert.ok( nullOrder.container.pdomOrder === null, 'pdomOrder is initially null' );
+  nullOrder.container.pdomOrderAppend( nullOrder.a );
+  assert.ok( arraysEqual( nullOrder.container.pdomOrder!, [ null, nullOrder.a ] ),
+    'appending to a null pdomOrder puts the Node after the placeholder' );
+
+  const emptyOrder = createContainer();
+  emptyOrder.container.pdomOrder = [];
+  emptyOrder.container.pdomOrderAppend( emptyOrder.a );
+  assert.ok( arraysEqual( emptyOrder.container.pdomOrder, [ null, emptyOrder.a ] ),
+    'appending to an empty pdomOrder puts the Node after the placeholder' );
+
+  const noPlaceholder = createContainer();
+  noPlaceholder.container.pdomOrder = [ noPlaceholder.a, noPlaceholder.b ];
+  noPlaceholder.container.pdomOrderAppend( noPlaceholder.c );
+  assert.ok( arraysEqual( noPlaceholder.container.pdomOrder,
+      [ noPlaceholder.a, noPlaceholder.b, noPlaceholder.c ] ),
+    'a non-empty order is left alone, so no placeholder is added' );
+
+  const emptyInput = createContainer();
+  emptyInput.container.pdomOrderAppend( [] );
+  assert.ok( emptyInput.container.pdomOrder === null, 'appending nothing does not create a pdomOrder' );
+
+  const withPlaceholder = createContainer();
+  withPlaceholder.container.pdomOrder = [ withPlaceholder.a, null, withPlaceholder.b ];
+  withPlaceholder.container.pdomOrderAppend( withPlaceholder.c );
+  assert.ok( arraysEqual( withPlaceholder.container.pdomOrder,
+      [ withPlaceholder.a, null, withPlaceholder.b, withPlaceholder.c ] ),
+    'an existing placeholder is left where it is' );
+
+  const appendMany = createContainer();
+  appendMany.container.pdomOrder = [ appendMany.a, null ];
+  appendMany.container.pdomOrderAppend( [ appendMany.b, appendMany.c ] );
+  assert.ok( arraysEqual( appendMany.container.pdomOrder,
+      [ appendMany.a, null, appendMany.b, appendMany.c ] ),
+    'an array of Nodes is appended in order' );
+
+  //------------------------------------------------------------------
+  // pdomOrderInsertBefore
+  //------------------------------------------------------------------
+  const before = createContainer();
+  before.container.pdomOrder = [ before.a, before.b ];
+
+  before.container.pdomOrderInsertBefore( before.c, before.a );
+  assert.ok( arraysEqual( before.container.pdomOrder, [ before.c, before.a, before.b ] ),
+    'inserting before the first Node puts the new Node at the front' );
+
+  before.container.pdomOrderInsertBefore( before.d, before.b );
+  assert.ok( arraysEqual( before.container.pdomOrder, [ before.c, before.a, before.d, before.b ] ),
+    'inserting before the last Node puts the new Node directly ahead of it' );
+
+  //------------------------------------------------------------------
+  // pdomOrderInsertAfter
+  //------------------------------------------------------------------
+  const after = createContainer();
+  after.container.pdomOrder = [ after.a, after.b ];
+
+  after.container.pdomOrderInsertAfter( after.c, after.a );
+  assert.ok( arraysEqual( after.container.pdomOrder, [ after.a, after.c, after.b ] ),
+    'inserting after the first Node puts the new Node directly behind it' );
+
+  after.container.pdomOrderInsertAfter( after.d, after.b );
+  assert.ok( arraysEqual( after.container.pdomOrder, [ after.a, after.c, after.b, after.d ] ),
+    'inserting after the last Node puts the new Node at the end' );
+
+  const insertMany = createContainer();
+  insertMany.container.pdomOrder = [ insertMany.a, null, insertMany.b ];
+  insertMany.container.pdomOrderInsertBefore( [ insertMany.c, insertMany.d ], insertMany.b );
+  assert.ok( arraysEqual( insertMany.container.pdomOrder,
+      [ insertMany.a, null, insertMany.c, insertMany.d, insertMany.b ] ),
+    'an array of Nodes is inserted in order, and the placeholder is unaffected' );
+
+  //------------------------------------------------------------------
+  // Failure cases
+  //------------------------------------------------------------------
+  if ( window.assert ) {
+    const failure = createContainer();
+
+    assert.throws( () => {
+      failure.container.pdomOrderInsertBefore( failure.a, failure.b );
+    }, 'inserting requires an existing pdomOrder' );
+
+    failure.container.pdomOrder = [ failure.a ];
+
+    assert.throws( () => {
+      failure.container.pdomOrderInsertAfter( failure.b, failure.c );
+    }, 'the referenceNode must be in the pdomOrder' );
+
+    assert.throws( () => {
+      failure.container.pdomOrderInsertAfter( failure.a, failure.a );
+    }, 'a Node cannot be inserted into a pdomOrder that it is already in' );
+
+    assert.throws( () => {
+      failure.container.pdomOrderInsertAfter( [ failure.b, failure.b ], failure.a );
+    }, 'the same Node cannot be inserted twice in one call' );
+  }
+
+  //------------------------------------------------------------------
+  // Done with this test, clean up
+  //------------------------------------------------------------------
+  display.dispose();
+  display.domElement.parentElement!.removeChild( display.domElement );
+} );
+
 QUnit.test( 'descriptionTagName/descriptionContent option', assert => {
 
   const rootNode = new Node( { tagName: 'div' } );
