@@ -189,6 +189,75 @@ QUnit.test( 'KeyboardListener fireOnClick mode respects enabled state', assert =
   listener.dispose();
 } );
 
+QUnit.test( 'Hotkeys along the focused Trail respect inputEnabled', assert => {
+
+  const rootNode = new Node( { tagName: 'div' } );
+  const display = new Display( rootNode );
+  display.initializeEvents();
+  document.body.appendChild( display.domElement );
+
+  let parentFireCount = 0;
+  const parentListener = new KeyboardListener( {
+    keys: [ 'arrowDown' ],
+    fire: () => parentFireCount++
+  } );
+
+  // A focusable child under a parent that owns the hotkey, like a ComboBox list box and its items.
+  const parent = new Node( { tagName: 'ul' } );
+  const child = new Node( { tagName: 'li', focusable: true } );
+  parent.addChild( child );
+  rootNode.addChild( parent );
+  parent.addInputListener( parentListener );
+
+  const childElement = child.pdomInstances[ 0 ].peer!.primarySibling!;
+  child.focus();
+
+  const pressArrowDown = () => {
+    triggerKeydownEvent( childElement, KeyboardUtils.KEY_DOWN_ARROW );
+    triggerKeyupEvent( childElement, KeyboardUtils.KEY_DOWN_ARROW );
+  };
+
+  pressArrowDown();
+  assert.strictEqual( parentFireCount, 1, 'the parent hotkey fires while the child has focus' );
+
+  // A disabled Node must not prevent its enabled ancestors from providing hotkeys. Disabled Nodes remain in the
+  // traversal order, so this is how keyboard navigation gets stuck. See https://github.com/phetsims/sun/issues/981.
+  child.enabled = false;
+  pressArrowDown();
+  assert.strictEqual( parentFireCount, 2, 'the parent hotkey still fires while the disabled child has focus' );
+
+  child.enabled = true;
+  parent.removeInputListener( parentListener );
+  parentListener.dispose();
+
+  //////////////////////////////////////////////////////
+  // A disabled ancestor blocks the hotkeys of its descendants, matching the Nodes that input events are dispatched to.
+
+  let childFireCount = 0;
+  const childListener = new KeyboardListener( {
+    keys: [ 'arrowDown' ],
+    fire: () => childFireCount++
+  } );
+  child.addInputListener( childListener );
+
+  pressArrowDown();
+  assert.strictEqual( childFireCount, 1, 'the child hotkey fires while the child has focus' );
+
+  parent.enabled = false;
+  pressArrowDown();
+  assert.strictEqual( childFireCount, 1, 'the child hotkey does not fire while an ancestor is disabled' );
+
+  parent.enabled = true;
+  pressArrowDown();
+  assert.strictEqual( childFireCount, 2, 'the child hotkey fires again once the ancestor is enabled' );
+
+  child.removeInputListener( childListener );
+  childListener.dispose();
+
+  document.body.removeChild( display.domElement );
+  display.dispose();
+} );
+
 QUnit.test( 'KeyboardListener Enter/Space assertion overrides', assert => {
 
   window.assert && assert.throws( () => {
