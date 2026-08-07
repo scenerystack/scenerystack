@@ -72,14 +72,13 @@ class HotkeyManager {
     ], ( globalHotkeys, focus ) => {
       const hotkeys: Hotkey[] = [];
 
-      // If we have focus, include the hotkeys from the focus trail
+      // If we have focus, include the hotkeys from the focus trail. Iterate from the leaf to the root so that the
+      // most local hotkey is first, which is what 'handle' overlapBehavior relies on. Nodes at or below the first
+      // inputEnabled:false Node (searching from the root) are excluded, matching the Nodes that input events are
+      // dispatched to - see Input.dispatchToTargets and https://github.com/phetsims/scenery/issues/1792.
       if ( focus ) {
-        for ( const node of focus.trail.nodes.slice().reverse() ) {
-          if ( !node.isInputEnabled() ) {
-            break;
-          }
-
-          node.inputListeners.forEach( listener => {
+        for ( let i = focus.trail.getLastInputEnabledIndex(); i >= 0; i-- ) {
+          focus.trail.nodes[ i ].inputListeners.forEach( listener => {
             listener.hotkeys?.forEach( hotkey => {
               hotkeys.push( hotkey );
             } );

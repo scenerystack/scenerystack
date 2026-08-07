@@ -135,8 +135,8 @@ export type BuildInfoJSON = {
   name: string; // name of the "repo"/sim
   version: string; // SimVersion-compatible string
   date: string; // ISO8601
-  totalitySHA: string; // main totality commit
-  babelSHA: string; // since we check out babel separately, we'll record the SHA of the babel repo here
+  totalitySHA: SHA; // main totality commit
+  babelSHA: SHA; // since we check out babel separately, we'll record the SHA of the babel repo here
   dependencyDirectories: string[]; // e.g. [ <sim-repo>, 'scenery', 'sun', ... ]
 };
 

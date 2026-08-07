@@ -24,6 +24,7 @@ import StrictOmit from '../../phet-core/js/types/StrictOmit.js';
 import GroupHighlightPath from '../../scenery/js/accessibility/GroupHighlightPath.js';
 import { findStringProperty } from '../../scenery/js/accessibility/pdom/findStringProperty.js';
 import ParallelDOM, { RemoveParallelDOMOptions, TrimParallelDOMOptions } from '../../scenery/js/accessibility/pdom/ParallelDOM.js';
+import type SceneryEvent from '../../scenery/js/input/SceneryEvent.js';
 import AlignBox from '../../scenery/js/layout/nodes/AlignBox.js';
 import HBox from '../../scenery/js/layout/nodes/HBox.js';
 import VBox from '../../scenery/js/layout/nodes/VBox.js';
@@ -148,8 +149,9 @@ export type NumberControlLayoutFunction4Options = {
 };
 
 type SelfOptions = {
-  // called when interaction begins, default value set in validateCallbacks()
-  startCallback?: () => void;
+
+  // called when interaction begins; slider interactions supply an event, while arrow-button interactions do not
+  startCallback?: ( event?: SceneryEvent ) => void;
 
   // called when interaction ends, default value set in validateCallbacks()
   endCallback?: () => void;

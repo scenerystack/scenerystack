@@ -86,7 +86,7 @@ type OnInputFunction = ( event: SceneryEvent, oldValue: number ) => void;
 
 const allowAriaValueDebounce = sunQueryParameters.allowAriaValueDebounce;
 
-type CreateTextFunction<M extends ( number | null ) | ( number )> = {
+export type CreateTextFunction<M extends ( number | null ) | ( number )> = {
 
   /**
    * @param pdomMappedValue - see

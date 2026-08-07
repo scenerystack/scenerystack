@@ -2903,6 +2903,77 @@ export default class ParallelDOM extends PhetioObject {
   }
 
   /**
+   * Appends Nodes to the end of this Node's pdomOrder, so that they are traversed after everything already in it.
+   *
+   * If there is no pdomOrder yet, a null placeholder is created first, so that the appended Nodes come after the
+   * default order of children rather than ahead of it.
+   */
+  public pdomOrderAppend( nodes: Node | Node[] ): void {
+    const pdomOrder = this.getPDOMOrder() || [];
+
+    // An empty order means "the default order", so pushing onto it would put the appended Nodes ahead of every child.
+    // The placeholder stands in for those children, keeping the appended Nodes behind them.
+    if ( pdomOrder.length === 0 ) {
+      pdomOrder.push( null );
+    }
+
+    this.spliceIntoPDOMOrder( pdomOrder, nodes, pdomOrder.length );
+  }
+
+  /**
+   * Inserts Nodes into this Node's pdomOrder immediately before referenceNode.
+   *
+   * This Node must already have a pdomOrder that contains referenceNode. We cannot infer an order from children
+   * because splicing into the default order would freeze it. Children added later would then land at the end
+   * instead of at their child index.
+   */
+  public pdomOrderInsertBefore( nodes: Node | Node[], referenceNode: Node ): void {
+    const pdomOrder = this.getPDOMOrder();
+    affirm( pdomOrder, 'pdomOrderInsertBefore requires an existing pdomOrder' );
+
+    const index = pdomOrder.indexOf( referenceNode );
+    affirm( index !== -1, 'referenceNode was not found in the pdomOrder' );
+
+    this.spliceIntoPDOMOrder( pdomOrder, nodes, index );
+  }
+
+  /**
+   * Inserts Nodes into this Node's pdomOrder immediately after referenceNode.
+   *
+   * See notes at pdomOrderInsertBefore about why referenceNode must already be in the pdomOrder.
+   */
+  public pdomOrderInsertAfter( nodes: Node | Node[], referenceNode: Node ): void {
+    const pdomOrder = this.getPDOMOrder();
+    affirm( pdomOrder, 'pdomOrderInsertAfter requires an existing pdomOrder' );
+
+    const index = pdomOrder.indexOf( referenceNode );
+    affirm( index !== -1, 'referenceNode was not found in the pdomOrder' );
+
+    this.spliceIntoPDOMOrder( pdomOrder, nodes, index + 1 );
+  }
+
+  /**
+   * Splices Nodes into the provided pdomOrder at the given index, then applies the result.
+   *
+   * The pdomOrder passed in must be a copy that is safe to mutate, which is what getPDOMOrder() hands back.
+   */
+  private spliceIntoPDOMOrder( pdomOrder: ( Node | null )[], nodes: Node | Node[], index: number ): void {
+    const nodesArray = Array.isArray( nodes ) ? nodes : [ nodes ];
+
+    // Nothing to add, so leave the pdomOrder exactly as it was. Notably this avoids creating an order on a Node that
+    // did not have one.
+    if ( nodesArray.length === 0 ) {
+      return;
+    }
+
+    affirm( !nodesArray.some( node => pdomOrder.includes( node ) ), 'a Node is already in the pdomOrder' );
+    affirm( nodesArray.length === _.uniq( nodesArray ).length, 'nodes contains duplicates' );
+
+    pdomOrder.splice( index, 0, ...nodesArray );
+    this.setPDOMOrder( pdomOrder );
+  }
+
+  /**
    * Returns our "PDOM parent" if available: the Node that specifies this Node in its pdomOrder.
    */
   public getPDOMParent(): Node | null {
