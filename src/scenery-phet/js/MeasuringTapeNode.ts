@@ -29,6 +29,7 @@ import optionize, { combineOptions } from '../../phet-core/js/optionize.js';
 import StrictOmit from '../../phet-core/js/types/StrictOmit.js';
 import StringUtils from '../../phetcommon/js/util/StringUtils.js';
 import ModelViewTransform2 from '../../phetcommon/js/view/ModelViewTransform2.js';
+import { PDOMValueType } from '../../scenery/js/accessibility/pdom/ParallelDOM.js';
 import InteractiveHighlightingNode, { InteractiveHighlightingNodeOptions } from '../../scenery/js/accessibility/voicing/nodes/InteractiveHighlightingNode.js';
 import DragListener from '../../scenery/js/listeners/DragListener.js';
 import { PressListenerEvent } from '../../scenery/js/listeners/PressListener.js';
@@ -103,6 +104,10 @@ type SelfOptions = {
   baseDragEnded?: () => void; // called when the base drag ends, for testing whether it has dropped into the toolbox
   phetioReadoutStringPropertyInstrumented?: boolean; // whether to instrument readoutStringProperty for PhET-iO
   phetioFeaturedMeasuredDistanceProperty?: boolean; // phetioFeatured value for measuredDistanceProperty
+
+  // Help text for the draggable base, spoken by screen readers when the base is discovered. The base Image is created
+  // internally (not exposed), so this option is the supported way to scaffold the base interaction.
+  baseAccessibleHelpText?: PDOMValueType;
 
   // Options passed to the drag listeners for the base and tip.
   baseDragListenerOptions?: SoundDragListenerOptions;
@@ -197,6 +202,7 @@ class MeasuringTapeNode extends Node {
       baseDragEnded: _.noop, // called when the base drag ends, for testing whether it has dropped into the toolbox
       phetioReadoutStringPropertyInstrumented: true,
       phetioFeaturedMeasuredDistanceProperty: false,
+      baseAccessibleHelpText: null,
       baseKeyboardDragListenerOptions: {
         dragSpeed: KEYBOARD_DRAG_SPEED,
         shiftDragSpeed: KEYBOARD_DRAG_SPEED / 4
@@ -269,7 +275,8 @@ class MeasuringTapeNode extends Node {
     this.baseImage = new Image( measuringTape_png, combineOptions<ImageOptions>( {}, AccessibleDraggableOptions, {
       scale: options.baseScale,
       cursor: 'pointer',
-      accessibleName: SceneryPhetFluent.a11y.measuringTapeStringProperty
+      accessibleName: SceneryPhetFluent.a11y.measuringTapeStringProperty,
+      accessibleHelpText: options.baseAccessibleHelpText
     } ) );
     baseImageParent.addChild( this.baseImage );
 
