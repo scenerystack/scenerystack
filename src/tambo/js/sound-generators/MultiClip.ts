@@ -93,6 +93,10 @@ class MultiClip<T> extends SoundGenerator {
     // verify that we have a sound for the provided value
     assert && assert( wrappedAudioBuffer !== undefined, 'no sound found for provided value' );
 
+    // Notify the observation channel before testing the AudioContext state, so headless observers see
+    // requests even when the browser keeps the context suspended.
+    this.notifySoundEvent( wrappedAudioBuffer ? wrappedAudioBuffer.name : null, this.playbackRate, value );
+
     if ( this.audioContext.state === 'running' ) {
 
       // play the sound (if enabled and fully decoded)

@@ -19,6 +19,7 @@ import isSettingPhetioStateProperty from '../../../tandem/js/isSettingPhetioStat
 import phetAudioContext from '../phetAudioContext.js';
 import soundConstants from '../soundConstants.js';
 import SoundLevelEnum from '../SoundLevelEnum.js';
+import soundEventEmitter from '../soundEventEmitter.js';
 import soundManager from '../soundManager.js';
 
 // constants
@@ -262,6 +263,31 @@ abstract class SoundGenerator extends EnabledComponent {
 
   public get fullyEnabled(): boolean {
     return this.fullyEnabledProperty.value;
+  }
+
+  /**
+   * Notifies tambo's always-on sound-event observation channel (see soundEventEmitter.ts) that this
+   * generator requested playback. Subclasses call this at each play request, BEFORE AudioContext-state
+   * gating, so headless observers see requests even while the browser keeps the context suspended.
+   * Allocation-free no-op when nothing is listening; never affects sound production.
+   *
+   * @param soundName - the modulify-embedded, fully path-namespaced asset identifier (e.g.
+   *   'tambo/sounds/brightMarimba_mp3'), or null for artifacts generated before names were embedded
+   * @param playbackRate - the rate the sound was requested at, 1 = normal speed
+   * @param value - the selection value for value-mapped generators (MultiClip), else null
+   */
+  protected notifySoundEvent( soundName: string | null, playbackRate: number, value: unknown = null ): void {
+    if ( soundEventEmitter.hasListeners() ) {
+      soundEventEmitter.emit( {
+        soundName: soundName,
+
+        // Note: the subclass name is minified in built sims; observers should prefer soundName.
+        generatorName: this.constructor.name,
+        playbackRate: playbackRate,
+        outputLevel: this.outputLevel,
+        value: value
+      } );
+    }
   }
 }
 

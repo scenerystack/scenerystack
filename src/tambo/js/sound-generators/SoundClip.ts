@@ -175,6 +175,10 @@ class SoundClip extends SoundGenerator {
    */
   public play( delay = 0 ): void {
 
+    // Notify the observation channel before testing the AudioContext state, so headless observers see
+    // requests even when the browser keeps the context suspended.
+    this.notifySoundEvent( this.wrappedAudioBuffer.name, this._playbackRate );
+
     if ( this.audioContext.state === 'running' && this.wrappedAudioBuffer.audioBufferProperty.value ) {
 
       const now = this.audioContext.currentTime;
