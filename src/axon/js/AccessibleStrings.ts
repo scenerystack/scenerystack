@@ -69,6 +69,12 @@ export type NumberFormatOptions = {
   // The base to use for scientific notation (default is 10, but could be 2 or others)
   scientificBase?: number;
 
+  // If provided (and useScientificNotation is true), forces this exponent rather than choosing the one that
+  // keeps the mantissa in [1, scientificBase). Useful when values must stay comparable across a range,
+  // or when the exponent is factored out into an axis label. For example, for 15000 with fixedScientificExponent: 2,
+  // the result is "150 × 10<sup>2</sup>"
+  fixedScientificExponent?: number | null;
+
   // Whether to replace the minus sign with the word "negative" (e.g., -5 becomes "negative 5")
   replaceMinusWithNegative?: boolean;
 
@@ -89,6 +95,7 @@ export const DEFAULT_FORMATTED_NUMBER_VISUAL_OPTIONS: Required<NumberFormatOptio
   showIntegersAsIntegers: false, // We usually want fixed decimal places in visual strings
   useScientificNotation: false,
   scientificBase: 10,
+  fixedScientificExponent: null,
   replaceMinusWithNegative: false,
   wrapLTR: true // helps with embedding in RTL strings
 };
@@ -100,6 +107,7 @@ export const DEFAULT_FORMATTED_NUMBER_ACCESSIBLE_OPTIONS: Required<NumberFormatO
   showIntegersAsIntegers: false,
   useScientificNotation: false,
   scientificBase: 10,
+  fixedScientificExponent: null,
   replaceMinusWithNegative: false,
   wrapLTR: false
 };

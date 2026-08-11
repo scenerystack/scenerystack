@@ -9,15 +9,16 @@
  * @author Jonathan Olson (PhET Interactive Simulations)
  */
 
-import { optionize3 } from '../../phet-core/js/optionize.js';
-import { toFixed } from '../../dot/js/util/toFixed.js';
-import { TReadOnlyProperty } from '../../axon/js/TReadOnlyProperty.js';
+import { AccessibleValuePattern, DEFAULT_FORMATTED_NUMBER_ACCESSIBLE_OPTIONS, DEFAULT_FORMATTED_NUMBER_VISUAL_OPTIONS, DualString, FormattedNumberPropertyOptions, NumberFormatOptions } from '../../axon/js/AccessibleStrings.js';
 import DerivedProperty from '../../axon/js/DerivedProperty.js';
-import SceneryPhetFluent from './SceneryPhetFluent.js';
-import StringUtils from '../../phetcommon/js/util/StringUtils.js';
 import PatternStringProperty from '../../axon/js/PatternStringProperty.js';
 import ReadOnlyProperty from '../../axon/js/ReadOnlyProperty.js';
-import { AccessibleValuePattern, DEFAULT_FORMATTED_NUMBER_ACCESSIBLE_OPTIONS, DEFAULT_FORMATTED_NUMBER_VISUAL_OPTIONS, DualString, FormattedNumberPropertyOptions, NumberFormatOptions } from '../../axon/js/AccessibleStrings.js';
+import { TReadOnlyProperty } from '../../axon/js/TReadOnlyProperty.js';
+import { toFixed } from '../../dot/js/util/toFixed.js';
+import affirm from '../../perennial-alias/js/browser-and-node/affirm.js';
+import { optionize3 } from '../../phet-core/js/optionize.js';
+import StringUtils from '../../phetcommon/js/util/StringUtils.js';
+import SceneryPhetFluent from './SceneryPhetFluent.js';
 
 /**
  * Catch-all number formatter. NOTE: the output is a number OR a string, depending on the options.
@@ -41,7 +42,13 @@ export const getFormattedNumber = (
   // If using scientific notation, divide off the base raised to the exponent (so we are left with the non-exponent part)
   let exponent = 0;
   if ( options.useScientificNotation ) {
-    exponent = Math.floor( Math.log( absoluteValue ) / Math.log( options.scientificBase ) );
+    affirm( options.fixedScientificExponent === null || Number.isInteger( options.fixedScientificExponent ),
+      `fixedScientificExponent must be an integer: ${options.fixedScientificExponent}` );
+
+    // A zero value has no normalized exponent (Math.log(0) is -Infinity), so it stays "0" with exponent 0.
+    exponent = options.fixedScientificExponent !== null ? options.fixedScientificExponent :
+               absoluteValue === 0 ? 0 :
+               Math.floor( Math.log( absoluteValue ) / Math.log( options.scientificBase ) );
     absoluteValue /= Math.pow( options.scientificBase, exponent );
   }
 
