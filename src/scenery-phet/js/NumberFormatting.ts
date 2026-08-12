@@ -39,11 +39,16 @@ export const getFormattedNumber = (
   const isNegative = value < 0;
   let absoluteValue = Math.abs( value );
 
+  // Checked out here rather than inside the branch below, so that providing a fixed exponent without opting into
+  // scientific notation is a loud error instead of an option that is silently ignored.
+  affirm( options.fixedScientificExponent === null || options.useScientificNotation,
+    'fixedScientificExponent requires useScientificNotation: true' );
+  affirm( options.fixedScientificExponent === null || Number.isInteger( options.fixedScientificExponent ),
+    `fixedScientificExponent must be an integer: ${options.fixedScientificExponent}` );
+
   // If using scientific notation, divide off the base raised to the exponent (so we are left with the non-exponent part)
   let exponent = 0;
   if ( options.useScientificNotation ) {
-    affirm( options.fixedScientificExponent === null || Number.isInteger( options.fixedScientificExponent ),
-      `fixedScientificExponent must be an integer: ${options.fixedScientificExponent}` );
 
     // A zero value has no normalized exponent (Math.log(0) is -Infinity), so it stays "0" with exponent 0.
     exponent = options.fixedScientificExponent !== null ? options.fixedScientificExponent :
@@ -83,7 +88,11 @@ export const getFormattedNumber = (
     }
   }
 
-  if ( options.useScientificNotation && exponent !== 0 ) {
+  // A computed exponent of 0 contributes nothing, so the factor is left off entirely. A fixed exponent is always shown,
+  // even when it is 0, since the caller asked for one specific format for every value in the range.
+  const showExponent = options.useScientificNotation && ( options.fixedScientificExponent !== null || exponent !== 0 );
+
+  if ( showExponent ) {
     const formatArgs = {
       value: absoluteValueOutput,
       exponent: exponent,
