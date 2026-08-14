@@ -21,11 +21,11 @@ import PreferencesDialogConstants from './PreferencesDialogConstants.js';
 type SelfOptions = EmptySelfOptions;
 type ParentOptions = WithRequired<PreferencesControlOptions, 'tandem'>;
 
-export type PreferencesToggleSwitchControlOptions =
+export type ToggleSwitchPreferencesControlOptions =
   SelfOptions & StrictOmit<ParentOptions, 'labelNode' | 'descriptionNode' | 'controlNode'>;
 
-export default class PreferencesToggleSwitchControl<T> extends PreferencesControl {
-  private readonly disposePreferencesToggleSwitchControl: () => void;
+export default class ToggleSwitchPreferencesControl<T> extends PreferencesControl {
+  private readonly disposeToggleSwitchPreferencesControl: () => void;
 
   /**
    * @param property - Preference Property that the switch sets. Added as a linked element so PhET-iO clients can
@@ -41,7 +41,7 @@ export default class PreferencesToggleSwitchControl<T> extends PreferencesContro
                       rightValue: T,
                       labelStringProperty: TReadOnlyProperty<string>,
                       descriptionStringProperty: TReadOnlyProperty<string>,
-                      providedOptions: PreferencesToggleSwitchControlOptions ) {
+                      providedOptions: ToggleSwitchPreferencesControlOptions ) {
 
     // The overrides must come after TOGGLE_SWITCH_OPTIONS, which specifies Tandem.OPT_OUT and would otherwise leave
     // the switch uninstrumented. Only the switch's visibility is redundant with the control's, so it is omitted.
@@ -58,7 +58,7 @@ export default class PreferencesToggleSwitchControl<T> extends PreferencesContro
     const labelText = new Text( labelStringProperty, PreferencesDialogConstants.CONTROL_LABEL_OPTIONS );
     const descriptionText = new RichText( descriptionStringProperty, PreferencesDialogConstants.CONTROL_DESCRIPTION_OPTIONS );
 
-    const options = optionize<PreferencesToggleSwitchControlOptions, SelfOptions, ParentOptions>()( {
+    const options = optionize<ToggleSwitchPreferencesControlOptions, SelfOptions, ParentOptions>()( {
       labelNode: labelText,
       descriptionNode: descriptionText,
       controlNode: toggleSwitch,
@@ -71,7 +71,7 @@ export default class PreferencesToggleSwitchControl<T> extends PreferencesContro
 
     this.addLinkedElement( property );
 
-    this.disposePreferencesToggleSwitchControl = () => {
+    this.disposeToggleSwitchPreferencesControl = () => {
       toggleSwitch.dispose();
       labelText.dispose();
       descriptionText.dispose();
@@ -82,9 +82,9 @@ export default class PreferencesToggleSwitchControl<T> extends PreferencesContro
    * Releases references so that this control can be garbage collected.
    */
   public override dispose(): void {
-    this.disposePreferencesToggleSwitchControl();
+    this.disposeToggleSwitchPreferencesControl();
     super.dispose();
   }
 }
 
-joist.register( 'PreferencesToggleSwitchControl', PreferencesToggleSwitchControl );
+joist.register( 'ToggleSwitchPreferencesControl', ToggleSwitchPreferencesControl );
