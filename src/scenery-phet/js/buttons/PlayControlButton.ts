@@ -105,17 +105,15 @@ export default class PlayControlButton extends BooleanRoundToggleButton {
     };
     isPlayingProperty.link( isPlayingListener );
 
-    // a listener that toggles the isPlayingProperty with hotkey Alt+K, regardless of where focus is in the document
+    // a listener that toggles the isPlayingProperty with hotkey Alt+K, regardless of where focus is in the document.
+    // Clicking the button (rather than setting the Property directly) routes through the full button pipeline, so
+    // sound, accessible context responses, voicing, and PhET-iO events behave the same as pressing the button.
     let globalKeyboardListener: KeyboardListener<OneKeyStroke[]> | null = null;
     if ( options.includeGlobalHotkey && phet.chipper.queryParameters.supportsInteractiveDescription ) {
       globalKeyboardListener = KeyboardListener.createGlobal( this, {
         keyStringProperties: PlayControlButton.TOGGLE_PLAY_HOTKEY_DATA.keyStringProperties,
         fireOnDown: false,
-        fire: () => {
-          isPlayingProperty.set( !isPlayingProperty.get() );
-          const soundPlayer = isPlayingProperty.get() ? options.valueOnSoundPlayer : options.valueOffSoundPlayer;
-          if ( soundPlayer ) { soundPlayer.play(); }
-        }
+        fire: () => this.pdomClick()
       } );
     }
 
