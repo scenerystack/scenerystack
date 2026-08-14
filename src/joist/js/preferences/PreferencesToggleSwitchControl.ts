@@ -25,6 +25,7 @@ export type PreferencesToggleSwitchControlOptions =
   SelfOptions & StrictOmit<ParentOptions, 'labelNode' | 'descriptionNode' | 'controlNode'>;
 
 export default class PreferencesToggleSwitchControl<T> extends PreferencesControl {
+  private readonly disposePreferencesToggleSwitchControl: () => void;
 
   /**
    * @param property - Preference Property that the switch sets. Added as a linked element so PhET-iO clients can
@@ -54,10 +55,12 @@ export default class PreferencesToggleSwitchControl<T> extends PreferencesContro
       }
     ) );
 
+    const labelText = new Text( labelStringProperty, PreferencesDialogConstants.CONTROL_LABEL_OPTIONS );
+    const descriptionText = new RichText( descriptionStringProperty, PreferencesDialogConstants.CONTROL_DESCRIPTION_OPTIONS );
+
     const options = optionize<PreferencesToggleSwitchControlOptions, SelfOptions, ParentOptions>()( {
-      isDisposable: false,
-      labelNode: new Text( labelStringProperty, PreferencesDialogConstants.CONTROL_LABEL_OPTIONS ),
-      descriptionNode: new RichText( descriptionStringProperty, PreferencesDialogConstants.CONTROL_DESCRIPTION_OPTIONS ),
+      labelNode: labelText,
+      descriptionNode: descriptionText,
       controlNode: toggleSwitch,
       visiblePropertyOptions: {
         phetioFeatured: true
@@ -67,6 +70,20 @@ export default class PreferencesToggleSwitchControl<T> extends PreferencesContro
     super( options );
 
     this.addLinkedElement( property );
+
+    this.disposePreferencesToggleSwitchControl = () => {
+      toggleSwitch.dispose();
+      labelText.dispose();
+      descriptionText.dispose();
+    };
+  }
+
+  /**
+   * Releases references so that this control can be garbage collected.
+   */
+  public override dispose(): void {
+    this.disposePreferencesToggleSwitchControl();
+    super.dispose();
   }
 }
 
