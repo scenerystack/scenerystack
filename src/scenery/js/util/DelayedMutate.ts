@@ -50,8 +50,8 @@ const DelayedMutate = <SuperType extends Constructor<Node>>( name: string, keys:
   return class DelayedMutateMixin extends type {
 
     // We need to store different fields in each class, so we use computed properties
-    private [ isConstructedKey ]: boolean;
-    private [ pendingOptionsKey ]: NodeOptions | undefined;
+    private declare [ isConstructedKey ]: boolean;
+    private declare [ pendingOptionsKey ]: NodeOptions | undefined;
 
     public constructor( ...args: IntentionalAny[] ) {
       super( ...args );
