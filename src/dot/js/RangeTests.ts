@@ -107,14 +107,17 @@ QUnit.test( 'clampDelta', assert => {
   assert.equal( new Range( 0, 1 ).clampDelta( 0.5, 10 ), 0.5, 'clamped2' );
 } );
 
-QUnit.test( 'immutable', assert => {
+QUnit.test( 'makeImmutable', assert => {
 
-  // mutation methods should fail on an immutable range, and leave it unchanged
-  const immutableRange = new Range( 1, 10, { immutable: true } );
+  // mutation methods should fail on an immutable range (when assertions are enabled), and leave it unchanged
+  const immutableRange = new Range( 1, 10 ).makeImmutable();
   window.assert && assert.throws( () => { immutableRange.setMin( 2 ); }, 'setMin() fails on an immutable range' );
   window.assert && assert.throws( () => { immutableRange.setMax( 9 ); }, 'setMax() fails on an immutable range' );
   window.assert && assert.throws( () => { immutableRange.setMinMax( 2, 9 ); }, 'setMinMax() fails on an immutable range' );
   window.assert && assert.throws( () => { immutableRange.addValue( 20 ); }, 'addValue() fails on an immutable range' );
+  window.assert && assert.throws( () => { immutableRange.min = 2; }, 'min setter fails on an immutable range' );
+  window.assert && assert.throws( () => { immutableRange.set( new Range( 2, 9 ) ); }, 'set() fails on an immutable range' );
+  window.assert && assert.throws( () => { immutableRange.multiply( 2 ); }, 'multiply() fails on an immutable range' );
   window.assert && assert.ok( immutableRange.equals( new Range( 1, 10 ) ), 'immutable range is unchanged after failed mutations' );
 
   // immutable ranges still support non-mutating operations, and copies are mutable
@@ -128,7 +131,7 @@ QUnit.test( 'mutable by default', assert => {
   const range = new Range( 1, 10 );
   range.setMinMax( 2, 9 );
   range.addValue( 20 );
-  assert.ok( range.equals( new Range( 2, 20 ) ), 'ranges are mutable when the immutable option is not provided' );
+  assert.ok( range.equals( new Range( 2, 20 ) ), 'ranges are mutable when makeImmutable() has not been called' );
 } );
 
 QUnit.test( 'times/multiply', assert => {

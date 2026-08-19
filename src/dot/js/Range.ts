@@ -8,7 +8,6 @@
  * @author Chris Klusendorf (PhET Interactive Simulations)
  */
 
-import affirm from '../../perennial-alias/js/browser-and-node/affirm.js';
 import IntentionalAny from '../../phet-core/js/types/IntentionalAny.js';
 import InfiniteNumberIO from '../../tandem/js/types/InfiniteNumberIO.js';
 import IOType from '../../tandem/js/types/IOType.js';
@@ -26,13 +25,6 @@ const STATE_SCHEMA = {
 };
 export type RangeStateObject = StateObject<typeof STATE_SCHEMA>;
 
-type RangeOptions = {
-
-  // When true, all methods that would mutate this Range will fail with an affirmation. Useful for shared or
-  // constant Range instances. Note that copy() returns a mutable Range.
-  immutable?: boolean;
-};
-
 class Range implements TRange {
 
   // the minimum value of the range
@@ -41,28 +33,13 @@ class Range implements TRange {
   // the maximum value of the range
   private _max: number;
 
-  // when true, mutation methods fail with an affirmation, see RangeOptions
-  private readonly _immutable: boolean;
-
   /**
    * @param min - the minimum value of the range
    * @param max - the maximum value of the range
-   * @param options - see RangeOptions. Merged manually (rather than with optionize) since Range construction is
-   *                  performance-sensitive.
    */
-  public constructor( min: number, max: number, options?: RangeOptions ) {
+  public constructor( min: number, max: number ) {
     this._min = min;
     this._max = max;
-
-    this._immutable = !!( options && options.immutable );
-  }
-
-  /**
-   * Fails an affirmation if this Range was created with immutable: true. Called by all mutation methods before
-   * making changes, so that shared or constant Ranges cannot be accidentally modified.
-   */
-  private affirmMutable(): void {
-    affirm( !this._immutable, 'cannot set an immutable range' );
   }
 
   /**
@@ -85,8 +62,7 @@ class Range implements TRange {
    * Setter for min
    */
   public setMin( min: number ): void {
-    this.affirmMutable();
-    affirm( min <= this._max, `min must be <= max: ${min}` );
+    assert && assert( min <= this._max, `min must be <= max: ${min}` );
     this._min = min;
   }
 
@@ -109,8 +85,7 @@ class Range implements TRange {
    * Setter for max
    */
   public setMax( max: number ): void {
-    this.affirmMutable();
-    affirm( this._min <= max, `max must be >= to min: ${max}` );
+    assert && assert( this._min <= max, `max must be >= to min: ${max}` );
     this._max = max;
   }
 
@@ -118,8 +93,7 @@ class Range implements TRange {
    * Sets the minimum and maximum value of the range
    */
   public setMinMax( min: number, max: number ): this {
-    this.affirmMutable();
-    affirm( min <= max, `max must be >= to min. min: ${min}, max: ${max}` );
+    assert && assert( min <= max, `max must be >= to min. min: ${min}, max: ${max}` );
     this._min = min;
     this._max = max;
 
@@ -135,13 +109,39 @@ class Range implements TRange {
   }
 
   public addValue( n: number ): void {
-    this.affirmMutable();
     this._min = Math.min( this._min, n );
     this._max = Math.max( this._max, n );
   }
 
   public withValue( n: number ): Range {
     return new Range( Math.min( this._min, n ), Math.max( this._max, n ) );
+  }
+
+  /**
+   * Makes this Range effectively immutable, following the same pattern as Matrix3.makeImmutable(). When assertions
+   * are enabled, the primitive mutators (setMin, setMax, setMinMax, addValue) are overridden on this instance to
+   * throw an Error, which also covers everything that delegates to them (the min/max ES5 setters, set(),
+   * includeRange(), constrainRange() and multiply()). Useful for shared or constant Range instances, so they cannot
+   * be accidentally modified.
+   *
+   * When assertions are disabled, this is a no-op, so it adds no memory or performance cost in production.
+   *
+   * Note that copy() returns a mutable Range, and immutability does not survive PhET-iO serialization, see
+   * https://github.com/phetsims/dot/issues/131.
+   *
+   * @returns this, for chaining
+   */
+  public makeImmutable(): this {
+    if ( assert ) {
+      const throwImmutableRangeError = (): never => {
+        throw new Error( 'Cannot modify an immutable Range' );
+      };
+      this.setMin = throwImmutableRangeError;
+      this.setMax = throwImmutableRangeError;
+      this.setMinMax = throwImmutableRangeError;
+      this.addValue = throwImmutableRangeError;
+    }
+    return this;
   }
 
   /**
@@ -320,7 +320,7 @@ class Range implements TRange {
    * the Range. If the value is not contained in Range, then the return value will not be between 0 and 1.
    */
   public getNormalizedValue( value: number ): number {
-    affirm( this.getLength() !== 0, 'cannot get normalized value without a range length' );
+    assert && assert( this.getLength() !== 0, 'cannot get normalized value without a range length' );
     return ( value - this.min ) / this.getLength();
   }
 
@@ -330,7 +330,7 @@ class Range implements TRange {
    * usage.
    */
   public expandNormalizedValue( normalizedValue: number ): number {
-    affirm( this.getLength() !== 0, 'cannot get expand normalized value without a range length' );
+    assert && assert( this.getLength() !== 0, 'cannot get expand normalized value without a range length' );
     return normalizedValue * this.getLength() + this.min;
   }
 
@@ -351,7 +351,7 @@ class Range implements TRange {
 
   // Given a value and a delta to change that value, clamp the delta to make sure the value stays within range.
   public clampDelta( value: number, delta: number ): number {
-    affirm( this.contains( value ) );
+    assert && assert( this.contains( value ) );
     return value + delta < this.min ? this.min - value :
            value + delta > this.max ? this.max - value :
            delta;
@@ -372,12 +372,8 @@ class Range implements TRange {
     fromStateObject: ( stateObject: RangeStateObject ) => Range.fromStateObject( stateObject )
   } );
 
-  public static readonly EVERYTHING = new Range( Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY, {
-    immutable: true
-  } );
-  public static readonly NOTHING = new Range( Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, {
-    immutable: true
-  } );
+  public static readonly EVERYTHING = new Range( Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY ).makeImmutable();
+  public static readonly NOTHING = new Range( Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY ).makeImmutable();
 }
 
 dot.register( 'Range', Range );
