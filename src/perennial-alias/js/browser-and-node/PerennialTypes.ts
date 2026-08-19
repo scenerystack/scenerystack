@@ -50,6 +50,7 @@ export type LaunchpadOptions = {
   cors?: boolean;
   cacheModulification?: boolean;
   logLevel?: string;
+  clientBuild?: string; // 'development' | 'production' | 'none' — front-end build produced at server startup
 };
 
 export type StringMap = Record<Locale, Record<FullStringKey, string>>;
