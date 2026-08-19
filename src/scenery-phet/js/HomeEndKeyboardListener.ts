@@ -4,9 +4,6 @@
  * HomeEndKeyboardListener is a KeyboardListener that handles the home and end keys, which change the value of a
  * Property to its minimum or maximum value respectively.
  *
- * TODO: quantum-bound-states has its own copy of this class, which this one was promoted from. Migrate that sim to
- *   this class when it is ready, see https://github.com/phetsims/photoelectric-effect/issues/234.
- *
  * @author Chris Malley (PixelZoom, Inc.)
  * @author Jesse Greenberg (PhET Interactive Simulations)
  */
