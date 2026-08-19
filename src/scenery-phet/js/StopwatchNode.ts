@@ -21,6 +21,7 @@ import InstanceRegistry from '../../phet-core/js/documentation/InstanceRegistry.
 import optionize, { combineOptions, optionize4 } from '../../phet-core/js/optionize.js';
 import StrictOmit from '../../phet-core/js/types/StrictOmit.js';
 import StringUtils from '../../phetcommon/js/util/StringUtils.js';
+import ParallelDOM from '../../scenery/js/accessibility/pdom/ParallelDOM.js';
 import InteractiveHighlighting, { InteractiveHighlightingOptions } from '../../scenery/js/accessibility/voicing/InteractiveHighlighting.js';
 import HBox from '../../scenery/js/layout/nodes/HBox.js';
 import VBox from '../../scenery/js/layout/nodes/VBox.js';
@@ -206,8 +207,13 @@ export default class StopwatchNode extends InteractiveHighlighting( Node ) {
         tandem: Tandem.REQUIRED,
         phetioFeatured: true,
 
+        // The tool announces itself as a heading. The whole node is the focusable draggable, and it is named for the
+        // readout since that is its visible identity when grabbed. Help text renders directly under the heading,
+        // before the readout and buttons.
+        accessibleHeading: SceneryPhetFluent.a11y.stopwatch.accessibleHeadingStringProperty,
         accessibleName: SceneryPhetFluent.a11y.stopwatch.accessibleNameStringProperty,
-        accessibleHelpText: SceneryPhetFluent.a11y.stopwatch.accessibleHelpTextStringProperty
+        accessibleHelpText: SceneryPhetFluent.a11y.stopwatch.accessibleHelpTextStringProperty,
+        accessibleHelpTextBehavior: ParallelDOM.HELP_TEXT_BEFORE_CONTENT
       },
       providedOptions
     );

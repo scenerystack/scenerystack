@@ -678,8 +678,15 @@ type StringsType = {
     'closeStringProperty': LocalizedStringProperty;
     'zoomInStringProperty': LocalizedStringProperty;
     'zoomOutStringProperty': LocalizedStringProperty;
-    'measuringTapeStringProperty': LocalizedStringProperty;
-    'measuringTapeTipStringProperty': LocalizedStringProperty;
+    'measuringTape': {
+      'accessibleHeadingStringProperty': LocalizedStringProperty;
+      'base': {
+        'accessibleNameStringProperty': LocalizedStringProperty;
+      };
+      'tip': {
+        'accessibleNameStringProperty': LocalizedStringProperty;
+      }
+    };
     'infoStringProperty': LocalizedStringProperty;
     'offScaleIndicator': {
       'pointsOffScaleUpStringProperty': LocalizedStringProperty;
@@ -688,8 +695,9 @@ type StringsType = {
       'pointsOffScaleRightStringProperty': LocalizedStringProperty;
     };
     'stopwatch': {
-      'accessibleNameStringProperty': LocalizedStringProperty;
+      'accessibleHeadingStringProperty': LocalizedStringProperty;
       'accessibleHelpTextStringProperty': LocalizedStringProperty;
+      'accessibleNameStringProperty': LocalizedStringProperty;
       'units': {
         'seconds': {
           'secondsStringProperty': LocalizedStringProperty;

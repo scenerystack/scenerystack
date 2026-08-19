@@ -76,43 +76,43 @@ webglWarning:
   contextLossReload:  Reload
   ie11StencilBody:    Update Internet Explorer by installing recommended Windows Update patches.
 keyboardHelpDialog:
-  sliderControls:                      Slider Controls
-  adjustSlider:                        Adjust slider
-  spinnerControls:                     Spinner Controls
-  adjustInSmallerSteps:                Adjust in smaller steps
-  adjustInLargerSteps:                 Adjust in larger steps
-  jumpToMinimum:                       Jump to minimum
-  jumpToMaximum:                       Jump to maximum
-  adjust:                              Adjust
-  slider:                              slider
-  spinner:                             spinner
-  heatCoolControls:                    Heat/Cool Controls
-  maximumHeat:                         Maximum heat
-  maximumCool:                         Maximum cool
-  heatCoolOff:                         'Off'
-  verbSliderPattern:                   '{{verb}} {{slider}}'
-  verbInSmallerStepsPattern:           '{{verb}} in smaller steps'
-  verbInLargerStepsPattern:            '{{verb}} in larger steps'
-  minimum:                             minimum
-  maximum:                             maximum
-  jumpToMinimumPattern:                Jump to {{minimum}}
-  jumpToMaximumPattern:                Jump to {{maximum}}
-  generalNavigation:                   General Navigation
-  basicActions:                        Basic Actions
-  moveToNextItem:                      Move to next item
-  moveToPreviousItem:                  Move to previous item
-  moveToNextItemOrGroup:               Move to next item or group
-  moveToPreviousItemOrGroup:           Move to previous item or group
-  pressButtons:                        Press buttons
-  moveBetweenItemsInAGroup:            Move between items in a group
-  setValuesInKeypad:                   Set values within keypad
-  resetAll:                            Reset All
-  exitADialog:                         Exit a dialog
-  toggleCheckboxes:                    Toggle checkboxes
-  or:                                  or
-  hyphen:                              '-'
-  grabOrReleaseHeadingPattern:         Grab or Release {{thing}}
-  grabOrReleaseLabelPattern:           Grab or release {{thing}}
+  sliderControls:              Slider Controls
+  adjustSlider:                Adjust slider
+  spinnerControls:             Spinner Controls
+  adjustInSmallerSteps:        Adjust in smaller steps
+  adjustInLargerSteps:         Adjust in larger steps
+  jumpToMinimum:               Jump to minimum
+  jumpToMaximum:               Jump to maximum
+  adjust:                      Adjust
+  slider:                      slider
+  spinner:                     spinner
+  heatCoolControls:            Heat/Cool Controls
+  maximumHeat:                 Maximum heat
+  maximumCool:                 Maximum cool
+  heatCoolOff:                 'Off'
+  verbSliderPattern:           '{{verb}} {{slider}}'
+  verbInSmallerStepsPattern:   '{{verb}} in smaller steps'
+  verbInLargerStepsPattern:    '{{verb}} in larger steps'
+  minimum:                     minimum
+  maximum:                     maximum
+  jumpToMinimumPattern:        Jump to {{minimum}}
+  jumpToMaximumPattern:        Jump to {{maximum}}
+  generalNavigation:           General Navigation
+  basicActions:                Basic Actions
+  moveToNextItem:              Move to next item
+  moveToPreviousItem:          Move to previous item
+  moveToNextItemOrGroup:       Move to next item or group
+  moveToPreviousItemOrGroup:   Move to previous item or group
+  pressButtons:                Press buttons
+  moveBetweenItemsInAGroup:    Move between items in a group
+  setValuesInKeypad:           Set values within keypad
+  resetAll:                    Reset All
+  exitADialog:                 Exit a dialog
+  toggleCheckboxes:            Toggle checkboxes
+  or:                          or
+  hyphen:                      '-'
+  grabOrReleaseHeadingPattern: Grab or Release {{thing}}
+  grabOrReleaseLabelPattern:   Grab or release {{thing}}
   comboBox:
     chooseAThingPattern:  Choose a {{thingTitle}}
     headingString:        Change Choice
@@ -122,9 +122,9 @@ keyboardHelpDialog:
     closeWithoutChanging: 4. Close without changing
     options:              choices
     option:               choice
-  moveDraggableItems:                  Move Draggable Items
-  move:                                Move
-  moveSlower:                          Move slower
+  moveDraggableItems:          Move Draggable Items
+  move:                        Move
+  moveSlower:                  Move slower
   faucetControls:
     faucetControls:       Faucet Controls
     adjustFaucetFlow:     Adjust faucet flow
@@ -134,8 +134,8 @@ keyboardHelpDialog:
     openFaucetFully:      Open faucet fully
     openFaucetBriefly:    Open faucet briefly
   timingControls:
-    timingControls:       Time Controls
-    pauseOrPlayAction:    Pause or play action
+    timingControls:    Time Controls
+    pauseOrPlayAction: Pause or play action
 speed:
   normal: Normal
   slow:   Slow
@@ -432,22 +432,22 @@ a11y:
     # snapshotCount is the number currently stored, maxSnapshots is the maximum that can be stored, and
     # snapshotCapacity describes UI state after taking a snapshot.
     takeSnapshotButton:
-      accessibleName: Take Snapshot
+      accessibleName:          Take Snapshot
 
       # Internal helper used only by accessibleHelpText below. Keeping the maximum-capacity phrase in one pattern
       # avoids duplicating it in every snapshotCount branch. maxSnapshots is the maximum number that can be stored.
       captureAndStoreHelpText: |-
-        { $maxSnapshots ->
-          [one] Capture and store up to { $maxSnapshots } snapshot.
-         *[other] Capture and store up to { $maxSnapshots } snapshots.
-        }
+                               { $maxSnapshots ->
+                                 [one] Capture and store up to { $maxSnapshots } snapshot.
+                                *[other] Capture and store up to { $maxSnapshots } snapshots.
+                               }
 
-      accessibleHelpText: |-
-        { $snapshotCount ->
-          [0] { a11y.snapshotButtonGroup.takeSnapshotButton.captureAndStoreHelpText }
-          [one] { $snapshotCount } snapshot stored. { a11y.snapshotButtonGroup.takeSnapshotButton.captureAndStoreHelpText }
-         *[other] { $snapshotCount } snapshots stored. { a11y.snapshotButtonGroup.takeSnapshotButton.captureAndStoreHelpText }
-        }
+      accessibleHelpText:      |-
+                               { $snapshotCount ->
+                                 [0] { a11y.snapshotButtonGroup.takeSnapshotButton.captureAndStoreHelpText }
+                                 [one] { $snapshotCount } snapshot stored. { a11y.snapshotButtonGroup.takeSnapshotButton.captureAndStoreHelpText }
+                                *[other] { $snapshotCount } snapshots stored. { a11y.snapshotButtonGroup.takeSnapshotButton.captureAndStoreHelpText }
+                               }
 
       accessibleContextResponse:
         select_snapshotCapacity:
@@ -457,13 +457,13 @@ a11y:
     # Accessible content for viewing snapshots. snapshotCount is the number currently stored, including zero while
     # this button is disabled.
     viewSnapshotsButton:
-      accessibleName: View Snapshots
+      accessibleName:     View Snapshots
       accessibleHelpText: |-
-        { $snapshotCount ->
-          [0] After taking snapshots, open for comparison or deletion.
-          [one] { $snapshotCount } snapshot stored. Open for comparison or deletion.
-         *[other] { $snapshotCount } snapshots stored. Open for comparison or deletion.
-        }
+                          { $snapshotCount ->
+                            [0] After taking snapshots, open for comparison or deletion.
+                            [one] { $snapshotCount } snapshot stored. Open for comparison or deletion.
+                           *[other] { $snapshotCount } snapshots stored. Open for comparison or deletion.
+                          }
   soundToggle:
     label: Mute Sound
     alert:
@@ -487,26 +487,26 @@ a11y:
 
       # A standalone action statement without modifier keys. This should not be used, but is
       # used as a fallback case.
-      actionStatement:   '{ $action }.'
+      actionStatement:          '{ $action }.'
 
       # Combines an action with keys/modifiers in a single sentence.
-      actionWithKeys:    '{ $action } with { $keys }.'
+      actionWithKeys:           '{ $action } with { $keys }.'
 
       # Combines modifiers plus a list of keys.
-      modifiersPlusKeys: '{ $modifiers } plus { $keys }'
+      modifiersPlusKeys:        '{ $modifiers } plus { $keys }'
 
       # Describes a single key or multiple keys. Used in other patterns, no punctuation.
-      singleKey:         '{ $keyLabel } key'
-      multipleKeys:      '{ $keyLabels } keys'
+      singleKey:                '{ $keyLabel } key'
+      multipleKeys:             '{ $keyLabels } keys'
 
       # Lists of items - when there are two items there is no comma in english.
-      twoItemList:       '{ $first } or { $second }'
+      twoItemList:              '{ $first } or { $second }'
 
       # Lists of items - when there are 3+, items is the joined prefix list, last is the final item.
-      serialList:        '{ $items }, or { $last }'
+      serialList:               '{ $items }, or { $last }'
 
       # Pattern for lists of keys so they can be combined into a format like: 'A, B, C, D'
-      listSeparatorPattern: '{ $first }, { $second }'
+      listSeparatorPattern:     '{ $first }, { $second }'
 
       # For combining arbitrary items with 'plus' in between.
       modifierSeparatorPattern: '{ $first } plus { $second }'
@@ -545,10 +545,10 @@ a11y:
     playingAccessibleContextResponse: Sim playing.
     pausedAccessibleContextResponse:  Sim paused.
   stepBackwardButton:
-    accessibleName: Step Backward
+    accessibleName:            Step Backward
     accessibleContextResponse: Stepping backward.
   stepForwardButton:
-    accessibleName: Step Forward
+    accessibleName:            Step Forward
     accessibleContextResponse: Stepping forward.
   stepButton:
     playingDescription: Pause sim to step forward little by little.
@@ -603,8 +603,12 @@ a11y:
   close:              Close
   zoomIn:             Zoom In
   zoomOut:            Zoom Out
-  measuringTape:      Measuring Tape
-  measuringTapeTip:   Measuring Tape Tip
+  measuringTape:
+    accessibleHeading: Measuring Tape
+    base:
+      accessibleName: Measuring Tape Base
+    tip:
+      accessibleName: Measuring Tape Tip
   info:               Info
   offScaleIndicator:
     pointsOffScaleUp:    Points off scale up!
@@ -612,11 +616,12 @@ a11y:
     pointsOffScaleLeft:  Points off scale to the left!
     pointsOffScaleRight: Points off scale to the right!
   stopwatch:
-    accessibleName:     Stopwatch
+    accessibleHeading:  Stopwatch
     accessibleHelpText: Measure elapsed time.
+    accessibleName: Stopwatch Readout
     units:
       seconds:
-        seconds:   seconds
+        seconds: seconds
         pattern: '{ $seconds } seconds'
       minutesAndSeconds:
         pattern: |-

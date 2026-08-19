@@ -1510,10 +1510,19 @@
       "value": "Zoom Out"
     },
     "measuringTape": {
-      "value": "Measuring Tape"
-    },
-    "measuringTapeTip": {
-      "value": "Measuring Tape Tip"
+      "accessibleHeading": {
+        "value": "Measuring Tape"
+      },
+      "base": {
+        "accessibleName": {
+          "value": "Measuring Tape Base"
+        }
+      },
+      "tip": {
+        "accessibleName": {
+          "value": "Measuring Tape Tip"
+        }
+      }
     },
     "info": {
       "value": "Info"
@@ -1533,11 +1542,14 @@
       }
     },
     "stopwatch": {
-      "accessibleName": {
+      "accessibleHeading": {
         "value": "Stopwatch"
       },
       "accessibleHelpText": {
         "value": "Measure elapsed time."
+      },
+      "accessibleName": {
+        "value": "Stopwatch Readout"
       },
       "units": {
         "seconds": {

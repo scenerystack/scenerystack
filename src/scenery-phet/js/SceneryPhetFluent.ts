@@ -340,15 +340,17 @@ addToMapIfDefined( 'a11y_voicing_draggableAlert', 'a11y.voicing.draggableAlertSt
 addToMapIfDefined( 'a11y_close', 'a11y.closeStringProperty' );
 addToMapIfDefined( 'a11y_zoomIn', 'a11y.zoomInStringProperty' );
 addToMapIfDefined( 'a11y_zoomOut', 'a11y.zoomOutStringProperty' );
-addToMapIfDefined( 'a11y_measuringTape', 'a11y.measuringTapeStringProperty' );
-addToMapIfDefined( 'a11y_measuringTapeTip', 'a11y.measuringTapeTipStringProperty' );
+addToMapIfDefined( 'a11y_measuringTape_accessibleHeading', 'a11y.measuringTape.accessibleHeadingStringProperty' );
+addToMapIfDefined( 'a11y_measuringTape_base_accessibleName', 'a11y.measuringTape.base.accessibleNameStringProperty' );
+addToMapIfDefined( 'a11y_measuringTape_tip_accessibleName', 'a11y.measuringTape.tip.accessibleNameStringProperty' );
 addToMapIfDefined( 'a11y_info', 'a11y.infoStringProperty' );
 addToMapIfDefined( 'a11y_offScaleIndicator_pointsOffScaleUp', 'a11y.offScaleIndicator.pointsOffScaleUpStringProperty' );
 addToMapIfDefined( 'a11y_offScaleIndicator_pointsOffScaleDown', 'a11y.offScaleIndicator.pointsOffScaleDownStringProperty' );
 addToMapIfDefined( 'a11y_offScaleIndicator_pointsOffScaleLeft', 'a11y.offScaleIndicator.pointsOffScaleLeftStringProperty' );
 addToMapIfDefined( 'a11y_offScaleIndicator_pointsOffScaleRight', 'a11y.offScaleIndicator.pointsOffScaleRightStringProperty' );
-addToMapIfDefined( 'a11y_stopwatch_accessibleName', 'a11y.stopwatch.accessibleNameStringProperty' );
+addToMapIfDefined( 'a11y_stopwatch_accessibleHeading', 'a11y.stopwatch.accessibleHeadingStringProperty' );
 addToMapIfDefined( 'a11y_stopwatch_accessibleHelpText', 'a11y.stopwatch.accessibleHelpTextStringProperty' );
+addToMapIfDefined( 'a11y_stopwatch_accessibleName', 'a11y.stopwatch.accessibleNameStringProperty' );
 addToMapIfDefined( 'a11y_stopwatch_units_seconds_seconds', 'a11y.stopwatch.units.seconds.secondsStringProperty' );
 addToMapIfDefined( 'a11y_stopwatch_units_seconds_pattern', 'a11y.stopwatch.units.seconds.patternStringProperty' );
 addToMapIfDefined( 'a11y_stopwatch_units_minutesAndSeconds_pattern', 'a11y.stopwatch.units.minutesAndSeconds.patternStringProperty' );
@@ -1150,8 +1152,15 @@ const SceneryPhetFluent = {
     closeStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_close', _.get( SceneryPhetStrings, 'a11y.closeStringProperty' ) ),
     zoomInStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_zoomIn', _.get( SceneryPhetStrings, 'a11y.zoomInStringProperty' ) ),
     zoomOutStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_zoomOut', _.get( SceneryPhetStrings, 'a11y.zoomOutStringProperty' ) ),
-    measuringTapeStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_measuringTape', _.get( SceneryPhetStrings, 'a11y.measuringTapeStringProperty' ) ),
-    measuringTapeTipStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_measuringTapeTip', _.get( SceneryPhetStrings, 'a11y.measuringTapeTipStringProperty' ) ),
+    measuringTape: {
+      accessibleHeadingStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_measuringTape_accessibleHeading', _.get( SceneryPhetStrings, 'a11y.measuringTape.accessibleHeadingStringProperty' ) ),
+      base: {
+        accessibleNameStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_measuringTape_base_accessibleName', _.get( SceneryPhetStrings, 'a11y.measuringTape.base.accessibleNameStringProperty' ) )
+      },
+      tip: {
+        accessibleNameStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_measuringTape_tip_accessibleName', _.get( SceneryPhetStrings, 'a11y.measuringTape.tip.accessibleNameStringProperty' ) )
+      }
+    },
     infoStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_info', _.get( SceneryPhetStrings, 'a11y.infoStringProperty' ) ),
     offScaleIndicator: {
       pointsOffScaleUpStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_offScaleIndicator_pointsOffScaleUp', _.get( SceneryPhetStrings, 'a11y.offScaleIndicator.pointsOffScaleUpStringProperty' ) ),
@@ -1160,8 +1169,9 @@ const SceneryPhetFluent = {
       pointsOffScaleRightStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_offScaleIndicator_pointsOffScaleRight', _.get( SceneryPhetStrings, 'a11y.offScaleIndicator.pointsOffScaleRightStringProperty' ) )
     },
     stopwatch: {
-      accessibleNameStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_stopwatch_accessibleName', _.get( SceneryPhetStrings, 'a11y.stopwatch.accessibleNameStringProperty' ) ),
+      accessibleHeadingStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_stopwatch_accessibleHeading', _.get( SceneryPhetStrings, 'a11y.stopwatch.accessibleHeadingStringProperty' ) ),
       accessibleHelpTextStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_stopwatch_accessibleHelpText', _.get( SceneryPhetStrings, 'a11y.stopwatch.accessibleHelpTextStringProperty' ) ),
+      accessibleNameStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_stopwatch_accessibleName', _.get( SceneryPhetStrings, 'a11y.stopwatch.accessibleNameStringProperty' ) ),
       units: {
         seconds: {
           secondsStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_stopwatch_units_seconds_seconds', _.get( SceneryPhetStrings, 'a11y.stopwatch.units.seconds.secondsStringProperty' ) ),
