@@ -89,8 +89,13 @@ const allowAriaValueDebounce = sunQueryParameters.allowAriaValueDebounce;
 export type CreateTextFunction<M extends ( number | null ) | ( number )> = {
 
   /**
-   * @param pdomMappedValue - see
-   * @param newValue - the new value, unformatted
+   * Creates the text that will be spoken by assistive technology when the value changes.
+   * Typically, the value is wrapped with additional language, like 'The current value is {{newValue}}.'
+   *
+   * @param pdomMappedValue - the newValue after it has been run through the mapPDOMValue option, see that option.
+   *                          This is the value that assistive technology reads from the PDOM attributes, so it is
+   *                          usually the value you want to include in the text.
+   * @param newValue - the new (unmapped) value of the valueProperty
    * @param valueOnStart - the value at the start of the interaction, the value on keydown for press and hold
    * @returns - text/response/string to be set to the primarySibling, null means nothing will happen
    * */
