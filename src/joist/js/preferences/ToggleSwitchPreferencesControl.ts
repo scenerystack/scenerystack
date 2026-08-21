@@ -8,7 +8,7 @@
 
 import type Property from '../../../axon/js/Property.js';
 import type { TReadOnlyProperty } from '../../../axon/js/TReadOnlyProperty.js';
-import optionize, { combineOptions, type EmptySelfOptions } from '../../../phet-core/js/optionize.js';
+import optionize, { combineOptions } from '../../../phet-core/js/optionize.js';
 import type StrictOmit from '../../../phet-core/js/types/StrictOmit.js';
 import type WithRequired from '../../../phet-core/js/types/WithRequired.js';
 import RichText from '../../../scenery/js/nodes/RichText.js';
@@ -18,7 +18,12 @@ import joist from '../joist.js';
 import PreferencesControl, { type PreferencesControlOptions } from './PreferencesControl.js';
 import PreferencesDialogConstants from './PreferencesDialogConstants.js';
 
-type SelfOptions = EmptySelfOptions;
+type SelfOptions = {
+
+  // Additional options for the ToggleSwitch, applied after the Preferences defaults — e.g. accessible context
+  // responses for the two values.
+  toggleSwitchOptions?: StrictOmit<ToggleSwitchOptions, 'tandem'>;
+};
 type ParentOptions = WithRequired<PreferencesControlOptions, 'tandem'>;
 
 export type ToggleSwitchPreferencesControlOptions =
@@ -52,13 +57,15 @@ export default class ToggleSwitchPreferencesControl<T> extends PreferencesContro
         accessibleName: labelStringProperty,
         tandem: providedOptions.tandem.createTandem( 'toggleSwitch' ),
         phetioVisiblePropertyInstrumented: false
-      }
+      },
+      providedOptions.toggleSwitchOptions
     ) );
 
     const labelText = new Text( labelStringProperty, PreferencesDialogConstants.CONTROL_LABEL_OPTIONS );
     const descriptionText = new RichText( descriptionStringProperty, PreferencesDialogConstants.CONTROL_DESCRIPTION_OPTIONS );
 
     const options = optionize<ToggleSwitchPreferencesControlOptions, SelfOptions, ParentOptions>()( {
+      toggleSwitchOptions: {},
       labelNode: labelText,
       descriptionNode: descriptionText,
       controlNode: toggleSwitch,
