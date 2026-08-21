@@ -34,6 +34,7 @@ import demoLaserPointerNode from './demoLaserPointerNode.js';
 import demoLineArrowNode from './demoLineArrowNode.js';
 import demoMeasuringTapeNode from './demoMeasuringTapeNode.js';
 import demoNumberDisplay from './demoNumberDisplay.js';
+import demoNumberField from './demoNumberField.js';
 import demoOffScaleIndicatorNode from './demoOffScaleIndicatorNode.js';
 import demoPaperAirplaneNode from './demoPaperAirplaneNode.js';
 import demoParametricSpringNode from './demoParametricSpringNode.js';
@@ -81,6 +82,7 @@ export default class ComponentsScreenView extends DemosScreenView {
       { label: 'LineArrowNode', createNode: demoLineArrowNode },
       { label: 'MeasuringTapeNode', createNode: demoMeasuringTapeNode },
       { label: 'NumberDisplay', createNode: demoNumberDisplay },
+      { label: 'NumberField', createNode: demoNumberField },
       { label: 'PaperAirplaneNode', createNode: demoPaperAirplaneNode },
       { label: 'ParametricSpringNode', createNode: demoParametricSpringNode },
       { label: 'ProbeNode', createNode: demoProbeNode },
