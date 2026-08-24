@@ -256,6 +256,11 @@ export default class RectangularRadioButtonGroup<T> extends FlowBox {
         // Make sure the label pointer areas don't block the expanded button pointer areas.
         label.pickable = false;
 
+        // The label is a sibling of the button, not a child of it, so it does not inherit the button's visibility.
+        // Forwarding the layout Node to the button's visibleProperty hides the label with the button and collapses
+        // the slot in the group's layout. See https://github.com/phetsims/sun/issues/983.
+        button.visibleProperty = radioButton.visibleProperty;
+
         // Use the same content appearance strategy for the labels that is used for the button content.
         // By default, this reduces opacity of the labels for the deselected radio buttons.
         if ( options.radioButtonOptions.contentAppearanceStrategy ) {
