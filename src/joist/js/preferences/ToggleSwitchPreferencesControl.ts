@@ -20,8 +20,7 @@ import PreferencesDialogConstants from './PreferencesDialogConstants.js';
 
 type SelfOptions = {
 
-  // Additional options for the ToggleSwitch, applied after the Preferences defaults — e.g. accessible context
-  // responses for the two values.
+  // Additional options for the ToggleSwitch, applied after the Preferences defaults.
   toggleSwitchOptions?: StrictOmit<ToggleSwitchOptions, 'tandem'>;
 };
 type ParentOptions = WithRequired<PreferencesControlOptions, 'tandem'>;
@@ -64,8 +63,7 @@ export default class ToggleSwitchPreferencesControl<T> extends PreferencesContro
     const labelText = new Text( labelStringProperty, PreferencesDialogConstants.CONTROL_LABEL_OPTIONS );
     const descriptionText = new RichText( descriptionStringProperty, PreferencesDialogConstants.CONTROL_DESCRIPTION_OPTIONS );
 
-    const options = optionize<ToggleSwitchPreferencesControlOptions, SelfOptions, ParentOptions>()( {
-      toggleSwitchOptions: {},
+    const options = optionize<ToggleSwitchPreferencesControlOptions, StrictOmit<SelfOptions, 'toggleSwitchOptions'>, ParentOptions>()( {
       labelNode: labelText,
       descriptionNode: descriptionText,
       controlNode: toggleSwitch,
