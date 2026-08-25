@@ -535,17 +535,19 @@ const InteractiveHighlighting = <SuperType extends Constructor<Node>>( Type: Sup
 
       private onDisplayAdded( display: Display ): void {
 
-        // Listener may already by on the display in cases of DAG, only add if this is the first instance of this Node
+        // Listener may already be on the display in cases of DAG, only add if this is the first instance of this Node
         if ( !display.focusManager.pointerHighlightsVisibleProperty.hasListener( this._interactiveHighlightingEnabledListener ) ) {
           display.focusManager.pointerHighlightsVisibleProperty.link( this._interactiveHighlightingEnabledListener );
         }
 
-        // Attempt to activate the highlight arround this Node as soon as it is added to a display
+        // Attempt to activate the highlight around this Node as soon as it is added to a display
         // because it may have been activated before it was added to the scene graph.
         if ( this._forwardingHighlightForPointer ) {
 
-          // Only try to forward a highlight if the pointer Focus isn't already set.
-          if ( display.focusManager.pointerFocusProperty.value === null ) {
+          // Only try to forward a highlight if highlighting is enabled and the pointer Focus isn't already set.
+          if ( display.focusManager.pointerHighlightsVisibleProperty.value &&
+               this._interactiveHighlightEnabled &&
+               display.focusManager.pointerFocusProperty.value === null ) {
             this.manualActivateAndLock( this._forwardingHighlightForPointer );
           }
           this._forwardingHighlightForPointer = null;
@@ -656,8 +658,10 @@ const InteractiveHighlighting = <SuperType extends Constructor<Node>>( Type: Sup
         else {
           uniqueDisplays.forEach( display => {
 
-            // Only try to forward a highlight if the pointer Focus isn't already set.
-            if ( display.focusManager.pointerFocusProperty.value === null ) {
+            // Only try to forward a highlight if highlighting is enabled and the pointer Focus isn't already set.
+            if ( display.focusManager.pointerHighlightsVisibleProperty.value &&
+                 this._interactiveHighlightEnabled &&
+                 display.focusManager.pointerFocusProperty.value === null ) {
               this.manualActivateAndLock( event.pointer );
             }
           } );
