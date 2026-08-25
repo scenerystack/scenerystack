@@ -1,4 +1,4 @@
-// Copyright 2022-2025, University of Colorado Boulder
+// Copyright 2022-2026, University of Colorado Boulder
 
 /**
  * DynamicStringTest is a handler for KeyboardEvents. It's used for testing dynamic layout in sims that may not yet
@@ -10,7 +10,7 @@
  * @author Chris Malley (PixelZoom, Inc.)
  */
 
-import localizedStrings from '../../chipper/js/browser/localizedStrings.js';
+import localizedStrings, { batchLocalizedStringChanges } from '../../chipper/js/browser/localizedStrings.js';
 import joist from './joist.js';
 import { toFixedNumber } from '../../dot/js/util/toFixedNumber.js';
 import isA11yStringKey from '../../chipper/js/browser/isA11yStringKey.js';
@@ -43,20 +43,16 @@ export default class DynamicStringTest {
    * Handles a KeyboardEvent.
    */
   public handleEvent( event: KeyboardEvent ): void {
-    if ( event.code === 'ArrowLeft' ) {
-      this.halveStrings();
-    }
-    else if ( event.code === 'ArrowRight' ) {
-      this.doubleStrings();
-    }
-    else if ( event.code === 'ArrowUp' ) {
-      this.setStride( this.stride + 1 );
-    }
-    else if ( event.code === 'ArrowDown' ) {
-      this.setStride( this.stride - 1 );
-    }
-    else if ( event.code === 'Space' ) {
-      this.reset();
+    const updateStrings = event.code === 'ArrowLeft' ? () => this.halveStrings() :
+                          event.code === 'ArrowRight' ? () => this.doubleStrings() :
+                          event.code === 'ArrowUp' ? () => this.setStride( this.stride + 1 ) :
+                          event.code === 'ArrowDown' ? () => this.setStride( this.stride - 1 ) :
+                          event.code === 'Space' ? () => this.reset() :
+                          null;
+
+    // Each FluentContainer should rebuild its bundle once per keypress, after all of its strings have changed.
+    if ( updateStrings ) {
+      batchLocalizedStringChanges( updateStrings );
     }
   }
 
