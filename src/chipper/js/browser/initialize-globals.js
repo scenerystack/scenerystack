@@ -775,8 +775,12 @@
     },
 
     /**
-     * The "Patterns" feature adds patterns to graphs to increase color contrast.
-     * To use this feature, enable it in your simulation's PreferenceModel.
+     * The "Patterns" feature adds patterns (such as diagonal stripes or polka dots) to graphs to increase color
+     * contrast. To support the feature in a sim:
+     *   1) Opt in with `visualOptions: { supportsPatterns: true }` when constructing the PreferencesModel. A toggle
+     *      switch for the preference is automatically added to the Visual tab of the Preferences dialog.
+     *   2) Pass the visual model's patternsEnabledProperty down to the view components that need it.
+     *   3) Observe that Property in those components to swap solid fills for patterned fills.
      *
      * By default, patterns are disabled on startup. Provide this flag to have the feature enabled on
      * startup. Has no effect if the sim does not support the "Patterns" preference.
