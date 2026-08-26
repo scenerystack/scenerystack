@@ -250,6 +250,12 @@
   "preferences.tabs.visual.projectorModeDescription": {
     "value": "Increase color contrast for better visibility in classrooms."
   },
+  "preferences.tabs.visual.patterns": {
+    "value": "Patterns"
+  },
+  "preferences.tabs.visual.patternsDescription": {
+    "value": "Adds patterns to graphs to increase color contrast."
+  },
   "preferences.tabs.audio.title": {
     "value": "Audio"
   },
@@ -466,6 +472,14 @@
             },
             "disabledAlert": {
               "value": "Highlights off for mouse and touch."
+            }
+          },
+          "patternsEnabledControl": {
+            "accessibleContextResponseRightValue": {
+              "value": "Patterns added to graphs."
+            },
+            "accessibleContextResponseLeftValue": {
+              "value": "Patterns removed from graphs."
             }
           }
         },

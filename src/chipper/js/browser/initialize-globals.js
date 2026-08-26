@@ -775,6 +775,18 @@
     },
 
     /**
+     * The "Patterns" feature adds patterns to graphs to increase color contrast.
+     * To use this feature, enable it in your simulation's PreferenceModel.
+     *
+     * By default, patterns are disabled on startup. Provide this flag to have the feature enabled on
+     * startup. Has no effect if the sim does not support the "Patterns" preference.
+     */
+    patternsInitiallyEnabled: {
+      type: 'flag',
+      public: true
+    },
+
+    /**
      * Indicates whether custom gesture control is enabled by default in the simulation.
      * This input method is still in development, mostly to be used in combination with the voicing
      * feature. It allows you to swipe the screen to move focus, double tap the screen to activate

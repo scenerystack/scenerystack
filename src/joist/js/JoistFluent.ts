@@ -100,6 +100,8 @@ addToMapIfDefined( 'preferences_tabs_visual_title', 'preferences.tabs.visual.tit
 addToMapIfDefined( 'preferences_tabs_visual_interactiveHighlights', 'preferences.tabs.visual.interactiveHighlightsStringProperty' );
 addToMapIfDefined( 'preferences_tabs_visual_interactiveHighlightsDescription', 'preferences.tabs.visual.interactiveHighlightsDescriptionStringProperty' );
 addToMapIfDefined( 'preferences_tabs_visual_projectorModeDescription', 'preferences.tabs.visual.projectorModeDescriptionStringProperty' );
+addToMapIfDefined( 'preferences_tabs_visual_patterns', 'preferences.tabs.visual.patternsStringProperty' );
+addToMapIfDefined( 'preferences_tabs_visual_patternsDescription', 'preferences.tabs.visual.patternsDescriptionStringProperty' );
 addToMapIfDefined( 'preferences_tabs_audio_title', 'preferences.tabs.audio.titleStringProperty' );
 addToMapIfDefined( 'preferences_tabs_audio_voicing_titleEnglishOnly', 'preferences.tabs.audio.voicing.titleEnglishOnlyStringProperty' );
 addToMapIfDefined( 'preferences_tabs_audio_voicing_description', 'preferences.tabs.audio.voicing.descriptionStringProperty' );
@@ -167,6 +169,8 @@ addToMapIfDefined( 'a11y_updateDialog_accessibleName', 'a11y.updateDialog.access
 addToMapIfDefined( 'a11y_updateDialog_noThanksButton_accessibleContextResponse', 'a11y.updateDialog.noThanksButton.accessibleContextResponseStringProperty' );
 addToMapIfDefined( 'a11y_preferences_tabs_visual_interactiveHighlights_enabledAlert', 'a11y.preferences.tabs.visual.interactiveHighlights.enabledAlertStringProperty' );
 addToMapIfDefined( 'a11y_preferences_tabs_visual_interactiveHighlights_disabledAlert', 'a11y.preferences.tabs.visual.interactiveHighlights.disabledAlertStringProperty' );
+addToMapIfDefined( 'a11y_preferences_tabs_visual_patternsEnabledControl_accessibleContextResponseRightValue', 'a11y.preferences.tabs.visual.patternsEnabledControl.accessibleContextResponseRightValueStringProperty' );
+addToMapIfDefined( 'a11y_preferences_tabs_visual_patternsEnabledControl_accessibleContextResponseLeftValue', 'a11y.preferences.tabs.visual.patternsEnabledControl.accessibleContextResponseLeftValueStringProperty' );
 addToMapIfDefined( 'a11y_preferences_tabs_audio_sounds_soundsOn', 'a11y.preferences.tabs.audio.sounds.soundsOnStringProperty' );
 addToMapIfDefined( 'a11y_preferences_tabs_audio_sounds_soundsOff', 'a11y.preferences.tabs.audio.sounds.soundsOffStringProperty' );
 addToMapIfDefined( 'a11y_preferences_tabs_audio_sounds_extraSounds_extraSoundsOn', 'a11y.preferences.tabs.audio.sounds.extraSounds.extraSoundsOnStringProperty' );
@@ -397,7 +401,9 @@ const JoistFluent = {
         titleStringProperty: _.get( JoistStrings, 'preferences.tabs.visual.titleStringProperty' ),
         interactiveHighlightsStringProperty: _.get( JoistStrings, 'preferences.tabs.visual.interactiveHighlightsStringProperty' ),
         interactiveHighlightsDescriptionStringProperty: _.get( JoistStrings, 'preferences.tabs.visual.interactiveHighlightsDescriptionStringProperty' ),
-        projectorModeDescriptionStringProperty: _.get( JoistStrings, 'preferences.tabs.visual.projectorModeDescriptionStringProperty' )
+        projectorModeDescriptionStringProperty: _.get( JoistStrings, 'preferences.tabs.visual.projectorModeDescriptionStringProperty' ),
+        patternsStringProperty: _.get( JoistStrings, 'preferences.tabs.visual.patternsStringProperty' ),
+        patternsDescriptionStringProperty: _.get( JoistStrings, 'preferences.tabs.visual.patternsDescriptionStringProperty' )
       },
       audio: {
         titleStringProperty: _.get( JoistStrings, 'preferences.tabs.audio.titleStringProperty' ),
@@ -518,6 +524,10 @@ const JoistFluent = {
           interactiveHighlights: {
             enabledAlertStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_visual_interactiveHighlights_enabledAlert', _.get( JoistStrings, 'a11y.preferences.tabs.visual.interactiveHighlights.enabledAlertStringProperty' ) ),
             disabledAlertStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_visual_interactiveHighlights_disabledAlert', _.get( JoistStrings, 'a11y.preferences.tabs.visual.interactiveHighlights.disabledAlertStringProperty' ) )
+          },
+          patternsEnabledControl: {
+            accessibleContextResponseRightValueStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_visual_patternsEnabledControl_accessibleContextResponseRightValue', _.get( JoistStrings, 'a11y.preferences.tabs.visual.patternsEnabledControl.accessibleContextResponseRightValueStringProperty' ) ),
+            accessibleContextResponseLeftValueStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_visual_patternsEnabledControl_accessibleContextResponseLeftValue', _.get( JoistStrings, 'a11y.preferences.tabs.visual.patternsEnabledControl.accessibleContextResponseLeftValueStringProperty' ) )
           }
         },
         audio: {

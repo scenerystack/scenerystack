@@ -108,6 +108,8 @@ type StringsType = {
         'interactiveHighlightsStringProperty': LocalizedStringProperty;
         'interactiveHighlightsDescriptionStringProperty': LocalizedStringProperty;
         'projectorModeDescriptionStringProperty': LocalizedStringProperty;
+        'patternsStringProperty': LocalizedStringProperty;
+        'patternsDescriptionStringProperty': LocalizedStringProperty;
       };
       'audio': {
         'titleStringProperty': LocalizedStringProperty;
@@ -194,6 +196,10 @@ type StringsType = {
           'interactiveHighlights': {
             'enabledAlertStringProperty': LocalizedStringProperty;
             'disabledAlertStringProperty': LocalizedStringProperty;
+          };
+          'patternsEnabledControl': {
+            'accessibleContextResponseRightValueStringProperty': LocalizedStringProperty;
+            'accessibleContextResponseLeftValueStringProperty': LocalizedStringProperty;
           }
         };
         'audio': {

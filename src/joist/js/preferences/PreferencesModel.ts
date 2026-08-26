@@ -70,6 +70,10 @@ type VisualPreferencesOptions = {
   // whether the sim supports the "Interactive Highlights" feature, and checkbox to enable in the
   // Preferences Dialog
   supportsInteractiveHighlights?: boolean;
+
+  // Whether the sim supports the "Patterns" feature, where patterns (such as diagonal stripes or polka dots) are
+  // added to graph fills to increase color contrast, and a toggle switch to enable it in the Preferences Dialog.
+  supportsPatterns?: boolean;
 } & CustomPreferencesOptions;
 
 type AudioPreferencesOptions = {
@@ -140,6 +144,10 @@ export type VisualModel = BaseModelType & {
   // focusable components with 'over' events, and persist around the focused element even with mouse and touch
   // interaction.
   interactiveHighlightsEnabledProperty: Property<boolean>;
+
+  // Whether "Patterns" are enabled for the simulation. If enabled, patterns are added to graph fills to increase
+  // color contrast.
+  patternsEnabledProperty: Property<boolean>;
 
   // The current colorProfile of the Simulation
   colorProfileProperty: Property<string>;
@@ -223,6 +231,7 @@ export default class PreferencesModel extends PhetioObject {
         tandemName: VISUAL_MODEL_TANDEM,
         supportsProjectorMode: false,
         supportsInteractiveHighlights: phetFeaturesFromQueryParameters.supportsInteractiveHighlights,
+        supportsPatterns: false,
         customPreferences: []
       }, providedOptions.visualOptions ),
       audioOptions: optionize<AudioPreferencesOptions, AudioPreferencesOptions, BaseModelType>()( {
@@ -253,6 +262,14 @@ export default class PreferencesModel extends PhetioObject {
     this.visualModel = merge( {
       interactiveHighlightsEnabledProperty: new BooleanProperty( phet.chipper.queryParameters.interactiveHighlightsInitiallyEnabled, {
         tandem: visualTandem.createTandem( 'interactiveHighlightsEnabledProperty' ),
+        phetioState: false
+      } ),
+      // Only instrumented when the sim supports the feature, so that sims without patterns do not carry this
+      // Property in their PhET-iO API.
+      patternsEnabledProperty: new BooleanProperty( phet.chipper.queryParameters.patternsInitiallyEnabled, {
+        tandem: options.visualOptions.supportsPatterns ? Tandem.PREFERENCES.createTandem( 'patternsEnabledProperty' ) : Tandem.OPT_OUT,
+        phetioFeatured: true,
+        phetioDocumentation: 'Whether patterns are added to graph fills to increase color contrast',
         phetioState: false
       } ),
       colorProfileProperty: colorProfileProperty
@@ -409,6 +426,9 @@ export default class PreferencesModel extends PhetioObject {
     if ( this.visualModel.supportsInteractiveHighlights ) {
       PreferencesStorage.register( this.visualModel.interactiveHighlightsEnabledProperty, 'interactiveHighlightsEnabledProperty' );
     }
+    if ( this.visualModel.supportsPatterns ) {
+      PreferencesStorage.register( this.visualModel.patternsEnabledProperty, 'patternsEnabledProperty' );
+    }
     if ( this.audioModel.supportsVoicing ) {
 
       // Register these to be stored when PreferencesStorage is enabled.
@@ -454,6 +474,7 @@ export default class PreferencesModel extends PhetioObject {
    */
   public supportsVisualPreferences(): boolean {
     return this.visualModel.supportsInteractiveHighlights ||
+           this.visualModel.supportsPatterns ||
            this.visualModel.supportsProjectorMode ||
            this.preferenceModelHasCustom( this.visualModel );
   }
@@ -505,6 +526,7 @@ export default class PreferencesModel extends PhetioObject {
       return {
         supportsProjectorMode: preferencesModel.visualModel.supportsProjectorMode,
         supportsInteractiveHighlights: preferencesModel.visualModel.supportsInteractiveHighlights,
+        supportsPatterns: preferencesModel.visualModel.supportsPatterns,
         supportsVoicing: preferencesModel.audioModel.supportsVoicing,
         supportsSound: preferencesModel.audioModel.supportsSound,
         supportsExtraSound: preferencesModel.audioModel.supportsExtraSound,
@@ -522,6 +544,7 @@ export default class PreferencesModel extends PhetioObject {
     stateSchema: {
       supportsProjectorMode: BooleanIO,
       supportsInteractiveHighlights: BooleanIO,
+      supportsPatterns: BooleanIO,
       supportsVoicing: BooleanIO,
       supportsSound: BooleanIO,
       supportsExtraSound: BooleanIO,

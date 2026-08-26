@@ -20,7 +20,8 @@ import PreferencesDialogConstants from './PreferencesDialogConstants.js';
 
 type SelfOptions = {
 
-  // Additional options for the ToggleSwitch, applied after the Preferences defaults.
+  // Additional options for the switch, most commonly the accessible context responses announced when the switch
+  // changes value. These cannot override the switch's accessible name or instrumentation, which this control manages.
   toggleSwitchOptions?: StrictOmit<ToggleSwitchOptions, 'tandem'>;
 };
 type ParentOptions = WithRequired<PreferencesControlOptions, 'tandem'>;
@@ -47,17 +48,17 @@ export default class ToggleSwitchPreferencesControl<T> extends PreferencesContro
                       descriptionStringProperty: TReadOnlyProperty<string>,
                       providedOptions: ToggleSwitchPreferencesControlOptions ) {
 
-    // The overrides must come after TOGGLE_SWITCH_OPTIONS, which specifies Tandem.OPT_OUT and would otherwise leave
-    // the switch uninstrumented. Only the switch's visibility is redundant with the control's, so it is omitted.
+    // The final overrides must come after TOGGLE_SWITCH_OPTIONS, which specifies Tandem.OPT_OUT and would otherwise
+    // leave the switch uninstrumented. Only the switch's visibility is redundant with the control's, so it is omitted.
     const toggleSwitch = new ToggleSwitch( property, leftValue, rightValue, combineOptions<ToggleSwitchOptions>(
       {},
       PreferencesDialogConstants.TOGGLE_SWITCH_OPTIONS,
+      providedOptions.toggleSwitchOptions,
       {
         accessibleName: labelStringProperty,
         tandem: providedOptions.tandem.createTandem( 'toggleSwitch' ),
         phetioVisiblePropertyInstrumented: false
-      },
-      providedOptions.toggleSwitchOptions
+      }
     ) );
 
     const labelText = new Text( labelStringProperty, PreferencesDialogConstants.CONTROL_LABEL_OPTIONS );

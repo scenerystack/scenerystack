@@ -112,6 +112,8 @@ preferences.tabs.visual.title:                                                  
 preferences.tabs.visual.interactiveHighlights:                                                  Interactive Highlights
 preferences.tabs.visual.interactiveHighlightsDescription:                                       Add visual highlights for mouse and touch as you interact.
 preferences.tabs.visual.projectorModeDescription:                                               Increase color contrast for better visibility in classrooms.
+preferences.tabs.visual.patterns:                                                               Patterns
+preferences.tabs.visual.patternsDescription:                                                    Adds patterns to graphs to increase color contrast.
 preferences.tabs.audio.title:                                                                   Audio
 preferences.tabs.audio.voicing.titleEnglishOnly:                                                Voicing (English Only)
 preferences.tabs.audio.voicing.description:                                                     Voice and highlight content as you interact.
@@ -207,6 +209,9 @@ a11y:
         interactiveHighlights:
           enabledAlert:  Highlights on for all input.
           disabledAlert: Highlights off for mouse and touch.
+        patternsEnabledControl:
+          accessibleContextResponseRightValue: Patterns added to graphs.
+          accessibleContextResponseLeftValue:  Patterns removed from graphs.
       audio:
         sounds:
           soundsOn:  Sounds on.

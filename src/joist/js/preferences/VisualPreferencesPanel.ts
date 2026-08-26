@@ -27,6 +27,7 @@ import PreferencesPanel, { type PreferencesPanelOptions } from './PreferencesPan
 import PreferencesPanelSection from './PreferencesPanelSection.js';
 import PreferencesType from './PreferencesType.js';
 import ProjectorModeToggleSwitch from './ProjectorModeToggleSwitch.js';
+import ToggleSwitchPreferencesControl from './ToggleSwitchPreferencesControl.js';
 
 // constants
 const interactiveHighlightsStringProperty = JoistFluent.preferences.tabs.visual.interactiveHighlightsStringProperty;
@@ -34,6 +35,10 @@ const interactiveHighlightsDescriptionStringProperty = JoistFluent.preferences.t
 const interactiveHighlightsEnabledAlertStringProperty = JoistFluent.a11y.preferences.tabs.visual.interactiveHighlights.enabledAlertStringProperty;
 const interactiveHighlightsDisabledAlertStringProperty = JoistFluent.a11y.preferences.tabs.visual.interactiveHighlights.disabledAlertStringProperty;
 const labelledDescriptionPatternStringProperty = JoistFluent.a11y.preferences.tabs.labelledDescriptionPatternStringProperty;
+const patternsStringProperty = JoistFluent.preferences.tabs.visual.patternsStringProperty;
+const patternsDescriptionStringProperty = JoistFluent.preferences.tabs.visual.patternsDescriptionStringProperty;
+const patternsRightValueResponseStringProperty = JoistFluent.a11y.preferences.tabs.visual.patternsEnabledControl.accessibleContextResponseRightValueStringProperty;
+const patternsLeftValueResponseStringProperty = JoistFluent.a11y.preferences.tabs.visual.patternsEnabledControl.accessibleContextResponseLeftValueStringProperty;
 
 type VisualPreferencesPanelOptions = PickRequired<PreferencesPanelOptions, 'tandem'>;
 
@@ -88,6 +93,24 @@ class VisualPreferencesPanel extends PreferencesPanel {
       } );
 
       contentNode.addChild( interactiveHighlightsEnabledControl );
+    }
+
+    if ( visualModel.supportsPatterns ) {
+      const patternsEnabledControl = new ToggleSwitchPreferencesControl(
+        visualModel.patternsEnabledProperty,
+        false,
+        true,
+        patternsStringProperty,
+        patternsDescriptionStringProperty,
+        {
+          toggleSwitchOptions: {
+            accessibleContextResponseLeftValue: patternsLeftValueResponseStringProperty,
+            accessibleContextResponseRightValue: patternsRightValueResponseStringProperty
+          },
+          tandem: tandem.createTandem( 'patternsEnabledControl' )
+        }
+      );
+      contentNode.addChild( patternsEnabledControl );
     }
 
     visualModel.customPreferences.forEach( customPreference => {
