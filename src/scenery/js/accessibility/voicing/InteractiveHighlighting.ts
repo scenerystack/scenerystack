@@ -544,9 +544,8 @@ const InteractiveHighlighting = <SuperType extends Constructor<Node>>( Type: Sup
         // because it may have been activated before it was added to the scene graph.
         if ( this._forwardingHighlightForPointer ) {
 
-          // Only try to forward a highlight if highlighting is enabled and the pointer Focus isn't already set.
+          // Only try to forward a highlight if highlights are visible and the pointer Focus isn't already set.
           if ( display.focusManager.pointerHighlightsVisibleProperty.value &&
-               this._interactiveHighlightEnabled &&
                display.focusManager.pointerFocusProperty.value === null ) {
             this.manualActivateAndLock( this._forwardingHighlightForPointer );
           }
@@ -658,9 +657,8 @@ const InteractiveHighlighting = <SuperType extends Constructor<Node>>( Type: Sup
         else {
           uniqueDisplays.forEach( display => {
 
-            // Only try to forward a highlight if highlighting is enabled and the pointer Focus isn't already set.
+            // Only try to forward a highlight if highlights are visible and the pointer Focus isn't already set.
             if ( display.focusManager.pointerHighlightsVisibleProperty.value &&
-                 this._interactiveHighlightEnabled &&
                  display.focusManager.pointerFocusProperty.value === null ) {
               this.manualActivateAndLock( event.pointer );
             }
