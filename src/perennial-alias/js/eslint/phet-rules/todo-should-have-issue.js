@@ -86,7 +86,7 @@ module.exports = {
         const filename = context.getFilename();
 
         // Explicitly ignore files from the simula-rasa repo. simula-rasa is the template for new simulations that are
-        // created using 'grunt create-sim'. simula-rasa's code contains TO-DOs that should be addressed by the creator
+        // created using 'bin/simula-rasa-create-sim'. simula-rasa's code contains TO-DOs that should be addressed by the creator
         // of the new simulation. So we do not want those TO-DOs to have an associated GitHub issue. And we do not want
         // to opt-out of this rule in simula-rasa/package.json, because it will be propagated to the new sim.
         if ( context.getFilename().includes( 'simula-rasa' ) ) {
