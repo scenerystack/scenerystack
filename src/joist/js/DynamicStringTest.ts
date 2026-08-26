@@ -10,7 +10,8 @@
  * @author Chris Malley (PixelZoom, Inc.)
  */
 
-import localizedStrings, { batchLocalizedStringChanges } from '../../chipper/js/browser/localizedStrings.js';
+import LocalizedStringBatch from '../../chipper/js/browser/LocalizedStringBatch.js';
+import localizedStrings from '../../chipper/js/browser/localizedStrings.js';
 import joist from './joist.js';
 import { toFixedNumber } from '../../dot/js/util/toFixedNumber.js';
 import isA11yStringKey from '../../chipper/js/browser/isA11yStringKey.js';
@@ -43,16 +44,18 @@ export default class DynamicStringTest {
    * Handles a KeyboardEvent.
    */
   public handleEvent( event: KeyboardEvent ): void {
-    const updateStrings = event.code === 'ArrowLeft' ? () => this.halveStrings() :
-                          event.code === 'ArrowRight' ? () => this.doubleStrings() :
-                          event.code === 'ArrowUp' ? () => this.setStride( this.stride + 1 ) :
-                          event.code === 'ArrowDown' ? () => this.setStride( this.stride - 1 ) :
-                          event.code === 'Space' ? () => this.reset() :
+    const code = event.code;
+
+    const updateStrings = code === 'ArrowLeft' ? () => this.halveStrings() :
+                          code === 'ArrowRight' ? () => this.doubleStrings() :
+                          code === 'ArrowUp' ? () => this.setStride( this.stride + 1 ) :
+                          code === 'ArrowDown' ? () => this.setStride( this.stride - 1 ) :
+                          code === 'Space' ? () => this.reset() :
                           null;
 
     // Each FluentContainer should rebuild its bundle once per keypress, after all of its strings have changed.
     if ( updateStrings ) {
-      batchLocalizedStringChanges( updateStrings );
+      LocalizedStringBatch.batch( updateStrings );
     }
   }
 

@@ -15,7 +15,7 @@ import Property from '../../../axon/js/Property.js';
 import ReadOnlyProperty from '../../../axon/js/ReadOnlyProperty.js';
 import localeProperty from '../../../joist/js/i18n/localeProperty.js';
 import { FluentBundle, FluentResource } from '../browser-and-node/FluentLibrary.js';
-import { isBatchingLocalizedStringChanges, localizedStringChangeBatchCompleteEmitter } from './localizedStrings.js';
+import LocalizedStringBatch from './LocalizedStringBatch.js';
 
 export default class FluentContainer {
 
@@ -50,7 +50,7 @@ export default class FluentContainer {
     let hasPendingStringChanges = false;
 
     Multilink.multilinkAny( allStringProperties, () => {
-      if ( isBatchingLocalizedStringChanges() ) {
+      if ( LocalizedStringBatch.isBatching() ) {
         hasPendingStringChanges = true;
       }
       else if ( !localeProperty.isLocaleChanging ) {
@@ -58,7 +58,7 @@ export default class FluentContainer {
       }
     } );
 
-    localizedStringChangeBatchCompleteEmitter.addListener( () => {
+    LocalizedStringBatch.batchCompleteEmitter.addListener( () => {
       if ( hasPendingStringChanges ) {
         hasPendingStringChanges = false;
         bundleProperty.value = createFluentBundle();
