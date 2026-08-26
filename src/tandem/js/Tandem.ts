@@ -317,6 +317,17 @@ class Tandem {
   }
 
   /**
+   * Creates a tandem for an element that is useful to internal design and testing tools, but is not part of the
+   * designed PhET-iO API. These elements are instrumented only with ?phetioInstrumentTooling.
+   *
+   * @param name - tandem name for the tooling-only instrumentation
+   */
+  public createTandemForTooling( name: string ): Tandem {
+    return PHET_IO_ENABLED && phet.chipper.queryParameters?.phetioInstrumentTooling ?
+           this.createTandem( name ) : Tandem.OPT_OUT;
+  }
+
+  /**
    * Create a new Tandem by indexing with the specified index.  Note that it increments by 1 so that index 0 is
    * "1" in the tandem name.
    * For example:

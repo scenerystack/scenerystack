@@ -454,6 +454,12 @@
     phetioInstrumentA11yStrings: { type: 'flag' },
 
     /**
+     * Instruments additional elements that are useful as stable locators for design and testing tools, but are not
+     * part of the designed PhET-iO API. For internal use only.
+     */
+    phetioInstrumentTooling: { type: 'flag' },
+
+    /**
      * If true, puts the simulation in a special mode where it will wait for manual control of the sim playback.
      */
     playbackMode: {
