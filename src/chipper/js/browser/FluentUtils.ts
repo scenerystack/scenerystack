@@ -18,11 +18,15 @@ const FluentUtils = {
 
   /**
    * Changes a set of arguments for the message into a set of values that can easily be used to
-   * format the message. Does things like get Property values and converts enumeration values to strings.
+   * format the message. Gets Property values and converts booleans to strings.
    */
   handleFluentArgs: ( args: IntentionalAny ): IntentionalAny => {
     return _.mapValues( args, value => {
-      return isTReadOnlyProperty( value ) ? value.value : value;
+      const unwrappedValue = isTReadOnlyProperty( value ) ? value.value : value;
+
+      // Fluent has no boolean type, so booleans are converted to the strings 'true'/'false', which match
+      // against [true] and [false] selector variants.
+      return typeof unwrappedValue === 'boolean' ? String( unwrappedValue ) : unwrappedValue;
     } );
   },
 

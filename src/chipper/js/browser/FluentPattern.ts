@@ -12,14 +12,14 @@ import DerivedStringProperty from '../../../axon/js/DerivedStringProperty.js';
 import ReadOnlyProperty from '../../../axon/js/ReadOnlyProperty.js';
 import { isTReadOnlyProperty, TReadOnlyProperty } from '../../../axon/js/TReadOnlyProperty.js';
 import { FluentBundle } from '../../../chipper/js/browser-and-node/FluentLibrary.js';
-import EnumerationValue from '../../../phet-core/js/EnumerationValue.js';
 import IntentionalAny from '../../../phet-core/js/types/IntentionalAny.js';
 import PhetioObject from '../../../tandem/js/PhetioObject.js';
 import FluentUtils from './FluentUtils.js';
 
-// A type for simple variables that can be used in Fluent messages. While strings and numbers are handled natively,
-// booleans and EnumerationValues are handled by FluentUtils.handleFluentArgs.
-type VariableType = string | number | boolean | EnumerationValue;
+// A type for simple variables that can be used in Fluent messages. Strings and numbers are handled natively by
+// Fluent. Booleans are converted to the strings 'true'/'false' before formatting, so they can be used with
+// selectors that have [true] and [false] variants.
+type VariableType = string | number | boolean;
 export type FluentVariable = VariableType | TReadOnlyProperty<VariableType>;
 
 export default class FluentPattern<T extends Record<string, unknown>> {
