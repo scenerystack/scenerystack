@@ -42,6 +42,7 @@
 import BooleanProperty from '../../../axon/js/BooleanProperty.js';
 import DerivedProperty from '../../../axon/js/DerivedProperty.js';
 import PatternStringProperty from '../../../axon/js/PatternStringProperty.js';
+import ReadOnlyProperty from '../../../axon/js/ReadOnlyProperty.js';
 import { TReadOnlyProperty } from '../../../axon/js/TReadOnlyProperty.js';
 import optionize from '../../../phet-core/js/optionize.js';
 import type { AccessibleTemplateValue } from '../../../scenery/js/accessibility/pdom/ParallelDOM.js';
@@ -114,7 +115,7 @@ export default class AccessibleList {
     // static class, should not be instantiated
   }
 
-  public static createTemplateProperty( providedOptions: AccessibleListOptions ): TReadOnlyProperty<AccessibleTemplateValue> {
+  public static createTemplateProperty( providedOptions: AccessibleListOptions ): ReadOnlyProperty<AccessibleTemplateValue> {
     const options = optionize<AccessibleListOptions>()( {
       visibleProperty: null,
       leadingParagraphStringProperty: null,
@@ -192,7 +193,7 @@ export default class AccessibleList {
    * Creates a single-string equivalent for Voicing. This is useful when a reading block or summary wants one
    * combined utterance that reflects the same list visibility rules used by createTemplateProperty.
    */
-  public static createVoicingStringProperty( providedOptions: AccessibleListOptions ): TReadOnlyProperty<string> {
+  public static createVoicingStringProperty( providedOptions: AccessibleListOptions ): ReadOnlyProperty<string> {
     const options = optionize<AccessibleListOptions>()( {
       visibleProperty: null,
       leadingParagraphStringProperty: null,
