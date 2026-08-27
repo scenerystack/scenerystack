@@ -17,6 +17,7 @@
  */
 
 import axon from './axon.js';
+import { HasDispose } from './Disposable.js';
 import type { TReadOnlyProperty } from './TReadOnlyProperty.js';
 
 // Shorthand to make the type definitions more legible
@@ -60,7 +61,7 @@ export type DependenciesType<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, 
 // with a type-safe argument.
 export type UnknownMultilink = Multilink<unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown>;
 
-export default class Multilink<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> {
+export default class Multilink<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> implements HasDispose {
 
   private dependencies: DependenciesType<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15> | null;
 
