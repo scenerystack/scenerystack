@@ -5,18 +5,19 @@
  * a Fluent bundle) until all of the changes are complete.
  *
  * @author Sam Reid (PhET Interactive Simulations)
+ * @author Jesse Greenberg (PhET Interactive Simulations)
  */
 
 import TinyEmitter from '../../../axon/js/TinyEmitter.js';
-
-// How many batches are currently in progress, so that nested batches can be supported.
-let batchDepth = 0;
 
 export default class LocalizedStringBatch {
 
   // Notifies when a batch of localized string changes completes, so clients can perform one update for the entire
   // batch. The final argument disables the listener limit, since every fluent container adds a listener, one per repo.
   public static readonly batchCompleteEmitter = new TinyEmitter( null, null, null, true );
+
+  // How many batches are currently in progress, so that nested batches can be supported.
+  private static batchDepth = 0;
 
   private constructor() {
     // Not intended for instantiation.
@@ -26,7 +27,7 @@ export default class LocalizedStringBatch {
    * Returns whether localized string changes are currently being applied as a batch.
    */
   public static isBatching(): boolean {
-    return batchDepth > 0;
+    return LocalizedStringBatch.batchDepth > 0;
   }
 
   /**
@@ -37,15 +38,15 @@ export default class LocalizedStringBatch {
    * @returns the value returned by callback
    */
   public static batch<T>( callback: () => T ): T {
-    batchDepth++;
+    LocalizedStringBatch.batchDepth++;
 
     try {
       return callback();
     }
     finally {
-      batchDepth--;
+      LocalizedStringBatch.batchDepth--;
 
-      if ( batchDepth === 0 ) {
+      if ( LocalizedStringBatch.batchDepth === 0 ) {
         LocalizedStringBatch.batchCompleteEmitter.emit();
       }
     }
