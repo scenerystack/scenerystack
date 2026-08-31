@@ -645,7 +645,7 @@ export default class Trail {
    *
    * Comparison is for the rendering order, so an ancestor is 'before' a descendant
    */
-  public compare( other: Trail ): number {
+  public compare( other: Trail ): -1 | 0 | 1 {
     assert && assert( !this.isEmpty(), 'cannot compare with an empty trail' );
     assert && assert( !other.isEmpty(), 'cannot compare with an empty trail' );
     assert && assert( this.nodes[ 0 ] === other.nodes[ 0 ], 'for Trail comparison, trails must have the same root node' );
