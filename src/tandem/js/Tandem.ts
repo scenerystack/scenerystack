@@ -86,6 +86,10 @@ const launchListeners: Array<() => void> = [];
 export type TandemOptions = {
   required?: boolean;
   supplied?: boolean;
+
+  // Marks an element that exists only for internal design and testing tools (see createTandemForTooling). Inherited
+  // by all descendants, so an entire tooling subtree can be recognized and excluded from the designed PhET-iO API.
+  forTooling?: boolean;
   isValidTandemName?: ( name: string ) => boolean;
 };
 
@@ -103,6 +107,10 @@ class Tandem {
   public readonly children: Record<string, Tandem> = {};
   public readonly required: boolean;
   public readonly supplied: boolean;
+
+  // Whether this element (and every descendant) exists only for internal tooling, and is therefore not part of the
+  // designed PhET-iO API. See createTandemForTooling.
+  public readonly forTooling: boolean;
   private isDisposed = false;
 
   public static readonly SCREEN_TANDEM_NAME_SUFFIX = 'Screen';
@@ -136,6 +144,8 @@ class Tandem {
       // if the tandem is required but not supplied, an error will be thrown.
       supplied: true,
 
+      forTooling: false,
+
       isValidTandemName: ( name: string ) => Tandem.getRegexFromCharacterClass().test( name )
     }, providedOptions );
 
@@ -153,7 +163,7 @@ class Tandem {
 
     this.required = options.required;
     this.supplied = options.supplied;
-
+    this.forTooling = options.forTooling;
   }
 
   // Get the regex to test for a valid tandem name, given the char class for your specific tandem. In the regex
@@ -292,7 +302,8 @@ class Tandem {
     // that make sense from the constructor's extend call.
     return merge( {
       supplied: this.supplied,
-      required: this.required
+      required: this.required,
+      forTooling: this.forTooling
     }, options );
   }
 
@@ -309,6 +320,7 @@ class Tandem {
       const currentChild = this.children[ name ];
       assert && assert( currentChild.required === options.required );
       assert && assert( currentChild.supplied === options.supplied );
+      assert && assert( currentChild.forTooling === options.forTooling );
       return currentChild;
     }
     else {
@@ -318,13 +330,15 @@ class Tandem {
 
   /**
    * Creates a tandem for an element that is useful to internal design and testing tools, but is not part of the
-   * designed PhET-iO API. These elements are instrumented only with ?phetioInstrumentTooling.
+   * designed PhET-iO API. These elements are instrumented only with ?phetioInstrumentTooling, and even then they are
+   * marked as tooling-only (inherited by their descendants) so they are excluded from generated API files, may never
+   * be featured, and can be verified as tooling-only by the design-lab spec runner.
    *
    * @param name - tandem name for the tooling-only instrumentation
    */
   public createTandemForTooling( name: string ): Tandem {
     return PHET_IO_ENABLED && phet.chipper.queryParameters?.phetioInstrumentTooling ?
-           this.createTandem( name ) : Tandem.OPT_OUT;
+           this.createTandem( name, { forTooling: true } ) : Tandem.OPT_OUT;
   }
 
   /**

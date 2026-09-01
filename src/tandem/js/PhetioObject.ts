@@ -252,6 +252,10 @@ class PhetioObject extends Disposable {
     this.tandem = options.tandem!;
     this.phetioID = this.tandem.phetioID;
 
+    // Tooling-only elements are outside the designed PhET-iO API, so featuring one would be a contradiction.
+    assert && assert( !( this.tandem.forTooling && options.phetioFeatured ),
+      `tooling-only element must not be phetioFeatured: ${this.phetioID}` );
+
     // (read-only) see docs at DEFAULTS declaration
     this._phetioType = options.phetioType;
 
