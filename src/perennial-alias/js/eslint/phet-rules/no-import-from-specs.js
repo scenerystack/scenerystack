@@ -5,7 +5,7 @@
  * Fails if a file outside a `specs/` tree imports anything from inside one.
  *
  * A repo's `specs/` directory holds its executable sim specifications and its design MOCKUPS (see
- * design-lab/runtime-testing/README.md). Those are claims and design canvases: they describe what the sim should be,
+ * design-lab/spec/README.md). Those are claims and design canvases: they describe what the sim should be,
  * they are held to relaxed rules (hardcoded English, Properties created only to satisfy constructors, geometry
  * constants copied rather than imported), and they are never shipped. The dependency therefore has to run one way
  * only — specs may read the sim, the sim may never read the specs — or a mockup's throwaway constant becomes

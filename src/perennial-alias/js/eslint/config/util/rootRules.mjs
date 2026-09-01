@@ -934,7 +934,7 @@ export default {
 
   // A repo's specs/ tree holds its executable specifications and its design mockups: claims about the sim and
   // throwaway design canvases, held to relaxed rules and never shipped. The dependency runs one way only — specs may
-  // read the sim, the sim may never read the specs. See design-lab/runtime-testing/README.md.
+  // read the sim, the sim may never read the specs. See design-lab/spec/README.md.
   'phet/no-import-from-specs': 'error',
 
   // Class names should match filename when exported.
