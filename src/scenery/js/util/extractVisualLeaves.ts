@@ -10,7 +10,7 @@
  * SHOULD IMPORT IT. Tooling loads it on demand with a dynamic `import()` against the chipper dev-server (see
  * `design-lab/spec/visual/run.ts`), so a production build never bundles it. That loader has one obligation:
  * the imports below must resolve to the SAME classes the page under study was built from, or every `instanceof`
- * here answers false — run.mjs explains how it arranges that against a bundled sim.
+ * here answers false — run.ts explains how it arranges that against a bundled sim.
  *
  * DECIMATION IS THE POINT. The result is not a scene-graph dump: nesting is thrown away and only leaves that
  * render something survive. A node is skipped, along with its whole subtree, when it is invisible, fully
