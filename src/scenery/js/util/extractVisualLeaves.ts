@@ -8,7 +8,7 @@
  * THIS IS AN INTROSPECTION API FOR DESIGN AND TESTING TOOLING, in the same family as `Display.getDebugHTML` and
  * `foreignObjectRasterization`. It is NOT part of any rendering path, it is not fast, and NOTHING IN SIM CODE
  * SHOULD IMPORT IT. Tooling loads it on demand with a dynamic `import()` against the chipper dev-server (see
- * `design-lab/spec/visual/run.mjs`), so a production build never bundles it. That loader has one obligation:
+ * `design-lab/spec/visual/run.ts`), so a production build never bundles it. That loader has one obligation:
  * the imports below must resolve to the SAME classes the page under study was built from, or every `instanceof`
  * here answers false — run.mjs explains how it arranges that against a bundled sim.
  *
