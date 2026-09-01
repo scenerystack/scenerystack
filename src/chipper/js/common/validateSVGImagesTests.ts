@@ -6,7 +6,7 @@
  * @author Sam Reid (PhET Interactive Simulations)
  */
 
-import { validateSVGImage } from './validateSVGImages.mjs';
+import { validateSVGImage } from './validateSVGImages.js';
 
 QUnit.module( 'validateSVGImages' );
 

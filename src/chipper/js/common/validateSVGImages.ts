@@ -15,10 +15,10 @@ export const SVG_IMAGE_DIRECTORIES = [ 'images', 'phet/images', 'phet-io/images'
 /**
  * Validates the root tag attributes required to modulify an SVG image.
  *
- * @param {string} fileContents - complete SVG source
- * @param {string} filePath - path used to identify the SVG in an error message
+ * @param fileContents - complete SVG source
+ * @param filePath - path used to identify the SVG in an error message
  */
-export const validateSVGImage = ( fileContents, filePath ) => {
+export const validateSVGImage = ( fileContents: string, filePath: string ): void => {
   const svgTag = fileContents.match( /<svg\b[\s\S]*?>/i )?.[ 0 ];
   const rootAttributes = svgTag ?
                          new Set( [ ...svgTag.matchAll( /\s([^\s=]+)\s*=/g ) ].map( match => match[ 1 ] ) ) :
@@ -32,16 +32,16 @@ export const validateSVGImage = ( fileContents, filePath ) => {
 /**
  * Validates every SVG below a production image directory.
  *
- * @param {string} imagesDirectory - absolute or working-directory-relative image directory
- * @returns {number} number of SVG files validated
+ * @param imagesDirectory - absolute or working-directory-relative image directory
+ * @returns number of SVG files validated
  */
-export const validateSVGImagesInDirectory = imagesDirectory => {
+export const validateSVGImagesInDirectory = ( imagesDirectory: string ): number => {
   if ( !fs.existsSync( imagesDirectory ) ) {
     return 0;
   }
 
   let count = 0;
-  const visit = directory => {
+  const visit = ( directory: string ): void => {
     for ( const entry of fs.readdirSync( directory, { withFileTypes: true } ) ) {
       const filePath = path.join( directory, entry.name );
       if ( entry.isDirectory() ) {
