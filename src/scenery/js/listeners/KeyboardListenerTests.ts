@@ -293,6 +293,57 @@ QUnit.test( 'KeyboardListener Enter/Space assertion overrides', assert => {
   clickListener.dispose();
 } );
 
+QUnit.test( 'Global KeyboardListener prevents default', assert => {
+
+  const rootNode = new Node( { tagName: 'div' } );
+  const display = new Display( rootNode );
+  display.initializeEvents();
+  document.body.appendChild( display.domElement );
+
+  const target = new Node( { tagName: 'div' } );
+  rootNode.addChild( target );
+
+  // Presses the key with alt held and returns whether the browser default was prevented. Key state is cleared
+  // afterward so each press starts fresh.
+  const pressWithAlt = ( code: string ): boolean => {
+    const keydownEvent = new KeyboardEvent( 'keydown', { code: code, altKey: true, bubbles: true, cancelable: true } );
+    display.domElement.dispatchEvent( keydownEvent );
+    display.domElement.dispatchEvent( new KeyboardEvent( 'keyup', { code: code, altKey: true, bubbles: true, cancelable: true } ) );
+    globalKeyStateTracker.clearState();
+    return keydownEvent.defaultPrevented;
+  };
+
+  let preventingFireCount = 0;
+  const preventingListener = KeyboardListener.createGlobal( target, {
+    keys: [ 'alt+a' ],
+    fire: () => preventingFireCount++
+  } );
+
+  let passiveFireCount = 0;
+  const passiveListener = KeyboardListener.createGlobal( target, {
+    keys: [ 'alt+p' ],
+    preventDefault: false,
+    fire: () => passiveFireCount++
+  } );
+
+  assert.ok( pressWithAlt( KeyboardUtils.KEY_A ), 'a global listener prevents default by default' );
+  assert.strictEqual( preventingFireCount, 1, 'the global listener fired' );
+
+  assert.ok( !pressWithAlt( KeyboardUtils.KEY_P ), 'preventDefault: false leaves the browser default alone' );
+  assert.strictEqual( passiveFireCount, 1, 'the opted-out global listener still fired' );
+
+  // A listener that cannot fire must not swallow the key.
+  target.inputEnabled = false;
+  assert.ok( !pressWithAlt( KeyboardUtils.KEY_A ), 'a global listener that cannot fire does not prevent default' );
+  assert.strictEqual( preventingFireCount, 1, 'the disabled global listener did not fire' );
+  target.inputEnabled = true;
+
+  preventingListener.dispose();
+  passiveListener.dispose();
+  document.body.removeChild( display.domElement );
+  display.dispose();
+} );
+
 //
 // QUnit.test( 'KeyboardListener Callback timing', assert => {
 //   const rootNode = new Node( { tagName: 'div' } );

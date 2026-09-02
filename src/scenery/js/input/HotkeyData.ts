@@ -12,6 +12,7 @@ import Property from '../../../axon/js/Property.js';
 import { isTReadOnlyProperty, TReadOnlyProperty } from '../../../axon/js/TReadOnlyProperty.js';
 import InstanceRegistry from '../../../phet-core/js/documentation/InstanceRegistry.js';
 import optionize from '../../../phet-core/js/optionize.js';
+import EnglishStringKeyUtils from '../accessibility/EnglishStringKeyUtils.js';
 import scenery from '../scenery.js';
 import type { OneKeyStroke } from './KeyDescriptor.js';
 import KeyDescriptor from './KeyDescriptor.js';
@@ -40,7 +41,14 @@ export type HotkeyDataOptions = {
 
   // Data for binder (generated documentation).
   repoName: string; // Name of the repository where the hotkey is defined.
-  global?: boolean; // Is this Hotkey global?
+
+  // Is this Hotkey global (fires regardless of focus)? A global hotkey on a letter, number, or punctuation key must
+  // include alt (or another non-printable modifier), and this is asserted. See https://github.com/phetsims/scenery/issues/1790.
+  global?: boolean;
+
+  // Opts a global hotkey out of the assertion that printable keys include a modifier. Only for existing shortcuts that
+  // have not yet moved to alt, and always with a comment pointing to the issue that tracks the change.
+  allowGlobalWithoutModifier?: boolean;
   binderName?: string; // If there is no keyboardHelpDialogLabelStringProperty, this name will be used in documentation.
 };
 
@@ -65,6 +73,7 @@ export default class HotkeyData {
       accessibleKeyboardHelpDialogDescriptionStringProperty: null,
       keyboardHelpDialogLabelStringProperty: null,
       global: false,
+      allowGlobalWithoutModifier: false,
       binderName: ''
     }, providedOptions );
 
@@ -86,9 +95,24 @@ export default class HotkeyData {
     } );
 
     this.keyDescriptorsProperty = DerivedProperty.deriveAny( this.keyStringProperties, () => {
-      return this.keyStringProperties.map( keyStringProperty => {
+      const keyDescriptors = this.keyStringProperties.map( keyStringProperty => {
         return KeyDescriptor.keyStrokeToKeyDescriptor( keyStringProperty.value );
       } );
+
+      // A global shortcut on a printable key collides with typing and with screen reader commands, and a plain
+      // character-key shortcut also needs a way to be turned off to meet WCAG 2.1.4. Requiring a non-printable modifier
+      // avoids both. PhET's convention is alt, the modifier that was found to work while a screen reader is running.
+      // See https://github.com/phetsims/scenery/issues/1790.
+      if ( assert && this.global && !options.allowGlobalWithoutModifier ) {
+        keyDescriptors.forEach( keyDescriptor => {
+          assert && assert( HotkeyData.isAllowedGlobalKeyStroke( keyDescriptor ),
+            `Global hotkey "${keyDescriptor.getHotkeyString()}" uses a printable key without alt. Global shortcuts on ` +
+            'letter, number, or punctuation keys must include alt so they work with screen readers and do not ' +
+            'collide with typing. See https://github.com/phetsims/scenery/issues/1790' );
+        } );
+      }
+
+      return keyDescriptors;
     } );
 
     // Add this Hotkey to the binder registry for documentation. See documentation in the binder repository
@@ -137,6 +161,17 @@ export default class HotkeyData {
    */
   public static anyHaveKeyStroke( hotkeyDataArray: HotkeyData[], keyStroke: OneKeyStroke ): boolean {
     return hotkeyDataArray.some( hotkeyData => hotkeyData.hasKeyStroke( keyStroke ) );
+  }
+
+  /**
+   * Returns true if the key stroke is acceptable for a global hotkey. A non-printable main key (like escape, delete,
+   * or an arrow) is always acceptable. A printable main key is acceptable only when combined with a non-printable
+   * modifier, which is what keeps it from colliding with typing and screen reader commands.
+   * @param keyDescriptor - the parsed key stroke to check
+   */
+  private static isAllowedGlobalKeyStroke( keyDescriptor: KeyDescriptor ): boolean {
+    return !EnglishStringKeyUtils.isPrintableKey( keyDescriptor.key ) ||
+           keyDescriptor.modifierKeys.some( modifierKey => modifierKey === 'alt' || modifierKey === 'ctrl' || modifierKey === 'meta' );
   }
 }
 

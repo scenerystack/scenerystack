@@ -163,6 +163,13 @@ type KeyboardListenerSelfOptions<Keys extends readonly OneKeyStroke[ ]> = {
   // Controls how this KeyboardListener will behave when other KeyboardListeners with the same (overlapping) keys
   // are present.
   overlapBehavior?: OverlapBehavior;
+
+  // If true, the browser's default behavior is prevented for the key presses that activate this listener, so the
+  // sim's shortcut takes precedence over a browser shortcut with the same keys. Defaults to true for global listeners
+  // created with createGlobal, since those use modifier-key combinations that browsers also claim. Set it to false
+  // for a global listener on keys that must keep their native behavior, like the arrow keys, delete, or digits.
+  // Only an enabled listener that actually fires prevents default. See https://github.com/phetsims/scenery/issues/1790.
+  preventDefault?: boolean;
 };
 
 export type KeyboardListenerOptions<Keys extends readonly OneKeyStroke[]> = KeyboardListenerSelfOptions<Keys> & EnabledComponentOptions;
@@ -181,6 +188,7 @@ class KeyboardListener<Keys extends readonly OneKeyStroke[]> extends EnabledComp
   public readonly fireOnHoldCustomDelay: number;
   public readonly fireOnHoldCustomInterval: number;
   private readonly overlapBehavior: OverlapBehavior;
+  private readonly preventDefault: boolean;
   private readonly fireOnClick: boolean;
   private readonly allowEnterSpaceWithoutApplicationRole: boolean;
 
@@ -237,6 +245,7 @@ class KeyboardListener<Keys extends readonly OneKeyStroke[]> extends EnabledComp
       fireOnHoldCustomDelay: 400,
       fireOnHoldCustomInterval: 100,
       overlapBehavior: 'handle',
+      preventDefault: false,
 
       // EnabledComponent
       // By default, do not instrument the enabledProperty; opt in with this option. See EnabledComponent
@@ -256,6 +265,7 @@ class KeyboardListener<Keys extends readonly OneKeyStroke[]> extends EnabledComp
     this.fireOnHoldCustomDelay = options.fireOnHoldCustomDelay;
     this.fireOnHoldCustomInterval = options.fireOnHoldCustomInterval;
     this.overlapBehavior = options.overlapBehavior;
+    this.preventDefault = options.preventDefault;
 
     // If activating on click, do not create hotkeys.
     let pressedDependencies: TReadOnlyProperty<boolean>[];
@@ -476,7 +486,8 @@ class KeyboardListener<Keys extends readonly OneKeyStroke[]> extends EnabledComp
         fireOnHoldCustomDelay: this.fireOnHoldTiming === 'custom' ? this.fireOnHoldCustomDelay : undefined,
         fireOnHoldCustomInterval: this.fireOnHoldTiming === 'custom' ? this.fireOnHoldCustomInterval : undefined,
         enabledProperty: this.enabledProperty,
-        overlapBehavior: this.overlapBehavior
+        overlapBehavior: this.overlapBehavior,
+        preventDefault: this.preventDefault
       } );
 
       return hotkey;
@@ -582,7 +593,11 @@ class GlobalKeyboardListener extends KeyboardListener<OneKeyStroke[]> {
 
       // For global keyboard listeners, it is generally a programming error if there are multiple
       // listeners with the same keys.
-      overlapBehavior: 'prevent'
+      overlapBehavior: 'prevent',
+
+      // Global shortcuts use modifier-key combinations that browsers also claim, so by default the sim's shortcut wins.
+      // See https://github.com/phetsims/scenery/issues/1790.
+      preventDefault: true
     }, providedOptions );
 
     super( options );

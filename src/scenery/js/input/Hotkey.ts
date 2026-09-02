@@ -99,6 +99,13 @@ type SelfOptions = {
 
   // How this Hotkey should behave when other Hotkeys with the same (overlapping) keys are present.
   overlapBehavior?: OverlapBehavior;
+
+  // If true, the browser's default behavior is prevented for the key events that press and fire this hotkey, so the
+  // hotkey takes precedence over a browser shortcut with the same keys. Applied to the keydown that presses the hotkey
+  // and to every event that fires it, so fire-on-hold repeats and fire-on-release are covered too. Only a hotkey that
+  // is enabled and actually becomes active prevents default, so a disabled hotkey never swallows a key.
+  // See https://github.com/phetsims/scenery/issues/1790.
+  preventDefault?: boolean;
 };
 
 export type HotkeyOptions = SelfOptions & EnabledComponentOptions;
@@ -114,6 +121,7 @@ export default class Hotkey extends EnabledComponent {
   public readonly fireOnHold: boolean;
   public readonly fireOnHoldTiming: HotkeyFireOnHoldTiming;
   public readonly overlapBehavior: OverlapBehavior;
+  public readonly preventDefault: boolean;
 
   // A Property for the KeyDescriptor describing the key and modifier keys for this hotkey from the keyStringProperty.
   public readonly keyDescriptorProperty: TReadOnlyProperty<KeyDescriptor>;
@@ -153,14 +161,22 @@ export default class Hotkey extends EnabledComponent {
       fireOnHoldTiming: 'browser',
       fireOnHoldCustomDelay: 400,
       fireOnHoldCustomInterval: 100,
-      overlapBehavior: 'handle'
+      overlapBehavior: 'handle',
+      preventDefault: false
     }, providedOptions );
 
     super( options );
 
     // Store public things
     this.keyStringProperty = options.keyStringProperty;
-    this.fire = options.fire;
+    this.preventDefault = options.preventDefault;
+
+    // Wrapped so the browser default is prevented on every event that fires this hotkey, including the repeated
+    // keydown events the browser sends while a key is held.
+    this.fire = event => {
+      this.preventDefaultIfNeeded( event );
+      options.fire( event );
+    };
     this.press = options.press;
     this.release = options.release;
     this.fireOnDown = options.fireOnDown;
@@ -214,6 +230,9 @@ export default class Hotkey extends EnabledComponent {
     // clear the flag on every press (set before notifying the isPressedProperty)
     this.interrupted = false;
 
+    // Prevented on press rather than only on fire, so the keydown is handled even when this hotkey fires on release.
+    this.preventDefaultIfNeeded( event );
+
     this.isPressedProperty.value = true;
 
     // press after setting up state
@@ -256,6 +275,18 @@ export default class Hotkey extends EnabledComponent {
     this.keyDescriptorProperty.dispose();
 
     super.dispose();
+  }
+
+  /**
+   * Prevents the browser's default behavior for the event when this hotkey is configured to do so. The event is null
+   * when the hotkey changes state without a key event, like an interrupt or a fire-on-hold with custom timing, and
+   * there is nothing to prevent in that case.
+   * @param event - the DOM event that pressed or fired this hotkey, if there was one
+   */
+  private preventDefaultIfNeeded( event: KeyboardEvent | null ): void {
+    if ( this.preventDefault && event ) {
+      event.preventDefault();
+    }
   }
 }
 scenery.register( 'Hotkey', Hotkey );
