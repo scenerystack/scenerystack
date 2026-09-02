@@ -43,13 +43,14 @@ export type HotkeyDataOptions = {
   repoName: string; // Name of the repository where the hotkey is defined.
 
   // Is this Hotkey global (fires regardless of focus)? A global hotkey on a letter, number, or punctuation key must
-  // include alt (or another non-printable modifier), and this is asserted. See https://github.com/phetsims/scenery/issues/1790.
+  // include alt, and this is asserted. See https://github.com/phetsims/scenery/issues/1790.
   global?: boolean;
 
-  // Opts a global hotkey out of the assertion that printable keys include a modifier. Avoid this unless absolutely
-  // necessary. A global shortcut on a bare letter, number, or punctuation key is consumed by screen readers in most
-  // contexts, collides with typing, and falls under WCAG 2.1.4, which requires such shortcuts to be configurable.
-  allowGlobalWithoutModifier?: boolean;
+  // Opts a global hotkey out of the assertion that printable keys include alt. Avoid this unless absolutely necessary.
+  // Alt is the only modifier found to work while a screen reader is running. A bare letter, number, or punctuation
+  // key is consumed by screen readers in most contexts, collides with typing, and falls under WCAG 2.1.4, which
+  // requires such shortcuts to be configurable. Ctrl and meta combinations collide with browser and OS commands.
+  allowGlobalWithoutAlt?: boolean;
   binderName?: string; // If there is no keyboardHelpDialogLabelStringProperty, this name will be used in documentation.
 };
 
@@ -74,7 +75,7 @@ export default class HotkeyData {
       accessibleKeyboardHelpDialogDescriptionStringProperty: null,
       keyboardHelpDialogLabelStringProperty: null,
       global: false,
-      allowGlobalWithoutModifier: false,
+      allowGlobalWithoutAlt: false,
       binderName: ''
     }, providedOptions );
 
@@ -101,10 +102,10 @@ export default class HotkeyData {
       } );
 
       // A global shortcut on a printable key collides with typing and with screen reader commands, and a plain
-      // character-key shortcut also needs a way to be turned off to meet WCAG 2.1.4. Requiring a non-printable modifier
-      // avoids both. PhET's convention is alt, the modifier that was found to work while a screen reader is running.
+      // character-key shortcut also needs a way to be turned off to meet WCAG 2.1.4. Requiring alt avoids both, and alt
+      // is the modifier that was found to work while a screen reader is running.
       // See https://github.com/phetsims/scenery/issues/1790.
-      if ( assert && this.global && !options.allowGlobalWithoutModifier ) {
+      if ( assert && this.global && !options.allowGlobalWithoutAlt ) {
         keyDescriptors.forEach( keyDescriptor => {
           assert && assert( HotkeyData.isAllowedGlobalKeyStroke( keyDescriptor ),
             `Global hotkey "${keyDescriptor.getHotkeyString()}" uses a printable key without alt. Global shortcuts on ` +
@@ -166,13 +167,12 @@ export default class HotkeyData {
 
   /**
    * Returns true if the key stroke is acceptable for a global hotkey. A non-printable main key (like escape, delete,
-   * or an arrow) is always acceptable. A printable main key is acceptable only when combined with a non-printable
-   * modifier, which is what keeps it from colliding with typing and screen reader commands.
+   * or an arrow) is always acceptable. A printable main key is acceptable only when combined with alt, which is what
+   * keeps it from colliding with typing and screen reader commands.
    * @param keyDescriptor - the parsed key stroke to check
    */
   private static isAllowedGlobalKeyStroke( keyDescriptor: KeyDescriptor ): boolean {
-    return !EnglishStringKeyUtils.isPrintableKey( keyDescriptor.key ) ||
-           keyDescriptor.modifierKeys.some( modifierKey => modifierKey === 'alt' || modifierKey === 'ctrl' || modifierKey === 'meta' );
+    return !EnglishStringKeyUtils.isPrintableKey( keyDescriptor.key ) || keyDescriptor.modifierKeys.includes( 'alt' );
   }
 }
 
