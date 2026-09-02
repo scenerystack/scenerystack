@@ -15,7 +15,8 @@ import Bounds2 from '../../dot/js/Bounds2.js';
 import optionize, { combineOptions } from '../../phet-core/js/optionize.js';
 import StrictOmit from '../../phet-core/js/types/StrictOmit.js';
 import StringUtils from '../../phetcommon/js/util/StringUtils.js';
-import AccessibleList, { AccessibleListItem } from '../../scenery-phet/js/accessibility/AccessibleList.js';
+import AccessibleList from '../../scenery-phet/js/accessibility/AccessibleList.js';
+import AccessibleListItem from '../../scenery-phet/js/accessibility/AccessibleListItem.js';
 import PhetColorScheme from '../../scenery-phet/js/PhetColorScheme.js';
 import StatusBar, { StatusBarOptions } from '../../scenery-phet/js/StatusBar.js';
 import HBox from '../../scenery/js/layout/nodes/HBox.js';
@@ -226,10 +227,10 @@ export default class FiniteStatusBar extends StatusBar {
       } );
       leftChildren.push( elapsedTimeNode );
 
-      accessibleListItems.push( {
+      accessibleListItems.push( new AccessibleListItem( {
         stringProperty: elapsedTimeNode.timeValueStringProperty,
         visibleProperty: options.timerEnabledProperty
-      } );
+      } ) );
     }
 
     // Start Over button
