@@ -16,10 +16,10 @@
  *     listItems: [
  *       appleStringProperty,
  *       orangeStringProperty,
- *       {
+ *       new AccessibleListItem( {
  *         stringProperty: strawberryStringProperty,
  *         visibleProperty: strawberriesVisibleProperty
- *       }
+ *       } )
  *     ],
  *     punctuationStyle: 'semicolon'
  *   } );
@@ -49,15 +49,11 @@ import type { AccessibleTemplateValue } from '../../../scenery/js/accessibility/
 import { html } from '../../../sherpa/lib/lit-core-3.3.1.min.js';
 import sceneryPhet from '../sceneryPhet.js';
 import SceneryPhetFluent from '../SceneryPhetFluent.js';
-
-export type AccessibleListItem = {
-  stringProperty: TReadOnlyProperty<string>;
-
-  // always visible if undefined
-  visibleProperty?: TReadOnlyProperty<boolean>;
-};
+import AccessibleListItem from './AccessibleListItem.js';
 
 export type AccessibleListOptions = {
+
+  // A bare string Property is shorthand for an always-visible item.
   listItems: ( TReadOnlyProperty<string> | AccessibleListItem )[];
 
   // Controls visibility of the entire list template. If false, returns null so no template is rendered.
@@ -265,10 +261,10 @@ export default class AccessibleList {
                               SceneryPhetFluent.a11y.listItemPunctuation.commaPatternStringProperty :
                               SceneryPhetFluent.a11y.listItemPunctuation.semicolonPatternStringProperty;
 
-      // eslint-disable-next-line phet/bad-sim-text
-      const contentProperty = ( 'stringProperty' in item ) ? item.stringProperty : item;
-      const hasVisibleProperty = 'visibleProperty' in item && !!item.visibleProperty;
-      const visibleProperty = hasVisibleProperty ? item.visibleProperty! : new BooleanProperty( true );
+      const contentProperty = ( item instanceof AccessibleListItem ) ? item.stringProperty : item;
+      const providedVisibleProperty = ( item instanceof AccessibleListItem ) ? item.visibleProperty : undefined;
+      const hasVisibleProperty = !!providedVisibleProperty;
+      const visibleProperty = providedVisibleProperty || new BooleanProperty( true );
 
       return {
         visibleProperty: visibleProperty,
