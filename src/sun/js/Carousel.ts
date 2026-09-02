@@ -521,6 +521,9 @@ export default class Carousel extends Node {
 
       // Allow overlap because this global listener checks to make sure that focus is on one of the buttons.
       overlapBehavior: 'allow',
+
+      // Arrow keys must keep their native behavior for whatever has focus, like a slider elsewhere on the screen.
+      preventDefault: false,
       keys: [ 'arrowLeft', 'arrowRight', 'arrowUp', 'arrowDown' ],
       fire: ( event, keysPressed ) => {
 

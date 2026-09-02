@@ -211,7 +211,11 @@ class Keypad extends Node {
       fire: ( sceneryEvent, keysPressed ) => {
         const keyObject = keyboardKeys[ keysPressed ];
         this.keyAccumulator.handleKeyPressed( keyObject!.keyID );
-      }
+      },
+
+      // The keypad listens to plain digit and editing keys, which must keep their native behavior for anything else
+      // that has focus, even when the listener is global.
+      preventDefault: false
     };
 
     let keyboardListener: KeyboardListener<OneKeyStroke[]>;
