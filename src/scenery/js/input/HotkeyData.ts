@@ -46,8 +46,9 @@ export type HotkeyDataOptions = {
   // include alt (or another non-printable modifier), and this is asserted. See https://github.com/phetsims/scenery/issues/1790.
   global?: boolean;
 
-  // Opts a global hotkey out of the assertion that printable keys include a modifier. Only for existing shortcuts that
-  // have not yet moved to alt, and always with a comment pointing to the issue that tracks the change.
+  // Opts a global hotkey out of the assertion that printable keys include a modifier. Avoid this unless absolutely
+  // necessary. A global shortcut on a bare letter, number, or punctuation key is consumed by screen readers in most
+  // contexts, collides with typing, and falls under WCAG 2.1.4, which requires such shortcuts to be configurable.
   allowGlobalWithoutModifier?: boolean;
   binderName?: string; // If there is no keyboardHelpDialogLabelStringProperty, this name will be used in documentation.
 };
