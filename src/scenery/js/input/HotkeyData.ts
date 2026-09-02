@@ -49,7 +49,7 @@ export type HotkeyDataOptions = {
   // Opts a global hotkey out of the assertion that printable keys include alt. Avoid this unless absolutely necessary.
   // Alt is the only modifier found to work while a screen reader is running. A bare letter, number, or punctuation
   // key is consumed by screen readers in most contexts, collides with typing, and falls under WCAG 2.1.4, which
-  // requires such shortcuts to be configurable. Ctrl and meta combinations collide with browser and OS commands.
+  // requires such shortcuts to be configurable. See https://github.com/phetsims/scenery/issues/1790.
   allowGlobalWithoutAlt?: boolean;
   binderName?: string; // If there is no keyboardHelpDialogLabelStringProperty, this name will be used in documentation.
 };

@@ -60,8 +60,8 @@ const KeyboardZoomUtils = {
 
   // Hotkey data is not used in the implementation but is provided for documentation purposes.
   // Beware if you change keys in these, you will need to change other methods in this utils file.
-  // These deliberately mirror the browser's own zoom shortcuts, which is why they are the one exception to the
-  // rule that global shortcuts on printable keys use alt.
+  // These deliberately mirror the browser's own zoom shortcuts, which is why they are exempt from the rule that
+  // global shortcuts on printable keys use alt.
   ZOOM_IN_HOTKEY_DATA: new HotkeyData( {
     keys: [ 'ctrl+equals', 'meta+equals' ],
     binderName: 'Zoom in',
