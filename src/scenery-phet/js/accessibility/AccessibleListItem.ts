@@ -4,9 +4,22 @@
  * AccessibleListItem is one item in an AccessibleList. It pairs the string for the item with an optional Property
  * that controls whether the item is shown.
  *
- * It is Disposable so that lists associated with disposable UI components (like dialogs) can be cleaned up. The
- * code that creates an item knows which of its Properties it owns, so it registers those with addDisposable.
- * The list itself does not dispose its items, since one item may be shared by a template and a voicing string.
+ * Items are Disposable so they are easy to clean up when necessary. Add any Properties you create for the item so
+ * they are disposed with it.
+ *
+ * Typical usage
+ * --------------
+ *   const countStringProperty = MyFluent.a11y.appleCount.createProperty( { count: countProperty } );
+ *
+ *   const appleItem = new AccessibleListItem( {
+ *     stringProperty: countStringProperty,
+ *     visibleProperty: applesVisibleProperty
+ *   } );
+ *   appleItem.addDisposable( countStringProperty );
+ *
+ *   // Later
+ *   appleItem.dispose();
+ * --------------
  *
  * @author Chris Malley (PixelZoom, Inc.)
  * @author Jesse Greenberg (PhET Interactive Simulations)
