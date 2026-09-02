@@ -41,6 +41,7 @@
 
 import BooleanProperty from '../../../axon/js/BooleanProperty.js';
 import DerivedProperty from '../../../axon/js/DerivedProperty.js';
+import Disposable from '../../../axon/js/Disposable.js';
 import PatternStringProperty from '../../../axon/js/PatternStringProperty.js';
 import ReadOnlyProperty from '../../../axon/js/ReadOnlyProperty.js';
 import { TReadOnlyProperty } from '../../../axon/js/TReadOnlyProperty.js';
@@ -98,13 +99,84 @@ export type AccessibleListOptions = {
   punctuationStyle?: null | 'comma' | 'semicolon';
 };
 
-type CollectedListItem = {
-  visibleProperty: TReadOnlyProperty<boolean>;
-  ownsVisibleProperty: boolean;
-  contentProperty: TReadOnlyProperty<string>;
-  punctuationStringProperty: TReadOnlyProperty<string>;
-  periodStringProperty?: TReadOnlyProperty<string>;
-};
+/**
+ * One normalized item of the list. Wraps a raw list item so the public methods can share visibility, content and
+ * punctuation handling. Every Property created here is registered for disposal, so disposing the item cleans them
+ * up. Kept file-local on purpose. If it is ever needed elsewhere, it should move to its own file like
+ * AccessibleListItem.
+ */
+class CollectedListItem extends Disposable {
+
+  // Whether the item is shown. Falls back to an always-true Property when the raw item does not provide one.
+  public readonly visibleProperty: TReadOnlyProperty<boolean>;
+
+  // The unmodified string.
+  public readonly contentProperty: TReadOnlyProperty<string>;
+
+  // The string wrapped in the requested punctuation style. Only meaningful when a punctuation style is set.
+  public readonly punctuationStringProperty: TReadOnlyProperty<string>;
+
+  // The string wrapped with a period, for the final visible item. Only created when requested, since the
+  // Voicing string does not need it.
+  public readonly periodStringProperty: TReadOnlyProperty<string> | null;
+
+  // Whether the punctuation strings participate in the derived value.
+  private readonly hasPunctuation: boolean;
+
+  /**
+   * @param item - the raw list item, either a bare string Property or an AccessibleListItem
+   * @param punctuationStyle - the punctuation style for the list, or null for none
+   * @param includePeriodStringProperty - when true, create the period-terminated string for the final item
+   */
+  public constructor( item: TReadOnlyProperty<string> | AccessibleListItem,
+                      punctuationStyle: AccessibleListOptions[ 'punctuationStyle' ],
+                      includePeriodStringProperty: boolean ) {
+    super();
+
+    this.contentProperty = ( item instanceof AccessibleListItem ) ? item.stringProperty : item;
+    this.hasPunctuation = !!punctuationStyle;
+
+    // A provided visibility Property belongs to the caller, so only the fallback is registered for disposal.
+    const providedVisibleProperty = ( item instanceof AccessibleListItem ) ? item.visibleProperty : undefined;
+    if ( providedVisibleProperty ) {
+      this.visibleProperty = providedVisibleProperty;
+    }
+    else {
+      const fallbackVisibleProperty = new BooleanProperty( true );
+      this.visibleProperty = fallbackVisibleProperty;
+      this.addDisposable( fallbackVisibleProperty );
+    }
+
+    const patternProperty = punctuationStyle === 'comma' ?
+                            SceneryPhetFluent.a11y.listItemPunctuation.commaPatternStringProperty :
+                            SceneryPhetFluent.a11y.listItemPunctuation.semicolonPatternStringProperty;
+    const punctuationStringProperty = new PatternStringProperty( patternProperty, { content: this.contentProperty } );
+    this.punctuationStringProperty = punctuationStringProperty;
+    this.addDisposable( punctuationStringProperty );
+
+    if ( includePeriodStringProperty ) {
+      const periodStringProperty = new PatternStringProperty( SceneryPhetFluent.a11y.listItemPunctuation.periodPatternStringProperty, { content: this.contentProperty } );
+      this.periodStringProperty = periodStringProperty;
+      this.addDisposable( periodStringProperty );
+    }
+    else {
+      this.periodStringProperty = null;
+    }
+  }
+
+  /**
+   * Returns the Properties that a value derived from this item must depend on. The punctuation strings are
+   * only included when a punctuation style is in use, since they do not affect the result otherwise.
+   */
+  public getDependencies(): TReadOnlyProperty<unknown>[] {
+    const dependencies: TReadOnlyProperty<unknown>[] = [ this.visibleProperty, this.contentProperty ];
+    if ( this.hasPunctuation ) {
+      dependencies.push( this.punctuationStringProperty );
+      this.periodStringProperty && dependencies.push( this.periodStringProperty );
+    }
+    return dependencies;
+  }
+}
 
 export default class AccessibleList {
   private constructor() {
@@ -130,14 +202,7 @@ export default class AccessibleList {
       }
     };
 
-    collectedListItems.forEach( item => {
-      addDependency( item.visibleProperty );
-      addDependency( item.contentProperty );
-      if ( options.punctuationStyle ) {
-        addDependency( item.punctuationStringProperty );
-        addDependency( item.periodStringProperty );
-      }
-    } );
+    collectedListItems.forEach( item => item.getDependencies().forEach( addDependency ) );
     addDependency( options.leadingParagraphStringProperty );
     addDependency( options.leadingParagraphVisibleProperty );
     addDependency( options.visibleProperty );
@@ -173,14 +238,8 @@ export default class AccessibleList {
       `;
     } );
 
-    // Dispose internally created Properties when the template property is disposed.
-    collectedListItems.forEach( item => {
-      templateProperty.addDisposable( item.punctuationStringProperty );
-      item.periodStringProperty && templateProperty.addDisposable( item.periodStringProperty );
-      if ( item.ownsVisibleProperty ) {
-        templateProperty.addDisposable( item.visibleProperty );
-      }
-    } );
+    // Internally created Properties are disposed with the template Property.
+    templateProperty.addDisposable( ...collectedListItems );
 
     return templateProperty;
   }
@@ -207,13 +266,7 @@ export default class AccessibleList {
       }
     };
 
-    collectedListItems.forEach( item => {
-      addDependency( item.visibleProperty );
-      addDependency( item.contentProperty );
-      if ( options.punctuationStyle ) {
-        addDependency( item.punctuationStringProperty );
-      }
-    } );
+    collectedListItems.forEach( item => item.getDependencies().forEach( addDependency ) );
     addDependency( options.leadingParagraphStringProperty );
     addDependency( options.leadingParagraphVisibleProperty );
     addDependency( options.visibleProperty );
@@ -239,12 +292,8 @@ export default class AccessibleList {
       return voicingStrings.filter( str => !!str ).join( ' ' );
     } );
 
-    collectedListItems.forEach( item => {
-      voicingStringProperty.addDisposable( item.punctuationStringProperty );
-      if ( item.ownsVisibleProperty ) {
-        voicingStringProperty.addDisposable( item.visibleProperty );
-      }
-    } );
+    // Internally created Properties are disposed with the voicing string Property.
+    voicingStringProperty.addDisposable( ...collectedListItems );
 
     return voicingStringProperty;
   }
@@ -256,34 +305,7 @@ export default class AccessibleList {
    * @param includePeriodStringProperty - when true, create period-terminated content used for final template item
    */
   private static createCollectedListItems( options: AccessibleListOptions, includePeriodStringProperty: boolean ): CollectedListItem[] {
-    return options.listItems.map( item => {
-      const patternProperty = options.punctuationStyle === 'comma' ?
-                              SceneryPhetFluent.a11y.listItemPunctuation.commaPatternStringProperty :
-                              SceneryPhetFluent.a11y.listItemPunctuation.semicolonPatternStringProperty;
-
-      const contentProperty = ( item instanceof AccessibleListItem ) ? item.stringProperty : item;
-      const providedVisibleProperty = ( item instanceof AccessibleListItem ) ? item.visibleProperty : undefined;
-      const hasVisibleProperty = !!providedVisibleProperty;
-      const visibleProperty = providedVisibleProperty || new BooleanProperty( true );
-
-      return {
-        visibleProperty: visibleProperty,
-
-        // If the AccessibleList owns the Property, it must be disposed.
-        ownsVisibleProperty: !hasVisibleProperty,
-
-        // The unmodified string.
-        contentProperty: contentProperty,
-
-        // The string wrapped in the requested punctuation style.
-        punctuationStringProperty: new PatternStringProperty( patternProperty, { content: contentProperty } ),
-
-        // The string wrapped with a period for the final item (used by createTemplateProperty only).
-        periodStringProperty: includePeriodStringProperty ?
-                              new PatternStringProperty( SceneryPhetFluent.a11y.listItemPunctuation.periodPatternStringProperty, { content: contentProperty } ) :
-                              undefined
-      };
-    } );
+    return options.listItems.map( item => new CollectedListItem( item, options.punctuationStyle, includePeriodStringProperty ) );
   }
 }
 
