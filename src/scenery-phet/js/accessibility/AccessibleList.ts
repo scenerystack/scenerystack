@@ -123,7 +123,7 @@ export default class AccessibleList {
       }
     };
 
-    collectedListItems.forEach( item => item.getDependencies().forEach( addDependency ) );
+    collectedListItems.forEach( item => item.dependencies.forEach( addDependency ) );
     addDependency( options.leadingParagraphStringProperty );
     addDependency( options.leadingParagraphVisibleProperty );
     addDependency( options.visibleProperty );
@@ -187,7 +187,7 @@ export default class AccessibleList {
       }
     };
 
-    collectedListItems.forEach( item => item.getDependencies().forEach( addDependency ) );
+    collectedListItems.forEach( item => item.dependencies.forEach( addDependency ) );
     addDependency( options.leadingParagraphStringProperty );
     addDependency( options.leadingParagraphVisibleProperty );
     addDependency( options.visibleProperty );
@@ -251,8 +251,9 @@ class CollectedListItem extends Disposable {
   // Voicing string does not need it.
   public readonly periodStringProperty: TReadOnlyProperty<string> | null;
 
-  // Whether the punctuation strings participate in the derived value.
-  private readonly hasPunctuation: boolean;
+  // The Properties that a value derived from this item must depend on. The punctuation strings are only included
+  // when a punctuation style is in use, since they do not affect the result otherwise.
+  public readonly dependencies: TReadOnlyProperty<unknown>[];
 
   /**
    * @param item - the raw list item, either a bare string Property or an AccessibleListItem
@@ -265,7 +266,6 @@ class CollectedListItem extends Disposable {
     super();
 
     this.contentProperty = ( item instanceof AccessibleListItem ) ? item.stringProperty : item;
-    this.hasPunctuation = !!punctuationStyle;
 
     // A provided visibility Property belongs to the caller, so only the fallback is registered for disposal.
     const providedVisibleProperty = ( item instanceof AccessibleListItem ) ? item.visibleProperty : undefined;
@@ -293,19 +293,12 @@ class CollectedListItem extends Disposable {
     else {
       this.periodStringProperty = null;
     }
-  }
 
-  /**
-   * Returns the Properties that a value derived from this item must depend on. The punctuation strings are
-   * only included when a punctuation style is in use, since they do not affect the result otherwise.
-   */
-  public getDependencies(): TReadOnlyProperty<unknown>[] {
-    const dependencies: TReadOnlyProperty<unknown>[] = [ this.visibleProperty, this.contentProperty ];
-    if ( this.hasPunctuation ) {
-      dependencies.push( this.punctuationStringProperty );
-      this.periodStringProperty && dependencies.push( this.periodStringProperty );
+    this.dependencies = [ this.visibleProperty, this.contentProperty ];
+    if ( punctuationStyle ) {
+      this.dependencies.push( this.punctuationStringProperty );
+      this.periodStringProperty && this.dependencies.push( this.periodStringProperty );
     }
-    return dependencies;
   }
 }
 
