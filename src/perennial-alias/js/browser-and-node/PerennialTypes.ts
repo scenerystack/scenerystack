@@ -96,6 +96,9 @@ export type PackageJSON = {
     supportedBrands?: string[];
     ignoreForAutomatedMaintenanceReleases?: boolean;
 
+    // repositories this sim depends on beyond the set chipper/build.json gives every sim, e.g. bamboo or vegas
+    phetLibs?: string[];
+
     // fully-qualified string keys for each screen name, so that the build-server/website can parse it out and use it
     screenNameKeys?: FullStringKey[];
 
