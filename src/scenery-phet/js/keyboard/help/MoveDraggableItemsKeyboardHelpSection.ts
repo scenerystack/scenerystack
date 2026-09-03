@@ -18,6 +18,9 @@ type MoveDraggableItemsKeyboardHelpSectionOptions = {
 
   // The heading string for this help section.
   headingStringProperty?: TReadOnlyProperty<string>;
+
+  // Additional rows to add to this section.
+  additionalRows?: KeyboardHelpSectionRow[];
 };
 
 export default class MoveDraggableItemsKeyboardHelpSection extends KeyboardHelpSection {
@@ -25,7 +28,8 @@ export default class MoveDraggableItemsKeyboardHelpSection extends KeyboardHelpS
   public constructor( providedOptions?: MoveDraggableItemsKeyboardHelpSectionOptions ) {
 
     const options = optionize<MoveDraggableItemsKeyboardHelpSectionOptions>()( {
-      headingStringProperty: SceneryPhetFluent.keyboardHelpDialog.moveDraggableItemsStringProperty
+      headingStringProperty: SceneryPhetFluent.keyboardHelpDialog.moveDraggableItemsStringProperty,
+      additionalRows: []
     }, providedOptions );
 
     // Move
@@ -38,7 +42,7 @@ export default class MoveDraggableItemsKeyboardHelpSection extends KeyboardHelpS
       labelStringProperty: SceneryPhetFluent.keyboardHelpDialog.moveSlowerStringProperty
     } );
 
-    super( options.headingStringProperty, [ moveRow, moveSlowerRow ] );
+    super( options.headingStringProperty, [ moveRow, moveSlowerRow, ...options.additionalRows ] );
   }
 }
 
