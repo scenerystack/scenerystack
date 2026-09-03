@@ -1,7 +1,7 @@
 // Copyright 2025-2026, University of Colorado Boulder
 
 /**
- * Rounds using "Round half away from zero" algorithm. See dot#35.
+ * Rounds using "Round half away from zero" algorithm. See https://github.com/phetsims/dot/issues/35.
  *
  * JavaScript's Math.round is not symmetric for positive and negative numbers, it uses IEEE 754 "Round half up".
  * See https://en.wikipedia.org/wiki/Rounding#Round_half_up.
