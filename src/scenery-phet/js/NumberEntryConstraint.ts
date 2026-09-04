@@ -17,6 +17,7 @@
  * @author Jesse Greenberg (PhET Interactive Simulations)
  */
 
+import { TReadOnlyProperty } from '../../axon/js/TReadOnlyProperty.js';
 import Range from '../../dot/js/Range.js';
 import { toFixedNumber } from '../../dot/js/util/toFixedNumber.js';
 import optionize from '../../phet-core/js/optionize.js';
@@ -46,9 +47,10 @@ export type CommitResolution =
 
 type SelfOptions = {
 
-  // When provided, committed values are clamped into this range. A range that excludes negatives also removes the
-  // sign from the entry grammar and the keypad.
-  range?: Range | null;
+  // When provided, committed values are clamped into the current range. A range that excludes negatives also
+  // removes the sign from the entry grammar and the keypad. Read at each use, so a changing range takes effect on
+  // the next keystroke or commit.
+  rangeProperty?: TReadOnlyProperty<Range> | null;
 
   // Maximum digits allowed after the decimal point, or null for no limit. 0 removes the decimal point from the entry
   // grammar and the keypad. Committed and stepped values are rounded to this many places, so the number a field
@@ -66,8 +68,8 @@ export type NumberEntryConstraintOptions = SelfOptions;
 
 export default class NumberEntryConstraint {
 
-  // Committed values are clamped into this range when provided, see options.range.
-  public readonly range: Range | null;
+  // The source of the current range, see options.rangeProperty.
+  private readonly rangeProperty: TReadOnlyProperty<Range> | null;
 
   // Maximum digits after the decimal point, see options.decimalPlaces.
   public readonly decimalPlaces: number | null;
@@ -78,15 +80,13 @@ export default class NumberEntryConstraint {
   // What happens to a committed number outside the range, see options.outOfRangeBehavior.
   public readonly outOfRangeBehavior: OutOfRangeBehavior;
 
-  // Whether a leading minus sign is part of the entry grammar. False when the range has no negative values.
-  public readonly allowsNegative: boolean;
-
   // Whether a decimal point is part of the entry grammar. False when no decimal digits are allowed.
   public readonly allowsDecimals: boolean;
 
-  // Matches every structurally valid entry text, complete or in progress. Built once from the sign and decimal
-  // rules above, since the same pattern is tested on every keystroke.
-  private readonly grammar: RegExp;
+  // Match every structurally valid entry text, complete or in progress, with and without a leading minus sign. Both
+  // are built once since the same pattern is tested on every keystroke, and the sign rule can change with the range.
+  private readonly signedGrammar: RegExp;
+  private readonly unsignedGrammar: RegExp;
 
   /**
    * @param providedOptions
@@ -94,7 +94,7 @@ export default class NumberEntryConstraint {
   public constructor( providedOptions?: NumberEntryConstraintOptions ) {
 
     const options = optionize<NumberEntryConstraintOptions, SelfOptions>()( {
-      range: null,
+      rangeProperty: null,
       decimalPlaces: null,
       maxCharacters: null,
       outOfRangeBehavior: 'clamp'
@@ -105,13 +105,28 @@ export default class NumberEntryConstraint {
     assert && assert( options.maxCharacters === null || options.maxCharacters > 0,
       `maxCharacters must be positive or null: ${options.maxCharacters}` );
 
-    this.range = options.range;
+    this.rangeProperty = options.rangeProperty;
     this.decimalPlaces = options.decimalPlaces;
     this.maxCharacters = options.maxCharacters;
     this.outOfRangeBehavior = options.outOfRangeBehavior;
-    this.allowsNegative = options.range === null || options.range.min < 0;
     this.allowsDecimals = options.decimalPlaces === null || options.decimalPlaces > 0;
-    this.grammar = NumberEntryConstraint.createGrammar( this.allowsNegative, this.decimalPlaces );
+    this.signedGrammar = NumberEntryConstraint.createGrammar( true, this.decimalPlaces );
+    this.unsignedGrammar = NumberEntryConstraint.createGrammar( false, this.decimalPlaces );
+  }
+
+  /**
+   * The current range, or null when unconstrained.
+   */
+  public get range(): Range | null {
+    return this.rangeProperty === null ? null : this.rangeProperty.value;
+  }
+
+  /**
+   * Whether a leading minus sign is part of the entry grammar. False when the current range has no negative values.
+   */
+  public get allowsNegative(): boolean {
+    const range = this.range;
+    return range === null || range.min < 0;
   }
 
   /**
@@ -127,7 +142,7 @@ export default class NumberEntryConstraint {
       return 'invalid';
     }
 
-    if ( !this.grammar.test( text ) ) {
+    if ( !( this.allowsNegative ? this.signedGrammar : this.unsignedGrammar ).test( text ) ) {
       return 'invalid';
     }
 
@@ -137,7 +152,8 @@ export default class NumberEntryConstraint {
       return 'intermediate';
     }
 
-    if ( this.range === null || this.range.contains( value ) ) {
+    const range = this.range;
+    if ( range === null || range.contains( value ) ) {
       return 'acceptable';
     }
 
@@ -146,8 +162,8 @@ export default class NumberEntryConstraint {
     // value can never satisfy an all-negative range. A value below the minimum is left alone, since "5" may become
     // "50".
     if ( this.outOfRangeBehavior === 'reject' ) {
-      const maxMagnitude = Math.max( Math.abs( this.range.min ), Math.abs( this.range.max ) );
-      if ( Math.abs( value ) > maxMagnitude || ( value > 0 && this.range.max < 0 ) ) {
+      const maxMagnitude = Math.max( Math.abs( range.min ), Math.abs( range.max ) );
+      if ( Math.abs( value ) > maxMagnitude || ( value > 0 && range.max < 0 ) ) {
         return 'invalid';
       }
     }
@@ -172,14 +188,15 @@ export default class NumberEntryConstraint {
     }
 
     const value = this.roundToDecimalPlaces( parsed );
+    const range = this.range;
 
-    if ( this.range === null || this.range.contains( value ) ) {
+    if ( range === null || range.contains( value ) ) {
       return { type: 'value', value: value };
     }
 
     return this.outOfRangeBehavior === 'flag' ?
            { type: 'outOfRange', value: value } :
-           { type: 'value', value: this.range.constrainValue( value ) };
+           { type: 'value', value: range.constrainValue( value ) };
   }
 
   /**
@@ -191,7 +208,8 @@ export default class NumberEntryConstraint {
    */
   public constrainValue( value: number ): number {
     const rounded = this.roundToDecimalPlaces( value );
-    return this.range === null ? rounded : this.range.constrainValue( rounded );
+    const range = this.range;
+    return range === null ? rounded : range.constrainValue( rounded );
   }
 
   /**
