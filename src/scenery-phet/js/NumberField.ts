@@ -99,6 +99,13 @@ type SelfOptions = {
   // When true, focusing the field selects its entire contents - the common convention for fields whose value is
   // usually replaced rather than edited.
   selectOnFocus?: boolean;
+
+  // The ARIA role of the hidden element. 'spinbutton' describes a numeric value with a range, and exposes the range
+  // and the committed value through aria-valuemin, aria-valuemax, and aria-valuenow. 'textbox' is the element's
+  // native role, with no numeric semantics.
+  // TODO: We are not sure this flexibility is wanted. Discuss with TS after AT testing, see
+  //  https://github.com/phetsims/scenery-phet/issues/982
+  accessibleRole?: 'textbox' | 'spinbutton';
 };
 
 type ParentOptions = InteractiveHighlightingOptions & NodeOptions;
@@ -193,16 +200,23 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
       fieldHeight: 30,
       onSubmit: null,
       selectOnFocus: true,
+      accessibleRole: 'spinbutton',
       disabledOpacity: 0.5,
 
       // The hidden element is a real <input type="text"> - its native semantics are the accessible representation.
-      // type="number" is avoided because its validation quirks conflict with our commit model, and inputmode is set
-      // below instead.
+      // type="number" is avoided because it does not support the selection API that the caret mirror depends on,
+      // reads back an empty value while the text is invalid, and filters keys differently across browsers.
+      // inputmode is set below instead.
       tagName: 'input',
       inputType: 'text',
       focusable: true,
       cursor: 'text'
     }, providedOptions );
+
+    // The native textbox role needs no attribute. Only the spinbutton role is set explicitly.
+    if ( options.accessibleRole === 'spinbutton' ) {
+      options.ariaRole = 'spinbutton';
+    }
 
     super( options );
 
@@ -268,6 +282,12 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
     // Hints mobile browsers to show a numeric keyboard for contexts that do focus the element (e.g. screen reader
     // users), without the constraints of type="number".
     this.setPDOMAttribute( 'inputmode', 'decimal' );
+
+    // The spinbutton role expects the range as attributes. Without a range the bounds are simply unstated.
+    if ( options.accessibleRole === 'spinbutton' && options.range ) {
+      this.setPDOMAttribute( 'aria-valuemin', options.range.min );
+      this.setPDOMAttribute( 'aria-valuemax', options.range.max );
+    }
 
     // Marks the element for EventContext.isDOMInputActive, which suppresses global hotkeys while typing here.
     this.setPDOMAttribute( 'data-scenery-allow-input', 'true' );
@@ -376,11 +396,16 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
     document.addEventListener( 'beforeinput', documentBeforeinputListener, true );
 
     // External changes to the number Property update the field, unless the user is mid-edit - their in-progress
-    // text would be destroyed, and their own commit will resynchronize when editing ends.
+    // text would be destroyed, and their own commit will resynchronize when editing ends. The spinbutton value
+    // attribute always follows the Property, since it describes the committed value rather than the entry text.
     const numberPropertyListener = ( value: number ) => {
       if ( !this.elementFocused ) {
         this.setElementText( this.formatValue( value ) );
         this.lastCommittedValue = this.displayedText;
+      }
+
+      if ( options.accessibleRole === 'spinbutton' ) {
+        this.setPDOMAttribute( 'aria-valuenow', value );
       }
     };
     numberProperty.link( numberPropertyListener );
