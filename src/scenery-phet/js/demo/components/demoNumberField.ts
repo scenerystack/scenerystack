@@ -33,7 +33,9 @@ const SMALL_FONT = new PhetFont( 14 );
 // Shown in every info dialog, since structural validation applies regardless of the out-of-range behavior.
 const STRUCTURAL_RULES_DESCRIPTION = 'All behaviors refuse structurally invalid text as it is typed: a second decimal ' +
                                      'point, a misplaced sign, or more decimal digits than allowed. Leading zeros are ' +
-                                     'allowed and normalize on commit.';
+                                     'allowed and normalize on commit. Up and Down arrows step the value by 1 (Shift ' +
+                                     'for 0.1, Page Up and Page Down for 10) and commit immediately, clamped to the ' +
+                                     'range under every behavior.';
 
 // How each out-of-range behavior treats a value outside the range, for the info dialogs.
 const BEHAVIOR_DESCRIPTIONS: Record<OutOfRangeBehavior, string> = {

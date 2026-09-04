@@ -15,6 +15,9 @@
  * - Desktop typing: mouse press or Tab focuses the hidden element; keystrokes edit it natively; Scenery-dispatched
  *   'input'/'keydown'/'keyup' events keep the mirror and caret in sync. The number Property updates only when the
  *   user commits (Enter or blur); Escape reverts to the value when editing began.
+ * - Keyboard stepping: Up/Down arrows change the value by a step (Shift for a finer step, Page Up/Down for a coarser
+ *   one) and commit immediately, like a native number input or spinbutton. Home and End keep their native caret
+ *   movement.
  * - Touch/pen: presses focus the element like a mouse press, so the mobile soft keyboard appears. iOS dismisses that
  *   keyboard when it cannot reveal the focused element, so touch entry is unreliable on iOS for now. An on-screen
  *   keypad overlay that opens on touch instead of focusing may be added later, see
@@ -100,6 +103,13 @@ type SelfOptions = {
   // usually replaced rather than edited.
   selectOnFocus?: boolean;
 
+  // How far Up/Down arrows, Shift plus arrows, and Page Up/Down move the value. Named to match the slider keyboard
+  // options so a control can hand the same values to both. Steps are rounded to decimalPlaces after applying, so a
+  // step finer than the allowed precision has no effect.
+  keyboardStep?: number;
+  shiftKeyboardStep?: number;
+  pageKeyboardStep?: number;
+
   // The ARIA role of the hidden element. 'spinbutton' describes a numeric value with a range, and exposes the range
   // and the committed value through aria-valuemin, aria-valuemax, and aria-valuenow. 'textbox' is the element's
   // native role, with no numeric semantics.
@@ -130,6 +140,11 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
   // The entry rules built from the range, decimal places, and character limit. Decides which typed text is refused
   // and what a commit resolves to.
   private readonly constraint: NumberEntryConstraint;
+
+  // Step sizes for keyboard stepping, see the matching options.
+  private readonly keyboardStep: number;
+  private readonly shiftKeyboardStep: number;
+  private readonly pageKeyboardStep: number;
 
   // The client's commit callback, see options.onSubmit.
   private readonly onSubmitCallback: ( ( value: string ) => void ) | null;
@@ -200,6 +215,9 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
       fieldHeight: 30,
       onSubmit: null,
       selectOnFocus: true,
+      keyboardStep: 1,
+      shiftKeyboardStep: 0.1,
+      pageKeyboardStep: 10,
       accessibleRole: 'spinbutton',
       disabledOpacity: 0.5,
 
@@ -228,6 +246,9 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
       outOfRangeBehavior: options.outOfRangeBehavior
     } );
     this.onSubmitCallback = options.onSubmit;
+    this.keyboardStep = options.keyboardStep;
+    this.shiftKeyboardStep = options.shiftKeyboardStep;
+    this.pageKeyboardStep = options.pageKeyboardStep;
     this.fieldHeight = options.fieldHeight;
     this.textColor = options.textColor;
     this.backgroundColor = options.backgroundColor;
@@ -336,7 +357,8 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
       },
 
       keydown: event => {
-        const key = ( event.domEvent! ).key;
+        const domEvent = event.domEvent!;
+        const key = domEvent.key;
 
         if ( key === 'Enter' ) {
           this.commitText( this.displayedText, false );
@@ -349,9 +371,22 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
           this.setElementText( this.lastCommittedValue );
           this.syncCaretFromElement();
         }
-        else if ( KeyboardUtils.isArrowKey( event.domEvent ) ) {
+        else if ( key === 'ArrowUp' || key === 'ArrowDown' || key === 'PageUp' || key === 'PageDown' ) {
 
-          // Arrow keys move the caret and must not pan the zoomed-in sim - the same intent mechanism
+          // Stepping replaces the browser's default for these keys (moving the caret to the ends of the text, or
+          // scrolling the page), and must not pan the zoomed-in sim.
+          domEvent.preventDefault();
+          event.pointer.reserveForKeyboardDrag();
+
+          const step = ( key === 'PageUp' || key === 'PageDown' ) ? this.pageKeyboardStep :
+                       domEvent.shiftKey ? this.shiftKeyboardStep :
+                       this.keyboardStep;
+          const direction = ( key === 'ArrowUp' || key === 'PageUp' ) ? 1 : -1;
+          this.stepValue( direction * step );
+        }
+        else if ( KeyboardUtils.isArrowKey( domEvent ) ) {
+
+          // Left/Right move the caret and must not pan the zoomed-in sim - the same intent mechanism
           // KeyboardListener uses to reserve keys for keyboard dragging.
           event.pointer.reserveForKeyboardDrag();
         }
@@ -599,6 +634,31 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
     this.elementFocused && this.syncCaretFromElement();
 
     this.onSubmitCallback && this.onSubmitCallback( formatted );
+  }
+
+  /**
+   * Changes the value by a keyboard step and commits immediately, like a native number input. The step starts from
+   * the number currently in the field, or from the committed value when the field's text is not a number (empty,
+   * or a lone sign). The result is rounded and clamped, so stepping never produces an out-of-range error, even under
+   * the 'flag' behavior. The Escape baseline moves with each step, matching native behavior where arrow key changes
+   * are not undone by Escape. Stepping does not count as a submit.
+   *
+   * @param delta - the signed amount to add to the current value
+   */
+  private stepValue( delta: number ): void {
+    const parsed = Number( this.displayedText.trim() );
+    const base = this.displayedText.trim().length > 0 && !isNaN( parsed ) ? parsed : this.numberProperty.value;
+
+    this.numberProperty.value = this.constraint.constrainValue( base + delta );
+
+    this.setErrorShown( false );
+    const formatted = this.formatValue( this.numberProperty.value );
+    this.setElementText( formatted );
+    this.lastCommittedValue = formatted;
+
+    // Writing the element's value leaves the browser's caret at the end of the new text, which is also where a
+    // native number input places it after a step.
+    this.syncCaretFromElement();
   }
 
   /**
