@@ -945,7 +945,7 @@ export default class ParallelDOM extends PhetioObject {
 
       // when accessibility is widely used, this assertion can be added back in
       // assert && assert( this._pdomInstances.length > 0, 'there must be pdom content for the Node to receive focus' );
-      assert && assert( this.focusable, 'trying to set focus on a Node that is not focusable' );
+      assert && assert( this.focusable, `trying to set focus on a Node that is not focusable, phetioID=${this.phetioID}` );
       assert && assert( this.accessibleVisible, 'trying to set focus on a Node with invisible pdom content' );
       assert && assert( this._pdomInstances.length === 1, 'focus() unsupported for Nodes using DAG, pdom content is not unique' );
 
