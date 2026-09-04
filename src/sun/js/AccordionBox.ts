@@ -149,7 +149,7 @@ export default class AccordionBox extends Sizable( Node ) {
 
   public readonly expandedProperty: Property<boolean>;
 
-  private readonly expandCollapseButton: ExpandCollapseButton;
+  protected readonly expandCollapseButton: ExpandCollapseButton;
   private readonly expandedBox: Rectangle;
   private readonly collapsedBox: Rectangle;
   private readonly expandedTitleBar: InteractiveHighlightPath;
