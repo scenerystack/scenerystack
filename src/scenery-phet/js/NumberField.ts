@@ -15,8 +15,10 @@
  * - Desktop typing: mouse press or Tab focuses the hidden element; keystrokes edit it natively; Scenery-dispatched
  *   'input'/'keydown'/'keyup' events keep the mirror and caret in sync. The number Property updates only when the
  *   user commits (Enter or blur); Escape reverts to the value when editing began.
- * - Touch/pen: presses open the client-provided KeypadOverlay instead of focusing - the element is never focused by
- *   touch, so the mobile soft keyboard never appears (iOS dismisses it when it cannot reveal the focused element).
+ * - Touch/pen: presses focus the element like a mouse press, so the mobile soft keyboard appears. iOS dismisses that
+ *   keyboard when it cannot reveal the focused element, so touch entry is unreliable on iOS for now. An on-screen
+ *   keypad overlay that opens on touch instead of focusing may be added later, see
+ *   https://github.com/phetsims/scenery-phet/issues/982.
  * - Screen readers: the element is a real textbox in the PDOM. Known limitation: VoiceOver/TalkBack touch
  *   activation focuses the element, so the mobile soft keyboard appears for SR users - needs SR testing.
  *
@@ -46,7 +48,6 @@ import Node from '../../scenery/js/nodes/Node.js';
 import Rectangle from '../../scenery/js/nodes/Rectangle.js';
 import Text from '../../scenery/js/nodes/Text.js';
 import TPaint from '../../scenery/js/util/TPaint.js';
-import type KeypadOverlay from './keypad/KeypadOverlay.js';
 import NumberEntryConstraint, { OutOfRangeBehavior } from './NumberEntryConstraint.js';
 import PhetColorScheme from './PhetColorScheme.js';
 import PhetFont from './PhetFont.js';
@@ -96,12 +97,6 @@ type SelfOptions = {
   // When true, focusing the field selects its entire contents - the common convention for fields whose value is
   // usually replaced rather than edited.
   selectOnFocus?: boolean;
-
-  // When provided, touch/pen presses open this on-screen keypad instead of focusing the element - focusing would
-  // summon the mobile soft keyboard, which iOS dismisses when it cannot reveal the hidden element. The overlay is
-  // owned by the client (typically one per ScreenView, shared by its fields) and added near the top of its scene
-  // graph. When null, touch falls back to focusing.
-  keypadOverlay?: KeypadOverlay | null;
 };
 
 type ParentOptions = InteractiveHighlightingOptions & NodeOptions;
@@ -123,15 +118,12 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
   // The number synchronized with the field, updated on commit.
   private readonly numberProperty: TProperty<number>;
 
-  // The entry rules built from the range, decimal places, and character limit. Decides which typed text is refused,
-  // what a commit resolves to, and how the keypad is configured, so typed and keypad entry follow one definition.
+  // The entry rules built from the range, decimal places, and character limit. Decides which typed text is refused
+  // and what a commit resolves to.
   private readonly constraint: NumberEntryConstraint;
 
   // The client's commit callback, see options.onSubmit.
   private readonly onSubmitCallback: ( ( value: string ) => void ) | null;
-
-  // On-screen keypad opened by touch presses instead of focusing, see options.keypadOverlay.
-  private readonly keypadOverlay: KeypadOverlay | null;
 
   // The field's height in local coordinates (see options.fieldHeight), retained for vertically centering the text.
   private readonly fieldHeight: number;
@@ -191,7 +183,6 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
       fieldHeight: 30,
       onSubmit: null,
       selectOnFocus: true,
-      keypadOverlay: null,
       disabledOpacity: 0.5,
 
       // The hidden element is a real <input type="text"> - its native semantics are the accessible representation.
@@ -213,7 +204,6 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
       outOfRangeBehavior: options.outOfRangeBehavior
     } );
     this.onSubmitCallback = options.onSubmit;
-    this.keypadOverlay = options.keypadOverlay;
     this.fieldHeight = options.fieldHeight;
     this.borderColor = options.borderColor;
     this.errorBorderColor = options.errorBorderColor;
@@ -275,13 +265,9 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
 
     this.addInputListener( {
 
-      // Mouse presses focus the hidden element to begin typing. Touch/pen presses open the keypad when provided -
-      // never focusing, so the mobile soft keyboard never appears.
-      down: event => {
-        if ( event.pointer.isTouchLike() && this.keypadOverlay && this.enabledProperty.value ) {
-          this.beginKeypadEdit();
-        }
-        else if ( this.focusable ) {
+      // Any press focuses the hidden element to begin typing.
+      down: () => {
+        if ( this.focusable ) {
           this.focus();
         }
       },
@@ -539,16 +525,16 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
   /**
    * Applies a committed entry: resolves the text through the entry rules, updates the number Property when a value
    * results, and reformats the field to the canonical form of what was committed. Text that is not a number reverts
-   * the field to the Property's current value. The client's onSubmit receives the normalized text. Called on Enter,
-   * blur, and keypad submission.
+   * the field to the Property's current value. The client's onSubmit receives the normalized text. Called on Enter
+   * and blur.
    *
    * An out-of-range value (only reported under the 'flag' behavior) is not committed. While the edit continues,
    * the entry is left in place with an error border and a spoken explanation so the user can correct it. When the
    * edit is ending there is no opportunity to correct it, so the field reverts instead.
    *
    * @param text - the raw entry at the time of the commit
-   * @param editEnding - whether the edit session is ending with this commit (blur, or the keypad closing), as
-   *                     opposed to Enter pressed with the field still focused
+   * @param editEnding - whether the edit session is ending with this commit (blur), as opposed to Enter pressed with
+   *                     the field still focused
    */
   private commitText( text: string, editEnding: boolean ): void {
     const resolution = this.constraint.resolveCommit( text );
@@ -577,51 +563,12 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
   }
 
   /**
-   * Opens the keypad overlay for a touch-initiated edit. The keypad streams the in-progress entry into the field
-   * (the field is the value box - the overlay shows no separate readout) and commits through the same commitText
-   * path as typed entry. The hidden element is never focused, so no soft keyboard appears.
-   */
-  private beginKeypadEdit(): void {
-    const keypadOverlay = this.keypadOverlay!;
-
-    keypadOverlay.beginEdit( {
-      keypadLayout: this.constraint.getKeypadLayout(),
-      keypadOptions: {
-        accumulatorOptions: this.constraint.getAccumulatorOptions()
-      },
-      onEntryChanged: text => this.setElementText( text ),
-
-      // The overlay closes as it commits, so this is always the end of the edit.
-      onCommit: text => this.commitText( text, true ),
-      setPanelPosition: panel => this.positionKeypadPanel( panel )
-    } );
-  }
-
-  /**
    * Shows or hides the out-of-range error border.
    *
    * @param shown - whether the error border is shown
    */
   private setErrorShown( shown: boolean ): void {
     this.background.stroke = shown ? this.errorBorderColor : this.borderColor;
-  }
-
-  /**
-   * Positions the keypad panel adjacent to this field, in the overlay's coordinate frame: centered horizontally on
-   * the field, preferring above it (the soft-keyboard problem this feature replaces was worst for fields near the
-   * bottom of the screen), and flipping below when above would extend past the top of the overlay's frame.
-   *
-   * @param panel - the keypad panel created by the overlay for this edit
-   */
-  private positionKeypadPanel( panel: Node ): void {
-    const fieldBounds = this.keypadOverlay!.globalToLocalBounds( this.globalBounds );
-
-    panel.centerX = fieldBounds.centerX;
-    panel.bottom = fieldBounds.top - 10;
-
-    if ( panel.top < 0 ) {
-      panel.top = fieldBounds.bottom + 10;
-    }
   }
 
   /**
