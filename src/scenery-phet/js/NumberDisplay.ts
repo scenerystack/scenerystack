@@ -1,4 +1,4 @@
-// Copyright 2015-2025, University of Colorado Boulder
+// Copyright 2015-2026, University of Colorado Boulder
 
 /**
  * Displays a Property of type {number} in a background rectangle.
@@ -104,8 +104,16 @@ export type NumberDisplayOptions = SelfOptions & StrictOmit<NodeOptions, 'childr
 
 export default class NumberDisplay extends Node {
 
-  private readonly valueText: RichText | Text;
-  private readonly backgroundNode: Rectangle;
+  // The formatted value and its background. Protected so that a subclass can draw over the display, for example
+  // an editable field that hides the formatted value while the user types and shows the entry text in its place.
+  protected readonly valueText: RichText | Text;
+  protected readonly backgroundNode: Rectangle;
+
+  // Horizontal alignment and margin of the value within the background, retained so a subclass can position its
+  // own content the same way, see alignInBackground.
+  private readonly align: NumberDisplayAlign;
+  private readonly xMargin: number;
+
   public readonly valueStringProperty: TReadOnlyProperty<string>;
 
   // A read-only Property filled in with the 'accessibleValueString' from the numberFormatter (if available), falling
@@ -340,6 +348,8 @@ export default class NumberDisplay extends Node {
 
     this.valueText = valueText;
     this.backgroundNode = backgroundNode;
+    this.align = options.align;
+    this.xMargin = options.xMargin;
     this.valueStringProperty = valueStringProperty;
     this.accessibleValueStringProperty = accessibleValueStringProperty;
 
@@ -392,6 +402,32 @@ export default class NumberDisplay extends Node {
   public override dispose(): void {
     this.disposeNumberDisplay();
     super.dispose();
+  }
+
+  /**
+   * Positions a Node within the background the same way the value text is positioned: vertically centered, and
+   * horizontally placed according to the align option and margin. For subclasses that draw their own content in
+   * place of the value text. Call again whenever the Node's bounds change, since this is a one-time placement rather
+   * than a constraint.
+   *
+   * @param node - a child of this display, in this display's local coordinate frame
+   */
+  protected alignInBackground( node: Node ): void {
+    if ( !node.bounds.isFinite() ) {
+      return;
+    }
+
+    const centerY = this.backgroundNode.centerY;
+
+    if ( this.align === 'center' ) {
+      node.center = new Vector2( this.backgroundNode.centerX, centerY );
+    }
+    else if ( this.align === 'left' ) {
+      node.leftCenter = new Vector2( this.backgroundNode.left + this.xMargin, centerY );
+    }
+    else {
+      node.rightCenter = new Vector2( this.backgroundNode.right - this.xMargin, centerY );
+    }
   }
 
   /**
