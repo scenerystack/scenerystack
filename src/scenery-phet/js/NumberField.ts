@@ -49,7 +49,6 @@ import Rectangle from '../../scenery/js/nodes/Rectangle.js';
 import Text from '../../scenery/js/nodes/Text.js';
 import TPaint from '../../scenery/js/util/TPaint.js';
 import NumberEntryConstraint, { OutOfRangeBehavior } from './NumberEntryConstraint.js';
-import PhetColorScheme from './PhetColorScheme.js';
 import PhetFont from './PhetFont.js';
 import sceneryPhet from './sceneryPhet.js';
 
@@ -184,9 +183,11 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
       backgroundColor: 'white',
       borderColor: 'rgb(80,80,80)',
       outOfRangeBehavior: 'clamp',
-      errorTextColor: PhetColorScheme.RED_COLORBLIND,
-      errorBackgroundColor: 'rgb(255,235,235)',
-      errorBorderColor: PhetColorScheme.RED_COLORBLIND,
+      // A dark red for text keeps contrast high on the pale fill, and a medium red border reads as a warning
+      // without competing with the magenta focus highlight the way an orange-red does.
+      errorTextColor: 'rgb(161,28,22)',
+      errorBackgroundColor: 'rgb(253,236,234)',
+      errorBorderColor: 'rgb(206,55,47)',
       cornerRadius: 3,
       fieldWidth: 150,
       fieldHeight: 30,
