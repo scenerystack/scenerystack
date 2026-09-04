@@ -4,7 +4,8 @@
  * Demo for NumberField, arranged to exercise the integration points that make text entry tricky in Scenery: global
  * hotkey suppression while typing (the J counter), pan/zoom interop (test with zoom - arrow keys should move the
  * caret, not pan), and enabled/disabled behavior. One field per out-of-range behavior sits side by side so the three
- * can be compared directly. See https://github.com/phetsims/scenery-phet/issues/982.
+ * can be compared directly, each with an info button that opens a dialog explaining the behavior. See
+ * https://github.com/phetsims/scenery-phet/issues/982.
  *
  * @author Jesse Greenberg (PhET Interactive Simulations)
  */
@@ -17,14 +18,34 @@ import HBox from '../../../../scenery/js/layout/nodes/HBox.js';
 import VBox from '../../../../scenery/js/layout/nodes/VBox.js';
 import KeyboardListener from '../../../../scenery/js/listeners/KeyboardListener.js';
 import Node from '../../../../scenery/js/nodes/Node.js';
+import RichText from '../../../../scenery/js/nodes/RichText.js';
 import Text from '../../../../scenery/js/nodes/Text.js';
 import Checkbox from '../../../../sun/js/Checkbox.js';
+import Dialog from '../../../../sun/js/Dialog.js';
+import InfoButton from '../../buttons/InfoButton.js';
 import { OutOfRangeBehavior } from '../../NumberEntryConstraint.js';
 import NumberField from '../../NumberField.js';
 import PhetFont from '../../PhetFont.js';
 
 const FONT = new PhetFont( 20 );
 const SMALL_FONT = new PhetFont( 14 );
+
+// Shown in every info dialog, since structural validation applies regardless of the out-of-range behavior.
+const STRUCTURAL_RULES_DESCRIPTION = 'All behaviors refuse structurally invalid text as it is typed: a second decimal ' +
+                                     'point, a misplaced sign, or more decimal digits than allowed. Leading zeros are ' +
+                                     'allowed and normalize on commit.';
+
+// How each out-of-range behavior treats a value outside the range, for the info dialogs.
+const BEHAVIOR_DESCRIPTIONS: Record<OutOfRangeBehavior, string> = {
+  clamp: 'Type any number. On Enter, or when the field loses focus, a value outside the range is moved to the ' +
+         'nearest end of the range and committed.',
+  reject: 'Typing that could never come back into range is refused as it is typed: a magnitude past the largest ' +
+          'allowed value, or a positive number in an all-negative range. A minimum cannot be checked per keystroke ' +
+          '(5 is a prefix of 50), so a value below the minimum is clamped up on commit.',
+  flag: 'Type any number. On Enter, a value outside the range is not committed. The field keeps the entry, shows an ' +
+        'error border, and speaks the allowed range. Any edit or Escape clears the error. Leaving the field reverts ' +
+        'to the last committed value.'
+};
 
 export default function demoNumberField( layoutBounds: Bounds2 ): Node {
 
@@ -99,13 +120,35 @@ function createBehaviorDemo( outOfRangeBehavior: OutOfRangeBehavior, range: Rang
     }
   } );
 
+  // The dialog is created on first press, since most demo visits will never open it.
+  let infoDialog: Dialog | null = null;
+  const infoButton = new InfoButton( {
+    iconFill: 'rgb( 41, 106, 163 )',
+    scale: 0.5,
+    accessibleName: `About ${outOfRangeBehavior}`,
+    listener: () => {
+      if ( !infoDialog ) {
+        infoDialog = new Dialog( new RichText( `${BEHAVIOR_DESCRIPTIONS[ outOfRangeBehavior ]}<br><br>${STRUCTURAL_RULES_DESCRIPTION}`, {
+          font: SMALL_FONT,
+          lineWrap: 450
+        } ), {
+          title: new Text( outOfRangeBehavior, { font: FONT } )
+        } );
+      }
+      infoDialog.show();
+    }
+  } );
+
   const decimalsDescription = decimalPlaces === null ? 'any decimals' : `${decimalPlaces} decimals`;
 
   const node = new VBox( {
     spacing: 8,
     align: 'left',
     children: [
-      new Text( outOfRangeBehavior, { font: FONT } ),
+      new HBox( {
+        spacing: 10,
+        children: [ new Text( outOfRangeBehavior, { font: FONT } ), infoButton ]
+      } ),
       new Text( `range ${range.min} to ${range.max}, ${decimalsDescription}`, { font: SMALL_FONT } ),
       numberField,
       numberReadout,
