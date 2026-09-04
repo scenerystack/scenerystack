@@ -106,6 +106,8 @@ type SelfOptions = {
   // How far Up/Down arrows, Shift plus arrows, and Page Up/Down move the value. Named to match the slider keyboard
   // options so a control can hand the same values to both. Steps are rounded to decimalPlaces after applying, so a
   // step finer than the allowed precision has no effect.
+  // TODO: Are we sure we want Shift and Page Up/Down stepping here? Up/Down arrows are conventional for a number
+  //  input, the finer and coarser steps are not. See https://github.com/phetsims/scenery-phet/issues/982
   keyboardStep?: number;
   shiftKeyboardStep?: number;
   pageKeyboardStep?: number;
