@@ -1,0 +1,98 @@
+// Copyright 2026, University of Colorado Boulder
+
+/**
+ * QUnit tests for NumberEntryConstraint, covering the entry grammar, the classification of in-progress text, and
+ * commit resolution.
+ *
+ * @author Jesse Greenberg (PhET Interactive Simulations)
+ */
+
+import Range from '../../dot/js/Range.js';
+import NumberEntryConstraint from './NumberEntryConstraint.js';
+
+QUnit.module( 'NumberEntryConstraint' );
+
+QUnit.test( 'structural grammar', assert => {
+  const constraint = new NumberEntryConstraint();
+
+  assert.equal( constraint.classify( '1.1.1' ), 'invalid', 'second decimal point' );
+  assert.equal( constraint.classify( '1-2' ), 'invalid', 'sign in the middle' );
+  assert.equal( constraint.classify( '--1' ), 'invalid', 'double sign' );
+  assert.equal( constraint.classify( '1e5' ), 'invalid', 'exponent notation' );
+  assert.equal( constraint.classify( 'abc' ), 'invalid', 'letters' );
+  assert.equal( constraint.classify( ' 1' ), 'invalid', 'whitespace' );
+
+  assert.equal( constraint.classify( '' ), 'intermediate', 'empty' );
+  assert.equal( constraint.classify( '-' ), 'intermediate', 'lone sign' );
+  assert.equal( constraint.classify( '.' ), 'intermediate', 'lone decimal point' );
+  assert.equal( constraint.classify( '-.' ), 'intermediate', 'sign and decimal point' );
+
+  assert.equal( constraint.classify( '007' ), 'acceptable', 'leading zeros are allowed' );
+  assert.equal( constraint.classify( '.5' ), 'acceptable', 'leading decimal point' );
+  assert.equal( constraint.classify( '3.' ), 'acceptable', 'trailing decimal point' );
+  assert.equal( constraint.classify( '-0.25' ), 'acceptable', 'negative decimal' );
+} );
+
+QUnit.test( 'sign and decimal rules', assert => {
+  const nonNegative = new NumberEntryConstraint( { range: new Range( 0, 100 ) } );
+  assert.notOk( nonNegative.allowsNegative );
+  assert.equal( nonNegative.classify( '-' ), 'invalid', 'sign refused when the range excludes negatives' );
+  assert.equal( nonNegative.classify( '-5' ), 'invalid' );
+
+  const negative = new NumberEntryConstraint( { range: new Range( -50, 50 ) } );
+  assert.ok( negative.allowsNegative );
+  assert.equal( negative.classify( '-5' ), 'acceptable' );
+
+  const integers = new NumberEntryConstraint( { decimalPlaces: 0 } );
+  assert.notOk( integers.allowsDecimals );
+  assert.equal( integers.classify( '.' ), 'invalid', 'decimal point refused for integers' );
+  assert.equal( integers.classify( '5.0' ), 'invalid' );
+  assert.equal( integers.classify( '50' ), 'acceptable' );
+
+  const twoPlaces = new NumberEntryConstraint( { decimalPlaces: 2 } );
+  assert.ok( twoPlaces.allowsDecimals );
+  assert.equal( twoPlaces.classify( '1.2' ), 'acceptable' );
+  assert.equal( twoPlaces.classify( '1.23' ), 'acceptable' );
+  assert.equal( twoPlaces.classify( '1.234' ), 'invalid', 'too many decimal digits' );
+} );
+
+QUnit.test( 'maxCharacters', assert => {
+  const constraint = new NumberEntryConstraint( { maxCharacters: 3 } );
+  assert.equal( constraint.classify( '123' ), 'acceptable' );
+  assert.equal( constraint.classify( '1234' ), 'invalid' );
+  assert.equal( constraint.classify( '-12' ), 'acceptable', 'sign counts toward the limit' );
+  assert.equal( constraint.classify( '-123' ), 'invalid' );
+} );
+
+QUnit.test( 'range classification', assert => {
+  const constraint = new NumberEntryConstraint( { range: new Range( 10, 200 ) } );
+
+  assert.equal( constraint.classify( '5' ), 'intermediate', 'below the minimum could still become 50' );
+  assert.equal( constraint.classify( '50' ), 'acceptable' );
+  assert.equal( constraint.classify( '200' ), 'acceptable', 'maximum is inclusive' );
+  assert.equal( constraint.classify( '300' ), 'intermediate', 'above the maximum is not structurally invalid' );
+} );
+
+QUnit.test( 'commit resolution', assert => {
+  const unconstrained = new NumberEntryConstraint();
+  assert.deepEqual( unconstrained.resolveCommit( '42' ), { type: 'value', value: 42 } );
+  assert.deepEqual( unconstrained.resolveCommit( ' 42 ' ), { type: 'value', value: 42 }, 'surrounding whitespace is trimmed' );
+  assert.deepEqual( unconstrained.resolveCommit( '007' ), { type: 'value', value: 7 }, 'leading zeros normalize' );
+  assert.deepEqual( unconstrained.resolveCommit( '.5' ), { type: 'value', value: 0.5 } );
+  assert.deepEqual( unconstrained.resolveCommit( '' ), { type: 'revert' }, 'empty reverts' );
+  assert.deepEqual( unconstrained.resolveCommit( '-' ), { type: 'revert' }, 'lone sign reverts' );
+  assert.deepEqual( unconstrained.resolveCommit( '.' ), { type: 'revert' }, 'lone decimal point reverts' );
+
+  const ranged = new NumberEntryConstraint( { range: new Range( 0, 100 ) } );
+  assert.deepEqual( ranged.resolveCommit( '50' ), { type: 'value', value: 50 } );
+  assert.deepEqual( ranged.resolveCommit( '150' ), { type: 'value', value: 100 }, 'clamped to the maximum' );
+  assert.deepEqual( ranged.resolveCommit( '-5' ), { type: 'value', value: 0 }, 'clamped to the minimum' );
+} );
+
+QUnit.test( 'keypad configuration', assert => {
+  const unconstrained = new NumberEntryConstraint();
+  assert.deepEqual( unconstrained.getAccumulatorOptions(), { maxDigitsRightOfMantissa: 10, maxDigits: 15 } );
+
+  const constrained = new NumberEntryConstraint( { decimalPlaces: 2, maxCharacters: 6 } );
+  assert.deepEqual( constrained.getAccumulatorOptions(), { maxDigitsRightOfMantissa: 2, maxDigits: 6 } );
+} );

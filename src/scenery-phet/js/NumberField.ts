@@ -45,20 +45,19 @@ import Node from '../../scenery/js/nodes/Node.js';
 import Rectangle from '../../scenery/js/nodes/Rectangle.js';
 import Text from '../../scenery/js/nodes/Text.js';
 import TPaint from '../../scenery/js/util/TPaint.js';
-import type Key from './keypad/Key.js';
-import Keypad from './keypad/Keypad.js';
 import type KeypadOverlay from './keypad/KeypadOverlay.js';
+import NumberEntryConstraint from './NumberEntryConstraint.js';
 import PhetFont from './PhetFont.js';
 import sceneryPhet from './sceneryPhet.js';
 
 type SelfOptions = {
 
-  // When provided, committed values are clamped into this range, and the keypad omits the sign key when the range
-  // excludes negatives.
+  // When provided, committed values are clamped into this range. A range that excludes negatives also refuses a
+  // typed minus sign and omits the keypad's sign key.
   range?: Range | null;
 
   // Number of decimal places shown for the value, or null to display it with default number-to-string conversion.
-  // Also bounds keypad entry and omits the keypad's decimal key when 0.
+  // Also limits how many decimal digits can be typed, and removes the decimal point from typing and the keypad when 0.
   decimalPlaces?: number | null;
 
   // Font for the value text.
@@ -69,9 +68,9 @@ type SelfOptions = {
   backgroundColor?: TPaint;
   borderColor?: TPaint;
 
-  // Maximum number of characters that can be entered, or null for no limit. Limits both typed entry (via the
-  // browser's maxlength) and keypad entry, so the value text cannot shrink unreadably to satisfy maxWidth.
-  // Programmatic values (e.g. a formatted commit) are not limited.
+  // Maximum number of characters that can be entered, or null for no limit. Limits both typed entry and keypad
+  // entry, so the value text cannot shrink unreadably to satisfy maxWidth. Programmatic values (e.g. a formatted
+  // commit) are not limited.
   maxCharacters?: number | null;
 
   // Corner radius of the background, in local coordinates.
@@ -111,20 +110,15 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
   // The number synchronized with the field, updated on commit.
   private readonly numberProperty: TProperty<number>;
 
-  // Committed values are clamped into this range when provided, see options.range.
-  private readonly range: Range | null;
-
-  // Decimal places for display and keypad entry, see options.decimalPlaces.
-  private readonly decimalPlaces: number | null;
+  // The entry rules built from the range, decimal places, and character limit. Decides which typed text is refused,
+  // what a commit resolves to, and how the keypad is configured, so typed and keypad entry follow one definition.
+  private readonly constraint: NumberEntryConstraint;
 
   // The client's commit callback, see options.onSubmit.
   private readonly onSubmitCallback: ( ( value: string ) => void ) | null;
 
   // On-screen keypad opened by touch presses instead of focusing, see options.keypadOverlay.
   private readonly keypadOverlay: KeypadOverlay | null;
-
-  // Maximum characters for user entry, see options.maxCharacters. Retained for bounding keypad entry.
-  private readonly maxCharacters: number | null;
 
   // The field's height in local coordinates (see options.fieldHeight), retained for vertically centering the text.
   private readonly fieldHeight: number;
@@ -190,13 +184,15 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
     super( options );
 
     this.numberProperty = numberProperty;
-    this.range = options.range;
-    this.decimalPlaces = options.decimalPlaces;
+    this.constraint = new NumberEntryConstraint( {
+      range: options.range,
+      decimalPlaces: options.decimalPlaces,
+      maxCharacters: options.maxCharacters
+    } );
     this.onSubmitCallback = options.onSubmit;
     this.keypadOverlay = options.keypadOverlay;
-    this.maxCharacters = options.maxCharacters;
     this.fieldHeight = options.fieldHeight;
-    this.displayedText = NumberField.formatValue( numberProperty.value, options.decimalPlaces );
+    this.displayedText = this.formatValue( numberProperty.value );
     this.lastCommittedValue = this.displayedText;
 
     const background = new Rectangle( 0, 0, options.fieldWidth, options.fieldHeight, {
@@ -320,14 +316,30 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
       keyup: () => this.syncCaretFromElement()
     } );
 
-    // Reject insertions containing disallowed characters - beforeinput (rather than keydown) also catches paste and
-    // drag-drop, and rejects IME-composed text like full-width digits. Scenery does not dispatch beforeinput, so
-    // listen at the document level (which survives element recreation) and match against the current element.
-    // Character filtering doesn't enforce structure ("1.2.3" passes), so the commit-time parse remains the real
-    // validator.
+    // Refuse edits that would make the text structurally invalid (a second decimal point, a misplaced sign, too many
+    // decimal digits), so such text never appears in the field. The whole proposed text is classified, not just the
+    // inserted characters, which is what catches "1.1.1". beforeinput (rather than keydown) also covers paste and
+    // drag-drop, and fires before the element changes so its selection still describes where the insertion lands.
+    // Scenery does not dispatch beforeinput, so listen at the document level (which survives element recreation)
+    // and match against the current element.
     const documentBeforeinputListener = ( event: InputEvent ) => {
-      if ( event.target === this.inputElement &&
-           event.data && ![ ...event.data ].every( character => /[0-9.-]/.test( character ) ) ) {
+      const element = this.inputElement;
+      if ( event.target !== element || !element ) {
+        return;
+      }
+
+      // Pasted text arrives through dataTransfer in some browsers. Deletions, undo, and redo carry no text and are
+      // always allowed, since removing characters cannot make the grammar fail.
+      const insertedText = event.data ?? event.dataTransfer?.getData( 'text/plain' ) ?? null;
+      if ( insertedText === null ) {
+        return;
+      }
+
+      const selectionStart = element.selectionStart ?? element.value.length;
+      const selectionEnd = element.selectionEnd ?? selectionStart;
+      const proposedText = element.value.slice( 0, selectionStart ) + insertedText + element.value.slice( selectionEnd );
+
+      if ( this.constraint.classify( proposedText ) === 'invalid' ) {
         event.preventDefault();
       }
     };
@@ -337,7 +349,7 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
     // text would be destroyed, and their own commit will resynchronize when editing ends.
     const numberPropertyListener = ( value: number ) => {
       if ( !this.elementFocused ) {
-        this.setElementText( NumberField.formatValue( value, this.decimalPlaces ) );
+        this.setElementText( this.formatValue( value ) );
         this.lastCommittedValue = this.displayedText;
       }
     };
@@ -495,29 +507,21 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
   }
 
   /**
-   * Applies a committed entry: parses and validates the text, clamps valid values into the range, updates the
-   * number Property, and reformats the field to the canonical form of what was committed. Invalid or empty text
-   * reverts the field to the Property's current value. The client's onSubmit receives the normalized text. Called
-   * on Enter, blur, and keypad submission.
+   * Applies a committed entry: resolves the text through the entry rules, updates the number Property when a value
+   * results, and reformats the field to the canonical form of what was committed. Text that is not a number reverts
+   * the field to the Property's current value. The client's onSubmit receives the normalized text. Called on Enter,
+   * blur, and keypad submission.
    *
    * @param text - the raw entry at the time of the commit
    */
   private commitText( text: string ): void {
-    const trimmed = text.trim();
-    const parsed = Number( trimmed );
+    const resolution = this.constraint.resolveCommit( text );
 
-    let formatted;
-
-    if ( trimmed.length === 0 || isNaN( parsed ) ) {
-
-      // Not a number - revert the field to the Property's current value.
-      formatted = NumberField.formatValue( this.numberProperty.value, this.decimalPlaces );
+    if ( resolution.type === 'value' ) {
+      this.numberProperty.value = resolution.value;
     }
-    else {
-      const committedValue = this.range ? this.range.constrainValue( parsed ) : parsed;
-      this.numberProperty.value = committedValue;
-      formatted = NumberField.formatValue( committedValue, this.decimalPlaces );
-    }
+
+    const formatted = this.formatValue( this.numberProperty.value );
 
     this.setElementText( formatted );
     this.lastCommittedValue = formatted;
@@ -535,38 +539,14 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
     const keypadOverlay = this.keypadOverlay!;
 
     keypadOverlay.beginEdit( {
-      keypadLayout: this.getKeypadLayout(),
+      keypadLayout: this.constraint.getKeypadLayout(),
       keypadOptions: {
-        accumulatorOptions: {
-
-          // The accumulator defaults to rejecting digits after the decimal point, so decimal capacity must be
-          // granted explicitly. 10 is a generous bound for unconstrained fields - far more precision than any sim
-          // readout, while still preventing runaway entries.
-          maxDigitsRightOfMantissa: this.decimalPlaces === null ? 10 : this.decimalPlaces,
-
-          // Approximates maxCharacters: the accumulator counts digits only, so a sign or decimal point can exceed
-          // the character limit by up to 2. Close enough to keep keypad entry readable within the field.
-          maxDigits: this.maxCharacters === null ? 15 : this.maxCharacters
-        }
+        accumulatorOptions: this.constraint.getAccumulatorOptions()
       },
       onEntryChanged: text => this.setElementText( text ),
       onCommit: text => this.commitText( text ),
       setPanelPosition: panel => this.positionKeypadPanel( panel )
     } );
-  }
-
-  /**
-   * Returns the keypad layout matching this field's constraints: a sign key only when the range allows negative
-   * values, and a decimal point key only when decimal places are allowed.
-   */
-  private getKeypadLayout(): ( Key | null )[][] {
-    const allowsNegative = this.range === null || this.range.min < 0;
-    const allowsDecimals = this.decimalPlaces === null || this.decimalPlaces > 0;
-
-    return allowsNegative && allowsDecimals ? Keypad.PositiveAndNegativeFloatingPointLayout :
-           allowsNegative ? Keypad.PositiveAndNegativeIntegerLayout :
-           allowsDecimals ? Keypad.PositiveFloatingPointLayout :
-           Keypad.PositiveIntegerLayout;
   }
 
   /**
@@ -599,9 +579,9 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
    * Returns the display string for a numeric value, applying the decimalPlaces option when provided.
    *
    * @param value - the numeric value to format
-   * @param decimalPlaces - number of decimal places to show, or null for default number-to-string conversion
    */
-  private static formatValue( value: number, decimalPlaces: number | null ): string {
+  private formatValue( value: number ): string {
+    const decimalPlaces = this.constraint.decimalPlaces;
     return decimalPlaces === null ? `${value}` : toFixed( value, decimalPlaces );
   }
 }
