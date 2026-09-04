@@ -73,6 +73,36 @@ QUnit.test( 'range classification', assert => {
   assert.equal( constraint.classify( '300' ), 'intermediate', 'above the maximum is not structurally invalid' );
 } );
 
+QUnit.test( 'reject behavior refuses hopeless text while typing', assert => {
+  const constraint = new NumberEntryConstraint( { range: new Range( 10, 200 ), outOfRangeBehavior: 'reject' } );
+
+  assert.equal( constraint.classify( '5' ), 'intermediate', 'below the minimum could still become 50' );
+  assert.equal( constraint.classify( '300' ), 'invalid', 'past the maximum can never recover' );
+  assert.equal( constraint.classify( '200.5' ), 'invalid', 'a decimal past the maximum can never recover' );
+  assert.equal( constraint.classify( '200' ), 'acceptable' );
+
+  const symmetric = new NumberEntryConstraint( { range: new Range( -50, 50 ), outOfRangeBehavior: 'reject' } );
+  assert.equal( symmetric.classify( '-60' ), 'invalid', 'magnitude is checked in both directions' );
+  assert.equal( symmetric.classify( '-5' ), 'acceptable' );
+
+  const allNegative = new NumberEntryConstraint( { range: new Range( -200, -10 ), outOfRangeBehavior: 'reject' } );
+  assert.equal( allNegative.classify( '5' ), 'invalid', 'a positive value can never satisfy an all-negative range' );
+  assert.equal( allNegative.classify( '-5' ), 'intermediate', 'could still become -50' );
+  assert.equal( allNegative.classify( '-300' ), 'invalid' );
+
+  assert.deepEqual( constraint.resolveCommit( '5' ), { type: 'value', value: 10 }, 'the minimum still clamps at commit' );
+} );
+
+QUnit.test( 'flag behavior reports out-of-range values instead of committing', assert => {
+  const constraint = new NumberEntryConstraint( { range: new Range( 10, 200 ), outOfRangeBehavior: 'flag' } );
+
+  assert.equal( constraint.classify( '300' ), 'intermediate', 'entry is unrestricted' );
+  assert.deepEqual( constraint.resolveCommit( '50' ), { type: 'value', value: 50 } );
+  assert.deepEqual( constraint.resolveCommit( '300' ), { type: 'outOfRange', value: 300 } );
+  assert.deepEqual( constraint.resolveCommit( '5' ), { type: 'outOfRange', value: 5 } );
+  assert.deepEqual( constraint.resolveCommit( '' ), { type: 'revert' }, 'non-numbers still revert' );
+} );
+
 QUnit.test( 'commit resolution', assert => {
   const unconstrained = new NumberEntryConstraint();
   assert.deepEqual( unconstrained.resolveCommit( '42' ), { type: 'value', value: 42 } );

@@ -11,7 +11,8 @@
  * typed. Text that is not yet a number but could become one (empty, a lone sign, a lone decimal point, a value
  * below the range minimum) is intermediate and should be allowed but not committed as-is. Everything else is
  * acceptable. Structural rules are enforced on every keystroke. Range is applied at commit, because a minimum cannot
- * be checked per keystroke: "5" is a valid prefix of "50".
+ * be checked per keystroke: "5" is a valid prefix of "50". What happens to an out-of-range value is a design choice
+ * that differs between sims, so it is an option rather than a fixed rule.
  *
  * @author Jesse Greenberg (PhET Interactive Simulations)
  */
@@ -26,11 +27,21 @@ import sceneryPhet from './sceneryPhet.js';
 // How in-progress entry text relates to the rules. See the file header for the meaning of each.
 export type EntryClassification = 'acceptable' | 'intermediate' | 'invalid';
 
+// What happens when a committed number falls outside the range.
+//  - 'clamp': the value is moved to the nearest end of the range.
+//  - 'reject': as 'clamp', but typing that could never come back into range (a magnitude past the largest allowed) is
+//    refused as it is typed, so most out-of-range entries never exist. A minimum still applies at commit.
+//  - 'flag': the value is reported as out of range and not committed, so the field can show an error and let the
+//    user correct the entry.
+export type OutOfRangeBehavior = 'clamp' | 'reject' | 'flag';
+
 // The outcome of committing entry text. 'revert' means the text was not a number at all and the field should return
-// to its previous value.
+// to its previous value. 'outOfRange' carries the parsed value for messaging and only occurs under the 'flag'
+// behavior.
 export type CommitResolution =
   { type: 'value'; value: number } |
-  { type: 'revert' };
+  { type: 'revert' } |
+  { type: 'outOfRange'; value: number };
 
 type SelfOptions = {
 
@@ -44,6 +55,9 @@ type SelfOptions = {
 
   // Maximum length of entry text, or null for no limit.
   maxCharacters?: number | null;
+
+  // What happens to a committed number outside the range. Ignored when there is no range.
+  outOfRangeBehavior?: OutOfRangeBehavior;
 };
 
 export type NumberEntryConstraintOptions = SelfOptions;
@@ -58,6 +72,9 @@ export default class NumberEntryConstraint {
 
   // Maximum length of entry text, see options.maxCharacters.
   public readonly maxCharacters: number | null;
+
+  // What happens to a committed number outside the range, see options.outOfRangeBehavior.
+  public readonly outOfRangeBehavior: OutOfRangeBehavior;
 
   // Whether a leading minus sign is part of the entry grammar. False when the range has no negative values.
   public readonly allowsNegative: boolean;
@@ -77,7 +94,8 @@ export default class NumberEntryConstraint {
     const options = optionize<NumberEntryConstraintOptions, SelfOptions>()( {
       range: null,
       decimalPlaces: null,
-      maxCharacters: null
+      maxCharacters: null,
+      outOfRangeBehavior: 'clamp'
     }, providedOptions );
 
     assert && assert( options.decimalPlaces === null || ( Number.isInteger( options.decimalPlaces ) && options.decimalPlaces >= 0 ),
@@ -88,6 +106,7 @@ export default class NumberEntryConstraint {
     this.range = options.range;
     this.decimalPlaces = options.decimalPlaces;
     this.maxCharacters = options.maxCharacters;
+    this.outOfRangeBehavior = options.outOfRangeBehavior;
     this.allowsNegative = options.range === null || options.range.min < 0;
     this.allowsDecimals = options.decimalPlaces === null || options.decimalPlaces > 0;
     this.grammar = NumberEntryConstraint.createGrammar( this.allowsNegative, this.decimalPlaces );
@@ -116,12 +135,27 @@ export default class NumberEntryConstraint {
       return 'intermediate';
     }
 
-    return this.range === null || this.range.contains( value ) ? 'acceptable' : 'intermediate';
+    if ( this.range === null || this.range.contains( value ) ) {
+      return 'acceptable';
+    }
+
+    // Under 'reject', text that no further typing could bring into range is refused now. Typing more digits only
+    // grows the magnitude, so a magnitude already past the largest allowed one can never recover, and a positive
+    // value can never satisfy an all-negative range. A value below the minimum is left alone, since "5" may become
+    // "50".
+    if ( this.outOfRangeBehavior === 'reject' ) {
+      const maxMagnitude = Math.max( Math.abs( this.range.min ), Math.abs( this.range.max ) );
+      if ( Math.abs( value ) > maxMagnitude || ( value > 0 && this.range.max < 0 ) ) {
+        return 'invalid';
+      }
+    }
+
+    return 'intermediate';
   }
 
   /**
    * Resolves finished entry text to the value the field should commit. Text that is not a number resolves to a
-   * revert. Numbers outside the range are clamped into it.
+   * revert. Numbers outside the range are clamped into it, or reported as out of range under the 'flag' behavior.
    *
    * @param text - the raw entry text at the time of the commit
    */
@@ -133,10 +167,13 @@ export default class NumberEntryConstraint {
       return { type: 'revert' };
     }
 
-    return {
-      type: 'value',
-      value: this.range === null ? value : this.range.constrainValue( value )
-    };
+    if ( this.range === null || this.range.contains( value ) ) {
+      return { type: 'value', value: value };
+    }
+
+    return this.outOfRangeBehavior === 'flag' ?
+           { type: 'outOfRange', value: value } :
+           { type: 'value', value: this.range.constrainValue( value ) };
   }
 
   /**

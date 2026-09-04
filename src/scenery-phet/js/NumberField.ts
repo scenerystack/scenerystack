@@ -36,6 +36,7 @@ import TProperty from '../../axon/js/TProperty.js';
 import Range from '../../dot/js/Range.js';
 import { toFixed } from '../../dot/js/util/toFixed.js';
 import optionize from '../../phet-core/js/optionize.js';
+import StringUtils from '../../phetcommon/js/util/StringUtils.js';
 import KeyboardUtils from '../../scenery/js/accessibility/KeyboardUtils.js';
 import type { InteractiveHighlightingOptions } from '../../scenery/js/accessibility/voicing/InteractiveHighlighting.js';
 import InteractiveHighlighting from '../../scenery/js/accessibility/voicing/InteractiveHighlighting.js';
@@ -46,7 +47,8 @@ import Rectangle from '../../scenery/js/nodes/Rectangle.js';
 import Text from '../../scenery/js/nodes/Text.js';
 import TPaint from '../../scenery/js/util/TPaint.js';
 import type KeypadOverlay from './keypad/KeypadOverlay.js';
-import NumberEntryConstraint from './NumberEntryConstraint.js';
+import NumberEntryConstraint, { OutOfRangeBehavior } from './NumberEntryConstraint.js';
+import PhetColorScheme from './PhetColorScheme.js';
 import PhetFont from './PhetFont.js';
 import sceneryPhet from './sceneryPhet.js';
 
@@ -72,6 +74,13 @@ type SelfOptions = {
   // entry, so the value text cannot shrink unreadably to satisfy maxWidth. Programmatic values (e.g. a formatted
   // commit) are not limited.
   maxCharacters?: number | null;
+
+  // What happens when a committed value is outside the range, see NumberEntryConstraint. Under 'flag', the field
+  // keeps the entry and shows an error border until the user corrects it, presses Escape, or leaves the field.
+  outOfRangeBehavior?: OutOfRangeBehavior;
+
+  // Border color while the field shows an out-of-range error, see outOfRangeBehavior.
+  errorBorderColor?: TPaint;
 
   // Corner radius of the background, in local coordinates.
   cornerRadius?: number;
@@ -105,6 +114,10 @@ const X_MARGIN = 5;
 // The blink period of the caret while idle, matching typical operating system caret timing.
 const CARET_BLINK_INTERVAL = 0.5; // seconds
 
+// Spoken when a committed value is refused as out of range under the 'flag' behavior.
+// TODO: Localize once the out-of-range design settles, see https://github.com/phetsims/scenery-phet/issues/982
+const OUT_OF_RANGE_RESPONSE_PATTERN = 'Out of range. Enter a number between {{min}} and {{max}}.';
+
 export default class NumberField extends InteractiveHighlighting( Node ) {
 
   // The number synchronized with the field, updated on commit.
@@ -122,6 +135,13 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
 
   // The field's height in local coordinates (see options.fieldHeight), retained for vertically centering the text.
   private readonly fieldHeight: number;
+
+  // The field's background, whose stroke switches between the normal and error border colors.
+  private readonly background: Rectangle;
+
+  // Border colors for the normal and error states, see options.borderColor and options.errorBorderColor.
+  private readonly borderColor: TPaint;
+  private readonly errorBorderColor: TPaint;
 
   // The Scenery-rendered mirror of the hidden element's text.
   private readonly valueText: Text;
@@ -164,6 +184,8 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
       textColor: 'black',
       backgroundColor: 'white',
       borderColor: 'rgb(80,80,80)',
+      outOfRangeBehavior: 'clamp',
+      errorBorderColor: PhetColorScheme.RED_COLORBLIND,
       cornerRadius: 3,
       fieldWidth: 150,
       fieldHeight: 30,
@@ -187,15 +209,18 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
     this.constraint = new NumberEntryConstraint( {
       range: options.range,
       decimalPlaces: options.decimalPlaces,
-      maxCharacters: options.maxCharacters
+      maxCharacters: options.maxCharacters,
+      outOfRangeBehavior: options.outOfRangeBehavior
     } );
     this.onSubmitCallback = options.onSubmit;
     this.keypadOverlay = options.keypadOverlay;
     this.fieldHeight = options.fieldHeight;
+    this.borderColor = options.borderColor;
+    this.errorBorderColor = options.errorBorderColor;
     this.displayedText = this.formatValue( numberProperty.value );
     this.lastCommittedValue = this.displayedText;
 
-    const background = new Rectangle( 0, 0, options.fieldWidth, options.fieldHeight, {
+    this.background = new Rectangle( 0, 0, options.fieldWidth, options.fieldHeight, {
       cornerRadius: options.cornerRadius,
       fill: options.backgroundColor,
       stroke: options.borderColor
@@ -220,7 +245,7 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
       centerY: options.fieldHeight / 2
     } );
 
-    this.children = [ background, this.selectionNode, this.valueText, this.caretNode ];
+    this.children = [ this.background, this.selectionNode, this.valueText, this.caretNode ];
     this.layoutValueText();
 
     this.scratchText = new Text( '', { font: options.font } );
@@ -277,25 +302,30 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
       blur: () => {
         this.elementFocused = false;
         this.stopCaretBlink();
-        this.commitText( this.displayedText );
+        this.commitText( this.displayedText, true );
 
         this.caretNode.visible = false;
         this.selectionNode.visible = false;
       },
 
-      // The element accumulated a user edit (typing, paste, cut, undo) - mirror it.
-      input: () => this.syncFromElement(),
+      // The element accumulated a user edit (typing, paste, cut, undo) - mirror it. Any edit is a step toward
+      // correcting a flagged entry, so the error border clears.
+      input: () => {
+        this.setErrorShown( false );
+        this.syncFromElement();
+      },
 
       keydown: event => {
         const key = ( event.domEvent! ).key;
 
         if ( key === 'Enter' ) {
-          this.commitText( this.displayedText );
+          this.commitText( this.displayedText, false );
         }
         else if ( key === 'Escape' ) {
 
           // Revert to the value from when editing began. The browser only restores the previous value for Escape
           // in some contexts (e.g. inside a <form>), so handle it explicitly.
+          this.setErrorShown( false );
           this.setElementText( this.lastCommittedValue );
           this.syncCaretFromElement();
         }
@@ -512,15 +542,31 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
    * the field to the Property's current value. The client's onSubmit receives the normalized text. Called on Enter,
    * blur, and keypad submission.
    *
+   * An out-of-range value (only reported under the 'flag' behavior) is not committed. While the edit continues,
+   * the entry is left in place with an error border and a spoken explanation so the user can correct it. When the
+   * edit is ending there is no opportunity to correct it, so the field reverts instead.
+   *
    * @param text - the raw entry at the time of the commit
+   * @param editEnding - whether the edit session is ending with this commit (blur, or the keypad closing), as
+   *                     opposed to Enter pressed with the field still focused
    */
-  private commitText( text: string ): void {
+  private commitText( text: string, editEnding: boolean ): void {
     const resolution = this.constraint.resolveCommit( text );
+
+    if ( resolution.type === 'outOfRange' && !editEnding ) {
+      this.setErrorShown( true );
+      this.addAccessibleContextResponse( StringUtils.fillIn( OUT_OF_RANGE_RESPONSE_PATTERN, {
+        min: this.formatValue( this.constraint.range!.min ),
+        max: this.formatValue( this.constraint.range!.max )
+      } ) );
+      return;
+    }
 
     if ( resolution.type === 'value' ) {
       this.numberProperty.value = resolution.value;
     }
 
+    this.setErrorShown( false );
     const formatted = this.formatValue( this.numberProperty.value );
 
     this.setElementText( formatted );
@@ -544,9 +590,20 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
         accumulatorOptions: this.constraint.getAccumulatorOptions()
       },
       onEntryChanged: text => this.setElementText( text ),
-      onCommit: text => this.commitText( text ),
+
+      // The overlay closes as it commits, so this is always the end of the edit.
+      onCommit: text => this.commitText( text, true ),
       setPanelPosition: panel => this.positionKeypadPanel( panel )
     } );
+  }
+
+  /**
+   * Shows or hides the out-of-range error border.
+   *
+   * @param shown - whether the error border is shown
+   */
+  private setErrorShown( shown: boolean ): void {
+    this.background.stroke = shown ? this.errorBorderColor : this.borderColor;
   }
 
   /**
