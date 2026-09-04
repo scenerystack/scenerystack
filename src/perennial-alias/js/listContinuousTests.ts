@@ -52,8 +52,8 @@ const REPOS_EXCLUDED_FROM_LISTENER_ORDER_RANDOM = [
   'circuit-construction-kit-ac-virtual-lab', // see https://github.com/phetsims/circuit-construction-kit-common/issues/1040
   'quantum-bound-states', // see https://github.com/phetsims/quantum-bound-states/issues/19
   'band-structure', // see https://github.com/phetsims/quantum-bound-states/issues/19
-  'double-wells-and-covalent-bonds', // see https://github.com/phetsims/quantum-bound-states/issues/19
   'bound-state-superposition', // see https://github.com/phetsims/quantum-bound-states/issues/19
+  'double-wells-and-covalent-bonds', // see https://github.com/phetsims/quantum-bound-states/issues/19
   'particle-in-a-box' // see https://github.com/phetsims/quantum-bound-states/issues/19
 ];
 
