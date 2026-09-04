@@ -77,10 +77,13 @@ type SelfOptions = {
   maxCharacters?: number | null;
 
   // What happens when a committed value is outside the range, see NumberEntryConstraint. Under 'flag', the field
-  // keeps the entry and shows an error border until the user corrects it, presses Escape, or leaves the field.
+  // keeps the entry and shows the error colors below until the user corrects it, presses Escape, or leaves the field.
   outOfRangeBehavior?: OutOfRangeBehavior;
 
-  // Border color while the field shows an out-of-range error, see outOfRangeBehavior.
+  // Colors while the field shows an out-of-range error, see outOfRangeBehavior. The fill and text sit inside the
+  // border so they stay distinguishable from the focus highlight drawn around it.
+  errorTextColor?: TPaint;
+  errorBackgroundColor?: TPaint;
   errorBorderColor?: TPaint;
 
   // Corner radius of the background, in local coordinates.
@@ -128,11 +131,15 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
   // The field's height in local coordinates (see options.fieldHeight), retained for vertically centering the text.
   private readonly fieldHeight: number;
 
-  // The field's background, whose stroke switches between the normal and error border colors.
+  // The field's background, whose fill and stroke switch between the normal and error colors.
   private readonly background: Rectangle;
 
-  // Border colors for the normal and error states, see options.borderColor and options.errorBorderColor.
+  // Colors for the normal and error states, see the matching options.
+  private readonly textColor: TPaint;
+  private readonly backgroundColor: TPaint;
   private readonly borderColor: TPaint;
+  private readonly errorTextColor: TPaint;
+  private readonly errorBackgroundColor: TPaint;
   private readonly errorBorderColor: TPaint;
 
   // The Scenery-rendered mirror of the hidden element's text.
@@ -177,6 +184,8 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
       backgroundColor: 'white',
       borderColor: 'rgb(80,80,80)',
       outOfRangeBehavior: 'clamp',
+      errorTextColor: PhetColorScheme.RED_COLORBLIND,
+      errorBackgroundColor: 'rgb(255,235,235)',
       errorBorderColor: PhetColorScheme.RED_COLORBLIND,
       cornerRadius: 3,
       fieldWidth: 150,
@@ -205,7 +214,11 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
     } );
     this.onSubmitCallback = options.onSubmit;
     this.fieldHeight = options.fieldHeight;
+    this.textColor = options.textColor;
+    this.backgroundColor = options.backgroundColor;
     this.borderColor = options.borderColor;
+    this.errorTextColor = options.errorTextColor;
+    this.errorBackgroundColor = options.errorBackgroundColor;
     this.errorBorderColor = options.errorBorderColor;
     this.displayedText = this.formatValue( numberProperty.value );
     this.lastCommittedValue = this.displayedText;
@@ -563,11 +576,13 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
   }
 
   /**
-   * Shows or hides the out-of-range error border.
+   * Switches the field between its normal and out-of-range error colors.
    *
-   * @param shown - whether the error border is shown
+   * @param shown - whether the error colors are shown
    */
   private setErrorShown( shown: boolean ): void {
+    this.valueText.fill = shown ? this.errorTextColor : this.textColor;
+    this.background.fill = shown ? this.errorBackgroundColor : this.backgroundColor;
     this.background.stroke = shown ? this.errorBorderColor : this.borderColor;
   }
 

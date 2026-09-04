@@ -42,8 +42,8 @@ const BEHAVIOR_DESCRIPTIONS: Record<OutOfRangeBehavior, string> = {
   reject: 'Typing that could never come back into range is refused as it is typed: a magnitude past the largest ' +
           'allowed value, or a positive number in an all-negative range. A minimum cannot be checked per keystroke ' +
           '(5 is a prefix of 50), so a value below the minimum is clamped up on commit.',
-  flag: 'Type any number. On Enter, a value outside the range is not committed. The field keeps the entry, shows an ' +
-        'error border, and speaks the allowed range. Any edit or Escape clears the error. Leaving the field reverts ' +
+  flag: 'Type any number. On Enter, a value outside the range is not committed. The field keeps the entry, switches ' +
+        'to its error colors, and speaks the allowed range. Any edit or Escape clears the error. Leaving the field reverts ' +
         'to the last committed value.'
 };
 
