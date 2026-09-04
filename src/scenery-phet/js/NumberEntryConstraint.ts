@@ -18,6 +18,7 @@
  */
 
 import Range from '../../dot/js/Range.js';
+import { toFixedNumber } from '../../dot/js/util/toFixedNumber.js';
 import optionize from '../../phet-core/js/optionize.js';
 import type Key from './keypad/Key.js';
 import Keypad from './keypad/Keypad.js';
@@ -50,7 +51,8 @@ type SelfOptions = {
   range?: Range | null;
 
   // Maximum digits allowed after the decimal point, or null for no limit. 0 removes the decimal point from the entry
-  // grammar and the keypad.
+  // grammar and the keypad. Committed and stepped values are rounded to this many places, so the number a field
+  // holds always matches the number it displays.
   decimalPlaces?: number | null;
 
   // Maximum length of entry text, or null for no limit.
@@ -155,17 +157,21 @@ export default class NumberEntryConstraint {
 
   /**
    * Resolves finished entry text to the value the field should commit. Text that is not a number resolves to a
-   * revert. Numbers outside the range are clamped into it, or reported as out of range under the 'flag' behavior.
+   * revert. Numbers are rounded to the allowed decimal places first, so an entry just past the range by less than
+   * the rounding unit lands in range. Numbers still outside the range are clamped into it, or reported as out of
+   * range under the 'flag' behavior.
    *
    * @param text - the raw entry text at the time of the commit
    */
   public resolveCommit( text: string ): CommitResolution {
     const trimmed = text.trim();
-    const value = Number( trimmed );
+    const parsed = Number( trimmed );
 
-    if ( trimmed.length === 0 || isNaN( value ) ) {
+    if ( trimmed.length === 0 || isNaN( parsed ) ) {
       return { type: 'revert' };
     }
+
+    const value = this.roundToDecimalPlaces( parsed );
 
     if ( this.range === null || this.range.contains( value ) ) {
       return { type: 'value', value: value };
@@ -174,6 +180,28 @@ export default class NumberEntryConstraint {
     return this.outOfRangeBehavior === 'flag' ?
            { type: 'outOfRange', value: value } :
            { type: 'value', value: this.range.constrainValue( value ) };
+  }
+
+  /**
+   * Constrains a value produced by something other than typing, such as keyboard stepping: rounded to the allowed
+   * decimal places and clamped into the range. Stepping always clamps regardless of the out-of-range behavior,
+   * since pressing an arrow key at the end of the range should stop there rather than produce an error.
+   *
+   * @param value - the unconstrained value
+   */
+  public constrainValue( value: number ): number {
+    const rounded = this.roundToDecimalPlaces( value );
+    return this.range === null ? rounded : this.range.constrainValue( rounded );
+  }
+
+  /**
+   * Rounds to the allowed decimal places, or returns the value unchanged when decimals are unlimited. Also removes
+   * the floating point drift that repeated stepping by a fractional step accumulates.
+   *
+   * @param value - the value to round
+   */
+  private roundToDecimalPlaces( value: number ): number {
+    return this.decimalPlaces === null ? value : toFixedNumber( value, this.decimalPlaces );
   }
 
   /**

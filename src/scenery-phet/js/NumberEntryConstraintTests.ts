@@ -119,6 +119,29 @@ QUnit.test( 'commit resolution', assert => {
   assert.deepEqual( ranged.resolveCommit( '-5' ), { type: 'value', value: 0 }, 'clamped to the minimum' );
 } );
 
+QUnit.test( 'rounding to decimal places', assert => {
+  const twoPlaces = new NumberEntryConstraint( { range: new Range( 0, 100 ), decimalPlaces: 2 } );
+  assert.deepEqual( twoPlaces.resolveCommit( '1.256' ), { type: 'value', value: 1.26 }, 'commit rounds' );
+  assert.deepEqual( twoPlaces.resolveCommit( '100.004' ), { type: 'value', value: 100 }, 'rounds into range before the range check' );
+
+  const flagged = new NumberEntryConstraint( { range: new Range( 0, 100 ), decimalPlaces: 0, outOfRangeBehavior: 'flag' } );
+  assert.deepEqual( flagged.resolveCommit( '100.4' ), { type: 'value', value: 100 }, 'rounding lands in range, so not flagged' );
+  assert.deepEqual( flagged.resolveCommit( '100.6' ), { type: 'outOfRange', value: 101 }, 'the reported value is the rounded one' );
+
+  const unlimited = new NumberEntryConstraint();
+  assert.deepEqual( unlimited.resolveCommit( '1.256' ), { type: 'value', value: 1.256 }, 'no rounding without decimalPlaces' );
+} );
+
+QUnit.test( 'constrainValue for stepping', assert => {
+  const constraint = new NumberEntryConstraint( { range: new Range( 0, 1 ), decimalPlaces: 1, outOfRangeBehavior: 'flag' } );
+  assert.equal( constraint.constrainValue( 0.1 + 0.2 ), 0.3, 'floating point drift is rounded away' );
+  assert.equal( constraint.constrainValue( 1.1 ), 1, 'clamps even under flag' );
+  assert.equal( constraint.constrainValue( -0.1 ), 0 );
+
+  const unconstrained = new NumberEntryConstraint();
+  assert.equal( unconstrained.constrainValue( 123.456 ), 123.456 );
+} );
+
 QUnit.test( 'keypad configuration', assert => {
   const unconstrained = new NumberEntryConstraint();
   assert.deepEqual( unconstrained.getAccumulatorOptions(), { maxDigitsRightOfMantissa: 10, maxDigits: 15 } );
