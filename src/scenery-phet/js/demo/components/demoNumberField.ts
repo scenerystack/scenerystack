@@ -12,6 +12,7 @@
 
 import BooleanProperty from '../../../../axon/js/BooleanProperty.js';
 import NumberProperty from '../../../../axon/js/NumberProperty.js';
+import Property from '../../../../axon/js/Property.js';
 import Bounds2 from '../../../../dot/js/Bounds2.js';
 import Range from '../../../../dot/js/Range.js';
 import HBox from '../../../../scenery/js/layout/nodes/HBox.js';
@@ -51,11 +52,11 @@ const BEHAVIOR_DESCRIPTIONS: Record<OutOfRangeBehavior, string> = {
 
 export default function demoNumberField( layoutBounds: Bounds2 ): Node {
 
-  // Ranges chosen so the behaviors differ visibly: decimals for clamp, negatives for reject, and a minimum well
-  // above zero for flag so that typing a small number is intermediate rather than invalid.
-  const clampDemo = createBehaviorDemo( 'clamp', new Range( 0, 100 ), 2 );
-  const rejectDemo = createBehaviorDemo( 'reject', new Range( -50, 50 ), 0 );
-  const flagDemo = createBehaviorDemo( 'flag', new Range( 10, 200 ), null );
+  // Ranges chosen so the behaviors differ visibly: decimals and units for clamp, negatives for reject, and a minimum
+  // well above zero for flag so that typing a small number is intermediate rather than invalid.
+  const clampDemo = createBehaviorDemo( 'clamp', new Range( 0, 100 ), 2, '{{value}} cm' );
+  const rejectDemo = createBehaviorDemo( 'reject', new Range( -50, 50 ), 0, null );
+  const flagDemo = createBehaviorDemo( 'flag', new Range( 10, 200 ), null, null );
 
   // Toggles enabled on the first field, to verify disabled appearance and removal from text entry and tab order.
   const enabledProperty = new BooleanProperty( true );
@@ -98,8 +99,10 @@ export default function demoNumberField( layoutBounds: Bounds2 ): Node {
  * @param outOfRangeBehavior - the behavior under test
  * @param range - the field's range
  * @param decimalPlaces - the field's decimal places, or null for unconstrained
+ * @param valuePattern - a pattern with units for the formatted value, or null for the bare number
  */
-function createBehaviorDemo( outOfRangeBehavior: OutOfRangeBehavior, range: Range, decimalPlaces: number | null ): { node: Node; numberField: NumberField } {
+function createBehaviorDemo( outOfRangeBehavior: OutOfRangeBehavior, range: Range, decimalPlaces: number | null,
+                             valuePattern: string | null ): { node: Node; numberField: NumberField } {
 
   const numberProperty = new NumberProperty( range.min );
   let submitCount = 0;
@@ -110,11 +113,14 @@ function createBehaviorDemo( outOfRangeBehavior: OutOfRangeBehavior, range: Rang
   } );
 
   const submitReadout = new Text( 'submits: 0', { font: SMALL_FONT } );
-  const numberField = new NumberField( numberProperty, {
-    range: range,
+  const numberField = new NumberField( numberProperty, new Property( range ), {
     decimalPlaces: decimalPlaces,
+    valuePattern: valuePattern === null ? undefined : valuePattern,
     outOfRangeBehavior: outOfRangeBehavior,
-    maxCharacters: 8,
+    textOptions: { font: FONT },
+    backgroundStroke: 'rgb(80,80,80)',
+    cornerRadius: 3,
+    minBackgroundWidth: 150,
     accessibleName: `${outOfRangeBehavior} Number Field`,
     onSubmit: () => {
       submitCount++;
@@ -142,6 +148,7 @@ function createBehaviorDemo( outOfRangeBehavior: OutOfRangeBehavior, range: Rang
   } );
 
   const decimalsDescription = decimalPlaces === null ? 'any decimals' : `${decimalPlaces} decimals`;
+  const unitsDescription = valuePattern === null ? '' : ', units shown when not editing';
 
   const node = new VBox( {
     spacing: 8,
@@ -151,7 +158,7 @@ function createBehaviorDemo( outOfRangeBehavior: OutOfRangeBehavior, range: Rang
         spacing: 10,
         children: [ new Text( outOfRangeBehavior, { font: FONT } ), infoButton ]
       } ),
-      new Text( `range ${range.min} to ${range.max}, ${decimalsDescription}`, { font: SMALL_FONT } ),
+      new Text( `range ${range.min} to ${range.max}, ${decimalsDescription}${unitsDescription}`, { font: SMALL_FONT } ),
       numberField,
       numberReadout,
       submitReadout

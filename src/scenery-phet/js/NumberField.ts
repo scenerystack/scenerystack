@@ -1,10 +1,12 @@
 // Copyright 2026, University of Colorado Boulder
 
 /**
- * A field for entering a number by typing or with an on-screen keypad, rendered entirely by Scenery. A standard,
- * hidden PDOM <input> is the real typing surface and the accessible representation (native semantics: screen reader
- * typing echo, value announcement, forms mode), while Scenery draws everything visible - background, value text,
- * blinking caret, and selection highlight - by mirroring the element's value and selection. Prototype for
+ * A NumberDisplay whose value can be edited by typing. A standard, hidden PDOM <input> is the real typing surface and
+ * the accessible representation (native semantics: screen reader typing echo, value announcement, forms mode), while
+ * Scenery draws everything visible. While the field is not being edited it looks and behaves exactly like its
+ * NumberDisplay parent, with all of that class's formatting and styling. While focused, the formatted value is hidden
+ * and the raw entry text is shown in its place, with a blinking caret and selection highlight that mirror the hidden
+ * element's value and selection. Formatting (decimal places, units, patterns) returns when editing ends. Prototype for
  * https://github.com/phetsims/scenery-phet/issues/982.
  *
  * This design deliberately avoids making the native element visible (explored on the 982-dom-input* branches),
@@ -29,8 +31,8 @@
  * and a frame after keydown for key-repeat) rather than relying on selectionchange event support. Keyboard and this
  * component's own calls are the only mutation sources - the hidden element receives no pointer input.
  *
- * PhET-iO instrumentation, Voicing, i18n number formatting (locale decimal separators), and general text entry are
- * intentionally out of scope while this is a prototype.
+ * PhET-iO instrumentation of the entry, Voicing, locale decimal separators, and general text entry are intentionally
+ * out of scope while this is a prototype.
  *
  * @author Jesse Greenberg (PhET Interactive Simulations)
  */
@@ -38,6 +40,7 @@
 import stepTimer from '../../axon/js/stepTimer.js';
 import type { TimerListener } from '../../axon/js/Timer.js';
 import TProperty from '../../axon/js/TProperty.js';
+import { TReadOnlyProperty } from '../../axon/js/TReadOnlyProperty.js';
 import Range from '../../dot/js/Range.js';
 import { toFixed } from '../../dot/js/util/toFixed.js';
 import optionize from '../../phet-core/js/optionize.js';
@@ -45,37 +48,19 @@ import StringUtils from '../../phetcommon/js/util/StringUtils.js';
 import KeyboardUtils from '../../scenery/js/accessibility/KeyboardUtils.js';
 import type { InteractiveHighlightingOptions } from '../../scenery/js/accessibility/voicing/InteractiveHighlighting.js';
 import InteractiveHighlighting from '../../scenery/js/accessibility/voicing/InteractiveHighlighting.js';
-import Font from '../../scenery/js/util/Font.js';
-import type { NodeOptions } from '../../scenery/js/nodes/Node.js';
-import Node from '../../scenery/js/nodes/Node.js';
 import Rectangle from '../../scenery/js/nodes/Rectangle.js';
 import Text from '../../scenery/js/nodes/Text.js';
 import TPaint from '../../scenery/js/util/TPaint.js';
+import NumberDisplay, { NumberDisplayOptions } from './NumberDisplay.js';
 import NumberEntryConstraint, { OutOfRangeBehavior } from './NumberEntryConstraint.js';
-import PhetFont from './PhetFont.js';
 import sceneryPhet from './sceneryPhet.js';
 
 type SelfOptions = {
 
-  // When provided, committed values are clamped into this range. A range that excludes negatives also refuses a
-  // typed minus sign and omits the keypad's sign key.
-  range?: Range | null;
-
-  // Number of decimal places shown for the value, or null to display it with default number-to-string conversion.
-  // Also limits how many decimal digits can be typed, and removes the decimal point from typing and the keypad when 0.
-  decimalPlaces?: number | null;
-
-  // Font for the value text.
-  font?: Font;
-
-  // Colors for the field. Painted by Scenery, so all TPaint types (including color Properties) work.
-  textColor?: TPaint;
-  backgroundColor?: TPaint;
-  borderColor?: TPaint;
-
-  // Maximum number of characters that can be entered, or null for no limit. Limits both typed entry and keypad
-  // entry, so the value text cannot shrink unreadably to satisfy maxWidth. Programmatic values (e.g. a formatted
-  // commit) are not limited.
+  // Maximum number of characters that can be entered, or null for no limit. Defaults to the length of the longer of
+  // the range's ends as plain entry text, so a default entry cannot outgrow the display. Unlimited when decimal
+  // places are unlimited, since there is no longest entry then. Programmatic values (e.g. a formatted commit) are
+  // not limited.
   maxCharacters?: number | null;
 
   // What happens when a committed value is outside the range, see NumberEntryConstraint. Under 'flag', the field
@@ -83,20 +68,13 @@ type SelfOptions = {
   outOfRangeBehavior?: OutOfRangeBehavior;
 
   // Colors while the field shows an out-of-range error, see outOfRangeBehavior. The fill and text sit inside the
-  // border so they stay distinguishable from the focus highlight drawn around it.
+  // border so they stay distinguishable from the focus highlight drawn around it. The normal colors come from the
+  // NumberDisplay options.
   errorTextColor?: TPaint;
   errorBackgroundColor?: TPaint;
   errorBorderColor?: TPaint;
 
-  // Corner radius of the background, in local coordinates.
-  cornerRadius?: number;
-
-  // Size of the field in local coordinates.
-  fieldWidth?: number;
-  fieldHeight?: number;
-
-  // Called with the committed (parsed, clamped, formatted) text when the user commits: on Enter, blur, or keypad
-  // submission.
+  // Called with the committed (parsed, constrained, plain) text when the user commits: on Enter or blur.
   onSubmit?: ( ( value: string ) => void ) | null;
 
   // When true, focusing the field selects its entire contents - the common convention for fields whose value is
@@ -113,19 +91,20 @@ type SelfOptions = {
   pageKeyboardStep?: number;
 
   // The ARIA role of the hidden element. 'spinbutton' describes a numeric value with a range, and exposes the range
-  // and the committed value through aria-valuemin, aria-valuemax, and aria-valuenow. 'textbox' is the element's
-  // native role, with no numeric semantics.
+  // and the committed value through aria-valuemin, aria-valuemax, aria-valuenow, and aria-valuetext. 'textbox' is the
+  // element's native role, with no numeric semantics.
   // TODO: We are not sure this flexibility is wanted. Discuss with TS after AT testing, see
   //  https://github.com/phetsims/scenery-phet/issues/982
   accessibleRole?: 'textbox' | 'spinbutton';
+
+  // Creates the aria-valuetext spoken for the committed value under the spinbutton role. When null, the display's
+  // accessible value string (the accessible pattern with units, when provided) is used.
+  createAriaValueText?: ( ( value: number ) => string ) | null;
 };
 
-type ParentOptions = InteractiveHighlightingOptions & NodeOptions;
+type ParentOptions = InteractiveHighlightingOptions & NumberDisplayOptions;
 
 export type NumberFieldOptions = SelfOptions & ParentOptions;
-
-// Horizontal space between the background edge and the value text, in local coordinates.
-const X_MARGIN = 5;
 
 // The blink period of the caret while idle, matching typical operating system caret timing.
 const CARET_BLINK_INTERVAL = 0.5; // seconds
@@ -134,7 +113,7 @@ const CARET_BLINK_INTERVAL = 0.5; // seconds
 // TODO: Localize once the out-of-range design settles, see https://github.com/phetsims/scenery-phet/issues/982
 const OUT_OF_RANGE_RESPONSE_PATTERN = 'Out of range. Enter a number between {{min}} and {{max}}.';
 
-export default class NumberField extends InteractiveHighlighting( Node ) {
+export default class NumberField extends InteractiveHighlighting( NumberDisplay ) {
 
   // The number synchronized with the field, updated on commit.
   private readonly numberProperty: TProperty<number>;
@@ -142,6 +121,10 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
   // The entry rules built from the range, decimal places, and character limit. Decides which typed text is refused
   // and what a commit resolves to.
   private readonly constraint: NumberEntryConstraint;
+
+  // Decimal places for plain entry text, or null for unlimited. Derived from the display's decimal places, except
+  // that a display driven by a custom formatter has no meaningful decimal count, so entry is unlimited then.
+  private readonly entryDecimalPlaces: number | null;
 
   // Step sizes for keyboard stepping, see the matching options.
   private readonly keyboardStep: number;
@@ -151,22 +134,20 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
   // The client's commit callback, see options.onSubmit.
   private readonly onSubmitCallback: ( ( value: string ) => void ) | null;
 
-  // The field's height in local coordinates (see options.fieldHeight), retained for vertically centering the text.
-  private readonly fieldHeight: number;
+  // The display's own paints, captured so the error colors can be undone. The client may have supplied color
+  // Properties, so these are held as paints rather than resolved colors.
+  private readonly normalTextFill: TPaint;
+  private readonly normalBackgroundFill: TPaint;
+  private readonly normalBackgroundStroke: TPaint;
 
-  // The field's background, whose fill and stroke switch between the normal and error colors.
-  private readonly background: Rectangle;
-
-  // Colors for the normal and error states, see the matching options.
-  private readonly textColor: TPaint;
-  private readonly backgroundColor: TPaint;
-  private readonly borderColor: TPaint;
+  // Error colors, see the matching options.
   private readonly errorTextColor: TPaint;
   private readonly errorBackgroundColor: TPaint;
   private readonly errorBorderColor: TPaint;
 
-  // The Scenery-rendered mirror of the hidden element's text.
-  private readonly valueText: Text;
+  // The raw entry text, shown in place of the display's formatted value while the field is focused. Uses the same
+  // font, fill, and width limit as the formatted value so the swap is seamless.
+  private readonly editText: Text;
 
   // Highlights the selected character range while the element has a non-empty selection (e.g. select-on-focus).
   private readonly selectionNode: Rectangle;
@@ -177,7 +158,11 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
   // Measures substring widths to convert a caret index into an x-position, reused to avoid per-sync Text creation.
   private readonly scratchText: Text;
 
-  // The text currently mirrored in valueText - the single source for rendering and for commit when the element is
+  // A zero-width stand-in for the entry text while it is empty. Empty text has no bounds to align, so this is
+  // aligned in its place to find where the caret belongs.
+  private readonly emptyTextAnchor: Rectangle;
+
+  // The text currently mirrored in editText - the single source for rendering and for commit when the element is
   // unavailable. Kept identical to the hidden element's value (asserted at sync points).
   private displayedText: string;
 
@@ -193,34 +178,31 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
   private readonly disposeNumberField: () => void;
 
   /**
-   * @param numberProperty - the number synchronized with the field, updated on commit (Enter, blur, or keypad)
+   * @param numberProperty - the number synchronized with the field, updated on commit
+   * @param rangeProperty - the allowed range, applied at commit and used to size the display
    * @param providedOptions
    */
-  public constructor( numberProperty: TProperty<number>, providedOptions?: NumberFieldOptions ) {
+  public constructor( numberProperty: TProperty<number>, rangeProperty: TReadOnlyProperty<Range>, providedOptions?: NumberFieldOptions ) {
 
     const options = optionize<NumberFieldOptions, SelfOptions, ParentOptions>()( {
-      range: null,
-      decimalPlaces: null,
       maxCharacters: null,
-      font: new PhetFont( 16 ),
-      textColor: 'black',
-      backgroundColor: 'white',
-      borderColor: 'rgb(80,80,80)',
       outOfRangeBehavior: 'clamp',
+
       // A dark red for text keeps contrast high on the pale fill, and a medium red border reads as a warning
       // without competing with the magenta focus highlight the way an orange-red does.
       errorTextColor: 'rgb(161,28,22)',
       errorBackgroundColor: 'rgb(253,236,234)',
       errorBorderColor: 'rgb(206,55,47)',
-      cornerRadius: 3,
-      fieldWidth: 150,
-      fieldHeight: 30,
       onSubmit: null,
       selectOnFocus: true,
       keyboardStep: 1,
       shiftKeyboardStep: 0.1,
       pageKeyboardStep: 10,
       accessibleRole: 'spinbutton',
+      createAriaValueText: null,
+
+      // Typing reads left to right, so the entry text anchors to the left edge unlike a readout.
+      align: 'left',
       disabledOpacity: 0.5,
 
       // The hidden element is a real <input type="text"> - its native semantics are the accessible representation.
@@ -238,58 +220,64 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
       options.ariaRole = 'spinbutton';
     }
 
-    super( options );
+    // The display sizes itself for the initial range. The entry rules follow the range as it changes.
+    super( numberProperty, rangeProperty.value, options );
+
+    // The display defaults to whole numbers when no decimal places are given, so entry does the same.
+    this.entryDecimalPlaces = options.numberFormatter ? null :
+                              options.decimalPlaces === undefined ? 0 :
+                              options.decimalPlaces;
+
+    const maxCharacters = options.maxCharacters !== null ? options.maxCharacters :
+                          this.entryDecimalPlaces === null ? null :
+                          Math.max( this.formatValue( rangeProperty.value.min ).length, this.formatValue( rangeProperty.value.max ).length );
 
     this.numberProperty = numberProperty;
     this.constraint = new NumberEntryConstraint( {
-      range: options.range,
-      decimalPlaces: options.decimalPlaces,
-      maxCharacters: options.maxCharacters,
+      rangeProperty: rangeProperty,
+      decimalPlaces: this.entryDecimalPlaces,
+      maxCharacters: maxCharacters,
       outOfRangeBehavior: options.outOfRangeBehavior
     } );
     this.onSubmitCallback = options.onSubmit;
     this.keyboardStep = options.keyboardStep;
     this.shiftKeyboardStep = options.shiftKeyboardStep;
     this.pageKeyboardStep = options.pageKeyboardStep;
-    this.fieldHeight = options.fieldHeight;
-    this.textColor = options.textColor;
-    this.backgroundColor = options.backgroundColor;
-    this.borderColor = options.borderColor;
+    this.normalTextFill = this.valueText.fill;
+    this.normalBackgroundFill = this.backgroundNode.fill;
+    this.normalBackgroundStroke = this.backgroundNode.stroke;
     this.errorTextColor = options.errorTextColor;
     this.errorBackgroundColor = options.errorBackgroundColor;
     this.errorBorderColor = options.errorBorderColor;
     this.displayedText = this.formatValue( numberProperty.value );
     this.lastCommittedValue = this.displayedText;
 
-    this.background = new Rectangle( 0, 0, options.fieldWidth, options.fieldHeight, {
-      cornerRadius: options.cornerRadius,
-      fill: options.backgroundColor,
-      stroke: options.borderColor
+    this.editText = new Text( this.displayedText, {
+      font: this.valueText.font,
+      fill: this.valueText.fill,
+      maxWidth: this.valueText.maxWidth,
+      visible: false
     } );
 
     // Standard text-selection blue. Behind the text so glyphs stay readable.
-    this.selectionNode = new Rectangle( 0, 0, 1, options.fieldHeight - 8, {
+    this.selectionNode = new Rectangle( 0, 0, 1, 1, {
       fill: 'rgb( 179, 215, 255 )',
-      visible: false,
-      centerY: options.fieldHeight / 2
+      visible: false
     } );
 
-    this.valueText = new Text( this.displayedText, {
-      font: options.font,
-      fill: options.textColor,
-      maxWidth: options.fieldWidth - 2 * X_MARGIN
+    this.caretNode = new Rectangle( 0, 0, 1.5, 1, {
+      fill: this.valueText.fill,
+      visible: false
     } );
 
-    this.caretNode = new Rectangle( 0, 0, 1.5, options.fieldHeight - 10, {
-      fill: options.textColor,
-      visible: false,
-      centerY: options.fieldHeight / 2
-    } );
+    this.scratchText = new Text( '', { font: this.valueText.font } );
+    this.emptyTextAnchor = new Rectangle( 0, 0, 0, 1, { visible: false } );
 
-    this.children = [ this.background, this.selectionNode, this.valueText, this.caretNode ];
-    this.layoutValueText();
-
-    this.scratchText = new Text( '', { font: options.font } );
+    this.addChild( this.emptyTextAnchor );
+    this.addChild( this.selectionNode );
+    this.addChild( this.editText );
+    this.addChild( this.caretNode );
+    this.layoutEditText();
 
     // The hidden element's persistent state. inputValue is always set imperatively with a primitive: a
     // Property-valued inputValue routes through a full PDOM content rebuild on every change, while the imperative
@@ -306,18 +294,12 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
     // users), without the constraints of type="number".
     this.setPDOMAttribute( 'inputmode', 'decimal' );
 
-    // The spinbutton role expects the range as attributes. Without a range the bounds are simply unstated.
-    if ( options.accessibleRole === 'spinbutton' && options.range ) {
-      this.setPDOMAttribute( 'aria-valuemin', options.range.min );
-      this.setPDOMAttribute( 'aria-valuemax', options.range.max );
-    }
-
     // Marks the element for EventContext.isDOMInputActive, which suppresses global hotkeys while typing here.
     this.setPDOMAttribute( 'data-scenery-allow-input', 'true' );
 
     // The browser enforces the entry limit natively for typing, paste, and drag-drop.
-    if ( options.maxCharacters !== null ) {
-      this.setPDOMAttribute( 'maxlength', options.maxCharacters );
+    if ( maxCharacters !== null ) {
+      this.setPDOMAttribute( 'maxlength', maxCharacters );
     }
 
     this.addInputListener( {
@@ -332,6 +314,7 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
       focus: () => {
         this.elementFocused = true;
         this.lastCommittedValue = this.displayedText;
+        this.setEditing( true );
 
         const element = this.inputElement;
         if ( element && options.selectOnFocus ) {
@@ -346,13 +329,14 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
         this.elementFocused = false;
         this.stopCaretBlink();
         this.commitText( this.displayedText, true );
+        this.setEditing( false );
 
         this.caretNode.visible = false;
         this.selectionNode.visible = false;
       },
 
       // The element accumulated a user edit (typing, paste, cut, undo) - mirror it. Any edit is a step toward
-      // correcting a flagged entry, so the error border clears.
+      // correcting a flagged entry, so the error colors clear.
       input: () => {
         this.setErrorShown( false );
         this.syncFromElement();
@@ -432,9 +416,9 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
     };
     document.addEventListener( 'beforeinput', documentBeforeinputListener, true );
 
-    // External changes to the number Property update the field, unless the user is mid-edit - their in-progress
+    // External changes to the number Property update the entry text, unless the user is mid-edit - their in-progress
     // text would be destroyed, and their own commit will resynchronize when editing ends. The spinbutton value
-    // attribute always follows the Property, since it describes the committed value rather than the entry text.
+    // attributes always follow the Property, since they describe the committed value rather than the entry text.
     const numberPropertyListener = ( value: number ) => {
       if ( !this.elementFocused ) {
         this.setElementText( this.formatValue( value ) );
@@ -443,9 +427,31 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
 
       if ( options.accessibleRole === 'spinbutton' ) {
         this.setPDOMAttribute( 'aria-valuenow', value );
+
+        if ( options.createAriaValueText ) {
+          this.setPDOMAttribute( 'aria-valuetext', options.createAriaValueText( value ) );
+        }
       }
     };
     numberProperty.link( numberPropertyListener );
+
+    // Without a custom value text, the display's accessible value string (which already includes units and follows
+    // locale changes) speaks for the committed value.
+    const accessibleValueStringListener = ( accessibleValueString: string ) => {
+      if ( options.accessibleRole === 'spinbutton' && !options.createAriaValueText ) {
+        this.setPDOMAttribute( 'aria-valuetext', accessibleValueString );
+      }
+    };
+    this.accessibleValueStringProperty.link( accessibleValueStringListener );
+
+    // The spinbutton role expects the range as attributes.
+    const rangeListener = ( range: Range ) => {
+      if ( options.accessibleRole === 'spinbutton' ) {
+        this.setPDOMAttribute( 'aria-valuemin', range.min );
+        this.setPDOMAttribute( 'aria-valuemax', range.max );
+      }
+    };
+    rangeProperty.link( rangeListener );
 
     // Block text entry while disabled with readOnly rather than the native disabled property - disabled would
     // remove the element from the browser's tab order, and PhET's convention keeps disabled components in traversal
@@ -459,9 +465,49 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
     this.disposeNumberField = () => {
       document.removeEventListener( 'beforeinput', documentBeforeinputListener, true );
       numberProperty.unlink( numberPropertyListener );
+      this.accessibleValueStringProperty.unlink( accessibleValueStringListener );
+      rangeProperty.unlink( rangeListener );
       this.enabledProperty.unlink( enabledListener );
       this.stopCaretBlink();
     };
+  }
+
+  /**
+   * Changes the value by a step and commits immediately, like a native number input. Used by keyboard stepping, and
+   * available to hosts such as a spinner so that arrow buttons and arrow keys share one path. The step starts from
+   * the number currently in the field, or from the committed value when the field's text is not a number (empty,
+   * or a lone sign). The result is rounded and clamped, so stepping never produces an out-of-range error, even under
+   * the 'flag' behavior. The Escape baseline moves with each step, matching native behavior where arrow key changes
+   * are not undone by Escape. Stepping does not count as a submit, and does nothing while the field is disabled.
+   *
+   * @param delta - the signed amount to add to the current value
+   */
+  public stepValue( delta: number ): void {
+    if ( !this.enabledProperty.value ) {
+      return;
+    }
+
+    const parsed = Number( this.displayedText.trim() );
+    const base = this.displayedText.trim().length > 0 && !isNaN( parsed ) ? parsed : this.numberProperty.value;
+
+    this.numberProperty.value = this.constraint.constrainValue( base + delta );
+
+    this.setErrorShown( false );
+    const formatted = this.formatValue( this.numberProperty.value );
+    this.setElementText( formatted );
+    this.lastCommittedValue = formatted;
+
+    // Writing the element's value leaves the browser's caret at the end of the new text, which is also where a
+    // native number input places it after a step.
+    this.syncCaretFromElement();
+  }
+
+  /**
+   * Releases references, timers, and DOM listeners.
+   */
+  public override dispose(): void {
+    this.disposeNumberField();
+    super.dispose();
   }
 
   /**
@@ -474,7 +520,24 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
   }
 
   /**
-   * Sets the field's text in all mirrored places: the Scenery text, the persistent inputValue (so Scenery restores
+   * Swaps between the display's formatted value and the raw entry text. The formatted value stays in the scene graph
+   * while hidden so the display's own layout is undisturbed. The entry text picks up the display's current width
+   * limit on each swap, since that limit can change with the formatted strings.
+   *
+   * @param editing - whether the raw entry text is shown
+   */
+  private setEditing( editing: boolean ): void {
+    this.valueText.visible = !editing;
+    this.editText.visible = editing;
+
+    if ( editing ) {
+      this.editText.maxWidth = this.valueText.maxWidth;
+      this.layoutEditText();
+    }
+  }
+
+  /**
+   * Sets the field's text in all mirrored places: the entry text, the persistent inputValue (so Scenery restores
    * the text if the element is recreated), and the live element. The direct element write covers the case where the
    * inputValue setter short-circuits because the stored value is unchanged (e.g. reverting an uncommitted entry
    * back to the already-stored value).
@@ -483,8 +546,8 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
    */
   private setElementText( text: string ): void {
     this.displayedText = text;
-    this.valueText.string = text;
-    this.layoutValueText();
+    this.editText.string = text;
+    this.layoutEditText();
 
     this.inputValue = text;
 
@@ -495,19 +558,17 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
   }
 
   /**
-   * Positions the value text against the left margin, vertically centered. Re-run after every string change because
-   * maxWidth rescaling moves the text's bounds. Skipped while the text is empty, whose bounds are not positionable.
+   * Positions the entry text where the display places its formatted value. Re-run after every string change because
+   * maxWidth rescaling moves the text's bounds. Empty text has no bounds and is skipped, its caret position comes
+   * from the empty-text anchor instead.
    */
-  private layoutValueText(): void {
-    if ( this.valueText.bounds.isFinite() ) {
-      this.valueText.left = X_MARGIN;
-      this.valueText.centerY = this.fieldHeight / 2;
-    }
+  private layoutEditText(): void {
+    this.alignInBackground( this.editText );
   }
 
   /**
-   * Mirrors the element's current value into the Scenery rendering and the persistent inputValue, then syncs the
-   * caret. Called for Scenery-dispatched 'input' events and on focus.
+   * Mirrors the element's current value into the entry text and the persistent inputValue, then syncs the caret.
+   * Called for Scenery-dispatched 'input' events and on focus.
    */
   private syncFromElement(): void {
     const element = this.inputElement;
@@ -515,8 +576,8 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
     if ( element ) {
       if ( element.value !== this.displayedText ) {
         this.displayedText = element.value;
-        this.valueText.string = element.value;
-        this.layoutValueText();
+        this.editText.string = element.value;
+        this.layoutEditText();
 
         // Persist for element recreation. The PDOMPeer equality guard makes this a no-op write to the element
         // itself, protecting the caret.
@@ -544,18 +605,23 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
     const selectionStart = element.selectionStart === null ? this.displayedText.length : element.selectionStart;
     const selectionEnd = element.selectionEnd === null ? selectionStart : element.selectionEnd;
 
+    // The caret and highlight are as tall as a line of the entry text, centered on the background like the text.
+    const textHeight = this.getTextHeight();
+    const centerY = this.backgroundNode.centerY;
+
     if ( selectionStart !== selectionEnd ) {
       const startX = this.getXForCharacterIndex( selectionStart );
       const endX = this.getXForCharacterIndex( selectionEnd );
 
-      this.selectionNode.rectWidth = endX - startX;
-      this.selectionNode.x = startX;
+      this.selectionNode.setRect( startX, 0, endX - startX, textHeight );
+      this.selectionNode.centerY = centerY;
       this.selectionNode.visible = true;
       this.caretNode.visible = false;
     }
     else {
       this.selectionNode.visible = false;
-      this.caretNode.x = this.getXForCharacterIndex( selectionStart );
+      this.caretNode.setRect( this.getXForCharacterIndex( selectionStart ), 0, 1.5, textHeight );
+      this.caretNode.centerY = centerY;
 
       // A moving caret is always shown immediately, restarting the blink phase - matching native caret behavior.
       this.caretNode.visible = true;
@@ -564,18 +630,37 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
   }
 
   /**
+   * Returns the height of a line of entry text in local coordinates, measured from a digit so that empty text still
+   * has a height. Accounts for the scale that maxWidth may have applied to the entry text.
+   */
+  private getTextHeight(): number {
+    this.scratchText.string = '0';
+    return this.scratchText.height * this.editText.getScaleVector().y;
+  }
+
+  /**
    * Returns the x-position (in local coordinates) of the caret when placed before the character at the given index,
-   * by measuring the width of the preceding substring. Accounts for the scale that maxWidth may have applied to the
-   * value text.
+   * by measuring the width of the preceding substring from the left edge of the entry text. Accounts for the scale
+   * that maxWidth may have applied to the entry text.
    *
    * @param index - character index into the displayed text, 0 through length
    */
   private getXForCharacterIndex( index: number ): number {
     this.scratchText.string = this.displayedText.substring( 0, index );
+    return this.getEditTextLeft() + this.scratchText.width * this.editText.getScaleVector().x;
+  }
 
-    // X_MARGIN is where layoutValueText places the text's left edge (also correct while the text is empty, when
-    // the Text node itself has no positionable bounds).
-    return X_MARGIN + this.scratchText.width * this.valueText.getScaleVector().x;
+  /**
+   * Returns the left edge of the entry text in local coordinates. Empty text has no bounds, so a zero-width anchor
+   * is aligned in its place to find where the first character would begin.
+   */
+  private getEditTextLeft(): number {
+    if ( this.editText.bounds.isFinite() ) {
+      return this.editText.left;
+    }
+
+    this.alignInBackground( this.emptyTextAnchor );
+    return this.emptyTextAnchor.left;
   }
 
   /**
@@ -600,12 +685,12 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
 
   /**
    * Applies a committed entry: resolves the text through the entry rules, updates the number Property when a value
-   * results, and reformats the field to the canonical form of what was committed. Text that is not a number reverts
-   * the field to the Property's current value. The client's onSubmit receives the normalized text. Called on Enter
-   * and blur.
+   * results, and resets the entry text to the plain form of what was committed. Text that is not a number reverts
+   * the field to the Property's current value. The client's onSubmit receives the plain text. Called on Enter and
+   * blur.
    *
    * An out-of-range value (only reported under the 'flag' behavior) is not committed. While the edit continues,
-   * the entry is left in place with an error border and a spoken explanation so the user can correct it. When the
+   * the entry is left in place with the error colors and a spoken explanation so the user can correct it. When the
    * edit is ending there is no opportunity to correct it, so the field reverts instead.
    *
    * @param text - the raw entry at the time of the commit
@@ -639,57 +724,25 @@ export default class NumberField extends InteractiveHighlighting( Node ) {
   }
 
   /**
-   * Changes the value by a keyboard step and commits immediately, like a native number input. The step starts from
-   * the number currently in the field, or from the committed value when the field's text is not a number (empty,
-   * or a lone sign). The result is rounded and clamped, so stepping never produces an out-of-range error, even under
-   * the 'flag' behavior. The Escape baseline moves with each step, matching native behavior where arrow key changes
-   * are not undone by Escape. Stepping does not count as a submit.
-   *
-   * @param delta - the signed amount to add to the current value
-   */
-  private stepValue( delta: number ): void {
-    const parsed = Number( this.displayedText.trim() );
-    const base = this.displayedText.trim().length > 0 && !isNaN( parsed ) ? parsed : this.numberProperty.value;
-
-    this.numberProperty.value = this.constraint.constrainValue( base + delta );
-
-    this.setErrorShown( false );
-    const formatted = this.formatValue( this.numberProperty.value );
-    this.setElementText( formatted );
-    this.lastCommittedValue = formatted;
-
-    // Writing the element's value leaves the browser's caret at the end of the new text, which is also where a
-    // native number input places it after a step.
-    this.syncCaretFromElement();
-  }
-
-  /**
    * Switches the field between its normal and out-of-range error colors.
    *
    * @param shown - whether the error colors are shown
    */
   private setErrorShown( shown: boolean ): void {
-    this.valueText.fill = shown ? this.errorTextColor : this.textColor;
-    this.background.fill = shown ? this.errorBackgroundColor : this.backgroundColor;
-    this.background.stroke = shown ? this.errorBorderColor : this.borderColor;
+    this.editText.fill = shown ? this.errorTextColor : this.normalTextFill;
+    this.setBackgroundFill( shown ? this.errorBackgroundColor : this.normalBackgroundFill );
+    this.setBackgroundStroke( shown ? this.errorBorderColor : this.normalBackgroundStroke );
   }
 
   /**
-   * Releases references, timers, and DOM listeners.
-   */
-  public override dispose(): void {
-    this.disposeNumberField();
-    super.dispose();
-  }
-
-  /**
-   * Returns the display string for a numeric value, applying the decimalPlaces option when provided.
+   * Returns the plain entry text for a numeric value: digits, sign, and decimal point only, with the entry decimal
+   * places applied. This is what the hidden element holds and what the user sees while editing. The display's own
+   * formatting, with units and patterns, takes over when editing ends.
    *
    * @param value - the numeric value to format
    */
   private formatValue( value: number ): string {
-    const decimalPlaces = this.constraint.decimalPlaces;
-    return decimalPlaces === null ? `${value}` : toFixed( value, decimalPlaces );
+    return this.entryDecimalPlaces === null ? `${value}` : toFixed( value, this.entryDecimalPlaces );
   }
 }
 
