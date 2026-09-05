@@ -40,17 +40,23 @@ const FONT = new PhetFont( 20 );
 const SMALL_FONT = new PhetFont( 14 );
 
 // Shown in every info dialog, since these rules apply regardless of the out-of-range behavior.
-const SHARED_RULES_DESCRIPTION = 'Text that could never be a number is refused as you type: a second decimal point, ' +
-                                 'a misplaced sign, or too many decimals. Up and Down arrows step the value and ' +
-                                 'commit right away. Units stay visible while editing.';
+const SHARED_RULES_DESCRIPTION = 'All behaviors refuse structurally invalid text as it is typed: a second decimal ' +
+                                 'point, a misplaced sign, or more decimal digits than allowed. Leading zeros are ' +
+                                 'allowed and normalize on commit. Up and Down arrows step the value (Shift for a ' +
+                                 'finer step, Page Up and Page Down for a coarser one) and commit immediately, ' +
+                                 'clamped to the range under every behavior. Units stay visible while editing and ' +
+                                 'the caret never enters them.';
 
 // How each out-of-range behavior treats a value outside the range, for the info dialogs.
 const BEHAVIOR_DESCRIPTIONS: Record<OutOfRangeBehavior, string> = {
-  clamp: 'A value outside the range is moved to the nearest end of the range when committed.',
-  reject: 'Digits that would put the value past the range are refused as you type. A value below the minimum is ' +
-          'raised to the minimum when committed.',
-  flag: 'A value outside the range is not committed. The field shows an error until you fix the value, press ' +
-        'Escape, or leave the field.'
+  clamp: 'Type any number. On Enter, or when the field loses focus, a value outside the range is moved to the ' +
+         'nearest end of the range and committed.',
+  reject: 'Typing that could never come back into range is refused as it is typed: a magnitude past the largest ' +
+          'allowed value, or a positive number in an all-negative range. A minimum cannot be checked per keystroke ' +
+          '(5 is a prefix of 50), so a value below the minimum is clamped up on commit.',
+  flag: 'Type any number. On Enter, a value outside the range is not committed. The field keeps the entry, switches ' +
+        'to its error colors, and speaks the allowed range. Any edit or Escape clears the error. Leaving the field reverts ' +
+        'to the last committed value.'
 };
 
 // One column of the grid: an out-of-range behavior and the range settings that show it off. The ranges are chosen so
