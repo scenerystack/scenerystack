@@ -30,6 +30,7 @@ import RichText from '../../../../scenery/js/nodes/RichText.js';
 import Text from '../../../../scenery/js/nodes/Text.js';
 import Checkbox from '../../../../sun/js/Checkbox.js';
 import Dialog from '../../../../sun/js/Dialog.js';
+import Panel from '../../../../sun/js/Panel.js';
 import InfoButton from '../../buttons/InfoButton.js';
 import { OutOfRangeBehavior } from '../../NumberEntryConstraint.js';
 import NumberField, { NumberFieldOptions } from '../../NumberField.js';
@@ -38,26 +39,36 @@ import PhetFont from '../../PhetFont.js';
 import { centimetersUnit } from '../../units/centimetersUnit.js';
 
 const FONT = new PhetFont( 20 );
+const TITLE_FONT = new PhetFont( { size: 22, weight: 'bold' } );
+const HEADING_FONT = new PhetFont( { size: 18, weight: 'bold' } );
 const SMALL_FONT = new PhetFont( 14 );
 
+// Secondary text (settings, readouts, notes) is muted so the fields and behavior names stand out.
+const SECONDARY_FILL = 'rgb( 95, 95, 95 )';
+const ACCENT_COLOR = 'rgb( 41, 106, 163 )';
+
+// The rule under the header row is darker than the rules between component rows.
+const HEADER_RULE_STROKE = 'rgb( 120, 120, 120 )';
+const RULE_STROKE = 'rgb( 205, 205, 205 )';
+
 // Shown in every info dialog, since these rules apply regardless of the out-of-range behavior.
-const SHARED_RULES_DESCRIPTION = 'All behaviors refuse structurally invalid text as it is typed: a second decimal ' +
-                                 'point, a misplaced sign, or more decimal digits than allowed. Leading zeros are ' +
-                                 'allowed and normalize on commit. Up and Down arrows step the value (Shift for a ' +
-                                 'finer step, Page Up and Page Down for a coarser one) and commit immediately, ' +
-                                 'clamped to the range under every behavior. Units stay visible while editing and ' +
-                                 'the caret never enters them.';
+const SHARED_RULES_DESCRIPTION = 'All behaviors refuse structurally invalid text as it is typed. For example, a ' +
+                                 'second decimal point, a misplaced sign, or more decimal digits than allowed. ' +
+                                 'Leading zeros are allowed and normalize on commit. Up and Down arrows step the ' +
+                                 'value (Shift for a finer step, Page Up and Page Down for a coarser one) and commit ' +
+                                 'immediately, clamped to the range under every behavior. Units stay visible while ' +
+                                 'editing and the caret never enters them.';
 
 // How each out-of-range behavior treats a value outside the range, for the info dialogs.
 const BEHAVIOR_DESCRIPTIONS: Record<OutOfRangeBehavior, string> = {
   clamp: 'Type any number. On Enter, or when the field loses focus, a value outside the range is moved to the ' +
          'nearest end of the range and committed.',
-  reject: 'Typing that could never come back into range is refused as it is typed: a magnitude past the largest ' +
-          'allowed value, or a positive number in an all-negative range. A minimum cannot be checked per keystroke ' +
-          '(5 is a prefix of 50), so a value below the minimum is clamped up on commit.',
+  reject: 'Typing that could never be in range is refused as it is typed. A magnitude past the largest ' +
+          'allowed value, or a positive number in an all-negative range is rejected. A minimum cannot be checked per ' +
+          'keystroke (5 is a prefix of 50), so a value below the minimum is clamped up on commit.',
   flag: 'Type any number. On Enter, a value outside the range is not committed. The field keeps the entry, switches ' +
-        'to its error colors, and speaks the allowed range. Any edit or Escape clears the error. Leaving the field reverts ' +
-        'to the last committed value.'
+        'to its error colors, and speaks the allowed range. Any edit or Escape clears the error. Leaving the field ' +
+        'reverts to the last committed value.'
 };
 
 // One column of the grid: an out-of-range behavior and the range settings that show it off. The ranges are chosen so
@@ -124,14 +135,17 @@ export default function demoNumberField( layoutBounds: Bounds2 ): Node {
   const gridColumnCount = gridColumnOf( COLUMNS.length ) + 1;
 
   const gridBox = new GridBox( {
-    xSpacing: 20,
-    ySpacing: 12,
+    xSpacing: 24,
+    ySpacing: 14,
     xAlign: 'left',
     yAlign: 'top'
   } );
 
-  // Header row: a blank corner, then one header per behavior.
-  gridBox.addChild( new Node( { layoutOptions: { column: 0, row: 0 } } ) );
+  // Header row: a label for the columns, then one header per behavior.
+  gridBox.addChild( new Text( 'Out-of-range behavior', {
+    font: HEADING_FONT,
+    layoutOptions: { column: 0, row: 0, yAlign: 'center' }
+  } ) );
   COLUMNS.forEach( ( column, columnIndex ) => {
     gridBox.addChild( createColumnHeader( column, gridColumnOf( columnIndex + 1 ) ) );
   } );
@@ -140,7 +154,7 @@ export default function demoNumberField( layoutBounds: Bounds2 ): Node {
   const firstRowComponents: Node[] = [];
   ROWS.forEach( ( row, rowIndex ) => {
     gridBox.addChild( new Text( row.label, {
-      font: FONT,
+      font: HEADING_FONT,
       layoutOptions: { column: 0, row: gridRowOf( rowIndex + 1 ), yAlign: 'center' }
     } ) );
 
@@ -152,15 +166,17 @@ export default function demoNumberField( layoutBounds: Bounds2 ): Node {
   } );
 
   // Grid lines. Providing layoutOptions replaces the separator defaults, so stretch is restated or the lines would
-  // have zero length.
+  // have zero length. The rule under the header is darker so the header reads as a header.
   for ( let contentRow = 1; contentRow <= ROWS.length; contentRow++ ) {
     gridBox.addChild( new HSeparator( {
+      stroke: contentRow === 1 ? HEADER_RULE_STROKE : RULE_STROKE,
       layoutOptions: { column: 0, row: gridRowOf( contentRow ) - 1, horizontalSpan: gridColumnCount, stretch: true }
     } ) );
   }
   for ( let contentColumn = 1; contentColumn <= COLUMNS.length; contentColumn++ ) {
     for ( let contentRow = 0; contentRow <= ROWS.length; contentRow++ ) {
       gridBox.addChild( new VSeparator( {
+        stroke: RULE_STROKE,
         layoutOptions: { column: gridColumnOf( contentColumn ) - 1, row: gridRowOf( contentRow ), stretch: true }
       } ) );
     }
@@ -173,22 +189,61 @@ export default function demoNumberField( layoutBounds: Bounds2 ): Node {
       component.enabledProperty.value = enabled;
     } );
   } );
-  const enabledCheckbox = new Checkbox( enabledProperty, new Text( 'First row enabled', { font: FONT } ) );
+  const enabledCheckbox = new Checkbox( enabledProperty, new Text( 'First row enabled', { font: SMALL_FONT } ), {
+    boxWidth: 16
+  } );
 
   // A global hotkey that should fire freely while no field is focused and be suppressed while typing in one.
   let hotkeyCount = 0;
-  const hotkeyReadout = new Text( 'J hotkey fires: 0 (suppressed while typing)', { font: FONT } );
-  const demoNode = new VBox( {
-    spacing: 30,
+  const hotkeyReadout = new Text( '', { font: SMALL_FONT } );
+  const updateHotkeyReadout = () => {
+    hotkeyReadout.string = `J hotkey fires: ${hotkeyCount}`;
+  };
+  updateHotkeyReadout();
+  const hotkeyNote = new Text( 'Press J anywhere. It is suppressed while typing in a field.', {
+    font: SMALL_FONT,
+    fill: SECONDARY_FILL
+  } );
+
+  // Footer: the enabled toggle on the left and the hotkey readout on the right, under a rule that matches the grid.
+  const footer = new HBox( {
+    spacing: 40,
+    align: 'center',
+    children: [
+      enabledCheckbox,
+      new HBox( { spacing: 12, children: [ hotkeyReadout, hotkeyNote ] } )
+    ]
+  } );
+
+  const title = new Text( 'NumberField out-of-range behaviors', { font: TITLE_FONT } );
+  const subtitle = new Text( 'Each column is one behavior and each row is one component. Open an info button for the rules.', {
+    font: SMALL_FONT,
+    fill: SECONDARY_FILL
+  } );
+
+  const content = new VBox( {
+    spacing: 18,
     align: 'left',
-    children: [ gridBox, enabledCheckbox, hotkeyReadout ],
+    children: [
+      new VBox( { spacing: 4, align: 'left', children: [ title, subtitle ] } ),
+      gridBox,
+      new HSeparator( { stroke: RULE_STROKE } ),
+      footer
+    ]
+  } );
+
+  const demoNode = new Panel( content, {
+    fill: 'white',
+    stroke: null,
+    xMargin: 28,
+    yMargin: 24,
     center: layoutBounds.center
   } );
   KeyboardListener.createGlobal( demoNode, {
     keys: [ 'j' ],
     fire: () => {
       hotkeyCount++;
-      hotkeyReadout.string = `J hotkey fires: ${hotkeyCount} (suppressed while typing)`;
+      updateHotkeyReadout();
     }
   } );
 
@@ -207,8 +262,8 @@ function createColumnHeader( column: BehaviorColumn, gridColumn: number ): Node 
   // The dialog is created on first press, since most demo visits will never open it.
   let infoDialog: Dialog | null = null;
   const infoButton = new InfoButton( {
-    iconFill: 'rgb( 41, 106, 163 )',
-    scale: 0.5,
+    iconFill: ACCENT_COLOR,
+    scale: 0.45,
     accessibleName: `About ${column.outOfRangeBehavior}`,
     listener: () => {
       if ( !infoDialog ) {
@@ -229,11 +284,14 @@ function createColumnHeader( column: BehaviorColumn, gridColumn: number ): Node 
     layoutOptions: { column: gridColumn, row: 0 },
     children: [
       new HBox( {
-        spacing: 10,
-        children: [ new Text( column.outOfRangeBehavior, { font: FONT } ), infoButton ]
+        spacing: 8,
+        children: [ new Text( column.outOfRangeBehavior, { font: HEADING_FONT } ), infoButton ]
       } ),
-      new Text( `range ${column.range.min} to ${column.range.max}, step ${column.step}`, { font: SMALL_FONT } ),
-      new Text( column.settingsDescription, { font: SMALL_FONT } )
+      new Text( `range ${column.range.min} to ${column.range.max}, step ${column.step}`, {
+        font: SMALL_FONT,
+        fill: SECONDARY_FILL
+      } ),
+      new Text( column.settingsDescription, { font: SMALL_FONT, fill: SECONDARY_FILL } )
     ]
   } );
 }
@@ -252,12 +310,12 @@ function createCell( row: ComponentRow, column: BehaviorColumn, gridColumn: numb
   const numberProperty = new NumberProperty( column.range.min, { units: column.unit } );
   let submitCount = 0;
 
-  const valueReadout = new Text( '', { font: SMALL_FONT } );
-  numberProperty.link( value => {
-    valueReadout.string = `value: ${value}`;
-  } );
-
-  const submitReadout = new Text( 'submits: 0', { font: SMALL_FONT } );
+  // One muted line under the field: the committed value and how many commits produced it.
+  const readout = new Text( '', { font: SMALL_FONT, fill: SECONDARY_FILL } );
+  const updateReadout = () => {
+    readout.string = `value ${numberProperty.value}   ·   submits ${submitCount}`;
+  };
+  numberProperty.link( updateReadout );
   const component = row.create( numberProperty, new Property( column.range ), {
     decimalPlaces: column.decimalPlaces,
     maxCharacters: column.maxCharacters,
@@ -265,12 +323,12 @@ function createCell( row: ComponentRow, column: BehaviorColumn, gridColumn: numb
     outOfRangeBehavior: column.outOfRangeBehavior,
     keyboardStep: column.step,
     textOptions: { font: FONT },
-    backgroundStroke: 'rgb(80,80,80)',
-    cornerRadius: 3,
+    backgroundStroke: 'rgb( 120, 120, 120 )',
+    cornerRadius: 4,
     minBackgroundWidth: 150,
     onSubmit: () => {
       submitCount++;
-      submitReadout.string = `submits: ${submitCount}`;
+      updateReadout();
     }
   }, `${column.outOfRangeBehavior} ${row.label}`, column.step );
 
@@ -278,7 +336,7 @@ function createCell( row: ComponentRow, column: BehaviorColumn, gridColumn: numb
     spacing: 8,
     align: 'left',
     layoutOptions: { column: gridColumn, row: gridRow },
-    children: [ component, valueReadout, submitReadout ]
+    children: [ component, readout ]
   } );
 
   return { node: node, component: component };
