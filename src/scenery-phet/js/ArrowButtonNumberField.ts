@@ -5,7 +5,8 @@
  * clamp identically. The field is the only accessible element (a spinbutton in the PDOM), and the arrow buttons are
  * pointer-only, so keyboard and screen reader users get one focus stop rather than three. Layout options mirror
  * NumberSpinner so the two can be swapped where a readout-only spinner should become editable. In toolkit terms this
- * is what a spin box is, but the name avoids confusion with NumberSpinner, which has no text entry. Prototype for
+ * is what a spin box is, but the name avoids confusion with NumberSpinner, which has no text entry, and names the
+ * ArrowButtons it is built from. Prototype for
  * https://github.com/phetsims/scenery-phet/issues/982.
  *
  * TODO: Decide where accessibleName and accessibleHelpText belong. They currently go in numberFieldOptions since the
@@ -34,12 +35,12 @@ import NumberField, { NumberFieldOptions } from './NumberField.js';
 import sceneryPhet from './sceneryPhet.js';
 
 // Where the arrow buttons sit relative to the field, matching NumberSpinner's choices.
-export type NumberFieldWithArrowsArrowsPosition = 'leftRight' | 'topBottom' | 'bothRight' | 'bothBottom';
+export type ArrowButtonNumberFieldArrowsPosition = 'leftRight' | 'topBottom' | 'bothRight' | 'bothBottom';
 
 type SelfOptions = {
 
   // Placement of the arrow buttons around the field.
-  arrowsPosition?: NumberFieldWithArrowsArrowsPosition;
+  arrowsPosition?: ArrowButtonNumberFieldArrowsPosition;
 
   // Additional scale applied to the arrow buttons after they are sized to the field, or null for none.
   arrowsScale?: number | null;
@@ -68,23 +69,23 @@ type SelfOptions = {
   mouseAreaYDilation?: number;
 };
 
-export type NumberFieldWithArrowsOptions = SelfOptions & StrictOmit<NodeOptions, 'children'>;
+export type ArrowButtonNumberFieldOptions = SelfOptions & StrictOmit<NodeOptions, 'children'>;
 
-export default class NumberFieldWithArrows extends Node {
+export default class ArrowButtonNumberField extends Node {
 
   // The editable field, which is also the spinner's accessible element.
   public readonly numberField: NumberField;
 
-  private readonly disposeNumberFieldWithArrows: () => void;
+  private readonly disposeArrowButtonNumberField: () => void;
 
   /**
    * @param numberProperty - the number synchronized with the spinner
    * @param rangeProperty - the allowed range, which the value is kept within as it changes
    * @param providedOptions
    */
-  public constructor( numberProperty: TProperty<number>, rangeProperty: TReadOnlyProperty<Range>, providedOptions?: NumberFieldWithArrowsOptions ) {
+  public constructor( numberProperty: TProperty<number>, rangeProperty: TReadOnlyProperty<Range>, providedOptions?: ArrowButtonNumberFieldOptions ) {
 
-    const options = optionize<NumberFieldWithArrowsOptions, SelfOptions, NodeOptions>()( {
+    const options = optionize<ArrowButtonNumberFieldOptions, SelfOptions, NodeOptions>()( {
       arrowsPosition: 'bothRight',
       arrowsScale: null,
       arrowsSoundPlayer: sharedSoundPlayers.get( 'pushButton' ),
@@ -162,9 +163,9 @@ export default class NumberFieldWithArrows extends Node {
     numberField.boundsProperty.link( updateLayout );
 
     // Pointer areas, shifted apart where the buttons are adjacent so they do not overlap.
-    NumberFieldWithArrows.dilatePointerAreas( incrementButton, decrementButton, options.arrowsPosition,
+    ArrowButtonNumberField.dilatePointerAreas( incrementButton, decrementButton, options.arrowsPosition,
       options.touchAreaXDilation, options.touchAreaYDilation, 'touchArea' );
-    NumberFieldWithArrows.dilatePointerAreas( incrementButton, decrementButton, options.arrowsPosition,
+    ArrowButtonNumberField.dilatePointerAreas( incrementButton, decrementButton, options.arrowsPosition,
       options.mouseAreaXDilation, options.mouseAreaYDilation, 'mouseArea' );
 
     options.children = [ numberField, incrementButton, decrementButton ];
@@ -201,7 +202,7 @@ export default class NumberFieldWithArrows extends Node {
     };
     this.enabledProperty.link( enabledListener );
 
-    this.disposeNumberFieldWithArrows = () => {
+    this.disposeArrowButtonNumberField = () => {
       numberProperty.unlink( numberPropertyListener );
       rangeProperty.unlink( rangeListener );
       this.enabledProperty.unlink( enabledListener );
@@ -217,7 +218,7 @@ export default class NumberFieldWithArrows extends Node {
    * Releases the field, the buttons, and their listeners.
    */
   public override dispose(): void {
-    this.disposeNumberFieldWithArrows();
+    this.disposeArrowButtonNumberField();
     super.dispose();
   }
 
@@ -234,7 +235,7 @@ export default class NumberFieldWithArrows extends Node {
    * @param areaKey - which pointer area to set
    */
   private static dilatePointerAreas( incrementButton: ArrowButton, decrementButton: ArrowButton,
-                                     arrowsPosition: NumberFieldWithArrowsArrowsPosition, xDilation: number, yDilation: number,
+                                     arrowsPosition: ArrowButtonNumberFieldArrowsPosition, xDilation: number, yDilation: number,
                                      areaKey: 'touchArea' | 'mouseArea' ): void {
     if ( xDilation === 0 && yDilation === 0 ) {
       return;
@@ -257,4 +258,4 @@ export default class NumberFieldWithArrows extends Node {
   }
 }
 
-sceneryPhet.register( 'NumberFieldWithArrows', NumberFieldWithArrows );
+sceneryPhet.register( 'ArrowButtonNumberField', ArrowButtonNumberField );

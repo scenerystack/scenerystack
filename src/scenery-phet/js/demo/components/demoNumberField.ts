@@ -1,7 +1,7 @@
 // Copyright 2026, University of Colorado Boulder
 
 /**
- * Demo for NumberField and NumberFieldWithArrows, arranged as a grid. Each column is one out-of-range behavior, with
+ * Demo for NumberField and ArrowButtonNumberField, arranged as a grid. Each column is one out-of-range behavior, with
  * an info button explaining it and the range the column uses. Each row is one component. Every cell has its own
  * value and a readout of committed values and submits. The demo also exercises the integration points that make
  * text entry tricky in Scenery: global hotkey suppression while typing (the J counter), pan/zoom interop (test with
@@ -32,7 +32,7 @@ import Dialog from '../../../../sun/js/Dialog.js';
 import InfoButton from '../../buttons/InfoButton.js';
 import { OutOfRangeBehavior } from '../../NumberEntryConstraint.js';
 import NumberField, { NumberFieldOptions } from '../../NumberField.js';
-import NumberFieldWithArrows from '../../NumberFieldWithArrows.js';
+import ArrowButtonNumberField from '../../ArrowButtonNumberField.js';
 import PhetFont from '../../PhetFont.js';
 import { centimetersUnit } from '../../units/centimetersUnit.js';
 
@@ -101,8 +101,8 @@ const ROWS: ComponentRow[] = [
     create: ( numberProperty, rangeProperty, fieldOptions ) => new NumberField( numberProperty, rangeProperty, fieldOptions )
   },
   {
-    label: 'NumberFieldWithArrows',
-    create: ( numberProperty, rangeProperty, fieldOptions, step ) => new NumberFieldWithArrows( numberProperty, rangeProperty, {
+    label: 'ArrowButtonNumberField',
+    create: ( numberProperty, rangeProperty, fieldOptions, step ) => new ArrowButtonNumberField( numberProperty, rangeProperty, {
       deltaValue: step,
       numberFieldOptions: fieldOptions
     } )
