@@ -41,7 +41,9 @@
  * @author Jesse Greenberg (PhET Interactive Simulations)
  */
 
+import Emitter from '../../axon/js/Emitter.js';
 import stepTimer from '../../axon/js/stepTimer.js';
+import type TEmitter from '../../axon/js/TEmitter.js';
 import type { TimerListener } from '../../axon/js/Timer.js';
 import TinyProperty from '../../axon/js/TinyProperty.js';
 import TProperty from '../../axon/js/TProperty.js';
@@ -144,6 +146,11 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
 
   // The number synchronized with the field, updated on commit.
   private readonly numberProperty: TProperty<number>;
+
+  // Fires after a step (arrow key, or a host calling stepValue) changes the value. Lets a host play a sound or give
+  // other feedback for stepping without routing the step through a button, so steps are not limited to what a button
+  // press can do. Not fired for typed commits or for steps that leave the value unchanged at a range end.
+  public readonly stepEmitter: TEmitter;
 
   // The entry rules built from the range, decimal places, and character limit. Decides which typed text is refused
   // and what a commit resolves to.
@@ -282,6 +289,7 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
                           Math.max( this.formatValue( rangeProperty.value.min ).length, this.formatValue( rangeProperty.value.max ).length );
 
     this.numberProperty = numberProperty;
+    this.stepEmitter = new Emitter();
     this.constraint = new NumberEntryConstraint( {
       rangeProperty: rangeProperty,
       decimalPlaces: this.entryDecimalPlaces,
@@ -602,6 +610,7 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
 
     const parsed = Number( this.displayedText.trim() );
     const base = this.displayedText.trim().length > 0 && !isNaN( parsed ) ? parsed : this.numberProperty.value;
+    const previousValue = this.numberProperty.value;
 
     this.numberProperty.value = this.constraint.constrainSteppedValue( base + delta );
 
@@ -613,6 +622,10 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
     // Writing the element's value leaves the browser's caret at the end of the new text, which is also where a
     // native number input places it after a step.
     this.syncCaretFromElement();
+
+    if ( this.numberProperty.value !== previousValue ) {
+      this.stepEmitter.emit();
+    }
   }
 
   /**
@@ -620,6 +633,7 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
    */
   public override dispose(): void {
     this.disposeNumberField();
+    this.stepEmitter.dispose();
     super.dispose();
   }
 
