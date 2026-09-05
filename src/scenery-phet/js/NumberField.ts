@@ -116,8 +116,12 @@ type SelfOptions = {
 
   // The pattern the entry text is shown inside while editing, with a single '{{value}}' placeholder, e.g.
   // '{{value}} nm'. Keeps units visible while typing. When null, the display's own pattern is used (the valuePattern,
-  // or a PhetUnit's symbol pattern). A custom numberFormatter has no pattern the display can know, so provide this
-  // alongside one.
+  // or a PhetUnit's symbol pattern).
+  //
+  // Prefer valuePattern plus decimalPlaces over a numberFormatter for an editable field. A formatter is opaque: the
+  // field cannot tell which characters are the number and which are units, or how many decimals it produces, so units
+  // would disappear while typing and typed decimals would be unlimited. When a formatter is unavoidable, provide this
+  // pattern alongside it so the units stay visible.
   entryPattern?: string | TReadOnlyProperty<string> | null;
 };
 
