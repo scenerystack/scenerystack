@@ -22,7 +22,6 @@ import demoCapacitorNode from './demoCapacitorNode.js';
 import demoComboBoxDisplay from './demoComboBoxDisplay.js';
 import demoConductivityTesterNode from './demoConductivityTesterNode.js';
 import demoDrawer from './demoDrawer.js';
-import demoEditableNumberSpinner from './demoEditableNumberSpinner.js';
 import demoEyeDropperNode from './demoEyeDropperNode.js';
 import demoFaucetNode from './demoFaucetNode.js';
 import demoFormulaNode from './demoFormulaNode.js';
@@ -71,7 +70,6 @@ export default class ComponentsScreenView extends DemosScreenView {
       { label: 'ComboBoxDisplay', createNode: demoComboBoxDisplay },
       { label: 'ConductivityTesterNode', createNode: demoConductivityTesterNode },
       { label: 'Drawer', createNode: demoDrawer },
-      { label: 'EditableNumberSpinner', createNode: demoEditableNumberSpinner },
       { label: 'EyeDropperNode', createNode: demoEyeDropperNode },
       { label: 'FaucetNode', createNode: demoFaucetNode },
       { label: 'FormulaNode', createNode: demoFormulaNode },
