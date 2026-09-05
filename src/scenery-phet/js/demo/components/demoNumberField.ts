@@ -20,7 +20,9 @@ import Bounds2 from '../../../../dot/js/Bounds2.js';
 import Range from '../../../../dot/js/Range.js';
 import GridBox from '../../../../scenery/js/layout/nodes/GridBox.js';
 import HBox from '../../../../scenery/js/layout/nodes/HBox.js';
+import HSeparator from '../../../../scenery/js/layout/nodes/HSeparator.js';
 import VBox from '../../../../scenery/js/layout/nodes/VBox.js';
+import VSeparator from '../../../../scenery/js/layout/nodes/VSeparator.js';
 import KeyboardListener from '../../../../scenery/js/listeners/KeyboardListener.js';
 import Node from '../../../../scenery/js/nodes/Node.js';
 import RichText from '../../../../scenery/js/nodes/RichText.js';
@@ -38,29 +40,23 @@ const FONT = new PhetFont( 20 );
 const SMALL_FONT = new PhetFont( 14 );
 
 // Shown in every info dialog, since these rules apply regardless of the out-of-range behavior.
-const SHARED_RULES_DESCRIPTION = 'All behaviors refuse structurally invalid text as it is typed: a second decimal ' +
-                                 'point, a misplaced sign, or more decimal digits than allowed. Leading zeros are ' +
-                                 'allowed and normalize on commit. Up and Down arrows step the value (Shift for a ' +
-                                 'finer step, Page Up and Page Down for a coarser one) and commit immediately, ' +
-                                 'clamped to the range under every behavior. Units stay visible while editing and ' +
-                                 'the caret never enters them.';
+const SHARED_RULES_DESCRIPTION = 'Text that could never be a number is refused as you type: a second decimal point, ' +
+                                 'a misplaced sign, or too many decimals. Up and Down arrows step the value and ' +
+                                 'commit right away. Units stay visible while editing.';
 
 // How each out-of-range behavior treats a value outside the range, for the info dialogs.
 const BEHAVIOR_DESCRIPTIONS: Record<OutOfRangeBehavior, string> = {
-  clamp: 'Type any number. On Enter, or when the field loses focus, a value outside the range is moved to the ' +
-         'nearest end of the range and committed.',
-  reject: 'Typing that could never come back into range is refused as it is typed: a magnitude past the largest ' +
-          'allowed value, or a positive number in an all-negative range. A minimum cannot be checked per keystroke ' +
-          '(5 is a prefix of 50), so a value below the minimum is clamped up on commit.',
-  flag: 'Type any number. On Enter, a value outside the range is not committed. The field keeps the entry, switches ' +
-        'to its error colors, and speaks the allowed range. Any edit or Escape clears the error. Leaving the field reverts ' +
-        'to the last committed value.'
+  clamp: 'A value outside the range is moved to the nearest end of the range when committed.',
+  reject: 'Digits that would put the value past the range are refused as you type. A value below the minimum is ' +
+          'raised to the minimum when committed.',
+  flag: 'A value outside the range is not committed. The field shows an error until you fix the value, press ' +
+        'Escape, or leave the field.'
 };
 
 // One column of the grid: an out-of-range behavior and the range settings that show it off. The ranges are chosen so
 // the behaviors differ visibly: decimals for clamp, negatives for reject, and a minimum well above zero for flag so
 // that typing a small number is intermediate rather than invalid. The first two also show the two ways units reach a
-// field: a PhetUnit on the Property, and a value pattern.
+// field: a PhetUnit on the Property, and a value pattern. The settings description is the header's second line.
 type BehaviorColumn = {
   outOfRangeBehavior: OutOfRangeBehavior;
   range: Range;
@@ -69,12 +65,22 @@ type BehaviorColumn = {
   valuePattern: string | null;
   maxCharacters: number | null;
   step: number;
+  settingsDescription: string;
 };
 
 const COLUMNS: BehaviorColumn[] = [
-  { outOfRangeBehavior: 'clamp', range: new Range( 0, 100 ), decimalPlaces: 2, unit: centimetersUnit, valuePattern: null, maxCharacters: null, step: 0.5 },
-  { outOfRangeBehavior: 'reject', range: new Range( -50, 50 ), decimalPlaces: 0, unit: null, valuePattern: '{{value}}°', maxCharacters: null, step: 1 },
-  { outOfRangeBehavior: 'flag', range: new Range( 10, 200 ), decimalPlaces: null, unit: null, valuePattern: null, maxCharacters: 8, step: 1 }
+  {
+    outOfRangeBehavior: 'clamp', range: new Range( 0, 100 ), decimalPlaces: 2, unit: centimetersUnit, valuePattern: null,
+    maxCharacters: null, step: 0.5, settingsDescription: '2 decimals, cm from a PhetUnit'
+  },
+  {
+    outOfRangeBehavior: 'reject', range: new Range( -50, 50 ), decimalPlaces: 0, unit: null, valuePattern: '{{value}}\u00B0',
+    maxCharacters: null, step: 1, settingsDescription: 'whole numbers, degrees from a pattern'
+  },
+  {
+    outOfRangeBehavior: 'flag', range: new Range( 10, 200 ), decimalPlaces: null, unit: null, valuePattern: null,
+    maxCharacters: 8, step: 1, settingsDescription: 'any decimals, up to 8 characters'
+  }
 ];
 
 // One row of the grid: a component and how to build it for a column.
@@ -99,9 +105,16 @@ const ROWS: ComponentRow[] = [
 
 export default function demoNumberField( layoutBounds: Bounds2 ): Node {
 
+  // Content occupies the even rows and columns. The odd rows and columns hold separators, so grid lines fall between
+  // every header, label, and cell. Horizontal separators span the full width. Vertical separators are one per content
+  // row, so no two separators claim the same grid cell where the lines cross.
+  const gridColumnOf = ( contentColumn: number ) => 2 * contentColumn;
+  const gridRowOf = ( contentRow: number ) => 2 * contentRow;
+  const gridColumnCount = gridColumnOf( COLUMNS.length ) + 1;
+
   const gridBox = new GridBox( {
-    xSpacing: 40,
-    ySpacing: 20,
+    xSpacing: 20,
+    ySpacing: 12,
     xAlign: 'left',
     yAlign: 'top'
   } );
@@ -109,7 +122,7 @@ export default function demoNumberField( layoutBounds: Bounds2 ): Node {
   // Header row: a blank corner, then one header per behavior.
   gridBox.addChild( new Node( { layoutOptions: { column: 0, row: 0 } } ) );
   COLUMNS.forEach( ( column, columnIndex ) => {
-    gridBox.addChild( createColumnHeader( column, columnIndex + 1 ) );
+    gridBox.addChild( createColumnHeader( column, gridColumnOf( columnIndex + 1 ) ) );
   } );
 
   // One row per component, with a row label in the first column.
@@ -117,15 +130,25 @@ export default function demoNumberField( layoutBounds: Bounds2 ): Node {
   ROWS.forEach( ( row, rowIndex ) => {
     gridBox.addChild( new Text( row.label, {
       font: FONT,
-      layoutOptions: { column: 0, row: rowIndex + 1, yAlign: 'center' }
+      layoutOptions: { column: 0, row: gridRowOf( rowIndex + 1 ), yAlign: 'center' }
     } ) );
 
     COLUMNS.forEach( ( column, columnIndex ) => {
-      const cell = createCell( row, column, columnIndex + 1, rowIndex + 1 );
+      const cell = createCell( row, column, gridColumnOf( columnIndex + 1 ), gridRowOf( rowIndex + 1 ) );
       gridBox.addChild( cell.node );
       rowIndex === 0 && firstRowComponents.push( cell.component );
     } );
   } );
+
+  // Grid lines.
+  for ( let contentRow = 1; contentRow <= ROWS.length; contentRow++ ) {
+    gridBox.addChild( new HSeparator( { layoutOptions: { column: 0, row: gridRowOf( contentRow ) - 1, horizontalSpan: gridColumnCount } } ) );
+  }
+  for ( let contentColumn = 1; contentColumn <= COLUMNS.length; contentColumn++ ) {
+    for ( let contentRow = 0; contentRow <= ROWS.length; contentRow++ ) {
+      gridBox.addChild( new VSeparator( { layoutOptions: { column: gridColumnOf( contentColumn ) - 1, row: gridRowOf( contentRow ) } } ) );
+    }
+  }
 
   // Toggles enabled on the first row, to verify disabled appearance and removal from text entry and tab order.
   const enabledProperty = new BooleanProperty( true );
@@ -184,12 +207,6 @@ function createColumnHeader( column: BehaviorColumn, gridColumn: number ): Node 
     }
   } );
 
-  const decimalsDescription = column.decimalPlaces === null ? 'any decimals' : `${column.decimalPlaces} decimals`;
-  const unitsDescription = column.unit !== null ? ', PhetUnit' :
-                           column.valuePattern !== null ? ', value pattern' :
-                           '';
-  const charactersDescription = column.maxCharacters === null ? '' : `, ${column.maxCharacters} characters max`;
-
   return new VBox( {
     spacing: 6,
     align: 'left',
@@ -200,7 +217,7 @@ function createColumnHeader( column: BehaviorColumn, gridColumn: number ): Node 
         children: [ new Text( column.outOfRangeBehavior, { font: FONT } ), infoButton ]
       } ),
       new Text( `range ${column.range.min} to ${column.range.max}, step ${column.step}`, { font: SMALL_FONT } ),
-      new Text( `${decimalsDescription}${unitsDescription}${charactersDescription}`, { font: SMALL_FONT } )
+      new Text( column.settingsDescription, { font: SMALL_FONT } )
     ]
   } );
 }
