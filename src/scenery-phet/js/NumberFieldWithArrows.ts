@@ -24,6 +24,7 @@ import { TReadOnlyProperty } from '../../axon/js/TReadOnlyProperty.js';
 import Range from '../../dot/js/Range.js';
 import optionize, { combineOptions } from '../../phet-core/js/optionize.js';
 import StrictOmit from '../../phet-core/js/types/StrictOmit.js';
+import HighlightFromNode from '../../scenery/js/accessibility/HighlightFromNode.js';
 import Node, { NodeOptions } from '../../scenery/js/nodes/Node.js';
 import ArrowButton, { ArrowButtonOptions } from '../../sun/js/buttons/ArrowButton.js';
 import nullSoundPlayer from '../../tambo/js/nullSoundPlayer.js';
@@ -171,6 +172,10 @@ export default class NumberFieldWithArrows extends Node {
     super( options );
 
     this.numberField = numberField;
+
+    // The field holds focus, but the whole component is the control, so the focus highlight surrounds the field and
+    // both arrow buttons together.
+    numberField.focusHighlight = new HighlightFromNode( this );
 
     // A button is enabled while there is somewhere left to step in its direction. Stepping clamps, so the ends of
     // the range are always reachable even when the range length is not a multiple of the step.
