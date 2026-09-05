@@ -57,9 +57,9 @@ export default function demoNumberField( layoutBounds: Bounds2 ): Node {
   // Ranges chosen so the behaviors differ visibly: decimals for clamp, negatives for reject, and a minimum well
   // above zero for flag so that typing a small number is intermediate rather than invalid. The first two also show
   // the two ways units reach the field: a PhetUnit on the Property, and a value pattern.
-  const clampDemo = createBehaviorDemo( 'clamp', new Range( 0, 100 ), 2, centimetersUnit, null );
-  const rejectDemo = createBehaviorDemo( 'reject', new Range( -50, 50 ), 0, null, '{{value}}\u00B0' );
-  const flagDemo = createBehaviorDemo( 'flag', new Range( 10, 200 ), null, null, null );
+  const clampDemo = createBehaviorDemo( 'clamp', new Range( 0, 100 ), 2, centimetersUnit, null, null );
+  const rejectDemo = createBehaviorDemo( 'reject', new Range( -50, 50 ), 0, null, '{{value}}\u00B0', null );
+  const flagDemo = createBehaviorDemo( 'flag', new Range( 10, 200 ), null, null, null, 8 );
 
   // Toggles enabled on the first field, to verify disabled appearance and removal from text entry and tab order.
   const enabledProperty = new BooleanProperty( true );
@@ -104,9 +104,10 @@ export default function demoNumberField( layoutBounds: Bounds2 ): Node {
  * @param decimalPlaces - the field's decimal places, or null for unconstrained
  * @param unit - a unit carried by the Property, or null
  * @param valuePattern - a pattern with units for the formatted value, or null for the bare number
+ * @param maxCharacters - entry length limit, or null for the field's default (unlimited when decimals are unlimited)
  */
 function createBehaviorDemo( outOfRangeBehavior: OutOfRangeBehavior, range: Range, decimalPlaces: number | null,
-                             unit: Unit | null, valuePattern: string | null ): { node: Node; numberField: NumberField } {
+                             unit: Unit | null, valuePattern: string | null, maxCharacters: number | null ): { node: Node; numberField: NumberField } {
 
   const numberProperty = new NumberProperty( range.min, { units: unit } );
   let submitCount = 0;
@@ -119,6 +120,7 @@ function createBehaviorDemo( outOfRangeBehavior: OutOfRangeBehavior, range: Rang
   const submitReadout = new Text( 'submits: 0', { font: SMALL_FONT } );
   const numberField = new NumberField( numberProperty, new Property( range ), {
     decimalPlaces: decimalPlaces,
+    maxCharacters: maxCharacters,
     valuePattern: valuePattern === null ? undefined : valuePattern,
     outOfRangeBehavior: outOfRangeBehavior,
     textOptions: { font: FONT },
