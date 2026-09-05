@@ -114,6 +114,11 @@ export default class NumberDisplay extends Node {
   private readonly align: NumberDisplayAlign;
   private readonly xMargin: number;
 
+  // The visual pattern the formatted number is placed into (the value pattern, or a unit's symbol pattern), or null
+  // when a custom formatter produces the whole string and there is no pattern to know. For subclasses that show
+  // the units around their own content.
+  protected readonly visualValuePatternProperty: TReadOnlyProperty<string> | null;
+
   public readonly valueStringProperty: TReadOnlyProperty<string>;
 
   // A read-only Property filled in with the 'accessibleValueString' from the numberFormatter (if available), falling
@@ -191,6 +196,9 @@ export default class NumberDisplay extends Node {
       decimalPlaces: options.decimalPlaces
     }, options.numberFormatOptions );
 
+    // The pattern the number is placed into, when one is known. Assigned below once the value pattern exists.
+    let visualValuePatternProperty: TReadOnlyProperty<string> | null = null;
+
     let numberFormatter: NumberFormatter;
     if ( options.numberFormatter ) {
       numberFormatter = options.numberFormatter;
@@ -207,6 +215,7 @@ export default class NumberDisplay extends Node {
       numberFormatter = ( value: number ) => unit.getDualString( value, numberFormatOptions );
 
       numberFormatterDependencies.push( ...unit.getDependentProperties() );
+      visualValuePatternProperty = unit.visualSymbolPatternStringProperty || null;
     }
     else {
       numberFormatter = ( value: number ) => {
@@ -219,6 +228,10 @@ export default class NumberDisplay extends Node {
 
     const valuePropertyPattern = dualValuePatternFromValuePattern( options.valuePattern );
     const noValuePropertyPattern = dualValuePatternFromValuePattern( options.noValuePattern ?? options.valuePattern );
+
+    if ( !options.numberFormatter && visualValuePatternProperty === null ) {
+      visualValuePatternProperty = valuePropertyPattern.visualPatternProperty;
+    }
 
     // determine the widest value
     const minStringProperty = DerivedProperty.deriveAny( [ ...numberFormatterDependencies ], () => {
@@ -350,6 +363,7 @@ export default class NumberDisplay extends Node {
     this.backgroundNode = backgroundNode;
     this.align = options.align;
     this.xMargin = options.xMargin;
+    this.visualValuePatternProperty = visualValuePatternProperty;
     this.valueStringProperty = valueStringProperty;
     this.accessibleValueStringProperty = accessibleValueStringProperty;
 
