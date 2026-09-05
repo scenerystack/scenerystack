@@ -88,6 +88,10 @@ type SelfOptions = {
   errorBackgroundColor?: TPaint;
   errorBorderColor?: TPaint;
 
+  // Fill of the selection highlight drawn behind selected entry text. The default is the usual light selection blue,
+  // which suits a light background. A dark background wants a darker or translucent fill so the text stays readable.
+  selectionFill?: TPaint;
+
   // Called with the committed (parsed, constrained, plain) text when the user commits: on Enter or blur.
   onSubmit?: ( ( value: string ) => void ) | null;
 
@@ -248,6 +252,7 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
       errorTextColor: 'rgb(161,28,22)',
       errorBackgroundColor: 'rgb(253,236,234)',
       errorBorderColor: 'rgb(206,55,47)',
+      selectionFill: 'rgb(179,215,255)',
       onSubmit: null,
       selectOnFocus: true,
       keyboardStep: 1,
@@ -328,9 +333,9 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
       visible: false
     } );
 
-    // Standard text-selection blue. Behind the text so glyphs stay readable.
+    // Behind the text so glyphs stay readable.
     this.selectionNode = new Rectangle( 0, 0, 1, 1, {
-      fill: 'rgb( 179, 215, 255 )',
+      fill: options.selectionFill,
       visible: false
     } );
 
