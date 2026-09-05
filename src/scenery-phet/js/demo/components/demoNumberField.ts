@@ -140,13 +140,18 @@ export default function demoNumberField( layoutBounds: Bounds2 ): Node {
     } );
   } );
 
-  // Grid lines.
+  // Grid lines. Providing layoutOptions replaces the separator defaults, so stretch is restated or the lines would
+  // have zero length.
   for ( let contentRow = 1; contentRow <= ROWS.length; contentRow++ ) {
-    gridBox.addChild( new HSeparator( { layoutOptions: { column: 0, row: gridRowOf( contentRow ) - 1, horizontalSpan: gridColumnCount } } ) );
+    gridBox.addChild( new HSeparator( {
+      layoutOptions: { column: 0, row: gridRowOf( contentRow ) - 1, horizontalSpan: gridColumnCount, stretch: true }
+    } ) );
   }
   for ( let contentColumn = 1; contentColumn <= COLUMNS.length; contentColumn++ ) {
     for ( let contentRow = 0; contentRow <= ROWS.length; contentRow++ ) {
-      gridBox.addChild( new VSeparator( { layoutOptions: { column: gridColumnOf( contentColumn ) - 1, row: gridRowOf( contentRow ) } } ) );
+      gridBox.addChild( new VSeparator( {
+        layoutOptions: { column: gridColumnOf( contentColumn ) - 1, row: gridRowOf( contentRow ), stretch: true }
+      } ) );
     }
   }
 
