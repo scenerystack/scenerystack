@@ -15,7 +15,9 @@
  * Scoping to numbers makes the mirror tractable: short strings, no IME, no wrapping.
  *
  * Input routing:
- * - Desktop typing: mouse press or Tab focuses the hidden element; keystrokes edit it natively; Scenery-dispatched
+ * - Desktop typing: Tab focuses the hidden element and selects its contents. A pointer press focuses it and places
+ *   the caret at the pressed character, dragging selects a range, and a second press in quick succession selects
+ *   all, matching native text inputs. Keystrokes edit the element natively, and Scenery-dispatched
  *   'input'/'keydown'/'keyup' events keep the mirror and caret in sync. The number Property updates only when the
  *   user commits (Enter or blur); Escape reverts to the value when editing began.
  * - Keyboard stepping: Up/Down arrows change the value by a step (Shift for a finer step, Page Up/Down for a coarser
@@ -29,8 +31,9 @@
  *   activation focuses the element, so the mobile soft keyboard appears for SR users - needs SR testing.
  *
  * The caret/selection mirror reads element.selectionStart/End at deterministic sync points (input, keyup, focus,
- * and a frame after keydown for key-repeat) rather than relying on selectionchange event support. Keyboard and this
- * component's own calls are the only mutation sources - the hidden element receives no pointer input.
+ * pointer press and drag, and a frame after keydown for key-repeat) rather than relying on selectionchange event
+ * support. Keyboard and this component's own calls are the only mutation sources - the hidden element receives no
+ * pointer input, so pointer selection is translated into setSelectionRange calls here.
  *
  * PhET-iO instrumentation of the entry, Voicing, locale decimal separators, and general text entry are intentionally
  * out of scope while this is a prototype.
@@ -50,6 +53,7 @@ import StringUtils from '../../phetcommon/js/util/StringUtils.js';
 import KeyboardUtils from '../../scenery/js/accessibility/KeyboardUtils.js';
 import type { InteractiveHighlightingOptions } from '../../scenery/js/accessibility/voicing/InteractiveHighlighting.js';
 import InteractiveHighlighting from '../../scenery/js/accessibility/voicing/InteractiveHighlighting.js';
+import DragListener from '../../scenery/js/listeners/DragListener.js';
 import Rectangle from '../../scenery/js/nodes/Rectangle.js';
 import RichText from '../../scenery/js/nodes/RichText.js';
 import Text from '../../scenery/js/nodes/Text.js';
@@ -85,8 +89,9 @@ type SelfOptions = {
   // Called with the committed (parsed, constrained, plain) text when the user commits: on Enter or blur.
   onSubmit?: ( ( value: string ) => void ) | null;
 
-  // When true, focusing the field selects its entire contents - the common convention for fields whose value is
-  // usually replaced rather than edited.
+  // When true, focusing the field from the keyboard (Tab) selects its entire contents - the common convention for
+  // fields whose value is usually replaced rather than edited. A pointer press always places the caret where pressed
+  // instead, as native inputs do.
   selectOnFocus?: boolean;
 
   // How far Up/Down arrows, Shift plus arrows, and Page Up/Down move the value. Named to match the slider keyboard
@@ -122,6 +127,10 @@ export type NumberFieldOptions = SelfOptions & ParentOptions;
 
 // The blink period of the caret while idle, matching typical operating system caret timing.
 const CARET_BLINK_INTERVAL = 0.5; // seconds
+
+// Two presses closer together than this select the whole entry, like a native double-click. Matches the typical
+// operating system double-click interval.
+const DOUBLE_PRESS_INTERVAL = 400; // ms
 
 // Spoken when a committed value is refused as out of range under the 'flag' behavior.
 // TODO: Localize once the out-of-range design settles, see https://github.com/phetsims/scenery-phet/issues/982
@@ -196,6 +205,12 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
 
   // The active caret-blink interval, or null while not blinking. Null-guarded so blur and dispose can both clear.
   private blinkListener: TimerListener | null = null;
+
+  // The character index where the current pointer press landed, which anchors a drag selection.
+  private pressIndex = 0;
+
+  // When the previous pointer press happened, from the DOM event, to detect a double press.
+  private lastPressTime = Number.NEGATIVE_INFINITY;
 
   private readonly disposeNumberField: () => void;
 
@@ -350,14 +365,47 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
       this.setPDOMAttribute( 'maxlength', maxCharacters );
     }
 
-    this.addInputListener( {
+    // A pointer press focuses the element and places the caret at the pressed character. Dragging extends a selection
+    // from the pressed character, and a second press in quick succession selects everything. The hidden element
+    // never sees the pointer, so its selection is set here from the Scenery-side text measurements.
+    const pressListener = new DragListener( {
+      pressCursor: 'text',
+      press: event => {
+        if ( !this.focusable ) {
+          return;
+        }
 
-      // Any press focuses the hidden element to begin typing.
-      down: () => {
-        if ( this.focusable ) {
-          this.focus();
+        const index = this.getCharacterIndexForX( this.globalToLocalPoint( event.pointer.point ).x );
+        const pressTime = event.domEvent ? event.domEvent.timeStamp : Number.NEGATIVE_INFINITY;
+        const isDoublePress = pressTime - this.lastPressTime < DOUBLE_PRESS_INTERVAL;
+        this.lastPressTime = pressTime;
+        this.pressIndex = index;
+
+        // Focusing may select all (see selectOnFocus), so the pointer placement is applied afterwards.
+        this.focus();
+
+        const element = this.inputElement;
+        if ( element ) {
+          isDoublePress ? element.select() : element.setSelectionRange( index, index );
+          this.syncCaretFromElement();
         }
       },
+      drag: event => {
+        const element = this.inputElement;
+        if ( element && this.elementFocused ) {
+          const index = this.getCharacterIndexForX( this.globalToLocalPoint( event.pointer.point ).x );
+
+          // The direction records which end is the active one, so keyboard extension continues from where the
+          // pointer left off, as in a native input.
+          element.setSelectionRange( Math.min( this.pressIndex, index ), Math.max( this.pressIndex, index ),
+            index < this.pressIndex ? 'backward' : 'forward' );
+          this.syncCaretFromElement();
+        }
+      }
+    } );
+    this.addInputListener( pressListener );
+
+    this.addInputListener( {
 
       focus: () => {
         this.elementFocused = true;
@@ -511,6 +559,7 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
     this.enabledProperty.link( enabledListener );
 
     this.disposeNumberField = () => {
+      pressListener.dispose();
       document.removeEventListener( 'beforeinput', documentBeforeinputListener, true );
       this.entryPatternProperty.unlink( entryPatternListener );
       numberProperty.unlink( numberPropertyListener );
@@ -698,6 +747,29 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
   private getXForCharacterIndex( index: number ): number {
     this.scratchText.string = this.entryPrefix + this.displayedText.substring( 0, index );
     return this.getEditTextLeft() + this.scratchText.width * this.editText.getScaleVector().x;
+  }
+
+  /**
+   * Returns the entry character index whose boundary is nearest to an x-position, for placing the caret from a
+   * pointer. The inverse of getXForCharacterIndex, by measuring each boundary in turn - entries are short, so the
+   * linear scan is cheap. Positions before the entry map to 0 and positions past it (including over the units) map
+   * to the end.
+   *
+   * @param x - an x-position in local coordinates
+   */
+  private getCharacterIndexForX( x: number ): number {
+    let nearestIndex = 0;
+    let nearestDistance = Number.POSITIVE_INFINITY;
+
+    for ( let index = 0; index <= this.displayedText.length; index++ ) {
+      const distance = Math.abs( this.getXForCharacterIndex( index ) - x );
+      if ( distance < nearestDistance ) {
+        nearestDistance = distance;
+        nearestIndex = index;
+      }
+    }
+
+    return nearestIndex;
   }
 
   /**
