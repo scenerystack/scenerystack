@@ -419,6 +419,15 @@ export default class NumberDisplay extends Node {
   }
 
   /**
+   * The width available for content inside the background, between the horizontal margins. The formatted value is
+   * limited to the width of the longest value in the display range, which can be narrower than this when a minimum
+   * background width is set. A subclass drawing its own content may use the full inner width instead.
+   */
+  protected getInnerWidth(): number {
+    return this.backgroundNode.getRectWidth() - 2 * this.xMargin;
+  }
+
+  /**
    * Positions a Node within the background the same way the value text is positioned: vertically centered, and
    * horizontally placed according to the align option and margin. For subclasses that draw their own content in
    * place of the value text. Call again whenever the Node's bounds change, since this is a one-time placement rather

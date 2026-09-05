@@ -156,7 +156,9 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
   private readonly errorBorderColor: TPaint;
 
   // The entry text inside its units pattern, shown in place of the display's formatted value while the field is
-  // focused. Uses the same font, fill, width limit, and text type as the formatted value so the swap is seamless.
+  // focused. Uses the same font, fill, and text type as the formatted value so the swap is seamless, but may fill
+  // the whole inner width of the background: the formatted value is limited to the longest value in the range,
+  // while an entry can legitimately be longer.
   private readonly editText: Text | RichText;
 
   // The pattern the entry is shown inside, see options.entryPattern, and its parts around the placeholder. The parts
@@ -283,7 +285,7 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
     this.editText = new EditTextConstructor( '', {
       font: this.valueText.font,
       fill: this.valueText.fill,
-      maxWidth: this.valueText.maxWidth,
+      maxWidth: this.getInnerWidth(),
       visible: false
     } );
 
@@ -562,8 +564,8 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
 
   /**
    * Swaps between the display's formatted value and the raw entry text. The formatted value stays in the scene graph
-   * while hidden so the display's own layout is undisturbed. The entry text picks up the display's current width
-   * limit on each swap, since that limit can change with the formatted strings.
+   * while hidden so the display's own layout is undisturbed. The entry text picks up the background's current inner
+   * width on each swap, since the background resizes with the formatted strings.
    *
    * @param editing - whether the raw entry text is shown
    */
@@ -572,7 +574,7 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
     this.editText.visible = editing;
 
     if ( editing ) {
-      this.editText.maxWidth = this.valueText.maxWidth;
+      this.editText.maxWidth = this.getInnerWidth();
       this.renderEntry();
     }
   }
