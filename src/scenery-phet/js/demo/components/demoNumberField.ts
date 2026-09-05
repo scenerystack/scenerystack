@@ -18,6 +18,7 @@ import { TReadOnlyProperty } from '../../../../axon/js/TReadOnlyProperty.js';
 import { Unit } from '../../../../axon/js/Unit.js';
 import Bounds2 from '../../../../dot/js/Bounds2.js';
 import Range from '../../../../dot/js/Range.js';
+import { combineOptions } from '../../../../phet-core/js/optionize.js';
 import GridBox from '../../../../scenery/js/layout/nodes/GridBox.js';
 import HBox from '../../../../scenery/js/layout/nodes/HBox.js';
 import HSeparator from '../../../../scenery/js/layout/nodes/HSeparator.js';
@@ -89,21 +90,25 @@ const COLUMNS: BehaviorColumn[] = [
   }
 ];
 
-// One row of the grid: a component and how to build it for a column.
+// One row of the grid: a component and how to build it for a column. The accessible name is separate from the field
+// options because the composite component takes it at the top level and forwards it to its field.
 type ComponentRow = {
   label: string;
-  create: ( numberProperty: NumberProperty, rangeProperty: TReadOnlyProperty<Range>, fieldOptions: NumberFieldOptions, step: number ) => Node;
+  create: ( numberProperty: NumberProperty, rangeProperty: TReadOnlyProperty<Range>, fieldOptions: NumberFieldOptions,
+            accessibleName: string, step: number ) => Node;
 };
 
 const ROWS: ComponentRow[] = [
   {
     label: 'NumberField',
-    create: ( numberProperty, rangeProperty, fieldOptions ) => new NumberField( numberProperty, rangeProperty, fieldOptions )
+    create: ( numberProperty, rangeProperty, fieldOptions, accessibleName ) => new NumberField( numberProperty, rangeProperty,
+      combineOptions<NumberFieldOptions>( { accessibleName: accessibleName }, fieldOptions ) )
   },
   {
     label: 'ArrowButtonNumberField',
-    create: ( numberProperty, rangeProperty, fieldOptions, step ) => new ArrowButtonNumberField( numberProperty, rangeProperty, {
+    create: ( numberProperty, rangeProperty, fieldOptions, accessibleName, step ) => new ArrowButtonNumberField( numberProperty, rangeProperty, {
       deltaValue: step,
+      accessibleName: accessibleName,
       numberFieldOptions: fieldOptions
     } )
   }
@@ -263,12 +268,11 @@ function createCell( row: ComponentRow, column: BehaviorColumn, gridColumn: numb
     backgroundStroke: 'rgb(80,80,80)',
     cornerRadius: 3,
     minBackgroundWidth: 150,
-    accessibleName: `${column.outOfRangeBehavior} ${row.label}`,
     onSubmit: () => {
       submitCount++;
       submitReadout.string = `submits: ${submitCount}`;
     }
-  }, column.step );
+  }, `${column.outOfRangeBehavior} ${row.label}`, column.step );
 
   const node = new VBox( {
     spacing: 8,

@@ -9,11 +9,10 @@
  * ArrowButtons it is built from. Prototype for
  * https://github.com/phetsims/scenery-phet/issues/982.
  *
- * TODO: Decide where accessibleName and accessibleHelpText belong. They currently go in numberFieldOptions since the
- *  field is the accessible element, but NumberSpinner takes them at the top level. See
- *  https://github.com/phetsims/scenery-phet/issues/982
- * TODO: Keyboard stepping in the field is silent while the arrow buttons play a sound. Decide whether the field should
- *  play one too. See https://github.com/phetsims/scenery-phet/issues/982
+ * Accessible name and help text are set on this component, as on NumberSpinner, and forwarded to the field, which is
+ * the accessible element. The arrows sound plays for every step that changes the value, whether from an arrow button
+ * or an arrow key, without routing key presses through the buttons.
+ *
  * TODO: PhET-iO instrumentation (tandems for the field and buttons, a linked element for the Property) is skipped
  *  while this is a prototype. See https://github.com/phetsims/scenery-phet/issues/982
  *
@@ -26,6 +25,7 @@ import Range from '../../dot/js/Range.js';
 import optionize, { combineOptions } from '../../phet-core/js/optionize.js';
 import StrictOmit from '../../phet-core/js/types/StrictOmit.js';
 import HighlightFromNode from '../../scenery/js/accessibility/HighlightFromNode.js';
+import ParallelDOM from '../../scenery/js/accessibility/pdom/ParallelDOM.js';
 import Node, { NodeOptions } from '../../scenery/js/nodes/Node.js';
 import ArrowButton, { ArrowButtonOptions } from '../../sun/js/buttons/ArrowButton.js';
 import nullSoundPlayer from '../../tambo/js/nullSoundPlayer.js';
@@ -45,19 +45,25 @@ type SelfOptions = {
   // Additional scale applied to the arrow buttons after they are sized to the field, or null for none.
   arrowsScale?: number | null;
 
-  // Played when an arrow button changes the value.
+  // Played when an arrow button or an arrow key changes the value.
   arrowsSoundPlayer?: TSoundPlayer;
 
-  // How far each arrow button press moves the value. Also the field's default keyboardStep, so arrow keys and arrow
-  // buttons move the same amount unless the field is told otherwise.
+  // How far each arrow button press moves the value. Also the default for all three of the field's keyboard steps
+  // (arrow, Shift arrow, and Page keys), matching NumberSpinner where every key moved by this amount. A coarser or
+  // finer keyboard step is an explicit opt-in through numberFieldOptions.
   deltaValue?: number;
+
+  // Creates the aria-valuetext spoken for the committed value, see NumberField. Here rather than in
+  // numberFieldOptions so that accessible content is configured on this component like the other accessible options.
+  createAriaValueText?: NumberFieldOptions[ 'createAriaValueText' ];
 
   // Space between the field and the arrow buttons, in local coordinates.
   xSpacing?: number;
   ySpacing?: number;
 
-  // Options for the field, including its formatting, styling, and accessible content.
-  numberFieldOptions?: NumberFieldOptions;
+  // Options for the field, including its formatting and styling. Accessible content is set on this component instead
+  // and forwarded to the field.
+  numberFieldOptions?: StrictOmit<NumberFieldOptions, 'accessibleName' | 'accessibleHelpText' | 'createAriaValueText'>;
 
   // Options for both arrow buttons.
   arrowButtonOptions?: ArrowButtonOptions;
@@ -107,26 +113,26 @@ export default class ArrowButtonNumberField extends Node {
       touchAreaXDilation: 0,
       touchAreaYDilation: 0,
       mouseAreaXDilation: 0,
-      mouseAreaYDilation: 0
+      mouseAreaYDilation: 0,
+      createAriaValueText: null
     }, providedOptions );
 
     const numberField = new NumberField( numberProperty, rangeProperty, combineOptions<NumberFieldOptions>( {
       keyboardStep: options.deltaValue,
+      shiftKeyboardStep: options.deltaValue,
+      pageKeyboardStep: options.deltaValue,
+      createAriaValueText: options.createAriaValueText,
       cornerRadius: 5,
       backgroundStroke: 'black'
     }, options.numberFieldOptions ) );
 
-    const stepAndPlay = ( delta: number ) => {
-      const previousValue = numberProperty.value;
-      numberField.stepValue( delta );
-      if ( numberProperty.value !== previousValue ) {
-        options.arrowsSoundPlayer.play();
-      }
-    };
+    // One sound for every step that changes the value, from a button or a key.
+    const stepListener = () => options.arrowsSoundPlayer.play();
+    numberField.stepEmitter.addListener( stepListener );
 
     const verticalArrows = options.arrowsPosition === 'topBottom' || options.arrowsPosition === 'bothRight';
-    const incrementButton = new ArrowButton( verticalArrows ? 'up' : 'right', () => stepAndPlay( options.deltaValue ), options.arrowButtonOptions );
-    const decrementButton = new ArrowButton( verticalArrows ? 'down' : 'left', () => stepAndPlay( -options.deltaValue ), options.arrowButtonOptions );
+    const incrementButton = new ArrowButton( verticalArrows ? 'up' : 'right', () => numberField.stepValue( options.deltaValue ), options.arrowButtonOptions );
+    const decrementButton = new ArrowButton( verticalArrows ? 'down' : 'left', () => numberField.stepValue( -options.deltaValue ), options.arrowButtonOptions );
 
     // Size the arrows to the field: full height beside it, full width above and below it, or half of either when
     // both buttons share a side.
@@ -170,9 +176,16 @@ export default class ArrowButtonNumberField extends Node {
 
     options.children = [ numberField, incrementButton, decrementButton ];
 
-    super( options );
+    // The accessible name and help text forward to the field, which is the accessible element. The forwarding is
+    // installed after construction, so those two options are applied afterwards rather than in the constructor.
+    const forwardedKeys = [ 'accessibleName', 'accessibleHelpText' ] as const;
+    super( _.omit( options, forwardedKeys ) );
 
     this.numberField = numberField;
+
+    ParallelDOM.forwardAccessibleName( this, numberField );
+    ParallelDOM.forwardHelpText( this, numberField );
+    this.mutate( _.pick( options, forwardedKeys ) );
 
     // The field holds focus, but the whole component is the control, so the focus highlight surrounds the field and
     // both arrow buttons together.
@@ -207,6 +220,7 @@ export default class ArrowButtonNumberField extends Node {
       rangeProperty.unlink( rangeListener );
       this.enabledProperty.unlink( enabledListener );
       numberField.boundsProperty.unlink( updateLayout );
+      numberField.stepEmitter.removeListener( stepListener );
 
       numberField.dispose();
       incrementButton.dispose();
