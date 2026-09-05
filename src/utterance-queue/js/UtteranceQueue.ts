@@ -26,6 +26,13 @@ import AriaLiveAnnouncer from './AriaLiveAnnouncer.js';
 import Utterance, { FeatureSpecificAnnouncingControlProperty, TAlertable } from './Utterance.js';
 import UtteranceWrapper from './UtteranceWrapper.js';
 
+// Tolerance, in ms, when deciding whether an utterance has waited out its delay. Waiting time is accumulated one
+// frame's dt at a time, so a delay that a whole number of frames adds up to exactly - 1000 ms of 60 Hz frames, or the
+// 200 ms default - lands a few trillionths of a millisecond short on the very frame it should fire, and without this
+// the utterance waits a whole extra frame. A nanosecond is far above that rounding error and far below anything a
+// listener could perceive.
+const TIME_EPSILON = 1e-6;
+
 type SelfOptions = {
 
   // add extra logging, helpful during debugging
@@ -369,9 +376,10 @@ class UtteranceQueue<A extends Announcer = Announcer> extends PhetioObject {
       const utteranceWrapper = this.queue[ i ];
 
       // if we have waited long enough for the utterance to become "stable" or the utterance has been in the queue
-      // for longer than the maximum delay override, it will be announced
-      if ( utteranceWrapper.stableTime > utteranceWrapper.utterance.alertDelay ||
-           utteranceWrapper.timeInQueue > utteranceWrapper.utterance.alertMaximumDelay ) {
+      // for longer than the maximum delay override, it will be announced. The tolerance absorbs the rounding error of
+      // summing frame times, so a delay reached on the nose is treated as reached.
+      if ( utteranceWrapper.stableTime + TIME_EPSILON > utteranceWrapper.utterance.alertDelay ||
+           utteranceWrapper.timeInQueue + TIME_EPSILON > utteranceWrapper.utterance.alertMaximumDelay ) {
         nextUtteranceWrapper = utteranceWrapper;
 
         break;
