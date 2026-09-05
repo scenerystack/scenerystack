@@ -9,6 +9,7 @@
 
 import Property from '../../axon/js/Property.js';
 import Range from '../../dot/js/Range.js';
+import { roundSymmetric } from '../../dot/js/util/roundSymmetric.js';
 import NumberEntryConstraint from './NumberEntryConstraint.js';
 
 QUnit.module( 'NumberEntryConstraint' );
@@ -133,14 +134,32 @@ QUnit.test( 'rounding to decimal places', assert => {
   assert.deepEqual( unlimited.resolveCommit( '1.256' ), { type: 'value', value: 1.256 }, 'no rounding without decimalPlaces' );
 } );
 
-QUnit.test( 'constrainValue for stepping', assert => {
+QUnit.test( 'constrainSteppedValue', assert => {
   const constraint = new NumberEntryConstraint( { rangeProperty: new Property( new Range( 0, 1 ) ), decimalPlaces: 1, outOfRangeBehavior: 'flag' } );
-  assert.equal( constraint.constrainValue( 0.1 + 0.2 ), 0.3, 'floating point drift is rounded away' );
-  assert.equal( constraint.constrainValue( 1.1 ), 1, 'clamps even under flag' );
-  assert.equal( constraint.constrainValue( -0.1 ), 0 );
+  assert.equal( constraint.constrainSteppedValue( 0.1 + 0.2 ), 0.3, 'floating point drift is rounded away' );
+  assert.equal( constraint.constrainSteppedValue( 1.1 ), 1, 'clamps even under flag' );
+  assert.equal( constraint.constrainSteppedValue( -0.1 ), 0 );
 
   const unconstrained = new NumberEntryConstraint();
-  assert.equal( unconstrained.constrainValue( 123.456 ), 123.456 );
+  assert.equal( unconstrained.constrainSteppedValue( 123.456 ), 123.456 );
+} );
+
+QUnit.test( 'custom constrainValue', assert => {
+
+  // Snap to multiples of 5, the way a slider with a step of 5 would.
+  const snapToFive = ( value: number ) => 5 * roundSymmetric( value / 5 );
+  const constraint = new NumberEntryConstraint( { rangeProperty: new Property( new Range( 0, 100 ) ), decimalPlaces: 0, constrainValue: snapToFive } );
+
+  assert.deepEqual( constraint.resolveCommit( '12' ), { type: 'value', value: 10 }, 'commit snaps' );
+  assert.deepEqual( constraint.resolveCommit( '13' ), { type: 'value', value: 15 } );
+  assert.deepEqual( constraint.resolveCommit( '104' ), { type: 'value', value: 100 }, 'snaps, then clamps' );
+  assert.equal( constraint.constrainSteppedValue( 12 ), 10, 'stepping snaps too' );
+  assert.equal( constraint.classify( '12' ), 'acceptable', 'in-progress text is judged as typed, not snapped' );
+
+  // Rounding to decimalPlaces runs after the client's constraint, so the Property matches the display.
+  const thirds = new NumberEntryConstraint( { decimalPlaces: 2, constrainValue: value => roundSymmetric( value * 3 ) / 3 } );
+  assert.deepEqual( thirds.resolveCommit( '1' ), { type: 'value', value: 1 } );
+  assert.deepEqual( thirds.resolveCommit( '0.3' ), { type: 'value', value: 0.33 }, 'a third, rounded to two places' );
 } );
 
 QUnit.test( 'range changes take effect on the next call', assert => {

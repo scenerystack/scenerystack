@@ -71,6 +71,10 @@ type SelfOptions = {
   // keeps the entry and shows the error colors below until the user corrects it, presses Escape, or leaves the field.
   outOfRangeBehavior?: OutOfRangeBehavior;
 
+  // Maps a committed or stepped number to an allowed one before rounding and the range behavior, see
+  // NumberEntryConstraint. Named to match the slider option so a control can hand the same function to both.
+  constrainValue?: ( value: number ) => number;
+
   // Colors while the field shows an out-of-range error, see outOfRangeBehavior. The fill and text sit inside the
   // border so they stay distinguishable from the focus highlight drawn around it. The normal colors come from the
   // NumberDisplay options.
@@ -205,6 +209,7 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
     const options = optionize<NumberFieldOptions, SelfOptions, ParentOptions>()( {
       maxCharacters: null,
       outOfRangeBehavior: 'clamp',
+      constrainValue: value => value,
 
       // A dark red for text keeps contrast high on the pale fill, and a medium red border reads as a warning
       // without competing with the magenta focus highlight the way an orange-red does.
@@ -256,7 +261,8 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
       rangeProperty: rangeProperty,
       decimalPlaces: this.entryDecimalPlaces,
       maxCharacters: maxCharacters,
-      outOfRangeBehavior: options.outOfRangeBehavior
+      outOfRangeBehavior: options.outOfRangeBehavior,
+      constrainValue: options.constrainValue
     } );
     this.onSubmitCallback = options.onSubmit;
     this.keyboardStep = options.keyboardStep;
@@ -533,7 +539,7 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
     const parsed = Number( this.displayedText.trim() );
     const base = this.displayedText.trim().length > 0 && !isNaN( parsed ) ? parsed : this.numberProperty.value;
 
-    this.numberProperty.value = this.constraint.constrainValue( base + delta );
+    this.numberProperty.value = this.constraint.constrainSteppedValue( base + delta );
 
     this.setErrorShown( false );
     const formatted = this.formatValue( this.numberProperty.value );

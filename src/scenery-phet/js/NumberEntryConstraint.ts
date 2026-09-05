@@ -62,6 +62,12 @@ type SelfOptions = {
 
   // What happens to a committed number outside the range. Ignored when there is no range.
   outOfRangeBehavior?: OutOfRangeBehavior;
+
+  // Maps a parsed or stepped number to an allowed one before rounding and the range behavior, for rules that
+  // decimal places cannot express, such as snapping to a slider's step. Named to match the slider option so a control
+  // can hand the same function to both. Rounding to decimalPlaces still runs afterwards so the result matches what a
+  // display shows. Not applied while classifying in-progress text, which is judged as typed.
+  constrainValue?: ( value: number ) => number;
 };
 
 export type NumberEntryConstraintOptions = SelfOptions;
@@ -80,6 +86,9 @@ export default class NumberEntryConstraint {
   // What happens to a committed number outside the range, see options.outOfRangeBehavior.
   public readonly outOfRangeBehavior: OutOfRangeBehavior;
 
+  // The client's value mapping applied before rounding, see options.constrainValue.
+  private readonly constrainValueFunction: ( value: number ) => number;
+
   // Whether a decimal point is part of the entry grammar. False when no decimal digits are allowed.
   public readonly allowsDecimals: boolean;
 
@@ -97,7 +106,8 @@ export default class NumberEntryConstraint {
       rangeProperty: null,
       decimalPlaces: null,
       maxCharacters: null,
-      outOfRangeBehavior: 'clamp'
+      outOfRangeBehavior: 'clamp',
+      constrainValue: value => value
     }, providedOptions );
 
     assert && assert( options.decimalPlaces === null || ( Number.isInteger( options.decimalPlaces ) && options.decimalPlaces >= 0 ),
@@ -109,6 +119,7 @@ export default class NumberEntryConstraint {
     this.decimalPlaces = options.decimalPlaces;
     this.maxCharacters = options.maxCharacters;
     this.outOfRangeBehavior = options.outOfRangeBehavior;
+    this.constrainValueFunction = options.constrainValue;
     this.allowsDecimals = options.decimalPlaces === null || options.decimalPlaces > 0;
     this.signedGrammar = NumberEntryConstraint.createGrammar( true, this.decimalPlaces );
     this.unsignedGrammar = NumberEntryConstraint.createGrammar( false, this.decimalPlaces );
@@ -173,9 +184,9 @@ export default class NumberEntryConstraint {
 
   /**
    * Resolves finished entry text to the value the field should commit. Text that is not a number resolves to a
-   * revert. Numbers are rounded to the allowed decimal places first, so an entry just past the range by less than
-   * the rounding unit lands in range. Numbers still outside the range are clamped into it, or reported as out of
-   * range under the 'flag' behavior.
+   * revert. Numbers pass through the client's constraint and are rounded to the allowed decimal places first, so an
+   * entry just past the range by less than the rounding unit lands in range. Numbers still outside the range are
+   * clamped into it, or reported as out of range under the 'flag' behavior.
    *
    * @param text - the raw entry text at the time of the commit
    */
@@ -187,7 +198,7 @@ export default class NumberEntryConstraint {
       return { type: 'revert' };
     }
 
-    const value = this.roundToDecimalPlaces( parsed );
+    const value = this.roundToDecimalPlaces( this.constrainValueFunction( parsed ) );
     const range = this.range;
 
     if ( range === null || range.contains( value ) ) {
@@ -200,14 +211,15 @@ export default class NumberEntryConstraint {
   }
 
   /**
-   * Constrains a value produced by something other than typing, such as keyboard stepping: rounded to the allowed
-   * decimal places and clamped into the range. Stepping always clamps regardless of the out-of-range behavior,
-   * since pressing an arrow key at the end of the range should stop there rather than produce an error.
+   * Constrains a value produced by something other than typing, such as keyboard stepping: passed through the
+   * client's constraint, rounded to the allowed decimal places, and clamped into the range. Stepping always clamps
+   * regardless of the out-of-range behavior, since pressing an arrow key at the end of the range should stop there
+   * rather than produce an error.
    *
    * @param value - the unconstrained value
    */
-  public constrainValue( value: number ): number {
-    const rounded = this.roundToDecimalPlaces( value );
+  public constrainSteppedValue( value: number ): number {
+    const rounded = this.roundToDecimalPlaces( this.constrainValueFunction( value ) );
     const range = this.range;
     return range === null ? rounded : range.constrainValue( rounded );
   }
