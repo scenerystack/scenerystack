@@ -23,12 +23,13 @@
  * - Keyboard stepping: Up/Down arrows change the value by a step (Shift for a finer step, Page Up/Down for a coarser
  *   one) and commit immediately, like a native number input or spinbutton. Home and End keep their native caret
  *   movement.
- * - Touch/pen: presses focus the element like a mouse press, so the mobile soft keyboard appears. iOS dismisses that
- *   keyboard when it cannot reveal the focused element, so touch entry is unreliable on iOS for now. An on-screen
- *   keypad overlay that opens on touch instead of focusing may be added later, see
- *   https://github.com/phetsims/scenery-phet/issues/982.
+ * - Touch/pen: presses focus the element like a mouse press, but the mobile soft keyboard is suppressed. The sim
+ *   cannot accommodate it: it covers the interface, and iOS dismisses it when it cannot reveal the hidden element.
+ *   Touch users can step with the arrow buttons of a host component for now. An on-screen keypad overlay that opens
+ *   on touch is planned, see https://github.com/phetsims/scenery-phet/issues/982.
  * - Screen readers: the element is a real textbox in the PDOM. Known limitation: VoiceOver/TalkBack touch
- *   activation focuses the element, so the mobile soft keyboard appears for SR users - needs SR testing.
+ *   activation focuses the element, and with the soft keyboard suppressed those users cannot type until the keypad
+ *   overlay exists - needs SR testing.
  *
  * The caret/selection mirror reads element.selectionStart/End at deterministic sync points (input, keyup, focus,
  * pointer press and drag, and a frame after keydown for key-repeat) rather than relying on selectionchange event
@@ -376,9 +377,10 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
     this.setPDOMAttribute( 'spellcheck', false );
     this.setPDOMAttribute( 'autocapitalize', 'off' );
 
-    // Hints mobile browsers to show a numeric keyboard for contexts that do focus the element (e.g. screen reader
-    // users), without the constraints of type="number".
-    this.setPDOMAttribute( 'inputmode', 'decimal' );
+    // Keep the mobile soft keyboard closed when the element is focused by touch. The sim has no way to make room for
+    // it, it covers the interface, and iOS dismisses it when it cannot scroll the hidden element into view. Touch
+    // entry will come from an on-screen keypad instead.
+    this.setPDOMAttribute( 'inputmode', 'none' );
 
     // Marks the element for EventContext.isDOMInputActive, which suppresses global hotkeys while typing here.
     this.setPDOMAttribute( 'data-scenery-allow-input', 'true' );
