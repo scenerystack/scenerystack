@@ -209,6 +209,12 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
   // The character index where the current pointer press landed, which anchors a drag selection.
   private pressIndex = 0;
 
+  // The selection a pointer press asked for, waiting for the focus that the press triggers. Focus arrives through
+  // Scenery's batched input, possibly after the press handler has returned, and focusing would otherwise select all.
+  // So the press records its intent here and the focus handler applies it. 'all' is a double press, a number is a
+  // caret index, null is no pending pointer selection.
+  private pendingPointerSelection: 'all' | number | null = null;
+
   // When the previous pointer press happened, from the DOM event, to detect a double press.
   private lastPressTime = Number.NEGATIVE_INFINITY;
 
@@ -381,13 +387,13 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
         this.lastPressTime = pressTime;
         this.pressIndex = index;
 
-        // Focusing may select all (see selectOnFocus), so the pointer placement is applied afterwards.
-        this.focus();
-
-        const element = this.inputElement;
-        if ( element ) {
-          isDoublePress ? element.select() : element.setSelectionRange( index, index );
-          this.syncCaretFromElement();
+        // An already focused field applies the selection now. Otherwise the focus handler applies it when focus lands.
+        this.pendingPointerSelection = isDoublePress ? 'all' : index;
+        if ( this.elementFocused ) {
+          this.applyPendingPointerSelection();
+        }
+        else {
+          this.focus();
         }
       },
       drag: event => {
@@ -412,8 +418,12 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
         this.lastCommittedValue = this.displayedText;
         this.setEditing( true );
 
+        // A pointer press decides the selection when it caused the focus. Keyboard focus selects all when asked.
         const element = this.inputElement;
-        if ( element && options.selectOnFocus ) {
+        if ( this.pendingPointerSelection !== null ) {
+          this.applyPendingPointerSelection();
+        }
+        else if ( element && options.selectOnFocus ) {
           element.select();
         }
 
@@ -423,6 +433,7 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
 
       blur: () => {
         this.elementFocused = false;
+        this.pendingPointerSelection = null;
         this.stopCaretBlink();
         this.commitText( this.displayedText, true );
         this.setEditing( false );
@@ -747,6 +758,21 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
   private getXForCharacterIndex( index: number ): number {
     this.scratchText.string = this.entryPrefix + this.displayedText.substring( 0, index );
     return this.getEditTextLeft() + this.scratchText.width * this.editText.getScaleVector().x;
+  }
+
+  /**
+   * Applies the selection a pointer press asked for (caret at the pressed character, or everything for a double
+   * press) to the hidden element, then clears the request.
+   */
+  private applyPendingPointerSelection(): void {
+    const element = this.inputElement;
+    const selection = this.pendingPointerSelection;
+    this.pendingPointerSelection = null;
+
+    if ( element && selection !== null ) {
+      selection === 'all' ? element.select() : element.setSelectionRange( selection, selection );
+      this.syncCaretFromElement();
+    }
   }
 
   /**
