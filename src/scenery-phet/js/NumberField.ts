@@ -5,8 +5,9 @@
  * the accessible representation (native semantics: screen reader typing echo, value announcement, forms mode), while
  * Scenery draws everything visible. While the field is not being edited it looks and behaves exactly like its
  * NumberDisplay parent, with all of that class's formatting and styling. While focused, the formatted value is hidden
- * and the raw entry text is shown in its place, with a blinking caret and selection highlight that mirror the hidden
- * element's value and selection. Formatting (decimal places, units, patterns) returns when editing ends. Prototype for
+ * and the raw entry text is shown in its place inside the display's units pattern, so "12.5 cm" becomes "12.|5 cm"
+ * with a blinking caret and selection highlight that mirror the hidden element's value and selection. The caret never
+ * enters the units. Number formatting (decimal places, separators) returns when editing ends. Prototype for
  * https://github.com/phetsims/scenery-phet/issues/982.
  *
  * This design deliberately avoids making the native element visible (explored on the 982-dom-input* branches),
@@ -39,6 +40,7 @@
 
 import stepTimer from '../../axon/js/stepTimer.js';
 import type { TimerListener } from '../../axon/js/Timer.js';
+import TinyProperty from '../../axon/js/TinyProperty.js';
 import TProperty from '../../axon/js/TProperty.js';
 import { TReadOnlyProperty } from '../../axon/js/TReadOnlyProperty.js';
 import Range from '../../dot/js/Range.js';
@@ -49,8 +51,10 @@ import KeyboardUtils from '../../scenery/js/accessibility/KeyboardUtils.js';
 import type { InteractiveHighlightingOptions } from '../../scenery/js/accessibility/voicing/InteractiveHighlighting.js';
 import InteractiveHighlighting from '../../scenery/js/accessibility/voicing/InteractiveHighlighting.js';
 import Rectangle from '../../scenery/js/nodes/Rectangle.js';
+import RichText from '../../scenery/js/nodes/RichText.js';
 import Text from '../../scenery/js/nodes/Text.js';
 import TPaint from '../../scenery/js/util/TPaint.js';
+import SunConstants from '../../sun/js/SunConstants.js';
 import NumberDisplay, { NumberDisplayOptions } from './NumberDisplay.js';
 import NumberEntryConstraint, { OutOfRangeBehavior } from './NumberEntryConstraint.js';
 import sceneryPhet from './sceneryPhet.js';
@@ -100,6 +104,12 @@ type SelfOptions = {
   // Creates the aria-valuetext spoken for the committed value under the spinbutton role. When null, the display's
   // accessible value string (the accessible pattern with units, when provided) is used.
   createAriaValueText?: ( ( value: number ) => string ) | null;
+
+  // The pattern the entry text is shown inside while editing, with a single '{{value}}' placeholder, e.g.
+  // '{{value}} nm'. Keeps units visible while typing. When null, the display's own pattern is used (the valuePattern,
+  // or a PhetUnit's symbol pattern). A custom numberFormatter has no pattern the display can know, so provide this
+  // alongside one.
+  entryPattern?: string | TReadOnlyProperty<string> | null;
 };
 
 type ParentOptions = InteractiveHighlightingOptions & NumberDisplayOptions;
@@ -145,9 +155,15 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
   private readonly errorBackgroundColor: TPaint;
   private readonly errorBorderColor: TPaint;
 
-  // The raw entry text, shown in place of the display's formatted value while the field is focused. Uses the same
-  // font, fill, and width limit as the formatted value so the swap is seamless.
-  private readonly editText: Text;
+  // The entry text inside its units pattern, shown in place of the display's formatted value while the field is
+  // focused. Uses the same font, fill, width limit, and text type as the formatted value so the swap is seamless.
+  private readonly editText: Text | RichText;
+
+  // The pattern the entry is shown inside, see options.entryPattern, and its parts around the placeholder. The parts
+  // are recomputed whenever the pattern changes, such as on a locale change.
+  private readonly entryPatternProperty: TReadOnlyProperty<string>;
+  private entryPrefix = '';
+  private entrySuffix = '';
 
   // Highlights the selected character range while the element has a non-empty selection (e.g. select-on-focus).
   private readonly selectionNode: Rectangle;
@@ -156,7 +172,7 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
   private readonly caretNode: Rectangle;
 
   // Measures substring widths to convert a caret index into an x-position, reused to avoid per-sync Text creation.
-  private readonly scratchText: Text;
+  private readonly scratchText: Text | RichText;
 
   // A zero-width stand-in for the entry text while it is empty. Empty text has no bounds to align, so this is
   // aligned in its place to find where the caret belongs.
@@ -200,6 +216,7 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
       pageKeyboardStep: 10,
       accessibleRole: 'spinbutton',
       createAriaValueText: null,
+      entryPattern: null,
 
       // Typing reads left to right, so the entry text anchors to the left edge unlike a readout.
       align: 'left',
@@ -252,7 +269,18 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
     this.displayedText = this.formatValue( numberProperty.value );
     this.lastCommittedValue = this.displayedText;
 
-    this.editText = new Text( this.displayedText, {
+    // Without an explicit pattern, editing shows the units the display itself shows. A custom formatter leaves the
+    // display without a known pattern, so the entry falls back to bare digits unless a pattern is provided.
+    assert && assert( !options.numberFormatter || options.entryPattern !== null,
+      'A custom numberFormatter hides its units while editing. Provide entryPattern so they stay visible.' );
+    this.entryPatternProperty = options.entryPattern === null ? ( this.visualValuePatternProperty || new TinyProperty( SunConstants.VALUE_NAMED_PLACEHOLDER ) ) :
+                                typeof options.entryPattern === 'string' ? new TinyProperty( options.entryPattern ) :
+                                options.entryPattern;
+
+    // The entry renders with the same kind of text as the display, so a pattern with markup (like a squared unit)
+    // shows correctly during editing too.
+    const EditTextConstructor = this.valueText instanceof RichText ? RichText : Text;
+    this.editText = new EditTextConstructor( '', {
       font: this.valueText.font,
       fill: this.valueText.fill,
       maxWidth: this.valueText.maxWidth,
@@ -270,14 +298,26 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
       visible: false
     } );
 
-    this.scratchText = new Text( '', { font: this.valueText.font } );
+    this.scratchText = new EditTextConstructor( '', { font: this.valueText.font } );
     this.emptyTextAnchor = new Rectangle( 0, 0, 0, 1, { visible: false } );
 
     this.addChild( this.emptyTextAnchor );
     this.addChild( this.selectionNode );
     this.addChild( this.editText );
     this.addChild( this.caretNode );
-    this.layoutEditText();
+
+    // Split the pattern around the placeholder so the entry can be rendered inside it and the caret can be measured
+    // from the end of the prefix.
+    const entryPatternListener = ( pattern: string ) => {
+      const parts = pattern.split( SunConstants.VALUE_NAMED_PLACEHOLDER );
+      assert && assert( parts.length === 2, `The entry pattern must contain the value placeholder exactly once: ${pattern}` );
+
+      this.entryPrefix = parts.length === 2 ? parts[ 0 ] : '';
+      this.entrySuffix = parts.length === 2 ? parts[ 1 ] : '';
+      this.renderEntry();
+      this.elementFocused && this.syncCaretFromElement();
+    };
+    this.entryPatternProperty.link( entryPatternListener );
 
     // The hidden element's persistent state. inputValue is always set imperatively with a primitive: a
     // Property-valued inputValue routes through a full PDOM content rebuild on every change, while the imperative
@@ -464,6 +504,7 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
 
     this.disposeNumberField = () => {
       document.removeEventListener( 'beforeinput', documentBeforeinputListener, true );
+      this.entryPatternProperty.unlink( entryPatternListener );
       numberProperty.unlink( numberPropertyListener );
       this.accessibleValueStringProperty.unlink( accessibleValueStringListener );
       rangeProperty.unlink( rangeListener );
@@ -532,7 +573,7 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
 
     if ( editing ) {
       this.editText.maxWidth = this.valueText.maxWidth;
-      this.layoutEditText();
+      this.renderEntry();
     }
   }
 
@@ -546,8 +587,7 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
    */
   private setElementText( text: string ): void {
     this.displayedText = text;
-    this.editText.string = text;
-    this.layoutEditText();
+    this.renderEntry();
 
     this.inputValue = text;
 
@@ -558,11 +598,13 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
   }
 
   /**
-   * Positions the entry text where the display places its formatted value. Re-run after every string change because
-   * maxWidth rescaling moves the text's bounds. Empty text has no bounds and is skipped, its caret position comes
-   * from the empty-text anchor instead.
+   * Shows the current entry inside the units pattern, positioned where the display places its formatted value.
+   * Re-run after every entry or pattern change because maxWidth rescaling moves the text's bounds. Text that is
+   * entirely empty (a bare placeholder pattern with no entry) has no bounds to position, and its caret position
+   * comes from the empty-text anchor instead.
    */
-  private layoutEditText(): void {
+  private renderEntry(): void {
+    this.editText.string = this.entryPrefix + this.displayedText + this.entrySuffix;
     this.alignInBackground( this.editText );
   }
 
@@ -576,8 +618,7 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
     if ( element ) {
       if ( element.value !== this.displayedText ) {
         this.displayedText = element.value;
-        this.editText.string = element.value;
-        this.layoutEditText();
+        this.renderEntry();
 
         // Persist for element recreation. The PDOMPeer equality guard makes this a no-op write to the element
         // itself, protecting the caret.
@@ -639,20 +680,21 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
   }
 
   /**
-   * Returns the x-position (in local coordinates) of the caret when placed before the character at the given index,
-   * by measuring the width of the preceding substring from the left edge of the entry text. Accounts for the scale
-   * that maxWidth may have applied to the entry text.
+   * Returns the x-position (in local coordinates) of the caret when placed before the entry character at the given
+   * index, by measuring the width of the pattern prefix plus the preceding entry characters from the left edge of the
+   * entry text. The caret therefore always lands within the entry, never in the units. Accounts for the scale that
+   * maxWidth may have applied to the entry text.
    *
-   * @param index - character index into the displayed text, 0 through length
+   * @param index - character index into the entry text, 0 through length
    */
   private getXForCharacterIndex( index: number ): number {
-    this.scratchText.string = this.displayedText.substring( 0, index );
+    this.scratchText.string = this.entryPrefix + this.displayedText.substring( 0, index );
     return this.getEditTextLeft() + this.scratchText.width * this.editText.getScaleVector().x;
   }
 
   /**
-   * Returns the left edge of the entry text in local coordinates. Empty text has no bounds, so a zero-width anchor
-   * is aligned in its place to find where the first character would begin.
+   * Returns the left edge of the entry text in local coordinates. Entirely empty text has no bounds, so a zero-width
+   * anchor is aligned in its place to find where the first character would begin.
    */
   private getEditTextLeft(): number {
     if ( this.editText.bounds.isFinite() ) {
