@@ -156,6 +156,9 @@ export default class AccordionBox extends Sizable( Node ) {
   private readonly collapsedTitleBar: InteractiveHighlightRectangle;
   private readonly resetAccordionBox: () => void;
 
+  // Only defined when this component owns the highlights, see the focusHighlightTarget option.
+  private readonly updateAccordionBoxFocusHighlight: ( ( expanded: boolean ) => void ) | null = null;
+
   // Only defined if there is a stroke
   private readonly expandedBoxOutline: Rectangle | null = null;
   private readonly collapsedBoxOutline: Rectangle | null = null;
@@ -327,15 +330,20 @@ export default class AccordionBox extends Sizable( Node ) {
     }, options.titleBarOptions ) );
     this.collapsedBox.addChild( this.collapsedTitleBar );
 
-    let updateAccordionBoxFocusHighlight: ( ( expanded: boolean ) => void ) | null = null;
     if ( options.focusHighlightTarget === 'accordionBox' ) {
 
-      // Set the focus highlights. If the title bar is not visible when expanded, the focus highlight will just surround
-      // the button so it doesn't occlude content. Otherwise, the highlight will surround the whole title bar.
-      const expandedFocusHighlight = new HighlightFromNode( options.showTitleWhenExpanded ? this.expandedTitleBar : this.expandCollapseButton );
+      // Set the focus highlights. The highlight surrounds the whole title bar when clicking it expands or collapses
+      // the box, and just the button otherwise, so that the highlight never promises interactivity that isn't there
+      // and doesn't occlude content.
+      const expandedTitleBarFocusHighlight = new HighlightFromNode( this.expandedTitleBar );
+      const buttonFocusHighlight = new HighlightFromNode( this.expandCollapseButton );
       const collapsedFocusHighlight = new HighlightFromNode( this.collapsedTitleBar );
-      updateAccordionBoxFocusHighlight = expanded => {
-        this.expandCollapseButton.setFocusHighlight( expanded ? expandedFocusHighlight : collapsedFocusHighlight );
+      this.updateAccordionBoxFocusHighlight = expanded => {
+        this.expandCollapseButton.setFocusHighlight(
+          !expanded ? collapsedFocusHighlight :
+          options.showTitleWhenExpanded && this.expandedTitleBar.pickable !== false ? expandedTitleBarFocusHighlight :
+          buttonFocusHighlight
+        );
       };
     }
 
@@ -502,7 +510,7 @@ export default class AccordionBox extends Sizable( Node ) {
       // The "region" containing accessible content should not be discoverable when the box is collapsed.
       pdomContentNode.visible = expanded;
 
-      updateAccordionBoxFocusHighlight && updateAccordionBoxFocusHighlight( expanded );
+      this.updateAccordionBoxFocusHighlight && this.updateAccordionBoxFocusHighlight( expanded );
 
       // Interactive highlights for the expanded title bar are only available when the title is shown.
       this.expandedTitleBar.interactiveHighlightEnabled = ( expanded && options.showTitleWhenExpanded );
@@ -564,10 +572,13 @@ export default class AccordionBox extends Sizable( Node ) {
 
   /**
    * In some cases we don't want the expanded bar to be pickable. This is the easiest way to set that up
-   * given the current option configuration.
+   * given the current option configuration. The focus and interactive highlights shrink to the expand/collapse
+   * button while expanded, so they only surround what actually responds to input.
    */
   public setExpandedTitleBarPickable( pickable: boolean ): void {
     this.expandedTitleBar.pickable = pickable;
+
+    this.updateAccordionBoxFocusHighlight && this.updateAccordionBoxFocusHighlight( this.expandedProperty.value );
   }
 
   public reset(): void {
