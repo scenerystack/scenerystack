@@ -382,6 +382,11 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
     // entry will come from an on-screen keypad instead.
     this.setPDOMAttribute( 'inputmode', 'none' );
 
+    // The Display disables text selection on its whole element to stop accidental page selection, and the PDOM lives
+    // inside it. Caret movement with Shift still selects inside an input under that style, but the browser's
+    // select-all command (Ctrl+A or Cmd+A) does nothing, so selection is re-enabled on this element.
+    this.setPDOMAttribute( 'style', 'user-select: text; -webkit-user-select: text;' );
+
     // Marks the element for EventContext.isDOMInputActive, which suppresses global hotkeys while typing here.
     this.setPDOMAttribute( 'data-scenery-allow-input', 'true' );
 
