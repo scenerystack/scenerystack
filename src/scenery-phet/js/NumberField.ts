@@ -302,6 +302,9 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
     } );
     this.onSubmitCallback = options.onSubmit;
     this.createAccessibleObjectResponse = options.createAccessibleObjectResponse;
+
+    // The value is also spoken when the field receives focus, read at focus time so it is current.
+    this.accessibleFocusObjectResponse = () => this.getValueResponse();
     this.keyboardStep = options.keyboardStep;
     this.shiftKeyboardStep = options.shiftKeyboardStep;
     this.pageKeyboardStep = options.pageKeyboardStep;
@@ -877,13 +880,21 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
   }
 
   /**
-   * Speaks the committed value with its units as an accessible object response, using the client's text when
-   * provided and otherwise the display's accessible value string.
+   * Speaks the committed value with its units as an accessible object response. Successive responses share a group,
+   * so a burst of steps (a held arrow key) settles to only the latest value rather than reading each one.
    */
   private speakValue(): void {
-    this.addAccessibleObjectResponse( this.createAccessibleObjectResponse ?
-                                      this.createAccessibleObjectResponse( this.numberProperty.value ) :
-                                      this.accessibleValueStringProperty.value );
+    this.addAccessibleObjectResponse( this.getValueResponse(), { responseGroup: 'NumberField-value' } );
+  }
+
+  /**
+   * Returns the spoken form of the committed value: the client's text when provided, otherwise the display's
+   * accessible value string, which includes units when the display has them.
+   */
+  private getValueResponse(): string {
+    return this.createAccessibleObjectResponse ?
+           this.createAccessibleObjectResponse( this.numberProperty.value ) :
+           this.accessibleValueStringProperty.value;
   }
 
   /**

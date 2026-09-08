@@ -105,6 +105,10 @@ const COLUMNS: BehaviorColumn[] = [
 // options because the composite component takes it at the top level and forwards it to its field.
 type ComponentRow = {
   label: string;
+
+  // Completes the accessible name after the behavior. Avoids the class name, which is hard to tell apart from the
+  // spoken role description.
+  accessibleNameSuffix: string;
   create: ( numberProperty: NumberProperty, rangeProperty: TReadOnlyProperty<Range>, fieldOptions: NumberFieldOptions,
             accessibleName: string, step: number ) => Node;
 };
@@ -112,11 +116,13 @@ type ComponentRow = {
 const ROWS: ComponentRow[] = [
   {
     label: 'NumberField',
+    accessibleNameSuffix: 'value',
     create: ( numberProperty, rangeProperty, fieldOptions, accessibleName ) => new NumberField( numberProperty, rangeProperty,
       combineOptions<NumberFieldOptions>( { accessibleName: accessibleName }, fieldOptions ) )
   },
   {
     label: 'ArrowButtonNumberField',
+    accessibleNameSuffix: 'value with arrows',
     create: ( numberProperty, rangeProperty, fieldOptions, accessibleName, step ) => new ArrowButtonNumberField( numberProperty, rangeProperty, {
       deltaValue: step,
       accessibleName: accessibleName,
@@ -330,7 +336,7 @@ function createCell( row: ComponentRow, column: BehaviorColumn, gridColumn: numb
       submitCount++;
       updateReadout();
     }
-  }, `${column.outOfRangeBehavior} ${row.label}`, column.step );
+  }, `${column.outOfRangeBehavior} ${row.accessibleNameSuffix}`, column.step );
 
   const node = new VBox( {
     spacing: 8,
