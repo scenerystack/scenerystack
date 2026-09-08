@@ -30,8 +30,9 @@
  * - Screen readers: the element is a real text input in the PDOM, so typing echoes character by character. It keeps
  *   the native textbox role rather than spinbutton: Safari reports every edit of a spinbutton's native value as a
  *   value change, and VoiceOver then re-reads the value on each keystroke. The role description tells users the
- *   field also steps, and the value with units is spoken as an object response exactly when it changes by a step
- *   or a commit. The range belongs in the accessible help text, since the range attributes are spinbutton-only.
+ *   field also steps. When the value changes by a step or a commit, Windows screen readers read the new text
+ *   natively, and VoiceOver is given the value with units as an object response, since it stays silent otherwise.
+ *   The range belongs in the accessible help text, since the range attributes are spinbutton-only.
  *   Known limitation: VoiceOver/TalkBack touch activation focuses the element, and with the soft keyboard
  *   suppressed those users cannot type until the keypad overlay exists.
  *
@@ -56,6 +57,7 @@ import { TReadOnlyProperty } from '../../axon/js/TReadOnlyProperty.js';
 import Range from '../../dot/js/Range.js';
 import { toFixed } from '../../dot/js/util/toFixed.js';
 import optionize from '../../phet-core/js/optionize.js';
+import platform from '../../phet-core/js/platform.js';
 import StringUtils from '../../phetcommon/js/util/StringUtils.js';
 import KeyboardUtils from '../../scenery/js/accessibility/KeyboardUtils.js';
 import type { InteractiveHighlightingOptions } from '../../scenery/js/accessibility/voicing/InteractiveHighlighting.js';
@@ -302,9 +304,6 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
     } );
     this.onSubmitCallback = options.onSubmit;
     this.createAccessibleObjectResponse = options.createAccessibleObjectResponse;
-
-    // The value is also spoken when the field receives focus, read at focus time so it is current.
-    this.accessibleFocusObjectResponse = () => this.getValueResponse();
     this.keyboardStep = options.keyboardStep;
     this.shiftKeyboardStep = options.shiftKeyboardStep;
     this.pageKeyboardStep = options.pageKeyboardStep;
@@ -602,6 +601,7 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
 
     this.setErrorShown( false );
     const formatted = this.formatValue( this.numberProperty.value );
+
     this.setElementText( formatted );
     this.lastCommittedValue = formatted;
 
@@ -880,15 +880,20 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
   }
 
   /**
-   * Speaks the committed value with its units as an accessible object response. Successive responses share a group
-   * and wait a second before speaking, so a burst of steps (a held arrow key) settles to only the latest value rather
-   * than reading each one.
+   * Speaks the committed value with its units as an accessible object response, on Safari only. Screen readers
+   * differ on a focused text input whose text is changed by the page: NVDA (and JAWS) read the new text natively,
+   * confirmed against a plain HTML input, while VoiceOver says nothing. Adding a response everywhere would double
+   * the announcement on Windows, so it is added only where VoiceOver is the screen reader. Successive responses
+   * share a group and wait a second before speaking, so a burst of steps (a held arrow key) settles to only the
+   * latest value rather than reading each one.
    */
   private speakValue(): void {
-    this.addAccessibleObjectResponse( this.getValueResponse(), {
-      responseGroup: 'NumberField-value',
-      alertDelay: 1000
-    } );
+    if ( platform.safari ) {
+      this.addAccessibleObjectResponse( this.getValueResponse(), {
+        responseGroup: 'NumberField-value',
+        alertDelay: 1000
+      } );
+    }
   }
 
   /**
