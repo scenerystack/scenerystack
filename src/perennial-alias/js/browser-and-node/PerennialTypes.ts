@@ -154,6 +154,7 @@ export type BuildLocalJSON = {
   slackSigningSecret?: string;
   launchpadOptions?: LaunchpadOptions;
   devDeployServer?: string;
+  devJumpHost?: string;
   devDeployPath?: string;
   decafDeployPath?: string;
   buildServerNotifyEmail?: string | null;
