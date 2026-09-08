@@ -2,7 +2,7 @@
 
 /**
  * A NumberField with an increment and a decrement arrow button beside it, so the value can be typed or stepped. The arrow buttons and the field's own arrow keys step through the same path, so both round and
- * clamp identically. The field is the only accessible element (a spinbutton in the PDOM), and the arrow buttons are
+ * clamp identically. The field is the only accessible element (a text input in the PDOM), and the arrow buttons are
  * pointer-only, so keyboard and screen reader users get one focus stop rather than three. Layout options mirror
  * NumberSpinner so the two can be swapped where a readout-only spinner should become editable. In toolkit terms this
  * is what a spin box is, but the name avoids confusion with NumberSpinner, which has no text entry, and names the
@@ -11,7 +11,7 @@
  *
  * Accessible name and help text are set on this component, as on NumberSpinner, and forwarded to the field, which is
  * the accessible element. The arrows sound plays for every step that changes the value, whether from an arrow button
- * or an arrow key, without routing key presses through the buttons.
+ * or an arrow key, without routing key presses through the buttons. The field speaks the new value on each step.
  *
  * TODO: PhET-iO instrumentation (tandems for the field and buttons, a linked element for the Property) is skipped
  *  while this is a prototype. See https://github.com/phetsims/scenery-phet/issues/982
@@ -53,9 +53,9 @@ type SelfOptions = {
   // finer keyboard step is an explicit opt-in through numberFieldOptions.
   deltaValue?: number;
 
-  // Creates the aria-valuetext spoken for the committed value, see NumberField. Here rather than in
+  // Creates the object response spoken when the value changes, see NumberField. Here rather than in
   // numberFieldOptions so that accessible content is configured on this component like the other accessible options.
-  createAriaValueText?: NumberFieldOptions[ 'createAriaValueText' ];
+  createAccessibleObjectResponse?: NumberFieldOptions[ 'createAccessibleObjectResponse' ];
 
   // Space between the field and the arrow buttons, in local coordinates.
   xSpacing?: number;
@@ -63,7 +63,7 @@ type SelfOptions = {
 
   // Options for the field, including its formatting and styling. Accessible content is set on this component instead
   // and forwarded to the field.
-  numberFieldOptions?: StrictOmit<NumberFieldOptions, 'accessibleName' | 'accessibleHelpText' | 'createAriaValueText'>;
+  numberFieldOptions?: StrictOmit<NumberFieldOptions, 'accessibleName' | 'accessibleHelpText' | 'createAccessibleObjectResponse'>;
 
   // Options for both arrow buttons.
   arrowButtonOptions?: ArrowButtonOptions;
@@ -114,14 +114,14 @@ export default class ArrowButtonNumberField extends Node {
       touchAreaYDilation: 0,
       mouseAreaXDilation: 0,
       mouseAreaYDilation: 0,
-      createAriaValueText: null
+      createAccessibleObjectResponse: null
     }, providedOptions );
 
     const numberField = new NumberField( numberProperty, rangeProperty, combineOptions<NumberFieldOptions>( {
       keyboardStep: options.deltaValue,
       shiftKeyboardStep: options.deltaValue,
       pageKeyboardStep: options.deltaValue,
-      createAriaValueText: options.createAriaValueText,
+      createAccessibleObjectResponse: options.createAccessibleObjectResponse,
       cornerRadius: 5,
       backgroundStroke: 'black'
     }, options.numberFieldOptions ) );

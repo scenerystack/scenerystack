@@ -27,9 +27,13 @@
  *   cannot accommodate it: it covers the interface, and iOS dismisses it when it cannot reveal the hidden element.
  *   Touch users can step with the arrow buttons of a host component for now. An on-screen keypad overlay that opens
  *   on touch is planned, see https://github.com/phetsims/scenery-phet/issues/982.
- * - Screen readers: the element is a real text input in the PDOM with the spinbutton role. Known limitation: VoiceOver/TalkBack touch
- *   activation focuses the element, and with the soft keyboard suppressed those users cannot type until the keypad
- *   overlay exists - needs SR testing.
+ * - Screen readers: the element is a real text input in the PDOM, so typing echoes character by character. It keeps
+ *   the native textbox role rather than spinbutton: Safari reports every edit of a spinbutton's native value as a
+ *   value change, and VoiceOver then re-reads the value on each keystroke. The role description tells users the
+ *   field also steps, and the value with units is spoken as an object response exactly when it changes by a step
+ *   or a commit. The range belongs in the accessible help text, since the range attributes are spinbutton-only.
+ *   Known limitation: VoiceOver/TalkBack touch activation focuses the element, and with the soft keyboard
+ *   suppressed those users cannot type until the keypad overlay exists.
  *
  * The caret/selection mirror reads element.selectionStart/End at deterministic sync points (input, keyup, focus,
  * pointer press and drag, and a frame after keydown for key-repeat) rather than relying on selectionchange event
@@ -108,9 +112,9 @@ type SelfOptions = {
   shiftKeyboardStep?: number;
   pageKeyboardStep?: number;
 
-  // Creates the aria-valuetext spoken for the committed value. When null, the display's accessible value string (the
-  // accessible pattern with units, when provided) is used.
-  createAriaValueText?: ( ( value: number ) => string ) | null;
+  // Creates the accessible object response spoken when the value changes by a step or a commit. When null, the
+  // display's accessible value string (the accessible pattern with units, when provided) is used.
+  createAccessibleObjectResponse?: ( ( value: number ) => string ) | null;
 
   // The pattern the entry text is shown inside while editing, with a single '{{value}}' placeholder, e.g.
   // '{{value}} nm'. Keeps units visible while typing. When null, the display's own pattern is used (the valuePattern,
@@ -133,6 +137,11 @@ const CARET_BLINK_INTERVAL = 0.5; // seconds
 // Two presses closer together than this select the whole entry, like a native double-click. Matches the typical
 // operating system double-click interval.
 const DOUBLE_PRESS_INTERVAL = 400; // ms
+
+// Spoken in place of the role name, so screen reader users learn the field steps with arrow keys as well as taking
+// typed input. Replaces the native "edit text" announcement entirely, so it must still convey that typing works.
+// TODO: Localize, see https://github.com/phetsims/scenery-phet/issues/982
+const ROLE_DESCRIPTION = 'editable number field';
 
 // Spoken when a committed value is refused as out of range under the 'flag' behavior.
 // TODO: Localize once the out-of-range design settles, see https://github.com/phetsims/scenery-phet/issues/982
@@ -163,6 +172,9 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
 
   // The client's commit callback, see options.onSubmit.
   private readonly onSubmitCallback: ( ( value: string ) => void ) | null;
+
+  // The client's spoken value text, see options.createAccessibleObjectResponse.
+  private readonly createAccessibleObjectResponse: ( ( value: number ) => string ) | null;
 
   // The display's own paints, captured so the error colors can be undone. The client may have supplied color
   // Properties, so these are held as paints rather than resolved colors.
@@ -250,7 +262,7 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
       keyboardStep: 1,
       shiftKeyboardStep: 0.1,
       pageKeyboardStep: 10,
-      createAriaValueText: null,
+      createAccessibleObjectResponse: null,
       entryPattern: null,
 
       // Typing reads left to right, so the entry text anchors to the left edge unlike a readout.
@@ -260,11 +272,9 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
       // The hidden element is a real <input type="text"> - its native semantics are the accessible representation.
       // type="number" is avoided because it does not support the selection API that the caret mirror depends on,
       // reads back an empty value while the text is invalid, and filters keys differently across browsers.
-      // inputmode is set below instead. The spinbutton role describes a numeric value with a range, and exposes the
-      // range and the committed value through aria-valuemin, aria-valuemax, aria-valuenow, and aria-valuetext.
+      // inputmode is set below instead.
       tagName: 'input',
       inputType: 'text',
-      ariaRole: 'spinbutton',
       focusable: true,
       cursor: 'text'
     }, providedOptions );
@@ -291,6 +301,7 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
       constrainValue: options.constrainValue
     } );
     this.onSubmitCallback = options.onSubmit;
+    this.createAccessibleObjectResponse = options.createAccessibleObjectResponse;
     this.keyboardStep = options.keyboardStep;
     this.shiftKeyboardStep = options.shiftKeyboardStep;
     this.pageKeyboardStep = options.pageKeyboardStep;
@@ -368,6 +379,8 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
     // it, it covers the interface, and iOS dismisses it when it cannot scroll the hidden element into view. Touch
     // entry will come from an on-screen keypad instead.
     this.setPDOMAttribute( 'inputmode', 'none' );
+
+    this.setPDOMAttribute( 'aria-roledescription', ROLE_DESCRIPTION );
 
     // Marks the element for EventContext.isDOMInputActive, which suppresses global hotkeys while typing here.
     this.setPDOMAttribute( 'data-scenery-allow-input', 'true' );
@@ -530,36 +543,18 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
     document.addEventListener( 'beforeinput', documentBeforeinputListener, true );
 
     // External changes to the number Property update the entry text, unless the user is mid-edit - their in-progress
-    // text would be destroyed, and their own commit will resynchronize when editing ends. The spinbutton value
-    // attributes always follow the Property, since they describe the committed value rather than the entry text.
+    // text would be destroyed, and their own commit will resynchronize when editing ends.
     const numberPropertyListener = ( value: number ) => {
       if ( !this.elementFocused ) {
         this.setElementText( this.formatValue( value ) );
         this.lastCommittedValue = this.displayedText;
       }
-
-      this.setPDOMAttribute( 'aria-valuenow', value );
-      if ( options.createAriaValueText ) {
-        this.setPDOMAttribute( 'aria-valuetext', options.createAriaValueText( value ) );
-      }
     };
     numberProperty.link( numberPropertyListener );
 
-    // Without a custom value text, the display's accessible value string (which already includes units and follows
-    // locale changes) speaks for the committed value.
-    const accessibleValueStringListener = ( accessibleValueString: string ) => {
-      if ( !options.createAriaValueText ) {
-        this.setPDOMAttribute( 'aria-valuetext', accessibleValueString );
-      }
-    };
-    this.accessibleValueStringProperty.link( accessibleValueStringListener );
-
-    // The spinbutton role expects the range as attributes.
-    const rangeListener = ( range: Range ) => {
-      this.setPDOMAttribute( 'aria-valuemin', range.min );
-      this.setPDOMAttribute( 'aria-valuemax', range.max );
-    };
-    rangeProperty.link( rangeListener );
+    // The value is spoken after a step, since a text input does not announce programmatic changes to its text.
+    const stepListener = () => this.speakValue();
+    this.stepEmitter.addListener( stepListener );
 
     // Block text entry while disabled with readOnly rather than the native disabled property - disabled would
     // remove the element from the browser's tab order, and PhET's convention keeps disabled components in traversal
@@ -575,8 +570,7 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
       document.removeEventListener( 'beforeinput', documentBeforeinputListener, true );
       this.entryPatternProperty.unlink( entryPatternListener );
       numberProperty.unlink( numberPropertyListener );
-      this.accessibleValueStringProperty.unlink( accessibleValueStringListener );
-      rangeProperty.unlink( rangeListener );
+      this.stepEmitter.removeListener( stepListener );
       this.enabledProperty.unlink( enabledListener );
       this.stopCaretBlink();
     };
@@ -875,7 +869,21 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
     this.lastCommittedValue = formatted;
     this.elementFocused && this.syncCaretFromElement();
 
+    // Confirm what was committed while the user is still in the field, since rounding or clamping may have changed
+    // what they typed. A commit that ends the edit (blur) stays quiet, as focus has moved elsewhere.
+    !editEnding && this.speakValue();
+
     this.onSubmitCallback && this.onSubmitCallback( formatted );
+  }
+
+  /**
+   * Speaks the committed value with its units as an accessible object response, using the client's text when
+   * provided and otherwise the display's accessible value string.
+   */
+  private speakValue(): void {
+    this.addAccessibleObjectResponse( this.createAccessibleObjectResponse ?
+                                      this.createAccessibleObjectResponse( this.numberProperty.value ) :
+                                      this.accessibleValueStringProperty.value );
   }
 
   /**
