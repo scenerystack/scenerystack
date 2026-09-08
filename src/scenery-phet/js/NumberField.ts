@@ -876,14 +876,11 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
   }
 
   /**
-   * Speaks the committed value with its units as an accessible object response. Successive responses share a group
-   * and wait a second before speaking, so repeated commits settle to the latest value rather than reading each one.
+   * Speaks the committed value with its units as an accessible object response. Successive responses share a group,
+   * so repeated commits replace each other rather than queueing up.
    */
   private speakValue(): void {
-    this.addAccessibleObjectResponse( this.getValueResponse(), {
-      responseGroup: 'NumberField-value',
-      alertDelay: 1000
-    } );
+    this.addAccessibleObjectResponse( this.getValueResponse(), { responseGroup: 'NumberField-value' } );
   }
 
   /**
