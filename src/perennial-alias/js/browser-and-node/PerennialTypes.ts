@@ -165,6 +165,13 @@ export type BuildLocalJSON = {
   brands?: string[];
   hookPreCommit?: Record<string, boolean>;
   isPhetTeamMember?: boolean;
+
+  // Who is accountable for code that tooling generates on this developer's behalf (e.g. the @author attribution a
+  // design-lab run writes into every generated source file), as "Sam Reid", "reids@colorado.edu",
+  // "PhET Interactive Simulations".
+  authorName?: string;
+  authorEmail?: string;
+  authorAffiliation?: string;
 };
 
 // Dropping support for 1.0 and 2.0 since we need to work off of totality. Will be able to or (|) to add future versions
