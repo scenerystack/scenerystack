@@ -593,12 +593,16 @@ export default class NumberControl extends WidthSizable( Node ) {
     // that it is a composite component and there is only one stop in the traversal order.
     if ( options.includeArrowButtons ) {
 
-      // Use the child for bounds, since it is the layout that contains all components.
-      const paddedBounds = child.bounds.dilatedXY( 12, 12 );
-
       // A custom group focus highlight is used so that it doesn't resize as the thumb moves beyond the track. The
-      // default behavior for the highlight is to resize with the visible bounds, but that looks awkward in this case.
-      this.groupFocusHighlight = new GroupHighlightPath( Shape.bounds( paddedBounds ) );
+      // default highlight follows visible bounds, which exclude the slider's invisible thumb-overhang spacer, so it
+      // would grow and shrink as the thumb moves. Plain bounds include that spacer and stay still as the thumb moves.
+      // The layout node contains all components and is an untransformed direct child, so its bounds are already in
+      // this control's local frame. Following its bounds keeps the highlight accurate when the title or readout
+      // changes size (locale switch, dynamic strings) or the preferred width changes. No unlink is needed since the
+      // layout node and the highlight share this control's lifetime.
+      const groupFocusHighlight = new GroupHighlightPath( null );
+      child.boundsProperty.link( bounds => groupFocusHighlight.setShape( Shape.bounds( bounds.dilatedXY( 12, 12 ) ) ) );
+      this.groupFocusHighlight = groupFocusHighlight;
     }
 
     this.disposeNumberControl = () => {
