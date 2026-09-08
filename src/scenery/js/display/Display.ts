@@ -81,6 +81,7 @@ import FullScreen from '../util/FullScreen.js';
 import globalKeyStateTracker from '../accessibility/globalKeyStateTracker.js';
 import HighlightOverlay from '../overlays/HighlightOverlay.js';
 import HitAreaOverlay from '../overlays/HitAreaOverlay.js';
+import EventContext from '../input/EventContext.js';
 import Input from '../input/Input.js';
 import type { InputOptions } from '../input/Input.js';
 import Instance from '../display/Instance.js';
@@ -1258,9 +1259,13 @@ export default class Display {
     Features.setStyle( this._domElement, Features.fontSmoothing, 'antialiased' );
 
     if ( this._allowCSSHacks ) {
-      // Prevents selection cursor issues in Safari, see https://github.com/phetsims/scenery/issues/476
+      // Prevents selection cursor issues in Safari, see https://github.com/phetsims/scenery/issues/476. Elements that
+      // have opted into direct DOM input (text fields) keep native selection, since the browser's select-all command
+      // begins with this event and would otherwise be refused. See https://github.com/phetsims/scenery-phet/issues/982.
+      // TODO: Review with JO that reusing the allow-input flag here is acceptable, see
+      //  https://github.com/phetsims/scenery-phet/issues/982
       if ( !this._listenToOnlyElement ) {
-        document.onselectstart = () => false;
+        document.onselectstart = event => EventContext.allowsDOMInputForTarget( event.target );
 
         // prevent any default zooming behavior from a trackpad on IE11 and Edge, all should be handled by scenery - must
         // be on the body, doesn't prevent behavior if on the display div

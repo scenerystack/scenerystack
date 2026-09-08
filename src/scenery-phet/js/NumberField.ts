@@ -542,18 +542,6 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
     };
     document.addEventListener( 'beforeinput', documentBeforeinputListener, true );
 
-    // The Display cancels selectstart at the document level to block accidental page selection. The browser's
-    // select-all command (Ctrl+A or Cmd+A) fires selectstart before selecting, so it was silently refused, while
-    // Shift plus arrow selection only modifies an existing selection and was unaffected. Stopping the event before it
-    // reaches the document lets select-all proceed for this element only. Captured at the document since Scenery
-    // does not dispatch selectstart.
-    const documentSelectstartListener = ( event: Event ) => {
-      if ( event.target === this.inputElement ) {
-        event.stopPropagation();
-      }
-    };
-    document.addEventListener( 'selectstart', documentSelectstartListener, true );
-
     // External changes to the number Property update the entry text, unless the user is mid-edit - their in-progress
     // text would be destroyed, and their own commit will resynchronize when editing ends. The spinbutton value
     // attributes always follow the Property, since they describe the committed value rather than the entry text.
@@ -603,7 +591,6 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
     this.disposeNumberField = () => {
       pressListener.dispose();
       document.removeEventListener( 'beforeinput', documentBeforeinputListener, true );
-      document.removeEventListener( 'selectstart', documentSelectstartListener, true );
       this.entryPatternProperty.unlink( entryPatternListener );
       numberProperty.unlink( numberPropertyListener );
       this.accessibleValueStringProperty.unlink( accessibleValueStringListener );

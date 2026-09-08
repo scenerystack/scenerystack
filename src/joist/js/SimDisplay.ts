@@ -124,9 +124,6 @@ export default class SimDisplay extends Display {
       document.body.removeChild( document.getElementById( 'sim' )! );
     }
 
-    // Prevents selection cursor issues in Safari, see https://github.com/phetsims/scenery/issues/476
-    document.onselectstart = function() { return false; };
-
     super( new Node( { renderer: options.rootRenderer } ), options );
 
     this.simulationRoot = new Node();
