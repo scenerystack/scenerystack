@@ -27,12 +27,13 @@
  *   cannot accommodate it: it covers the interface, and iOS dismisses it when it cannot reveal the hidden element.
  *   Touch users can step with the arrow buttons of a host component for now. An on-screen keypad overlay that opens
  *   on touch is planned, see https://github.com/phetsims/scenery-phet/issues/982.
- * - Screen readers: the element is a real text input in the PDOM, so typing echoes character by character. It keeps
- *   the native textbox role rather than spinbutton: Safari reports every edit of a spinbutton's native value as a
- *   value change, and VoiceOver then re-reads the value on each keystroke. The role description tells users the
- *   field also steps. When the value changes by a step or a commit, Windows screen readers read the new text
- *   natively, and VoiceOver is given the value with units as an object response, since it stays silent otherwise.
- *   The range belongs in the accessible help text, since the range attributes are spinbutton-only.
+ * - Screen readers: the element is a real text input in the PDOM, so typing echoes character by character. Its
+ *   accessible representation differs by platform, because the screen readers do. Outside Safari it is a spinbutton
+ *   with aria-valuemin, aria-valuemax, aria-valuenow, and aria-valuetext, which NVDA and JAWS read correctly on focus
+ *   and on each step. On Safari it is a plain textbox with a role description saying it also steps, and the value with
+ *   units is spoken as an object response after a step or commit. Safari reports every edit of a spinbutton's native
+ *   value as a value change, so VoiceOver would re-read the value on every keystroke, and VoiceOver says nothing when
+ *   a page changes a textbox's text, so it needs the response that Windows readers would double.
  *   Known limitation: VoiceOver/TalkBack touch activation focuses the element, and with the soft keyboard
  *   suppressed those users cannot type until the keypad overlay exists.
  *
@@ -114,8 +115,9 @@ type SelfOptions = {
   shiftKeyboardStep?: number;
   pageKeyboardStep?: number;
 
-  // Creates the accessible object response spoken when the value changes by a step or a commit. When null, the
-  // display's accessible value string (the accessible pattern with units, when provided) is used.
+  // Creates the spoken form of the committed value: the aria-valuetext on the spinbutton path, and the object
+  // response spoken after a step or commit on the textbox path. When null, the display's accessible value string (the
+  // accessible pattern with units, when provided) is used.
   createAccessibleObjectResponse?: ( ( value: number ) => string ) | null;
 
   // The pattern the entry text is shown inside while editing, with a single '{{value}}' placeholder, e.g.
@@ -140,8 +142,13 @@ const CARET_BLINK_INTERVAL = 0.5; // seconds
 // operating system double-click interval.
 const DOUBLE_PRESS_INTERVAL = 400; // ms
 
-// Spoken in place of the role name, so screen reader users learn the field steps with arrow keys as well as taking
-// typed input. Replaces the native "edit text" announcement entirely, so it must still convey that typing works.
+// Whether the element is exposed as a spinbutton with aria value attributes (NVDA, JAWS) or as a plain textbox with
+// a role description and spoken responses (VoiceOver). See the file header for why the two differ.
+const USE_SPINBUTTON_ROLE = !platform.safari;
+
+// Spoken in place of the role name on the textbox path, so screen reader users learn the field steps with arrow keys
+// as well as taking typed input. Replaces the native "edit text" announcement entirely, so it must still convey that
+// typing works.
 // TODO: Localize, see https://github.com/phetsims/scenery-phet/issues/982
 const ROLE_DESCRIPTION = 'editable number field';
 
@@ -277,6 +284,7 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
       // inputmode is set below instead.
       tagName: 'input',
       inputType: 'text',
+      ariaRole: USE_SPINBUTTON_ROLE ? 'spinbutton' : null,
       focusable: true,
       cursor: 'text'
     }, providedOptions );
@@ -382,7 +390,9 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
     // entry will come from an on-screen keypad instead.
     this.setPDOMAttribute( 'inputmode', 'none' );
 
-    this.setPDOMAttribute( 'aria-roledescription', ROLE_DESCRIPTION );
+    if ( !USE_SPINBUTTON_ROLE ) {
+      this.setPDOMAttribute( 'aria-roledescription', ROLE_DESCRIPTION );
+    }
 
     // Marks the element for EventContext.isDOMInputActive, which suppresses global hotkeys while typing here.
     this.setPDOMAttribute( 'data-scenery-allow-input', 'true' );
@@ -551,10 +561,25 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
         this.setElementText( this.formatValue( value ) );
         this.lastCommittedValue = this.displayedText;
       }
+      this.updateAriaValue();
     };
     numberProperty.link( numberPropertyListener );
 
-    // The value is spoken after a step, since a text input does not announce programmatic changes to its text.
+    // The spoken value text can change without the value changing, e.g. on a locale change.
+    const accessibleValueStringListener = () => this.updateAriaValue();
+    this.accessibleValueStringProperty.lazyLink( accessibleValueStringListener );
+
+    // The spinbutton role expects the range as attributes.
+    const rangeListener = ( range: Range ) => {
+      if ( USE_SPINBUTTON_ROLE ) {
+        this.setPDOMAttribute( 'aria-valuemin', range.min );
+        this.setPDOMAttribute( 'aria-valuemax', range.max );
+      }
+    };
+    rangeProperty.link( rangeListener );
+
+    // On the textbox path the value is spoken after a step, since a text input does not announce programmatic
+    // changes to its text.
     const stepListener = () => this.speakValue();
     this.stepEmitter.addListener( stepListener );
 
@@ -572,6 +597,8 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
       document.removeEventListener( 'beforeinput', documentBeforeinputListener, true );
       this.entryPatternProperty.unlink( entryPatternListener );
       numberProperty.unlink( numberPropertyListener );
+      this.accessibleValueStringProperty.unlink( accessibleValueStringListener );
+      rangeProperty.unlink( rangeListener );
       this.stepEmitter.removeListener( stepListener );
       this.enabledProperty.unlink( enabledListener );
       this.stopCaretBlink();
@@ -880,15 +907,25 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
   }
 
   /**
-   * Speaks the committed value with its units as an accessible object response, on Safari only. Screen readers
-   * differ on a focused text input whose text is changed by the page: NVDA (and JAWS) read the new text natively,
-   * confirmed against a plain HTML input, while VoiceOver says nothing. Adding a response everywhere would double
-   * the announcement on Windows, so it is added only where VoiceOver is the screen reader. Successive responses
-   * share a group and wait a second before speaking, so a burst of steps (a held arrow key) settles to only the
-   * latest value rather than reading each one.
+   * Keeps the spinbutton value attributes in step with the committed value and its spoken form. They describe the
+   * committed value rather than the entry text, so they do not change while typing. No-op on the textbox path.
+   */
+  private updateAriaValue(): void {
+    if ( USE_SPINBUTTON_ROLE ) {
+      this.setPDOMAttribute( 'aria-valuenow', this.numberProperty.value );
+      this.setPDOMAttribute( 'aria-valuetext', this.getValueResponse() );
+    }
+  }
+
+  /**
+   * Speaks the committed value with its units as an accessible object response, on the textbox path only. Screen
+   * readers differ on a focused text input whose text is changed by the page: NVDA (and JAWS) read the new text
+   * natively, confirmed against a plain HTML input, while VoiceOver says nothing. On the spinbutton path the value
+   * attributes carry this instead. Successive responses share a group and wait a second before speaking, so a burst
+   * of steps (a held arrow key) settles to only the latest value rather than reading each one.
    */
   private speakValue(): void {
-    if ( platform.safari ) {
+    if ( !USE_SPINBUTTON_ROLE ) {
       this.addAccessibleObjectResponse( this.getValueResponse(), {
         responseGroup: 'NumberField-value',
         alertDelay: 1000
