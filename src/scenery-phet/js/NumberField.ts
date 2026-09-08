@@ -27,7 +27,7 @@
  *   cannot accommodate it: it covers the interface, and iOS dismisses it when it cannot reveal the hidden element.
  *   Touch users can step with the arrow buttons of a host component for now. An on-screen keypad overlay that opens
  *   on touch is planned, see https://github.com/phetsims/scenery-phet/issues/982.
- * - Screen readers: the element is a real textbox in the PDOM. Known limitation: VoiceOver/TalkBack touch
+ * - Screen readers: the element is a real text input in the PDOM with the spinbutton role. Known limitation: VoiceOver/TalkBack touch
  *   activation focuses the element, and with the soft keyboard suppressed those users cannot type until the keypad
  *   overlay exists - needs SR testing.
  *
@@ -104,21 +104,12 @@ type SelfOptions = {
   // How far Up/Down arrows, Shift plus arrows, and Page Up/Down move the value. Named to match the slider keyboard
   // options so a control can hand the same values to both. Steps are rounded to decimalPlaces after applying, so a
   // step finer than the allowed precision has no effect.
-  // TODO: Are we sure we want Shift and Page Up/Down stepping here? Up/Down arrows are conventional for a number
-  //  input, the finer and coarser steps are not. See https://github.com/phetsims/scenery-phet/issues/982
   keyboardStep?: number;
   shiftKeyboardStep?: number;
   pageKeyboardStep?: number;
 
-  // The ARIA role of the hidden element. 'spinbutton' describes a numeric value with a range, and exposes the range
-  // and the committed value through aria-valuemin, aria-valuemax, aria-valuenow, and aria-valuetext. 'textbox' is the
-  // element's native role, with no numeric semantics.
-  // TODO: We are not sure this flexibility is wanted. Discuss with TS after AT testing, see
-  //  https://github.com/phetsims/scenery-phet/issues/982
-  accessibleRole?: 'textbox' | 'spinbutton';
-
-  // Creates the aria-valuetext spoken for the committed value under the spinbutton role. When null, the display's
-  // accessible value string (the accessible pattern with units, when provided) is used.
+  // Creates the aria-valuetext spoken for the committed value. When null, the display's accessible value string (the
+  // accessible pattern with units, when provided) is used.
   createAriaValueText?: ( ( value: number ) => string ) | null;
 
   // The pattern the entry text is shown inside while editing, with a single '{{value}}' placeholder, e.g.
@@ -259,7 +250,6 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
       keyboardStep: 1,
       shiftKeyboardStep: 0.1,
       pageKeyboardStep: 10,
-      accessibleRole: 'spinbutton',
       createAriaValueText: null,
       entryPattern: null,
 
@@ -270,17 +260,14 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
       // The hidden element is a real <input type="text"> - its native semantics are the accessible representation.
       // type="number" is avoided because it does not support the selection API that the caret mirror depends on,
       // reads back an empty value while the text is invalid, and filters keys differently across browsers.
-      // inputmode is set below instead.
+      // inputmode is set below instead. The spinbutton role describes a numeric value with a range, and exposes the
+      // range and the committed value through aria-valuemin, aria-valuemax, aria-valuenow, and aria-valuetext.
       tagName: 'input',
       inputType: 'text',
+      ariaRole: 'spinbutton',
       focusable: true,
       cursor: 'text'
     }, providedOptions );
-
-    // The native textbox role needs no attribute. Only the spinbutton role is set explicitly.
-    if ( options.accessibleRole === 'spinbutton' ) {
-      options.ariaRole = 'spinbutton';
-    }
 
     // The display sizes itself for the initial range. The entry rules follow the range as it changes.
     super( numberProperty, rangeProperty.value, options );
@@ -551,12 +538,9 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
         this.lastCommittedValue = this.displayedText;
       }
 
-      if ( options.accessibleRole === 'spinbutton' ) {
-        this.setPDOMAttribute( 'aria-valuenow', value );
-
-        if ( options.createAriaValueText ) {
-          this.setPDOMAttribute( 'aria-valuetext', options.createAriaValueText( value ) );
-        }
+      this.setPDOMAttribute( 'aria-valuenow', value );
+      if ( options.createAriaValueText ) {
+        this.setPDOMAttribute( 'aria-valuetext', options.createAriaValueText( value ) );
       }
     };
     numberProperty.link( numberPropertyListener );
@@ -564,7 +548,7 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
     // Without a custom value text, the display's accessible value string (which already includes units and follows
     // locale changes) speaks for the committed value.
     const accessibleValueStringListener = ( accessibleValueString: string ) => {
-      if ( options.accessibleRole === 'spinbutton' && !options.createAriaValueText ) {
+      if ( !options.createAriaValueText ) {
         this.setPDOMAttribute( 'aria-valuetext', accessibleValueString );
       }
     };
@@ -572,10 +556,8 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
 
     // The spinbutton role expects the range as attributes.
     const rangeListener = ( range: Range ) => {
-      if ( options.accessibleRole === 'spinbutton' ) {
-        this.setPDOMAttribute( 'aria-valuemin', range.min );
-        this.setPDOMAttribute( 'aria-valuemax', range.max );
-      }
+      this.setPDOMAttribute( 'aria-valuemin', range.min );
+      this.setPDOMAttribute( 'aria-valuemax', range.max );
     };
     rangeProperty.link( rangeListener );
 
