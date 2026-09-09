@@ -291,9 +291,10 @@ export default function demoNumberField( layoutBounds: Bounds2 ): Node {
 
 /**
  * Creates the keypad view: one field edited by an on-screen Keypad through the field's editing methods, with an Enter
- * button that commits and ends the edit. The keypad and the Enter button are pointer-only, since keyboard and screen
- * reader users type into the field directly. A touch press on the field begins a keypad edit without focusing it,
- * while a mouse press focuses it as usual, so both entry paths can be compared side by side.
+ * button that commits and ends the edit. The keypad appears while a keypad edit is in progress and is pointer-only,
+ * as is the Enter button, since keyboard and screen reader users type into the field directly. A touch press on the
+ * field begins a keypad edit without focusing it, while a mouse press focuses it as usual, so both entry paths can be
+ * compared side by side.
  */
 function createKeypadDemo(): Node {
 
@@ -336,7 +337,8 @@ function createKeypadDemo(): Node {
     lineWidth: 2,
     cornerRadius: 12,
     xMargin: 16,
-    yMargin: 16
+    yMargin: 16,
+    visibleProperty: numberField.keypadEditActiveProperty
   } );
 
   const valueReadout = new Text( '', { font: SMALL_FONT, fill: SECONDARY_FILL } );
@@ -355,7 +357,8 @@ function createKeypadDemo(): Node {
     ]
   } );
 
-  return new Panel( new HBox( { spacing: 48, align: 'top', children: [ keypadHousing, entryColumn ] } ), {
+  // The keypad's space is reserved while it is hidden, so the field does not jump when the keypad appears.
+  return new Panel( new HBox( { spacing: 48, align: 'top', children: [ keypadHousing, entryColumn ], excludeInvisibleChildrenFromBounds: false } ), {
     fill: 'white',
     stroke: null,
     xMargin: 28,
