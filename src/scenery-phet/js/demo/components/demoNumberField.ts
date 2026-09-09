@@ -282,7 +282,7 @@ export default function demoNumberField( layoutBounds: Bounds2 ): Node {
   const keypadView = viewAlignGroup.createBox( keypadPanel, { visibleProperty: new DerivedProperty( [ modeProperty ], mode => mode === 'keypad' ) } );
 
   const demoNode = new VBox( {
-    spacing: 20,
+    spacing: 8,
     children: [
       modeRadioButtonGroup,
       new Node( { children: [ gridView, keypadView ] } )
