@@ -54,12 +54,12 @@ export type KeypadPlacement = {
 // Full control over placement, for a keypad that should sit somewhere unrelated to its field.
 export type PositionKeypadFunction = ( panel: Node, fieldBounds: Bounds2 ) => void;
 
-// The panel and the pieces created for one edit, released together when the edit ends.
+// The panel and the pieces created for one edit, released together when the edit ends. The Keypad owns and disposes
+// its accumulator, so that is not tracked here.
 type ActiveEdit = {
   field: NumberField;
   panel: Node;
   keypad: Keypad;
-  accumulator: NumberFieldKeyAccumulator;
   enterButton: RectangularPushButton;
   display: Display | null;
   editActiveListener: ( active: boolean ) => void;
@@ -77,6 +77,11 @@ export default class KeypadOverlay extends Node {
   // Dismisses the edit on a press that lands outside the field and the keypad. Added to the field's Display while an
   // edit is active.
   private readonly displayDownListener: TInputListener;
+
+  // The pieces of the most recently ended edit, awaiting disposal. An edit often ends from inside the Enter button's
+  // own press callback, and disposing that button while it is firing is unsafe, so disposal waits for the next show or
+  // for this overlay's disposal.
+  private retiredEdit: ActiveEdit | null = null;
 
   public constructor() {
     super( { visible: false } );
@@ -102,10 +107,10 @@ export default class KeypadOverlay extends Node {
   public showForField( field: NumberField, placement: Required<KeypadPlacement>, positionKeypad: PositionKeypadFunction | null ): void {
     assert && assert( field.keypadEditActiveProperty.value, 'The field must be in a keypad edit before its keypad is shown.' );
     this.activeEdit && this.hide();
+    this.disposeRetiredEdit();
 
-    const accumulator = new NumberFieldKeyAccumulator( field );
     const keypad = new Keypad( field.getKeypadLayout(), {
-      accumulator: accumulator,
+      accumulator: new NumberFieldKeyAccumulator( field ),
       buttonWidth: KEY_SIZE,
       buttonHeight: KEY_SIZE,
       accessibleVisible: false
@@ -147,7 +152,6 @@ export default class KeypadOverlay extends Node {
       field: field,
       panel: panel,
       keypad: keypad,
-      accumulator: accumulator,
       enterButton: enterButton,
       display: display,
       editActiveListener: editActiveListener
@@ -156,7 +160,8 @@ export default class KeypadOverlay extends Node {
   }
 
   /**
-   * Hides the keypad and releases everything created for the edit. Safe to call while idle.
+   * Hides the keypad and detaches everything created for the edit, retiring it for later disposal. Safe to call while
+   * idle.
    */
   private hide(): void {
     const activeEdit = this.activeEdit;
@@ -168,19 +173,31 @@ export default class KeypadOverlay extends Node {
 
     activeEdit.field.keypadEditActiveProperty.unlink( activeEdit.editActiveListener );
     activeEdit.display && activeEdit.display.removeInputListener( this.displayDownListener );
-
     this.removeChild( activeEdit.panel );
-    activeEdit.panel.dispose();
-    activeEdit.enterButton.dispose();
-    activeEdit.keypad.dispose();
-    activeEdit.accumulator.dispose();
+
+    this.disposeRetiredEdit();
+    this.retiredEdit = activeEdit;
   }
 
   /**
-   * Releases any edit in progress.
+   * Disposes the pieces of a previously ended edit, once no callback of theirs can still be running.
+   */
+  private disposeRetiredEdit(): void {
+    const retiredEdit = this.retiredEdit;
+    if ( retiredEdit ) {
+      this.retiredEdit = null;
+      retiredEdit.panel.dispose();
+      retiredEdit.enterButton.dispose();
+      retiredEdit.keypad.dispose();
+    }
+  }
+
+  /**
+   * Releases any edit in progress and any retired pieces.
    */
   public override dispose(): void {
     this.hide();
+    this.disposeRetiredEdit();
     super.dispose();
   }
 
