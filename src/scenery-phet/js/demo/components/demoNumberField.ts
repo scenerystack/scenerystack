@@ -78,10 +78,9 @@ const BEHAVIOR_DESCRIPTIONS: Record<OutOfRangeBehavior, string> = {
 type BehaviorColumn = {
   outOfRangeBehavior: OutOfRangeBehavior;
   range: Range;
-  decimalPlaces: number | null;
+  decimalPlaces: number;
   unit: Unit | null;
   valuePattern: string | null;
-  maxCharacters: number | null;
   step: number;
 
   // The Shift arrow step, or null for the field's default. A whole-number column needs this to equal the step, since
@@ -93,15 +92,15 @@ type BehaviorColumn = {
 const COLUMNS: BehaviorColumn[] = [
   {
     outOfRangeBehavior: 'clamp', range: new Range( 0, 100 ), decimalPlaces: 2, unit: centimetersUnit, valuePattern: null,
-    maxCharacters: null, step: 0.5, shiftStep: null, settingsDescription: '2 decimals, cm from a PhetUnit'
+    step: 0.5, shiftStep: null, settingsDescription: '2 decimals, cm from a PhetUnit'
   },
   {
     outOfRangeBehavior: 'reject', range: new Range( -50, 50 ), decimalPlaces: 0, unit: null, valuePattern: '{{value}}\u00B0',
-    maxCharacters: null, step: 1, shiftStep: 1, settingsDescription: 'whole numbers, degrees from a pattern'
+    step: 1, shiftStep: 1, settingsDescription: 'whole numbers, degrees from a pattern'
   },
   {
-    outOfRangeBehavior: 'flag', range: new Range( 10, 200 ), decimalPlaces: null, unit: null, valuePattern: null,
-    maxCharacters: 8, step: 1, shiftStep: null, settingsDescription: 'any decimals, up to 8 characters'
+    outOfRangeBehavior: 'flag', range: new Range( 10, 200 ), decimalPlaces: 1, unit: null, valuePattern: null,
+    step: 1, shiftStep: null, settingsDescription: '1 decimal, no units'
   }
 ];
 
@@ -328,7 +327,6 @@ function createCell( row: ComponentRow, column: BehaviorColumn, gridColumn: numb
   numberProperty.link( updateReadout );
   const component = row.create( numberProperty, new Property( column.range ), {
     decimalPlaces: column.decimalPlaces,
-    maxCharacters: column.maxCharacters,
     valuePattern: column.valuePattern === null ? undefined : column.valuePattern,
     outOfRangeBehavior: column.outOfRangeBehavior,
     keyboardStep: column.step,

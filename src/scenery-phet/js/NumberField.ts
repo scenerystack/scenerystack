@@ -53,12 +53,12 @@ import Emitter from '../../axon/js/Emitter.js';
 import stepTimer from '../../axon/js/stepTimer.js';
 import type TEmitter from '../../axon/js/TEmitter.js';
 import type { TimerListener } from '../../axon/js/Timer.js';
-import TinyProperty from '../../axon/js/TinyProperty.js';
 import TProperty from '../../axon/js/TProperty.js';
 import { TReadOnlyProperty } from '../../axon/js/TReadOnlyProperty.js';
 import Range from '../../dot/js/Range.js';
 import { toFixed } from '../../dot/js/util/toFixed.js';
 import optionize from '../../phet-core/js/optionize.js';
+import StrictOmit from '../../phet-core/js/types/StrictOmit.js';
 import StringUtils from '../../phetcommon/js/util/StringUtils.js';
 import KeyboardUtils from '../../scenery/js/accessibility/KeyboardUtils.js';
 import type { InteractiveHighlightingOptions } from '../../scenery/js/accessibility/voicing/InteractiveHighlighting.js';
@@ -75,11 +75,16 @@ import sceneryPhet from './sceneryPhet.js';
 
 type SelfOptions = {
 
-  // Maximum number of characters that can be entered, or null for no limit. Defaults to the length of the longer of
-  // the range's ends as plain entry text, so a default entry cannot outgrow the display. Unlimited when decimal
-  // places are unlimited, since there is no longest entry then. Programmatic values (e.g. a formatted commit) are
-  // not limited.
-  maxCharacters?: number | null;
+  // Digits allowed after the decimal point, for both the formatted display and typed entry. Committed and stepped
+  // values are rounded to this many places, so the number the field holds always matches what it shows. Unlike
+  // NumberDisplay this cannot be null: an editable field must know its precision, since unlimited decimals let
+  // repeated fractional steps accumulate floating point drift and let a value grow past the display's width.
+  //
+  // For the same reason this field does not support NumberDisplay's numberFormatter. A formatter is opaque: the field
+  // cannot tell which characters are the number and which are units, or how many decimals it produces, so units
+  // would disappear while typing and the precision would be unknown. Use valuePattern (or a PhetUnit on the Property)
+  // with this option instead, e.g. valuePattern: '{{value}} nm' with decimalPlaces: 2.
+  decimalPlaces?: number;
 
   // What happens when a committed value is outside the range, see NumberEntryConstraint. Under 'flag', the field
   // keeps the entry and shows the error colors below until the user corrects it, presses Escape, or leaves the field.
@@ -118,19 +123,11 @@ type SelfOptions = {
   // Creates the accessible object response spoken when Enter commits a value. When null, the display's accessible
   // value string (the accessible pattern with units, when provided) is used.
   createAccessibleObjectResponse?: ( ( value: number ) => string ) | null;
-
-  // The pattern the entry text is shown inside while editing, with a single '{{value}}' placeholder, e.g.
-  // '{{value}} nm'. Keeps units visible while typing. When null, the display's own pattern is used (the valuePattern,
-  // or a PhetUnit's symbol pattern).
-  //
-  // Prefer valuePattern plus decimalPlaces over a numberFormatter for an editable field. A formatter is opaque: the
-  // field cannot tell which characters are the number and which are units, or how many decimals it produces, so units
-  // would disappear while typing and typed decimals would be unlimited. When a formatter is unavoidable, provide this
-  // pattern alongside it so the units stay visible.
-  entryPattern?: string | TReadOnlyProperty<string> | null;
 };
 
-type ParentOptions = InteractiveHighlightingOptions & NumberDisplayOptions;
+// The display's formatter options are excluded, see decimalPlaces.
+type ParentOptions = InteractiveHighlightingOptions &
+  StrictOmit<NumberDisplayOptions, 'decimalPlaces' | 'numberFormatter' | 'numberFormatterDependencies'>;
 
 export type NumberFieldOptions = SelfOptions & ParentOptions;
 
@@ -164,9 +161,8 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
   // and what a commit resolves to.
   private readonly constraint: NumberEntryConstraint;
 
-  // Decimal places for plain entry text, or null for unlimited. Derived from the display's decimal places, except
-  // that a display driven by a custom formatter has no meaningful decimal count, so entry is unlimited then.
-  private readonly entryDecimalPlaces: number | null;
+  // Digits after the decimal point for plain entry text, see options.decimalPlaces.
+  private readonly decimalPlaces: number;
 
   // Step sizes for keyboard stepping, see the matching options.
   private readonly keyboardStep: number;
@@ -196,8 +192,9 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
   // while an entry can legitimately be longer.
   private readonly editText: Text | RichText;
 
-  // The pattern the entry is shown inside, see options.entryPattern, and its parts around the placeholder. The parts
-  // are recomputed whenever the pattern changes, such as on a locale change.
+  // The pattern the entry is shown inside while editing: the display's own value pattern, or a PhetUnit's symbol
+  // pattern, so units stay visible. Its parts around the placeholder are recomputed whenever the pattern changes,
+  // such as on a locale change.
   private readonly entryPatternProperty: TReadOnlyProperty<string>;
   private entryPrefix = '';
   private entrySuffix = '';
@@ -250,7 +247,7 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
   public constructor( numberProperty: TProperty<number>, rangeProperty: TReadOnlyProperty<Range>, providedOptions?: NumberFieldOptions ) {
 
     const options = optionize<NumberFieldOptions, SelfOptions, ParentOptions>()( {
-      maxCharacters: null,
+      decimalPlaces: 0,
       outOfRangeBehavior: 'clamp',
       constrainValue: value => value,
 
@@ -266,7 +263,6 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
       shiftKeyboardStep: 0.1,
       pageKeyboardStep: 10,
       createAccessibleObjectResponse: null,
-      entryPattern: null,
 
       // Typing reads left to right, so the entry text anchors to the left edge unlike a readout.
       align: 'left',
@@ -285,20 +281,17 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
     // The display sizes itself for the initial range. The entry rules follow the range as it changes.
     super( numberProperty, rangeProperty.value, options );
 
-    // The display defaults to whole numbers when no decimal places are given, so entry does the same.
-    this.entryDecimalPlaces = options.numberFormatter ? null :
-                              options.decimalPlaces === undefined ? 0 :
-                              options.decimalPlaces;
+    this.decimalPlaces = options.decimalPlaces;
 
-    const maxCharacters = options.maxCharacters !== null ? options.maxCharacters :
-                          this.entryDecimalPlaces === null ? null :
-                          Math.max( this.formatValue( rangeProperty.value.min ).length, this.formatValue( rangeProperty.value.max ).length );
+    // Entry may be as long as the longer end of the range written out in full, so a value can always be typed and a
+    // default entry cannot outgrow the display. Programmatic values are not limited.
+    const maxCharacters = Math.max( this.formatValue( rangeProperty.value.min ).length, this.formatValue( rangeProperty.value.max ).length );
 
     this.numberProperty = numberProperty;
     this.stepEmitter = new Emitter();
     this.constraint = new NumberEntryConstraint( {
       rangeProperty: rangeProperty,
-      decimalPlaces: this.entryDecimalPlaces,
+      decimalPlaces: options.decimalPlaces,
       maxCharacters: maxCharacters,
       outOfRangeBehavior: options.outOfRangeBehavior,
       constrainValue: options.constrainValue
@@ -317,13 +310,9 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
     this.displayedText = this.formatValue( numberProperty.value );
     this.lastCommittedValue = this.displayedText;
 
-    // Without an explicit pattern, editing shows the units the display itself shows. A custom formatter leaves the
-    // display without a known pattern, so the entry falls back to bare digits unless a pattern is provided.
-    assert && assert( !options.numberFormatter || options.entryPattern !== null,
-      'A custom numberFormatter hides its units while editing. Provide entryPattern so they stay visible.' );
-    this.entryPatternProperty = options.entryPattern === null ? ( this.visualValuePatternProperty || new TinyProperty( SunConstants.VALUE_NAMED_PLACEHOLDER ) ) :
-                                typeof options.entryPattern === 'string' ? new TinyProperty( options.entryPattern ) :
-                                options.entryPattern;
+    // Editing shows the units the display itself shows. Without a formatter the display always knows its pattern.
+    assert && assert( this.visualValuePatternProperty, 'The display has no value pattern. Was a numberFormatter provided?' );
+    this.entryPatternProperty = this.visualValuePatternProperty!;
 
     // The entry renders with the same kind of text as the display, so a pattern with markup (like a squared unit)
     // shows correctly during editing too.
@@ -389,9 +378,7 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
     this.setPDOMAttribute( 'data-scenery-allow-input', 'true' );
 
     // The browser enforces the entry limit natively for typing, paste, and drag-drop.
-    if ( maxCharacters !== null ) {
-      this.setPDOMAttribute( 'maxlength', maxCharacters );
-    }
+    this.setPDOMAttribute( 'maxlength', maxCharacters );
 
     // A pointer press focuses the element and places the caret at the pressed character. Dragging extends a selection
     // from the pressed character, and a second press in quick succession selects everything. The hidden element
@@ -912,7 +899,7 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
    * @param value - the numeric value to format
    */
   private formatValue( value: number ): string {
-    return this.entryDecimalPlaces === null ? `${value}` : toFixed( value, this.entryDecimalPlaces );
+    return toFixed( value, this.decimalPlaces );
   }
 }
 
