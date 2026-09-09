@@ -48,10 +48,11 @@ type SelfOptions = {
   // Played when an arrow button or an arrow key changes the value.
   arrowsSoundPlayer?: TSoundPlayer;
 
-  // How far each arrow button press moves the value. Also the default for all three of the field's keyboard steps
-  // (arrow, Shift arrow, and Page keys), matching NumberSpinner where every key moved by this amount. A coarser or
-  // finer keyboard step is an explicit opt-in through numberFieldOptions.
-  deltaValue?: number;
+  // How far each arrow button press moves the value. Required, for the same reason the field requires its keyboard
+  // step. Also the field's keyboardStep, so buttons and arrow keys move the same amount, and by the field's defaults
+  // its Shift and Page steps too, matching NumberSpinner where every key moved by this amount. A coarser or finer
+  // keyboard step is an explicit opt-in through numberFieldOptions.
+  deltaValue: number;
 
   // Creates the object response spoken when the value changes, see NumberField. Here rather than in
   // numberFieldOptions so that accessible content is configured on this component like the other accessible options.
@@ -63,7 +64,7 @@ type SelfOptions = {
 
   // Options for the field, including its formatting and styling. Accessible content is set on this component instead
   // and forwarded to the field.
-  numberFieldOptions?: StrictOmit<NumberFieldOptions, 'accessibleName' | 'accessibleHelpText' | 'createAccessibleObjectResponse'>;
+  numberFieldOptions?: StrictOmit<NumberFieldOptions, 'accessibleName' | 'accessibleHelpText' | 'createAccessibleObjectResponse' | 'keyboardStep'>;
 
   // Options for both arrow buttons.
   arrowButtonOptions?: ArrowButtonOptions;
@@ -91,11 +92,10 @@ export default class ArrowButtonNumberField extends Node {
    */
   public constructor( numberProperty: TProperty<number>, rangeProperty: TReadOnlyProperty<Range>, providedOptions?: ArrowButtonNumberFieldOptions ) {
 
-    const options = optionize<ArrowButtonNumberFieldOptions, SelfOptions, NodeOptions>()( {
+    const options = optionize<ArrowButtonNumberFieldOptions, StrictOmit<SelfOptions, 'deltaValue'>, NodeOptions>()( {
       arrowsPosition: 'bothRight',
       arrowsScale: null,
       arrowsSoundPlayer: sharedSoundPlayers.get( 'pushButton' ),
-      deltaValue: 1,
       xSpacing: 5,
       ySpacing: 3,
       numberFieldOptions: {},
@@ -119,8 +119,6 @@ export default class ArrowButtonNumberField extends Node {
 
     const numberField = new NumberField( numberProperty, rangeProperty, combineOptions<NumberFieldOptions>( {
       keyboardStep: options.deltaValue,
-      shiftKeyboardStep: options.deltaValue,
-      pageKeyboardStep: options.deltaValue,
       createAccessibleObjectResponse: options.createAccessibleObjectResponse,
       cornerRadius: 5,
       backgroundStroke: 'black'

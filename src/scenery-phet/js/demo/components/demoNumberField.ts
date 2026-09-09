@@ -83,8 +83,7 @@ type BehaviorColumn = {
   valuePattern: string | null;
   step: number;
 
-  // The Shift arrow step, or null for the field's default. A whole-number column needs this to equal the step, since
-  // the default finer step rounds away to nothing.
+  // The Shift arrow step, or null for the field's default, which is the step itself.
   shiftStep: number | null;
   settingsDescription: string;
 };
@@ -92,11 +91,11 @@ type BehaviorColumn = {
 const COLUMNS: BehaviorColumn[] = [
   {
     outOfRangeBehavior: 'clamp', range: new Range( 0, 100 ), decimalPlaces: 2, unit: centimetersUnit, valuePattern: null,
-    step: 0.5, shiftStep: null, settingsDescription: '2 decimals, cm from a PhetUnit'
+    step: 0.5, shiftStep: 0.1, settingsDescription: '2 decimals, cm from a PhetUnit'
   },
   {
     outOfRangeBehavior: 'reject', range: new Range( -50, 50 ), decimalPlaces: 0, unit: null, valuePattern: '{{value}}\u00B0',
-    step: 1, shiftStep: 1, settingsDescription: 'whole numbers, degrees from a pattern'
+    step: 1, shiftStep: null, settingsDescription: 'whole numbers, degrees from a pattern'
   },
   {
     outOfRangeBehavior: 'flag', range: new Range( 10, 200 ), decimalPlaces: 1, unit: null, valuePattern: null,
@@ -330,7 +329,7 @@ function createCell( row: ComponentRow, column: BehaviorColumn, gridColumn: numb
     valuePattern: column.valuePattern === null ? undefined : column.valuePattern,
     outOfRangeBehavior: column.outOfRangeBehavior,
     keyboardStep: column.step,
-    shiftKeyboardStep: column.shiftStep === null ? undefined : column.shiftStep,
+    shiftKeyboardStep: column.shiftStep,
     textOptions: { font: FONT },
     backgroundStroke: 'rgb( 120, 120, 120 )',
     cornerRadius: 4,

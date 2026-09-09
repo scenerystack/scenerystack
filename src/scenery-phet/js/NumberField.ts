@@ -113,12 +113,16 @@ type SelfOptions = {
   // instead, as native inputs do.
   selectOnFocus?: boolean;
 
-  // How far Up/Down arrows, Shift plus arrows, and Page Up/Down move the value. Named to match the slider keyboard
-  // options so a control can hand the same values to both. Steps are rounded to decimalPlaces after applying, so a
-  // step finer than the allowed precision has no effect.
-  keyboardStep?: number;
-  shiftKeyboardStep?: number;
-  pageKeyboardStep?: number;
+  // How far Up/Down arrows move the value. Required, since no default suits every range and precision, and a step
+  // that is not a deliberate choice is how a field ends up stepping by nothing or by too much. Named to match the
+  // slider keyboard options so a control can hand the same values to both. Steps are rounded to decimalPlaces after
+  // applying, and each must be at least one unit of that precision so that no step rounds away to nothing.
+  keyboardStep: number;
+
+  // How far Shift plus Up/Down and Page Up/Down move the value. Default to keyboardStep, so a field steps by one
+  // amount unless a finer or coarser step is asked for. Shift may not exceed keyboardStep, Page may not be below it.
+  shiftKeyboardStep?: number | null;
+  pageKeyboardStep?: number | null;
 
   // Creates the accessible object response spoken when Enter commits a value. When null, the display's accessible
   // value string (the accessible pattern with units, when provided) is used.
@@ -246,7 +250,7 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
    */
   public constructor( numberProperty: TProperty<number>, rangeProperty: TReadOnlyProperty<Range>, providedOptions?: NumberFieldOptions ) {
 
-    const options = optionize<NumberFieldOptions, SelfOptions, ParentOptions>()( {
+    const options = optionize<NumberFieldOptions, StrictOmit<SelfOptions, 'keyboardStep'>, ParentOptions>()( {
       decimalPlaces: 0,
       outOfRangeBehavior: 'clamp',
       constrainValue: value => value,
@@ -259,9 +263,8 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
       selectionFill: 'rgb(179,215,255)',
       onSubmit: null,
       selectOnFocus: true,
-      keyboardStep: 1,
-      shiftKeyboardStep: 0.1,
-      pageKeyboardStep: 10,
+      shiftKeyboardStep: null,
+      pageKeyboardStep: null,
       createAccessibleObjectResponse: null,
 
       // Typing reads left to right, so the entry text anchors to the left edge unlike a readout.
@@ -299,8 +302,19 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
     this.onSubmitCallback = options.onSubmit;
     this.createAccessibleObjectResponse = options.createAccessibleObjectResponse;
     this.keyboardStep = options.keyboardStep;
-    this.shiftKeyboardStep = options.shiftKeyboardStep;
-    this.pageKeyboardStep = options.pageKeyboardStep;
+    this.shiftKeyboardStep = options.shiftKeyboardStep ?? options.keyboardStep;
+    this.pageKeyboardStep = options.pageKeyboardStep ?? options.keyboardStep;
+
+    // A step below the precision unit rounds back to the same value and looks like a broken key. The tolerance
+    // absorbs the floating point representation of the unit.
+    if ( assert ) {
+      const precisionUnit = Math.pow( 10, -options.decimalPlaces ) - 1e-12;
+      assert( this.keyboardStep >= precisionUnit, `keyboardStep is finer than decimalPlaces allows: ${this.keyboardStep}` );
+      assert( this.shiftKeyboardStep >= precisionUnit, `shiftKeyboardStep is finer than decimalPlaces allows: ${this.shiftKeyboardStep}` );
+      assert( this.pageKeyboardStep >= precisionUnit, `pageKeyboardStep is finer than decimalPlaces allows: ${this.pageKeyboardStep}` );
+      assert( this.shiftKeyboardStep <= this.keyboardStep, 'shiftKeyboardStep is the finer step and may not exceed keyboardStep' );
+      assert( this.pageKeyboardStep >= this.keyboardStep, 'pageKeyboardStep is the coarser step and may not be below keyboardStep' );
+    }
     this.normalTextFill = this.valueText.fill;
     this.normalBackgroundFill = this.backgroundNode.fill;
     this.normalBackgroundStroke = this.backgroundNode.stroke;
