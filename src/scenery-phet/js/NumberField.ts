@@ -24,10 +24,12 @@
  *   one) and commit immediately, like a native number input or spinbutton. Home and End keep their native caret
  *   movement.
  * - Touch/pen: the mobile soft keyboard is suppressed. The sim cannot accommodate it: it covers the interface, and
- *   iOS dismisses it when it cannot reveal the hidden element. By default a touch press focuses the element like a
- *   mouse press. With a keypadOverlay, a touch press instead begins a keypad edit and shows the overlay's keypad
- *   beside the field. Every touch press also fires touchPressEmitter, and with focusOnTouch false the element is left
- *   unfocused so a sim can show its own on-screen keypad instead, see the keypad editing API below.
+ *   iOS dismisses it when it cannot reveal the hidden element. So without a way to enter digits, a touch press does
+ *   nothing visible by default: no focus and no caret, since a caret that cannot be typed into is a dead end. A field
+ *   in a host with arrow buttons is then a readout that touch changes only through the arrows. With a keypadOverlay, a
+ *   touch press begins a keypad edit and shows the overlay's keypad beside the field. Every touch press fires
+ *   touchPressEmitter so a sim can show its own keypad instead, and focusOnTouch restores focusing for setups with a
+ *   hardware keyboard. Screen reader touch activation focuses through the DOM and is unaffected.
  * - Keypad editing: insertText, deleteBackward, toggleSign, and commit let an on-screen keypad edit the field through
  *   the same path as typing, so the entry rules, caret, and selection behave identically. A keypad edit runs without
  *   DOM focus, because Scenery clears focus on any pointer press outside the focused Node and a keypad button is
@@ -128,9 +130,9 @@ type SelfOptions = {
   // the caret where pressed instead, as native inputs do.
   selectOnFocus?: boolean;
 
-  // Whether a touch or pen press focuses the element. Set false when a sim shows its own keypad on touch (see
-  // touchPressEmitter), so that the keypad edits the field without focus rather than fighting the focus that a
-  // press on a keypad button would clear. Ignored when a keypadOverlay is provided, which never focuses on touch.
+  // Whether a touch or pen press focuses the element. Off by default: the soft keyboard is suppressed, so a focused
+  // field on a touch screen would show a caret that nothing can type into. Turn on for a touch screen device that has
+  // a hardware keyboard. Ignored when a keypadOverlay is provided, which never focuses on touch.
   focusOnTouch?: boolean;
 
   // An on-screen keypad shared by the fields of a screen, see KeypadOverlay. When provided, a touch press begins a
@@ -340,7 +342,7 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
       selectionFill: 'rgb(179,215,255)',
       onSubmit: null,
       selectOnFocus: true,
-      focusOnTouch: true,
+      focusOnTouch: false,
       keypadOverlay: null,
       keypadPlacement: {},
       positionKeypad: null,
