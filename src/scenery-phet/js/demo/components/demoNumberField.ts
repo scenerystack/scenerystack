@@ -31,6 +31,7 @@ import VSeparator from '../../../../scenery/js/layout/nodes/VSeparator.js';
 import Node from '../../../../scenery/js/nodes/Node.js';
 import RichText from '../../../../scenery/js/nodes/RichText.js';
 import Text from '../../../../scenery/js/nodes/Text.js';
+import Color from '../../../../scenery/js/util/Color.js';
 import RectangularRadioButtonGroup from '../../../../sun/js/buttons/RectangularRadioButtonGroup.js';
 import Checkbox from '../../../../sun/js/Checkbox.js';
 import Dialog from '../../../../sun/js/Dialog.js';
@@ -47,6 +48,7 @@ const FONT = new PhetFont( 20 );
 const TITLE_FONT = new PhetFont( { size: 22, weight: 'bold' } );
 const HEADING_FONT = new PhetFont( { size: 18, weight: 'bold' } );
 const SMALL_FONT = new PhetFont( 14 );
+const SELECTED_TAB_FILL = new Color( 225, 238, 252 );
 
 // Secondary text (settings, readouts, notes) is muted so the fields and behavior names stand out.
 const SECONDARY_FILL = 'rgb( 95, 95, 95 )';
@@ -240,10 +242,36 @@ export default function demoNumberField( layoutBounds: Bounds2 ): Node {
     { value: 'grid', createNode: () => new Text( 'Out of Range Behaviors', { font: SMALL_FONT } ), options: { accessibleName: 'Out of Range Behaviors' } }
   ], {
     orientation: 'horizontal',
-    spacing: 12,
+    spacing: 8,
     accessibleName: 'Demo view',
-    radioButtonOptions: { xMargin: 14, yMargin: 6 }
+
+    // Styled as a quiet tab bar: white buttons with a soft blue fill and stroke marking the selected view, and the
+    // deselected label dimmed rather than the whole button, so both stay legible.
+    radioButtonOptions: {
+      xMargin: 18,
+      yMargin: 8,
+      cornerRadius: 6,
+      baseColor: 'white',
+      buttonAppearanceStrategyOptions: {
+        selectedStroke: new Color( 90, 140, 210 ),
+        selectedLineWidth: 2,
+        deselectedStroke: new Color( 190, 190, 190 ),
+        deselectedLineWidth: 1,
+        deselectedButtonOpacity: 1,
+        overButtonOpacity: 1,
+        overStroke: new Color( 150, 150, 150 )
+      },
+      contentAppearanceStrategyOptions: {
+        selectedContentOpacity: 1,
+        deselectedContentOpacity: 0.55,
+        overContentOpacity: 0.8
+      }
+    }
   } );
+
+  // The selected button is filled to read as the active tab, with the fill following the selection.
+  modeRadioButtonGroup.getButtonForValue( 'keypad' ).baseColor = new DerivedProperty( [ modeProperty ], mode => mode === 'keypad' ? SELECTED_TAB_FILL : Color.WHITE );
+  modeRadioButtonGroup.getButtonForValue( 'grid' ).baseColor = new DerivedProperty( [ modeProperty ], mode => mode === 'grid' ? SELECTED_TAB_FILL : Color.WHITE );
 
   // Both views are given the same footprint so the radio buttons stay put when the view changes.
   const keypadOverlay = new KeypadOverlay();
