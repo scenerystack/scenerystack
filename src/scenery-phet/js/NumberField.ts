@@ -183,6 +183,11 @@ const OUT_OF_RANGE_RESPONSE_PATTERN = 'Out of range. Enter a number between {{mi
 
 export default class NumberField extends InteractiveHighlighting( NumberDisplay ) {
 
+  // The field currently in a keypad edit, if any. Only one keypad edit can be open at a time, since a keypad serves
+  // one field, so beginning an edit on another field dismisses this one first. A focused edit needs no such guard,
+  // as the browser allows a single focus.
+  private static activeKeypadEditField: NumberField | null = null;
+
   // The number synchronized with the field, updated on commit.
   private readonly numberProperty: TProperty<number>;
 
@@ -543,6 +548,9 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
         }
         this.elementFocused = true;
         if ( continuingKeypadEdit ) {
+          if ( NumberField.activeKeypadEditField === this ) {
+            NumberField.activeKeypadEditField = null;
+          }
           this._keypadEditActiveProperty.value = false;
           pdomFocusProperty.unlink( this.keypadFocusListener );
         }
@@ -741,6 +749,10 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
       return;
     }
 
+    // Another field's keypad edit ends the way leaving it would, so its entry never lingers selected or half typed.
+    NumberField.activeKeypadEditField && NumberField.activeKeypadEditField.dismissKeypadEdit();
+    NumberField.activeKeypadEditField = this;
+
     this._keypadEditActiveProperty.value = true;
     this.lastCommittedValue = this.displayedText;
     this.setEditing( true );
@@ -781,6 +793,9 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
    * Returns the field from a keypad edit to its formatted display.
    */
   private closeKeypadEdit(): void {
+    if ( NumberField.activeKeypadEditField === this ) {
+      NumberField.activeKeypadEditField = null;
+    }
     this._keypadEditActiveProperty.value = false;
     this.keypadSelection = null;
     pdomFocusProperty.unlink( this.keypadFocusListener );
