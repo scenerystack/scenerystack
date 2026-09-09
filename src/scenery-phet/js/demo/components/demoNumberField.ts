@@ -20,6 +20,7 @@ import { TReadOnlyProperty } from '../../../../axon/js/TReadOnlyProperty.js';
 import { Unit } from '../../../../axon/js/Unit.js';
 import Bounds2 from '../../../../dot/js/Bounds2.js';
 import Range from '../../../../dot/js/Range.js';
+import { toFixed } from '../../../../dot/js/util/toFixed.js';
 import Vector2 from '../../../../dot/js/Vector2.js';
 import { combineOptions } from '../../../../phet-core/js/optionize.js';
 import AlignGroup from '../../../../scenery/js/layout/constraints/AlignGroup.js';
@@ -39,7 +40,7 @@ import Panel from '../../../../sun/js/Panel.js';
 import InfoButton from '../../buttons/InfoButton.js';
 import KeypadOverlay, { KeypadPlacement } from '../../keypad/KeypadOverlay.js';
 import { OutOfRangeBehavior } from '../../NumberEntryConstraint.js';
-import NumberField, { NumberFieldOptions } from '../../NumberField.js';
+import NumberField, { NumberFieldOptions, NumberFieldRangeTextOptions } from '../../NumberField.js';
 import ArrowButtonNumberField from '../../ArrowButtonNumberField.js';
 import PhetFont from '../../PhetFont.js';
 import { centimetersUnit } from '../../units/centimetersUnit.js';
@@ -305,17 +306,19 @@ export default function demoNumberField( layoutBounds: Bounds2 ): Node {
  */
 function createKeypadDemo( keypadOverlay: KeypadOverlay ): Node {
 
+  // The time range reads "0 – 1000.0", as in the design mockup: a whole-number minimum and a maximum at the field's
+  // precision. The angle range uses the field's formatting for both ends.
   const timeEntry = createKeypadEntry( 'How much time has passed?', new NumberProperty( 2.5 ), new Range( 0, 1000 ), 1, keypadOverlay, {
     side: 'left',
     align: 'start',
     spacing: 48
-  } );
+  }, { formatMin: min => toFixed( min, 0 ) } );
   const angleEntry = createKeypadEntry( 'What is the angle?', new NumberProperty( -30 ), new Range( -180, 180 ), 0, keypadOverlay, {
     side: 'right',
     align: 'end',
     spacing: 24,
     offset: new Vector2( 0, 40 )
-  } );
+  }, {} );
 
   const instructions = new Text( 'Touch a field to open its keypad. Click a field to type instead.', {
     font: SMALL_FONT,
@@ -345,9 +348,11 @@ function createKeypadDemo( keypadOverlay: KeypadOverlay ): Node {
  * @param decimalPlaces - the field's precision
  * @param keypadOverlay - the overlay shared by the view's fields
  * @param keypadPlacement - where the overlay puts this field's keypad
+ * @param rangeTextOptions - formatting for the range label under the field
  */
 function createKeypadEntry( prompt: string, numberProperty: NumberProperty, range: Range, decimalPlaces: number,
-                            keypadOverlay: KeypadOverlay, keypadPlacement: KeypadPlacement ): Node {
+                            keypadOverlay: KeypadOverlay, keypadPlacement: KeypadPlacement,
+                            rangeTextOptions: NumberFieldRangeTextOptions ): Node {
 
   const numberField = new NumberField( numberProperty, new Property( range ), {
     decimalPlaces: decimalPlaces,
@@ -377,7 +382,7 @@ function createKeypadEntry( prompt: string, numberProperty: NumberProperty, rang
         spacing: 6,
         align: 'left',
         children: [
-          new VBox( { spacing: 4, align: 'center', children: [ numberField, numberField.createRangeText( { font: SMALL_FONT, fill: SECONDARY_FILL } ) ] } ),
+          new VBox( { spacing: 4, align: 'center', children: [ numberField, numberField.createRangeText( combineOptions<NumberFieldRangeTextOptions>( { font: SMALL_FONT, fill: SECONDARY_FILL }, rangeTextOptions ) ) ] } ),
           valueReadout
         ]
       } )
