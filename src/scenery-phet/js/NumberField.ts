@@ -67,7 +67,9 @@ import { toFixed } from '../../dot/js/util/toFixed.js';
 import optionize from '../../phet-core/js/optionize.js';
 import StrictOmit from '../../phet-core/js/types/StrictOmit.js';
 import StringUtils from '../../phetcommon/js/util/StringUtils.js';
+import type Focus from '../../scenery/js/accessibility/Focus.js';
 import KeyboardUtils from '../../scenery/js/accessibility/KeyboardUtils.js';
+import { pdomFocusProperty } from '../../scenery/js/accessibility/pdomFocusProperty.js';
 import type { InteractiveHighlightingOptions } from '../../scenery/js/accessibility/voicing/InteractiveHighlighting.js';
 import InteractiveHighlighting from '../../scenery/js/accessibility/voicing/InteractiveHighlighting.js';
 import DragListener from '../../scenery/js/listeners/DragListener.js';
@@ -251,6 +253,10 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
   // would focus it. Applied to the element if focus arrives. Null outside a keypad edit.
   private keypadSelection: { start: number; end: number } | null = null;
 
+  // Dismisses a keypad edit when focus lands on anything else, the way blur ends a focused edit. Linked only while a
+  // keypad edit is active.
+  private readonly keypadFocusListener: ( focus: Focus | null ) => void;
+
   // The value the field reverts to on Escape: the value when editing began, updated on each commit.
   private lastCommittedValue: string;
 
@@ -322,6 +328,13 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
     this.numberProperty = numberProperty;
     this.stepEmitter = new Emitter();
     this.touchPressEmitter = new Emitter();
+
+    // Focus arriving on this field folds the keypad edit into a focused edit instead, see the focus listener.
+    this.keypadFocusListener = focus => {
+      if ( focus && focus.trail.lastNode() !== this ) {
+        this.dismissKeypadEdit();
+      }
+    };
     this.constraint = new NumberEntryConstraint( {
       rangeProperty: rangeProperty,
       decimalPlaces: options.decimalPlaces,
@@ -444,10 +457,13 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
 
         // A touch press is reported first, so a listener can begin a keypad edit before the caret is placed below.
         if ( event.pointer.isTouchLike() ) {
+          const wasKeypadEditing = this.keypadEditActive;
           this.touchPressEmitter.emit();
 
+          // The tap that begins a keypad edit leaves the whole entry selected so the first key replaces it. Later taps
+          // place the caret.
           if ( !options.focusOnTouch ) {
-            this.keypadEditActive && this.applySelection( selection );
+            wasKeypadEditing && this.applySelection( selection );
             return;
           }
         }
@@ -493,7 +509,10 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
           this.lastCommittedValue = this.displayedText;
         }
         this.elementFocused = true;
-        this._keypadEditActiveProperty.value = false;
+        if ( continuingKeypadEdit ) {
+          this._keypadEditActiveProperty.value = false;
+          pdomFocusProperty.unlink( this.keypadFocusListener );
+        }
         this.keypadSelection = null;
         this.setEditing( true );
 
@@ -672,6 +691,7 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
    */
   public override dispose(): void {
     this.disposeNumberField();
+    this.keypadEditActive && pdomFocusProperty.unlink( this.keypadFocusListener );
     this.stepEmitter.dispose();
     this.touchPressEmitter.dispose();
     this._keypadEditActiveProperty.dispose();
@@ -691,6 +711,7 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
     this._keypadEditActiveProperty.value = true;
     this.lastCommittedValue = this.displayedText;
     this.setEditing( true );
+    pdomFocusProperty.lazyLink( this.keypadFocusListener );
 
     const length = this.displayedText.length;
     this.keypadSelection = this.selectOnFocus ? { start: 0, end: length } : { start: length, end: length };
@@ -706,13 +727,34 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
    */
   public endKeypadEdit(): void {
     if ( this.keypadEditActive && this.commitText( this.displayedText, false ) ) {
-      this._keypadEditActiveProperty.value = false;
-      this.keypadSelection = null;
-      this.stopCaretBlink();
-      this.setEditing( false );
-      this.caretNode.visible = false;
-      this.selectionNode.visible = false;
+      this.closeKeypadEdit();
     }
+  }
+
+  /**
+   * Ends the keypad edit the way leaving a focused field does: the entry is committed as a final commit, so an
+   * out-of-range value under the 'flag' behavior reverts rather than staying for correction, and the field returns to
+   * its formatted display. For a press elsewhere, focus moving on, or a host closing its keypad. Does nothing unless a
+   * keypad edit is in progress.
+   */
+  public dismissKeypadEdit(): void {
+    if ( this.keypadEditActive ) {
+      this.commitText( this.displayedText, true );
+      this.closeKeypadEdit();
+    }
+  }
+
+  /**
+   * Returns the field from a keypad edit to its formatted display.
+   */
+  private closeKeypadEdit(): void {
+    this._keypadEditActiveProperty.value = false;
+    this.keypadSelection = null;
+    pdomFocusProperty.unlink( this.keypadFocusListener );
+    this.stopCaretBlink();
+    this.setEditing( false );
+    this.caretNode.visible = false;
+    this.selectionNode.visible = false;
   }
 
   /**
