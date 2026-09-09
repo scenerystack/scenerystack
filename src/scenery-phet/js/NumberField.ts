@@ -57,6 +57,7 @@
  */
 
 import BooleanProperty from '../../axon/js/BooleanProperty.js';
+import DerivedProperty from '../../axon/js/DerivedProperty.js';
 import Emitter from '../../axon/js/Emitter.js';
 import stepTimer from '../../axon/js/stepTimer.js';
 import type TEmitter from '../../axon/js/TEmitter.js';
@@ -77,7 +78,7 @@ import InteractiveHighlighting from '../../scenery/js/accessibility/voicing/Inte
 import DragListener from '../../scenery/js/listeners/DragListener.js';
 import Rectangle from '../../scenery/js/nodes/Rectangle.js';
 import RichText from '../../scenery/js/nodes/RichText.js';
-import Text from '../../scenery/js/nodes/Text.js';
+import Text, { TextOptions } from '../../scenery/js/nodes/Text.js';
 import TPaint from '../../scenery/js/util/TPaint.js';
 import SunConstants from '../../sun/js/SunConstants.js';
 import type Key from './keypad/Key.js';
@@ -165,6 +166,17 @@ type ParentOptions = InteractiveHighlightingOptions &
 
 export type NumberFieldOptions = SelfOptions & ParentOptions;
 
+type RangeTextSelfOptions = {
+
+  // Formats each end of the range for the label. Default to the field's plain entry formatting (decimalPlaces
+  // applied, no units), so the label matches the number in the box. Separate functions so that, for example, a
+  // minimum can drop its decimals while the maximum keeps them.
+  formatMin?: ( min: number ) => string;
+  formatMax?: ( max: number ) => string;
+};
+
+export type NumberFieldRangeTextOptions = RangeTextSelfOptions & TextOptions;
+
 // The blink period of the caret while idle, matching typical operating system caret timing.
 const CARET_BLINK_INTERVAL = 0.5; // seconds
 
@@ -176,6 +188,10 @@ const DOUBLE_PRESS_INTERVAL = 400; // ms
 // typed input. Replaces the native "edit text" announcement entirely, so it must still convey that typing works.
 // TODO: Localize, see https://github.com/phetsims/scenery-phet/issues/982
 const ROLE_DESCRIPTION = 'editable number field';
+
+// The label produced by createRangeText, e.g. "0 – 100". An en dash, as is typical for ranges.
+// TODO: Localize, see https://github.com/phetsims/scenery-phet/issues/982
+const RANGE_TEXT_PATTERN = '{{min}} \u2013 {{max}}';
 
 // Spoken when a committed value is refused as out of range under the 'flag' behavior.
 // TODO: Localize once the out-of-range design settles, see https://github.com/phetsims/scenery-phet/issues/982
@@ -190,6 +206,12 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
 
   // The number synchronized with the field, updated on commit.
   private readonly numberProperty: TProperty<number>;
+
+  // The allowed range, see the constructor.
+  private readonly rangeProperty: TReadOnlyProperty<Range>;
+
+  // Labels created by createRangeText that have not been disposed by their owners, disposed with the field.
+  private readonly rangeTexts: Text[] = [];
 
   // Fires after a step (arrow key, or a host calling stepValue) changes the value. Lets a host play a sound or give
   // other feedback for stepping without routing the step through a button, so steps are not limited to what a button
@@ -350,6 +372,7 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
     const maxCharacters = Math.max( this.formatValue( rangeProperty.value.min ).length, this.formatValue( rangeProperty.value.max ).length );
 
     this.numberProperty = numberProperty;
+    this.rangeProperty = rangeProperty;
     this.stepEmitter = new Emitter();
     this.touchPressEmitter = new Emitter();
 
@@ -733,6 +756,7 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
   public override dispose(): void {
     this.disposeNumberField();
     this.keypadEditActive && pdomFocusProperty.unlink( this.keypadFocusListener );
+    this.rangeTexts.forEach( rangeText => !rangeText.isDisposed && rangeText.dispose() );
     this.stepEmitter.dispose();
     this.touchPressEmitter.dispose();
     this._keypadEditActiveProperty.dispose();
@@ -871,6 +895,40 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
    */
   public getKeypadLayout(): ( Key | null )[][] {
     return this.constraint.getKeypadLayout();
+  }
+
+  /**
+   * Creates a label showing the field's range, e.g. "0 – 100", for a design that displays the allowed range near the
+   * field. The caller places it, typically below the box, so that the field's own bounds, focus highlight, and any
+   * arrow buttons are unaffected. The label takes care of:
+   *  - staying in sync with the range Property, updating whenever the range changes;
+   *  - matching the field's number formatting by default, with formatMin and formatMax to adjust either end;
+   *  - reading correctly in right-to-left locales, since the numeric label is wrapped as left-to-right text;
+   *  - inheriting the field's font, with any Text options layered on top;
+   *  - PhET-iO, in that a tandem passed in the options instruments the label and its visibility like any Text;
+   *  - disposal, since the label and its string Property are disposed with the field unless the caller disposes the
+   *    label first.
+   * The label shows bare numbers, no units. Units belong in the field's value pattern.
+   *
+   * @param providedOptions
+   */
+  public createRangeText( providedOptions?: NumberFieldRangeTextOptions ): Text {
+
+    const options = optionize<NumberFieldRangeTextOptions, RangeTextSelfOptions, TextOptions>()( {
+      formatMin: min => this.formatValue( min ),
+      formatMax: max => this.formatValue( max ),
+      font: this.valueText.font
+    }, providedOptions );
+
+    const stringProperty = new DerivedProperty( [ this.rangeProperty ], range => StringUtils.wrapLTR( StringUtils.fillIn( RANGE_TEXT_PATTERN, {
+      min: options.formatMin( range.min ),
+      max: options.formatMax( range.max )
+    } ) ) );
+
+    const rangeText = new Text( stringProperty, options );
+    rangeText.disposeEmitter.addListener( () => stringProperty.dispose() );
+    this.rangeTexts.push( rangeText );
+    return rangeText;
   }
 
   /**
