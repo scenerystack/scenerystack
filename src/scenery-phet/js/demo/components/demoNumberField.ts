@@ -5,9 +5,9 @@
  * per out-of-range behavior, with an info button explaining it and the range the column uses, and one row per
  * component. Every cell has its own value and a readout of committed values and submits. The keypad view has a single
  * field edited by an on-screen Keypad, the way a touch screen would enter a value. The demo also exercises the
- * integration points that make text entry tricky in Scenery: global hotkey suppression while typing (the J counter),
- * pan/zoom interop (test with zoom, arrow keys should move the caret, not pan), units that stay visible while editing,
- * and enabled/disabled behavior. See https://github.com/phetsims/scenery-phet/issues/982.
+ * integration points that make text entry tricky in Scenery: pan/zoom interop (test with zoom, arrow keys should move
+ * the caret, not pan), units that stay visible while editing, and enabled/disabled behavior. See
+ * https://github.com/phetsims/scenery-phet/issues/982.
  *
  * @author Jesse Greenberg (PhET Interactive Simulations)
  */
@@ -28,7 +28,6 @@ import HBox from '../../../../scenery/js/layout/nodes/HBox.js';
 import HSeparator from '../../../../scenery/js/layout/nodes/HSeparator.js';
 import VBox from '../../../../scenery/js/layout/nodes/VBox.js';
 import VSeparator from '../../../../scenery/js/layout/nodes/VSeparator.js';
-import KeyboardListener from '../../../../scenery/js/listeners/KeyboardListener.js';
 import Node from '../../../../scenery/js/nodes/Node.js';
 import RichText from '../../../../scenery/js/nodes/RichText.js';
 import Text from '../../../../scenery/js/nodes/Text.js';
@@ -210,28 +209,6 @@ export default function demoNumberField( layoutBounds: Bounds2 ): Node {
     boxWidth: 16
   } );
 
-  // A global hotkey that should fire freely while no field is focused and be suppressed while typing in one.
-  let hotkeyCount = 0;
-  const hotkeyReadout = new Text( '', { font: SMALL_FONT } );
-  const updateHotkeyReadout = () => {
-    hotkeyReadout.string = `J hotkey fires: ${hotkeyCount}`;
-  };
-  updateHotkeyReadout();
-  const hotkeyNote = new Text( 'Press J anywhere. It is suppressed while typing in a field.', {
-    font: SMALL_FONT,
-    fill: SECONDARY_FILL
-  } );
-
-  // Footer: the enabled toggle on the left and the hotkey readout on the right, under a rule that matches the grid.
-  const footer = new HBox( {
-    spacing: 40,
-    align: 'center',
-    children: [
-      enabledCheckbox,
-      new HBox( { spacing: 12, children: [ hotkeyReadout, hotkeyNote ] } )
-    ]
-  } );
-
   const title = new Text( 'NumberField out-of-range behaviors', { font: TITLE_FONT } );
   const subtitle = new Text( 'Each column is one behavior and each row is one component. Open an info button for the rules.', {
     font: SMALL_FONT,
@@ -245,7 +222,7 @@ export default function demoNumberField( layoutBounds: Bounds2 ): Node {
       new VBox( { spacing: 4, align: 'left', children: [ title, subtitle ] } ),
       gridBox,
       new HSeparator( { stroke: RULE_STROKE } ),
-      footer
+      enabledCheckbox
     ]
   } );
 
@@ -282,13 +259,6 @@ export default function demoNumberField( layoutBounds: Bounds2 ): Node {
       new Node( { children: [ gridView, keypadView ] } )
     ],
     center: layoutBounds.center
-  } );
-  KeyboardListener.createGlobal( demoNode, {
-    keys: [ 'j' ],
-    fire: () => {
-      hotkeyCount++;
-      updateHotkeyReadout();
-    }
   } );
 
   // The overlay sits beside the laid-out content, not inside it, so the keypad it draws cannot move anything.
