@@ -23,10 +23,14 @@
  * - Keyboard stepping: Up/Down arrows change the value by a step (Shift for a finer step, Page Up/Down for a coarser
  *   one) and commit immediately, like a native number input or spinbutton. Home and End keep their native caret
  *   movement.
- * - Touch/pen: presses focus the element like a mouse press, but the mobile soft keyboard is suppressed. The sim
- *   cannot accommodate it: it covers the interface, and iOS dismisses it when it cannot reveal the hidden element.
- *   Touch users can step with the arrow buttons of a host component for now. An on-screen keypad overlay that opens
- *   on touch is planned, see https://github.com/phetsims/scenery-phet/issues/982.
+ * - Touch/pen: the mobile soft keyboard is suppressed. The sim cannot accommodate it: it covers the interface, and
+ *   iOS dismisses it when it cannot reveal the hidden element. By default a touch press focuses the element like a
+ *   mouse press. Every touch press also fires touchPressEmitter, and with focusOnTouch false the element is left
+ *   unfocused so a sim can show its own on-screen keypad instead, see the keypad editing API below.
+ * - Keypad editing: insertText, deleteBackward, toggleSign, and commit let an on-screen keypad edit the field through
+ *   the same path as typing, so the entry rules, caret, and selection behave identically. A keypad edit runs without
+ *   DOM focus, because Scenery clears focus on any pointer press outside the focused Node and a keypad button is
+ *   such a press. The field shows its editing visuals for the duration, beginKeypadEdit through endKeypadEdit.
  * - Screen readers: the element is a real text input in the PDOM, so typing echoes character by character. It keeps
  *   the native textbox role rather than spinbutton: Safari reports every edit of a spinbutton's native value as a
  *   value change, and VoiceOver then re-reads the value on each keystroke. The role description tells users the
@@ -108,10 +112,15 @@ type SelfOptions = {
   // Called with the committed (parsed, constrained, plain) text when the user commits: on Enter or blur.
   onSubmit?: ( ( value: string ) => void ) | null;
 
-  // When true, focusing the field from the keyboard (Tab) selects its entire contents - the common convention for
-  // fields whose value is usually replaced rather than edited. A pointer press always places the caret where pressed
-  // instead, as native inputs do.
+  // When true, focusing the field from the keyboard (Tab) or beginning a keypad edit selects its entire contents - the
+  // common convention for fields whose value is usually replaced rather than edited. A pointer press always places
+  // the caret where pressed instead, as native inputs do.
   selectOnFocus?: boolean;
+
+  // Whether a touch or pen press focuses the element. Set false when a sim shows its own keypad on touch (see
+  // touchPressEmitter), so that the keypad edits the field without focus rather than fighting the focus that a
+  // press on a keypad button would clear.
+  focusOnTouch?: boolean;
 
   // How far Up/Down arrows move the value. Required, since no default suits every range and precision, and a step
   // that is not a deliberate choice is how a field ends up stepping by nothing or by too much. Named to match the
@@ -161,6 +170,10 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
   // press can do. Not fired for typed commits or for steps that leave the value unchanged at a range end.
   public readonly stepEmitter: TEmitter;
 
+  // Fires on every touch or pen press on the field, whether or not the press focuses the element (see focusOnTouch).
+  // The hook for a sim to show an on-screen keypad and begin a keypad edit.
+  public readonly touchPressEmitter: TEmitter;
+
   // The entry rules built from the range, decimal places, and character limit. Decides which typed text is refused
   // and what a commit resolves to.
   private readonly constraint: NumberEntryConstraint;
@@ -175,6 +188,9 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
 
   // The client's commit callback, see options.onSubmit.
   private readonly onSubmitCallback: ( ( value: string ) => void ) | null;
+
+  // Whether beginning an edit selects the whole entry, see options.selectOnFocus.
+  private readonly selectOnFocus: boolean;
 
   // The client's spoken value text, see options.createAccessibleObjectResponse.
   private readonly createAccessibleObjectResponse: ( ( value: number ) => string ) | null;
@@ -223,6 +239,10 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
   // Whether the hidden element currently has real DOM focus, tracked through Scenery's focus/blur events.
   private elementFocused = false;
 
+  // Whether a keypad edit is in progress: the field shows its editing visuals and accepts keypad input while the
+  // element is not focused. Ends on endKeypadEdit, or folds into a focused edit if the element gains focus.
+  private keypadEditActive = false;
+
   // The value the field reverts to on Escape: the value when editing began, updated on each commit.
   private lastCommittedValue: string;
 
@@ -263,6 +283,7 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
       selectionFill: 'rgb(179,215,255)',
       onSubmit: null,
       selectOnFocus: true,
+      focusOnTouch: true,
       shiftKeyboardStep: null,
       pageKeyboardStep: null,
       createAccessibleObjectResponse: null,
@@ -292,6 +313,7 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
 
     this.numberProperty = numberProperty;
     this.stepEmitter = new Emitter();
+    this.touchPressEmitter = new Emitter();
     this.constraint = new NumberEntryConstraint( {
       rangeProperty: rangeProperty,
       decimalPlaces: options.decimalPlaces,
@@ -300,6 +322,7 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
       constrainValue: options.constrainValue
     } );
     this.onSubmitCallback = options.onSubmit;
+    this.selectOnFocus = options.selectOnFocus;
     this.createAccessibleObjectResponse = options.createAccessibleObjectResponse;
     this.keyboardStep = options.keyboardStep;
     this.shiftKeyboardStep = options.shiftKeyboardStep ?? options.keyboardStep;
@@ -409,19 +432,30 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
         const isDoublePress = pressTime - this.lastPressTime < DOUBLE_PRESS_INTERVAL;
         this.lastPressTime = pressTime;
         this.pressIndex = index;
+        const selection = isDoublePress ? 'all' : index;
 
-        // An already focused field applies the selection now. Otherwise the focus handler applies it when focus lands.
-        this.pendingPointerSelection = isDoublePress ? 'all' : index;
-        if ( this.elementFocused ) {
-          this.applyPendingPointerSelection();
+        // A touch press is reported first, so a listener can begin a keypad edit before the caret is placed below.
+        if ( event.pointer.isTouchLike() ) {
+          this.touchPressEmitter.emit();
+
+          if ( !options.focusOnTouch ) {
+            this.keypadEditActive && this.applySelection( selection );
+            return;
+          }
+        }
+
+        // An already editing field applies the selection now. Otherwise the focus handler applies it when focus lands.
+        if ( this.isEditing ) {
+          this.applySelection( selection );
         }
         else {
+          this.pendingPointerSelection = selection;
           this.focus();
         }
       },
       drag: event => {
         const element = this.inputElement;
-        if ( element && this.elementFocused ) {
+        if ( element && this.isEditing ) {
           const index = this.getCharacterIndexForX( this.globalToLocalPoint( event.pointer.point ).x );
 
           // The direction records which end is the active one, so keyboard extension continues from where the
@@ -437,14 +471,20 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
     this.addInputListener( {
 
       focus: () => {
+
+        // A keypad edit already in progress simply continues as a focused edit, keeping its Escape baseline.
+        if ( !this.keypadEditActive ) {
+          this.lastCommittedValue = this.displayedText;
+        }
         this.elementFocused = true;
-        this.lastCommittedValue = this.displayedText;
+        this.keypadEditActive = false;
         this.setEditing( true );
 
         // A pointer press decides the selection when it caused the focus. Keyboard focus selects all when asked.
         const element = this.inputElement;
         if ( this.pendingPointerSelection !== null ) {
-          this.applyPendingPointerSelection();
+          this.applySelection( this.pendingPointerSelection );
+          this.pendingPointerSelection = null;
         }
         else if ( element && options.selectOnFocus ) {
           element.select();
@@ -549,7 +589,7 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
     // External changes to the number Property update the entry text, unless the user is mid-edit - their in-progress
     // text would be destroyed, and their own commit will resynchronize when editing ends.
     const numberPropertyListener = ( value: number ) => {
-      if ( !this.elementFocused ) {
+      if ( !this.isEditing ) {
         this.setElementText( this.formatValue( value ) );
         this.lastCommittedValue = this.displayedText;
       }
@@ -617,7 +657,144 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
   public override dispose(): void {
     this.disposeNumberField();
     this.stepEmitter.dispose();
+    this.touchPressEmitter.dispose();
     super.dispose();
+  }
+
+  /**
+   * Begins a keypad edit: the field shows its entry text and caret and accepts keypad input, without focusing the
+   * element. Selects the whole entry when selectOnFocus is set, so the first key replaces the value, as a Tab focus
+   * would. Does nothing while the field is already being edited.
+   */
+  public beginKeypadEdit(): void {
+    if ( this.isEditing ) {
+      return;
+    }
+
+    this.keypadEditActive = true;
+    this.lastCommittedValue = this.displayedText;
+    this.setEditing( true );
+
+    const element = this.inputElement;
+    if ( element ) {
+      if ( this.selectOnFocus ) {
+        element.select();
+      }
+      else {
+        element.setSelectionRange( this.displayedText.length, this.displayedText.length );
+      }
+    }
+
+    this.startCaretBlink();
+    this.syncCaretFromElement();
+  }
+
+  /**
+   * Commits the entry and, when it commits, ends the keypad edit so the field returns to its formatted display. An
+   * out-of-range entry under the 'flag' behavior does not commit, so the edit stays open with the error shown, exactly
+   * as pressing Enter on the keyboard would. Does nothing unless a keypad edit is in progress.
+   */
+  public endKeypadEdit(): void {
+    if ( this.keypadEditActive && this.commitText( this.displayedText, false ) ) {
+      this.keypadEditActive = false;
+      this.stopCaretBlink();
+      this.setEditing( false );
+      this.caretNode.visible = false;
+      this.selectionNode.visible = false;
+    }
+  }
+
+  /**
+   * Inserts text at the caret, replacing any selection, the way a keystroke would: the result must be structurally
+   * valid entry text or the insertion is refused. Begins a keypad edit if the field is not already being edited.
+   *
+   * @param text - the characters to insert
+   * @returns whether the insertion was accepted
+   */
+  public insertText( text: string ): boolean {
+    const element = this.inputElement;
+    if ( !element ) {
+      return false;
+    }
+    this.beginKeypadEdit();
+
+    const selectionStart = element.selectionStart ?? element.value.length;
+    const selectionEnd = element.selectionEnd ?? selectionStart;
+    const proposedText = element.value.slice( 0, selectionStart ) + text + element.value.slice( selectionEnd );
+
+    if ( this.constraint.classify( proposedText ) === 'invalid' ) {
+      return false;
+    }
+
+    element.setRangeText( text, selectionStart, selectionEnd, 'end' );
+    this.setErrorShown( false );
+    this.syncFromElement();
+    return true;
+  }
+
+  /**
+   * Deletes the selection, or the character before the caret when nothing is selected, the way Backspace would.
+   * Begins a keypad edit if the field is not already being edited.
+   */
+  public deleteBackward(): void {
+    const element = this.inputElement;
+    if ( !element ) {
+      return;
+    }
+    this.beginKeypadEdit();
+
+    const selectionStart = element.selectionStart ?? element.value.length;
+    const selectionEnd = element.selectionEnd ?? selectionStart;
+
+    if ( selectionStart !== selectionEnd ) {
+      element.setRangeText( '', selectionStart, selectionEnd, 'end' );
+    }
+    else if ( selectionStart > 0 ) {
+      element.setRangeText( '', selectionStart - 1, selectionStart, 'end' );
+    }
+    else {
+      return;
+    }
+
+    this.setErrorShown( false );
+    this.syncFromElement();
+  }
+
+  /**
+   * Adds or removes the leading minus sign, keeping the caret on the same character. Refused when the entry rules do
+   * not allow a negative value. Begins a keypad edit if the field is not already being edited.
+   */
+  public toggleSign(): void {
+    const element = this.inputElement;
+    if ( !element ) {
+      return;
+    }
+    this.beginKeypadEdit();
+
+    const negative = element.value.startsWith( '-' );
+    if ( !negative && this.constraint.classify( `-${element.value}` ) === 'invalid' ) {
+      return;
+    }
+
+    negative ? element.setRangeText( '', 0, 1, 'preserve' ) : element.setRangeText( '-', 0, 0, 'preserve' );
+    this.setErrorShown( false );
+    this.syncFromElement();
+  }
+
+  /**
+   * Commits the current entry as pressing Enter would: the field stays in its edit, and an out-of-range entry under
+   * the 'flag' behavior shows its error instead of committing.
+   */
+  public commit(): void {
+    this.commitText( this.displayedText, false );
+  }
+
+  /**
+   * Whether the field is showing its editing visuals, either because the element is focused or a keypad edit is in
+   * progress.
+   */
+  private get isEditing(): boolean {
+    return this.elementFocused || this.keypadEditActive;
   }
 
   /**
@@ -706,7 +883,7 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
   private syncCaretFromElement(): void {
     const element = this.inputElement;
 
-    if ( !element || !this.elementFocused ) {
+    if ( !element || !this.isEditing ) {
       return;
     }
 
@@ -762,15 +939,13 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
   }
 
   /**
-   * Applies the selection a pointer press asked for (caret at the pressed character, or everything for a double
-   * press) to the hidden element, then clears the request.
+   * Applies a pointer's selection to the hidden element: the caret at a character index, or everything for 'all'.
+   *
+   * @param selection - a caret index, or 'all'
    */
-  private applyPendingPointerSelection(): void {
+  private applySelection( selection: 'all' | number ): void {
     const element = this.inputElement;
-    const selection = this.pendingPointerSelection;
-    this.pendingPointerSelection = null;
-
-    if ( element && selection !== null ) {
+    if ( element ) {
       selection === 'all' ? element.select() : element.setSelectionRange( selection, selection );
       this.syncCaretFromElement();
     }
@@ -844,9 +1019,10 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
    *
    * @param text - the raw entry at the time of the commit
    * @param editEnding - whether the edit session is ending with this commit (blur), as opposed to Enter pressed with
-   *                     the field still focused
+   *                     the field still in its edit
+   * @returns whether the field settled on a committed value, false when an out-of-range entry was left for correction
    */
-  private commitText( text: string, editEnding: boolean ): void {
+  private commitText( text: string, editEnding: boolean ): boolean {
     const resolution = this.constraint.resolveCommit( text );
 
     if ( resolution.type === 'outOfRange' && !editEnding ) {
@@ -855,7 +1031,7 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
         min: this.formatValue( this.constraint.range!.min ),
         max: this.formatValue( this.constraint.range!.max )
       } ) );
-      return;
+      return false;
     }
 
     if ( resolution.type === 'value' ) {
@@ -867,13 +1043,14 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
 
     this.setElementText( formatted );
     this.lastCommittedValue = formatted;
-    this.elementFocused && this.syncCaretFromElement();
+    this.isEditing && this.syncCaretFromElement();
 
     // Confirm what was committed while the user is still in the field, since rounding or clamping may have changed
     // what they typed. A commit that ends the edit (blur) stays quiet, as focus has moved elsewhere.
     !editEnding && this.speakValue();
 
     this.onSubmitCallback && this.onSubmitCallback( formatted );
+    return true;
   }
 
   /**
