@@ -20,7 +20,9 @@ import { TReadOnlyProperty } from '../../../../axon/js/TReadOnlyProperty.js';
 import { Unit } from '../../../../axon/js/Unit.js';
 import Bounds2 from '../../../../dot/js/Bounds2.js';
 import Range from '../../../../dot/js/Range.js';
+import Vector2 from '../../../../dot/js/Vector2.js';
 import { combineOptions } from '../../../../phet-core/js/optionize.js';
+import AlignGroup from '../../../../scenery/js/layout/constraints/AlignGroup.js';
 import GridBox from '../../../../scenery/js/layout/nodes/GridBox.js';
 import HBox from '../../../../scenery/js/layout/nodes/HBox.js';
 import HSeparator from '../../../../scenery/js/layout/nodes/HSeparator.js';
@@ -31,12 +33,12 @@ import Node from '../../../../scenery/js/nodes/Node.js';
 import Rectangle from '../../../../scenery/js/nodes/Rectangle.js';
 import RichText from '../../../../scenery/js/nodes/RichText.js';
 import Text from '../../../../scenery/js/nodes/Text.js';
+import RectangularRadioButtonGroup from '../../../../sun/js/buttons/RectangularRadioButtonGroup.js';
 import Checkbox from '../../../../sun/js/Checkbox.js';
 import Dialog from '../../../../sun/js/Dialog.js';
-import HorizontalAquaRadioButtonGroup from '../../../../sun/js/HorizontalAquaRadioButtonGroup.js';
 import Panel from '../../../../sun/js/Panel.js';
 import InfoButton from '../../buttons/InfoButton.js';
-import KeypadOverlay from '../../keypad/KeypadOverlay.js';
+import KeypadOverlay, { KeypadPlacement } from '../../keypad/KeypadOverlay.js';
 import { OutOfRangeBehavior } from '../../NumberEntryConstraint.js';
 import NumberField, { NumberFieldOptions } from '../../NumberField.js';
 import ArrowButtonNumberField from '../../ArrowButtonNumberField.js';
@@ -256,24 +258,28 @@ export default function demoNumberField( layoutBounds: Bounds2 ): Node {
   } );
 
   // The keypad view replaces the grid rather than sitting beside it, so each view has the screen to itself.
-  const modeProperty = new Property<DemoMode>( 'grid' );
-  const modeRadioButtonGroup = new HorizontalAquaRadioButtonGroup( modeProperty, [
-    { value: 'grid', createNode: () => new Text( 'Behaviors grid', { font: SMALL_FONT } ), options: { accessibleName: 'Behaviors grid' } },
-    { value: 'keypad', createNode: () => new Text( 'Keypad', { font: SMALL_FONT } ), options: { accessibleName: 'Keypad' } }
+  const modeProperty = new Property<DemoMode>( 'keypad' );
+  const modeRadioButtonGroup = new RectangularRadioButtonGroup( modeProperty, [
+    { value: 'keypad', createNode: () => new Text( 'Keypad', { font: SMALL_FONT } ), options: { accessibleName: 'Keypad' } },
+    { value: 'grid', createNode: () => new Text( 'Out of Range Behaviors', { font: SMALL_FONT } ), options: { accessibleName: 'Out of Range Behaviors' } }
   ], {
-    spacing: 24,
-    accessibleName: 'Demo view'
+    orientation: 'horizontal',
+    spacing: 12,
+    accessibleName: 'Demo view',
+    radioButtonOptions: { xMargin: 14, yMargin: 6 }
   } );
 
+  // Both views are given the same footprint so the radio buttons stay put when the view changes.
   const keypadPanel = createKeypadDemo();
-  gridPanel.visibleProperty = new DerivedProperty( [ modeProperty ], mode => mode === 'grid' );
-  keypadPanel.visibleProperty = new DerivedProperty( [ modeProperty ], mode => mode === 'keypad' );
+  const viewAlignGroup = new AlignGroup();
+  const gridView = viewAlignGroup.createBox( gridPanel, { visibleProperty: new DerivedProperty( [ modeProperty ], mode => mode === 'grid' ) } );
+  const keypadView = viewAlignGroup.createBox( keypadPanel, { visibleProperty: new DerivedProperty( [ modeProperty ], mode => mode === 'keypad' ) } );
 
   const demoNode = new VBox( {
     spacing: 20,
     children: [
       modeRadioButtonGroup,
-      new Node( { children: [ gridPanel, keypadPanel ], excludeInvisibleChildrenFromBounds: true } )
+      new Node( { children: [ gridView, keypadView ] } )
     ],
     center: layoutBounds.center
   } );
@@ -289,29 +295,82 @@ export default function demoNumberField( layoutBounds: Bounds2 ): Node {
 }
 
 /**
- * Creates the keypad view: one field with a KeypadOverlay, the way a sim would offer touch entry. A touch press on the
- * field begins a keypad edit and the overlay shows its keypad to the left of the field, as in the design mockup. A
- * mouse press focuses the field for typing as usual, so both entry paths can be compared side by side. The overlay is
+ * Creates the keypad view: two fields sharing one KeypadOverlay, the way a screen would offer touch entry. A touch
+ * press on a field begins a keypad edit and the overlay shows its keypad where that field's placement says: to the
+ * left of the first field as in the design mockup, and to the right of and below the second, to exercise a different
+ * placement. A mouse press focuses a field for typing as usual, so both entry paths can be compared. The overlay is
  * added last so the keypad renders above everything else in this view.
  */
 function createKeypadDemo(): Node {
 
-  const numberProperty = new NumberProperty( 2.5 );
-  const rangeProperty = new Property( new Range( 0, 1000 ) );
   const keypadOverlay = new KeypadOverlay();
 
-  const numberField = new NumberField( numberProperty, rangeProperty, {
-    decimalPlaces: 1,
-    keyboardStep: 1,
+  const timeEntry = createKeypadEntry( 'How much time has passed?', new NumberProperty( 2.5 ), new Range( 0, 1000 ), 1, keypadOverlay, {
+    side: 'left',
+    align: 'start',
+    spacing: 48
+  } );
+  const angleEntry = createKeypadEntry( 'What is the angle?', new NumberProperty( -30 ), new Range( -180, 180 ), 0, keypadOverlay, {
+    side: 'right',
+    align: 'end',
+    spacing: 24,
+    offset: new Vector2( 0, 40 )
+  } );
+
+  const instructions = new Text( 'Touch a field to open its keypad. Click a field to type instead.', {
+    font: SMALL_FONT,
+    fill: SECONDARY_FILL
+  } );
+
+  // Room on the left and right for the keypads, reserved with unfilled rectangles so the view does not resize when
+  // the overlay draws a keypad there. The overlay is a sibling at the same origin, so its coordinates match this layout.
+  const leftKeypadSpace = new Rectangle( 0, 0, 230, 330 );
+  const rightKeypadSpace = new Rectangle( 0, 0, 230, 330 );
+  const entries = new VBox( { spacing: 36, align: 'left', children: [ timeEntry, angleEntry ] } );
+  entries.left = leftKeypadSpace.right + 48;
+  entries.top = leftKeypadSpace.top;
+  rightKeypadSpace.left = entries.right + 24;
+  rightKeypadSpace.top = leftKeypadSpace.top;
+
+  const content = new VBox( {
+    spacing: 20,
+    align: 'left',
+    children: [ instructions, new Node( { children: [ leftKeypadSpace, rightKeypadSpace, entries, keypadOverlay ] } ) ]
+  } );
+
+  return new Panel( content, {
+    fill: 'white',
+    stroke: null,
+    xMargin: 28,
+    yMargin: 24
+  } );
+}
+
+/**
+ * Creates one keypad-view entry: a prompt, a field wired to the shared overlay, and a readout of the committed value.
+ *
+ * @param prompt - the question above the field
+ * @param numberProperty - the value
+ * @param range - the allowed range
+ * @param decimalPlaces - the field's precision
+ * @param keypadOverlay - the overlay shared by the view's fields
+ * @param keypadPlacement - where the overlay puts this field's keypad
+ */
+function createKeypadEntry( prompt: string, numberProperty: NumberProperty, range: Range, decimalPlaces: number,
+                            keypadOverlay: KeypadOverlay, keypadPlacement: KeypadPlacement ): Node {
+
+  const numberField = new NumberField( numberProperty, new Property( range ), {
+    decimalPlaces: decimalPlaces,
+    keyboardStep: Math.pow( 10, -decimalPlaces ),
     keypadOverlay: keypadOverlay,
-    keypadPlacement: { side: 'left', align: 'start', spacing: 48 },
+    keypadPlacement: keypadPlacement,
     align: 'right',
     textOptions: { font: SMALL_FONT },
     backgroundStroke: 'rgb(80,80,80)',
     cornerRadius: 3,
     minBackgroundWidth: 200,
-    accessibleName: 'time passed',
-    accessibleHelpText: 'Enter a time from 0 to 1000.'
+    accessibleName: prompt,
+    accessibleHelpText: `Enter a value from ${range.min} to ${range.max}.`
   } );
 
   const valueReadout = new Text( '', { font: SMALL_FONT, fill: SECONDARY_FILL } );
@@ -319,28 +378,13 @@ function createKeypadDemo(): Node {
     valueReadout.string = `value: ${value}`;
   } );
 
-  const entryColumn = new VBox( {
-    spacing: 28,
+  return new VBox( {
+    spacing: 16,
     align: 'left',
     children: [
-      new Text( 'How much time has passed?', { font: FONT } ),
-      numberField,
-      valueReadout,
-      new Text( 'Touch the field to open the keypad. Click it to type instead.', { font: SMALL_FONT, fill: SECONDARY_FILL } )
+      new Text( prompt, { font: FONT } ),
+      new VBox( { spacing: 6, align: 'left', children: [ numberField, valueReadout ] } )
     ]
-  } );
-
-  // Room on the left for the keypad, reserved with an unfilled rectangle so the view does not resize when the overlay
-  // draws the keypad there. The overlay is a sibling at the same origin, so its coordinates match this layout.
-  const keypadSpace = new Rectangle( 0, 0, 230, 330 );
-  entryColumn.left = keypadSpace.right + 48;
-  entryColumn.top = keypadSpace.top;
-
-  return new Panel( new Node( { children: [ keypadSpace, entryColumn, keypadOverlay ] } ), {
-    fill: 'white',
-    stroke: null,
-    xMargin: 28,
-    yMargin: 24
   } );
 }
 
