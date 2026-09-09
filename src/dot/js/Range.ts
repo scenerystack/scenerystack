@@ -118,7 +118,34 @@ class Range implements TRange {
   }
 
   /**
-   * Makes a copy of this range
+   * Makes this Range effectively immutable, following the same pattern as Matrix3.makeImmutable(). When assertions
+   * are enabled, the primitive mutators (setMin, setMax, setMinMax, addValue) are overridden on this instance to
+   * throw an Error, which also covers everything that delegates to them (the min/max ES5 setters, set(),
+   * includeRange(), constrainRange() and multiply()). Useful for shared or constant Range instances, so they cannot
+   * be accidentally modified.
+   *
+   * When assertions are disabled, this is a no-op, so it adds no memory or performance cost in production.
+   *
+   * Note that copy() returns a mutable Range, and immutability does not survive PhET-iO serialization, see
+   * https://github.com/phetsims/dot/issues/131.
+   *
+   * @returns this, for chaining
+   */
+  public makeImmutable(): this {
+    if ( assert ) {
+      const throwImmutableRangeError = (): never => {
+        throw new Error( 'Cannot modify an immutable Range' );
+      };
+      this.setMin = throwImmutableRangeError;
+      this.setMax = throwImmutableRangeError;
+      this.setMinMax = throwImmutableRangeError;
+      this.addValue = throwImmutableRangeError;
+    }
+    return this;
+  }
+
+  /**
+   * Makes a copy of this range. The copy is mutable, even if this Range is immutable.
    */
   public copy(): Range {
     return new Range( this._min, this._max );
@@ -345,8 +372,8 @@ class Range implements TRange {
     fromStateObject: ( stateObject: RangeStateObject ) => Range.fromStateObject( stateObject )
   } );
 
-  public static readonly EVERYTHING = new Range( Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY );
-  public static readonly NOTHING = new Range( Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY );
+  public static readonly EVERYTHING = new Range( Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY ).makeImmutable();
+  public static readonly NOTHING = new Range( Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY ).makeImmutable();
 }
 
 dot.register( 'Range', Range );
