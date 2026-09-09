@@ -30,7 +30,6 @@ import VBox from '../../../../scenery/js/layout/nodes/VBox.js';
 import VSeparator from '../../../../scenery/js/layout/nodes/VSeparator.js';
 import KeyboardListener from '../../../../scenery/js/listeners/KeyboardListener.js';
 import Node from '../../../../scenery/js/nodes/Node.js';
-import Rectangle from '../../../../scenery/js/nodes/Rectangle.js';
 import RichText from '../../../../scenery/js/nodes/RichText.js';
 import Text from '../../../../scenery/js/nodes/Text.js';
 import RectangularRadioButtonGroup from '../../../../sun/js/buttons/RectangularRadioButtonGroup.js';
@@ -270,7 +269,8 @@ export default function demoNumberField( layoutBounds: Bounds2 ): Node {
   } );
 
   // Both views are given the same footprint so the radio buttons stay put when the view changes.
-  const keypadPanel = createKeypadDemo();
+  const keypadOverlay = new KeypadOverlay();
+  const keypadPanel = createKeypadDemo( keypadOverlay );
   const viewAlignGroup = new AlignGroup();
   const gridView = viewAlignGroup.createBox( gridPanel, { visibleProperty: new DerivedProperty( [ modeProperty ], mode => mode === 'grid' ) } );
   const keypadView = viewAlignGroup.createBox( keypadPanel, { visibleProperty: new DerivedProperty( [ modeProperty ], mode => mode === 'keypad' ) } );
@@ -291,7 +291,8 @@ export default function demoNumberField( layoutBounds: Bounds2 ): Node {
     }
   } );
 
-  return demoNode;
+  // The overlay sits beside the laid-out content, not inside it, so the keypad it draws cannot move anything.
+  return new Node( { children: [ demoNode, keypadOverlay ] } );
 }
 
 /**
@@ -299,11 +300,12 @@ export default function demoNumberField( layoutBounds: Bounds2 ): Node {
  * press on a field begins a keypad edit and the overlay shows its keypad where that field's placement says: to the
  * left of the first field as in the design mockup, and to the right of and below the second, to exercise a different
  * placement. A mouse press focuses a field for typing as usual, so both entry paths can be compared. The overlay is
- * added last so the keypad renders above everything else in this view.
+ * created here but added by the caller outside this view's layout, so the keypad panel it draws never shifts the
+ * layout when it appears.
+ *
+ * @param keypadOverlay - the overlay shared by this view's fields
  */
-function createKeypadDemo(): Node {
-
-  const keypadOverlay = new KeypadOverlay();
+function createKeypadDemo( keypadOverlay: KeypadOverlay ): Node {
 
   const timeEntry = createKeypadEntry( 'How much time has passed?', new NumberProperty( 2.5 ), new Range( 0, 1000 ), 1, keypadOverlay, {
     side: 'left',
@@ -322,20 +324,10 @@ function createKeypadDemo(): Node {
     fill: SECONDARY_FILL
   } );
 
-  // Room on the left and right for the keypads, reserved with unfilled rectangles so the view does not resize when
-  // the overlay draws a keypad there. The overlay is a sibling at the same origin, so its coordinates match this layout.
-  const leftKeypadSpace = new Rectangle( 0, 0, 230, 330 );
-  const rightKeypadSpace = new Rectangle( 0, 0, 230, 330 );
-  const entries = new VBox( { spacing: 36, align: 'left', children: [ timeEntry, angleEntry ] } );
-  entries.left = leftKeypadSpace.right + 48;
-  entries.top = leftKeypadSpace.top;
-  rightKeypadSpace.left = entries.right + 24;
-  rightKeypadSpace.top = leftKeypadSpace.top;
-
   const content = new VBox( {
-    spacing: 20,
-    align: 'left',
-    children: [ instructions, new Node( { children: [ leftKeypadSpace, rightKeypadSpace, entries, keypadOverlay ] } ) ]
+    spacing: 28,
+    align: 'center',
+    children: [ instructions, new VBox( { spacing: 36, align: 'left', children: [ timeEntry, angleEntry ] } ) ]
   } );
 
   return new Panel( content, {
