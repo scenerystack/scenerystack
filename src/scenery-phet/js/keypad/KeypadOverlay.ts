@@ -1,0 +1,226 @@
+// Copyright 2026, University of Colorado Boulder
+
+/**
+ * An on-screen keypad for NumberFields, shown next to whichever field is in a keypad edit. One overlay serves every
+ * field on a screen: a client creates it, adds it near the top of a ScreenView or Dialog so the keypad renders above
+ * other content, and passes it to each field's keypadOverlay option. A touch press on such a field begins a keypad
+ * edit and asks the overlay to show for that field.
+ *
+ * The keypad is built from the field's own entry rules (which keys it offers) and edits the field through the same
+ * path as typing, see NumberFieldKeyAccumulator. An Enter button below it commits the entry. A press anywhere else on
+ * the display dismisses the edit, committing like leaving a focused field would. The field itself dismisses when
+ * keyboard focus moves elsewhere. The keypad and Enter button are pointer-only: keyboard and screen reader users type
+ * into the field directly and never meet them.
+ *
+ * Placement is decided per field, see NumberField's keypadPlacement option, and this overlay applies it in its own
+ * coordinate frame. There is no automatic fitting within the screen, design chooses a side for each field.
+ * Prototype for https://github.com/phetsims/scenery-phet/issues/982.
+ *
+ * @author Jesse Greenberg (PhET Interactive Simulations)
+ */
+
+import Bounds2 from '../../../dot/js/Bounds2.js';
+import Vector2 from '../../../dot/js/Vector2.js';
+import type Display from '../../../scenery/js/display/Display.js';
+import type SceneryEvent from '../../../scenery/js/input/SceneryEvent.js';
+import type TInputListener from '../../../scenery/js/input/TInputListener.js';
+import VBox from '../../../scenery/js/layout/nodes/VBox.js';
+import Node from '../../../scenery/js/nodes/Node.js';
+import Text from '../../../scenery/js/nodes/Text.js';
+import RectangularPushButton from '../../../sun/js/buttons/RectangularPushButton.js';
+import Panel from '../../../sun/js/Panel.js';
+import type NumberField from '../NumberField.js';
+import PhetFont from '../PhetFont.js';
+import sceneryPhet from '../sceneryPhet.js';
+import Keypad from './Keypad.js';
+import NumberFieldKeyAccumulator from './NumberFieldKeyAccumulator.js';
+
+// Where the keypad sits relative to its field, in the overlay's coordinate frame.
+export type KeypadPlacement = {
+
+  // Which side of the field the keypad is on.
+  side?: 'above' | 'below' | 'left' | 'right';
+
+  // Alignment along the field's edge: left to right for above and below, top to bottom for left and right.
+  align?: 'start' | 'center' | 'end';
+
+  // Gap between the field and the keypad panel.
+  spacing?: number;
+
+  // A final nudge after side and align are applied.
+  offset?: Vector2;
+};
+
+// Full control over placement, for a keypad that should sit somewhere unrelated to its field.
+export type PositionKeypadFunction = ( panel: Node, fieldBounds: Bounds2 ) => void;
+
+// The panel and the pieces created for one edit, released together when the edit ends.
+type ActiveEdit = {
+  field: NumberField;
+  panel: Node;
+  keypad: Keypad;
+  accumulator: NumberFieldKeyAccumulator;
+  enterButton: RectangularPushButton;
+  display: Display | null;
+  editActiveListener: ( active: boolean ) => void;
+};
+
+// Sized for touch. The Enter button matches the keypad's button width so the column reads as one control.
+const KEY_SIZE = 40;
+
+export default class KeypadOverlay extends Node {
+
+  // The edit in progress, or null while idle (and invisible). Also guards against showing for a second field while
+  // one is active, since the second field's own edit would already have dismissed the first.
+  private activeEdit: ActiveEdit | null = null;
+
+  // Dismisses the edit on a press that lands outside the field and the keypad. Added to the field's Display while an
+  // edit is active.
+  private readonly displayDownListener: TInputListener;
+
+  public constructor() {
+    super( { visible: false } );
+
+    this.displayDownListener = {
+      down: ( event: SceneryEvent ) => {
+        const activeEdit = this.activeEdit;
+        if ( activeEdit && !event.trail.containsNode( activeEdit.field ) && !event.trail.containsNode( activeEdit.panel ) ) {
+          activeEdit.field.dismissKeypadEdit();
+        }
+      }
+    };
+  }
+
+  /**
+   * Shows the keypad for a field that has begun a keypad edit, and keeps it shown until that edit ends. Called by
+   * NumberField, which also decides the placement.
+   *
+   * @param field - the field being edited, in a keypad edit
+   * @param placement - where to put the keypad relative to the field
+   * @param positionKeypad - replaces the placement logic when provided
+   */
+  public showForField( field: NumberField, placement: Required<KeypadPlacement>, positionKeypad: PositionKeypadFunction | null ): void {
+    assert && assert( field.keypadEditActiveProperty.value, 'The field must be in a keypad edit before its keypad is shown.' );
+    this.activeEdit && this.hide();
+
+    const accumulator = new NumberFieldKeyAccumulator( field );
+    const keypad = new Keypad( field.getKeypadLayout(), {
+      accumulator: accumulator,
+      buttonWidth: KEY_SIZE,
+      buttonHeight: KEY_SIZE,
+      accessibleVisible: false
+    } );
+
+    const enterButton = new RectangularPushButton( {
+      content: new Text( 'Enter', { font: new PhetFont( { size: 18, weight: 'bold' } ) } ),
+      baseColor: 'white',
+      minWidth: keypad.width,
+      yMargin: 8,
+      accessibleVisible: false,
+      listener: () => field.endKeypadEdit()
+    } );
+
+    const panel = new Panel( new VBox( { spacing: 14, children: [ keypad, enterButton ] } ), {
+      fill: 'rgb(235,235,235)',
+      stroke: 'rgb(120,120,120)',
+      lineWidth: 2,
+      cornerRadius: 12,
+      xMargin: 16,
+      yMargin: 16
+    } );
+    this.addChild( panel );
+
+    const fieldBounds = this.globalToLocalBounds( field.globalBounds );
+    positionKeypad ? positionKeypad( panel, fieldBounds ) : KeypadOverlay.positionPanel( panel, fieldBounds, placement );
+
+    // The overlay may be connected to a Display that the field is not (or vice versa) during construction, so the
+    // field's Display is used, and only when there is one.
+    const display = field.getConnectedDisplays()[ 0 ] || null;
+    display && display.addInputListener( this.displayDownListener );
+
+    const editActiveListener = ( active: boolean ) => {
+      !active && this.hide();
+    };
+    field.keypadEditActiveProperty.lazyLink( editActiveListener );
+
+    this.activeEdit = {
+      field: field,
+      panel: panel,
+      keypad: keypad,
+      accumulator: accumulator,
+      enterButton: enterButton,
+      display: display,
+      editActiveListener: editActiveListener
+    };
+    this.visible = true;
+  }
+
+  /**
+   * Hides the keypad and releases everything created for the edit. Safe to call while idle.
+   */
+  private hide(): void {
+    const activeEdit = this.activeEdit;
+    if ( !activeEdit ) {
+      return;
+    }
+    this.activeEdit = null;
+    this.visible = false;
+
+    activeEdit.field.keypadEditActiveProperty.unlink( activeEdit.editActiveListener );
+    activeEdit.display && activeEdit.display.removeInputListener( this.displayDownListener );
+
+    this.removeChild( activeEdit.panel );
+    activeEdit.panel.dispose();
+    activeEdit.enterButton.dispose();
+    activeEdit.keypad.dispose();
+    activeEdit.accumulator.dispose();
+  }
+
+  /**
+   * Releases any edit in progress.
+   */
+  public override dispose(): void {
+    this.hide();
+    super.dispose();
+  }
+
+  /**
+   * Places the panel on the requested side of the field, aligned along the field's edge, with a gap and a final
+   * offset. Above and below align horizontally, left and right align vertically.
+   *
+   * @param panel - the keypad panel, in the overlay's coordinate frame
+   * @param fieldBounds - the field's bounds, in the overlay's coordinate frame
+   * @param placement - side, alignment, spacing, and offset
+   */
+  private static positionPanel( panel: Node, fieldBounds: Bounds2, placement: Required<KeypadPlacement> ): void {
+    const horizontalSide = placement.side === 'left' || placement.side === 'right';
+
+    if ( placement.side === 'above' ) {
+      panel.bottom = fieldBounds.top - placement.spacing;
+    }
+    else if ( placement.side === 'below' ) {
+      panel.top = fieldBounds.bottom + placement.spacing;
+    }
+    else if ( placement.side === 'left' ) {
+      panel.right = fieldBounds.left - placement.spacing;
+    }
+    else {
+      panel.left = fieldBounds.right + placement.spacing;
+    }
+
+    if ( horizontalSide ) {
+      panel.centerY = placement.align === 'start' ? fieldBounds.top + panel.height / 2 :
+                      placement.align === 'end' ? fieldBounds.bottom - panel.height / 2 :
+                      fieldBounds.centerY;
+    }
+    else {
+      panel.centerX = placement.align === 'start' ? fieldBounds.left + panel.width / 2 :
+                      placement.align === 'end' ? fieldBounds.right - panel.width / 2 :
+                      fieldBounds.centerX;
+    }
+
+    panel.translate( placement.offset );
+  }
+}
+
+sceneryPhet.register( 'KeypadOverlay', KeypadOverlay );
