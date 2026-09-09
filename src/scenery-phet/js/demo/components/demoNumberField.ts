@@ -28,16 +28,15 @@ import VBox from '../../../../scenery/js/layout/nodes/VBox.js';
 import VSeparator from '../../../../scenery/js/layout/nodes/VSeparator.js';
 import KeyboardListener from '../../../../scenery/js/listeners/KeyboardListener.js';
 import Node from '../../../../scenery/js/nodes/Node.js';
+import Rectangle from '../../../../scenery/js/nodes/Rectangle.js';
 import RichText from '../../../../scenery/js/nodes/RichText.js';
 import Text from '../../../../scenery/js/nodes/Text.js';
-import RectangularPushButton from '../../../../sun/js/buttons/RectangularPushButton.js';
 import Checkbox from '../../../../sun/js/Checkbox.js';
 import Dialog from '../../../../sun/js/Dialog.js';
 import HorizontalAquaRadioButtonGroup from '../../../../sun/js/HorizontalAquaRadioButtonGroup.js';
 import Panel from '../../../../sun/js/Panel.js';
 import InfoButton from '../../buttons/InfoButton.js';
-import Keypad from '../../keypad/Keypad.js';
-import NumberFieldKeyAccumulator from '../../keypad/NumberFieldKeyAccumulator.js';
+import KeypadOverlay from '../../keypad/KeypadOverlay.js';
 import { OutOfRangeBehavior } from '../../NumberEntryConstraint.js';
 import NumberField, { NumberFieldOptions } from '../../NumberField.js';
 import ArrowButtonNumberField from '../../ArrowButtonNumberField.js';
@@ -290,21 +289,22 @@ export default function demoNumberField( layoutBounds: Bounds2 ): Node {
 }
 
 /**
- * Creates the keypad view: one field edited by an on-screen Keypad through the field's editing methods, with an Enter
- * button that commits and ends the edit. The keypad appears while a keypad edit is in progress and is pointer-only,
- * as is the Enter button, since keyboard and screen reader users type into the field directly. A touch press on the
- * field begins a keypad edit without focusing it, while a mouse press focuses it as usual, so both entry paths can be
- * compared side by side.
+ * Creates the keypad view: one field with a KeypadOverlay, the way a sim would offer touch entry. A touch press on the
+ * field begins a keypad edit and the overlay shows its keypad to the left of the field, as in the design mockup. A
+ * mouse press focuses the field for typing as usual, so both entry paths can be compared side by side. The overlay is
+ * added last so the keypad renders above everything else in this view.
  */
 function createKeypadDemo(): Node {
 
   const numberProperty = new NumberProperty( 2.5 );
   const rangeProperty = new Property( new Range( 0, 1000 ) );
+  const keypadOverlay = new KeypadOverlay();
 
   const numberField = new NumberField( numberProperty, rangeProperty, {
     decimalPlaces: 1,
     keyboardStep: 1,
-    focusOnTouch: false,
+    keypadOverlay: keypadOverlay,
+    keypadPlacement: { side: 'left', align: 'start', spacing: 48 },
     align: 'right',
     textOptions: { font: SMALL_FONT },
     backgroundStroke: 'rgb(80,80,80)',
@@ -312,33 +312,6 @@ function createKeypadDemo(): Node {
     minBackgroundWidth: 200,
     accessibleName: 'time passed',
     accessibleHelpText: 'Enter a time from 0 to 1000.'
-  } );
-  numberField.touchPressEmitter.addListener( () => numberField.beginKeypadEdit() );
-
-  const keypad = new Keypad( Keypad.PositiveFloatingPointLayout, {
-    accumulator: new NumberFieldKeyAccumulator( numberField ),
-    buttonWidth: 40,
-    buttonHeight: 40,
-    accessibleVisible: false
-  } );
-
-  const enterButton = new RectangularPushButton( {
-    content: new Text( 'Enter', { font: HEADING_FONT } ),
-    baseColor: 'white',
-    xMargin: 22,
-    yMargin: 8,
-    accessibleVisible: false,
-    listener: () => numberField.endKeypadEdit()
-  } );
-
-  const keypadHousing = new Panel( new VBox( { spacing: 14, children: [ keypad, enterButton ] } ), {
-    fill: 'rgb(235,235,235)',
-    stroke: 'rgb(120,120,120)',
-    lineWidth: 2,
-    cornerRadius: 12,
-    xMargin: 16,
-    yMargin: 16,
-    visibleProperty: numberField.keypadEditActiveProperty
   } );
 
   const valueReadout = new Text( '', { font: SMALL_FONT, fill: SECONDARY_FILL } );
@@ -353,12 +326,17 @@ function createKeypadDemo(): Node {
       new Text( 'How much time has passed?', { font: FONT } ),
       numberField,
       valueReadout,
-      new Text( 'Touch the field to begin a keypad edit. Click it to type instead.', { font: SMALL_FONT, fill: SECONDARY_FILL } )
+      new Text( 'Touch the field to open the keypad. Click it to type instead.', { font: SMALL_FONT, fill: SECONDARY_FILL } )
     ]
   } );
 
-  // The keypad's space is reserved while it is hidden, so the field does not jump when the keypad appears.
-  return new Panel( new HBox( { spacing: 48, align: 'top', children: [ keypadHousing, entryColumn ], excludeInvisibleChildrenFromBounds: false } ), {
+  // Room on the left for the keypad, reserved with an unfilled rectangle so the view does not resize when the overlay
+  // draws the keypad there. The overlay is a sibling at the same origin, so its coordinates match this layout.
+  const keypadSpace = new Rectangle( 0, 0, 230, 330 );
+  entryColumn.left = keypadSpace.right + 48;
+  entryColumn.top = keypadSpace.top;
+
+  return new Panel( new Node( { children: [ keypadSpace, entryColumn, keypadOverlay ] } ), {
     fill: 'white',
     stroke: null,
     xMargin: 28,
