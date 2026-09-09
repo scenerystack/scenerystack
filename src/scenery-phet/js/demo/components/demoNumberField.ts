@@ -1,17 +1,19 @@
 // Copyright 2026, University of Colorado Boulder
 
 /**
- * Demo for NumberField and ArrowButtonNumberField, arranged as a grid. Each column is one out-of-range behavior, with
- * an info button explaining it and the range the column uses. Each row is one component. Every cell has its own
- * value and a readout of committed values and submits. The demo also exercises the integration points that make
- * text entry tricky in Scenery: global hotkey suppression while typing (the J counter), pan/zoom interop (test with
- * zoom, arrow keys should move the caret, not pan), units that stay visible while editing, and enabled/disabled
- * behavior. See https://github.com/phetsims/scenery-phet/issues/982.
+ * Demo for NumberField and ArrowButtonNumberField, in two views chosen by radio buttons. The grid view has one column
+ * per out-of-range behavior, with an info button explaining it and the range the column uses, and one row per
+ * component. Every cell has its own value and a readout of committed values and submits. The keypad view has a single
+ * field edited by an on-screen Keypad, the way a touch screen would enter a value. The demo also exercises the
+ * integration points that make text entry tricky in Scenery: global hotkey suppression while typing (the J counter),
+ * pan/zoom interop (test with zoom, arrow keys should move the caret, not pan), units that stay visible while editing,
+ * and enabled/disabled behavior. See https://github.com/phetsims/scenery-phet/issues/982.
  *
  * @author Jesse Greenberg (PhET Interactive Simulations)
  */
 
 import BooleanProperty from '../../../../axon/js/BooleanProperty.js';
+import DerivedProperty from '../../../../axon/js/DerivedProperty.js';
 import NumberProperty from '../../../../axon/js/NumberProperty.js';
 import Property from '../../../../axon/js/Property.js';
 import { TReadOnlyProperty } from '../../../../axon/js/TReadOnlyProperty.js';
@@ -28,10 +30,14 @@ import KeyboardListener from '../../../../scenery/js/listeners/KeyboardListener.
 import Node from '../../../../scenery/js/nodes/Node.js';
 import RichText from '../../../../scenery/js/nodes/RichText.js';
 import Text from '../../../../scenery/js/nodes/Text.js';
+import RectangularPushButton from '../../../../sun/js/buttons/RectangularPushButton.js';
 import Checkbox from '../../../../sun/js/Checkbox.js';
 import Dialog from '../../../../sun/js/Dialog.js';
+import HorizontalAquaRadioButtonGroup from '../../../../sun/js/HorizontalAquaRadioButtonGroup.js';
 import Panel from '../../../../sun/js/Panel.js';
 import InfoButton from '../../buttons/InfoButton.js';
+import Keypad from '../../keypad/Keypad.js';
+import NumberFieldKeyAccumulator from '../../keypad/NumberFieldKeyAccumulator.js';
 import { OutOfRangeBehavior } from '../../NumberEntryConstraint.js';
 import NumberField, { NumberFieldOptions } from '../../NumberField.js';
 import ArrowButtonNumberField from '../../ArrowButtonNumberField.js';
@@ -50,6 +56,9 @@ const ACCENT_COLOR = 'rgb( 41, 106, 163 )';
 // The rule under the header row is darker than the rules between component rows.
 const HEADER_RULE_STROKE = 'rgb( 120, 120, 120 )';
 const RULE_STROKE = 'rgb( 205, 205, 205 )';
+
+// The two views of the demo.
+type DemoMode = 'grid' | 'keypad';
 
 // Shown in every info dialog, since these rules apply regardless of the out-of-range behavior.
 const SHARED_RULES_DESCRIPTION = 'All behaviors refuse structurally invalid text as it is typed. For example, a ' +
@@ -240,11 +249,33 @@ export default function demoNumberField( layoutBounds: Bounds2 ): Node {
     ]
   } );
 
-  const demoNode = new Panel( content, {
+  const gridPanel = new Panel( content, {
     fill: 'white',
     stroke: null,
     xMargin: 28,
-    yMargin: 24,
+    yMargin: 24
+  } );
+
+  // The keypad view replaces the grid rather than sitting beside it, so each view has the screen to itself.
+  const modeProperty = new Property<DemoMode>( 'grid' );
+  const modeRadioButtonGroup = new HorizontalAquaRadioButtonGroup( modeProperty, [
+    { value: 'grid', createNode: () => new Text( 'Behaviors grid', { font: SMALL_FONT } ), options: { accessibleName: 'Behaviors grid' } },
+    { value: 'keypad', createNode: () => new Text( 'Keypad', { font: SMALL_FONT } ), options: { accessibleName: 'Keypad' } }
+  ], {
+    spacing: 24,
+    accessibleName: 'Demo view'
+  } );
+
+  const keypadPanel = createKeypadDemo();
+  gridPanel.visibleProperty = new DerivedProperty( [ modeProperty ], mode => mode === 'grid' );
+  keypadPanel.visibleProperty = new DerivedProperty( [ modeProperty ], mode => mode === 'keypad' );
+
+  const demoNode = new VBox( {
+    spacing: 20,
+    children: [
+      modeRadioButtonGroup,
+      new Node( { children: [ gridPanel, keypadPanel ], excludeInvisibleChildrenFromBounds: true } )
+    ],
     center: layoutBounds.center
   } );
   KeyboardListener.createGlobal( demoNode, {
@@ -256,6 +287,80 @@ export default function demoNumberField( layoutBounds: Bounds2 ): Node {
   } );
 
   return demoNode;
+}
+
+/**
+ * Creates the keypad view: one field edited by an on-screen Keypad through the field's editing methods, with an Enter
+ * button that commits and ends the edit. The keypad and the Enter button are pointer-only, since keyboard and screen
+ * reader users type into the field directly. A touch press on the field begins a keypad edit without focusing it,
+ * while a mouse press focuses it as usual, so both entry paths can be compared side by side.
+ */
+function createKeypadDemo(): Node {
+
+  const numberProperty = new NumberProperty( 2.5 );
+  const rangeProperty = new Property( new Range( 0, 1000 ) );
+
+  const numberField = new NumberField( numberProperty, rangeProperty, {
+    decimalPlaces: 1,
+    keyboardStep: 1,
+    focusOnTouch: false,
+    align: 'right',
+    textOptions: { font: SMALL_FONT },
+    backgroundStroke: 'rgb(80,80,80)',
+    cornerRadius: 3,
+    minBackgroundWidth: 200,
+    accessibleName: 'time passed',
+    accessibleHelpText: 'Enter a time from 0 to 1000.'
+  } );
+  numberField.touchPressEmitter.addListener( () => numberField.beginKeypadEdit() );
+
+  const keypad = new Keypad( Keypad.PositiveFloatingPointLayout, {
+    accumulator: new NumberFieldKeyAccumulator( numberField ),
+    buttonWidth: 40,
+    buttonHeight: 40,
+    accessibleVisible: false
+  } );
+
+  const enterButton = new RectangularPushButton( {
+    content: new Text( 'Enter', { font: HEADING_FONT } ),
+    baseColor: 'white',
+    xMargin: 22,
+    yMargin: 8,
+    accessibleVisible: false,
+    listener: () => numberField.endKeypadEdit()
+  } );
+
+  const keypadHousing = new Panel( new VBox( { spacing: 14, children: [ keypad, enterButton ] } ), {
+    fill: 'rgb(235,235,235)',
+    stroke: 'rgb(120,120,120)',
+    lineWidth: 2,
+    cornerRadius: 12,
+    xMargin: 16,
+    yMargin: 16
+  } );
+
+  const valueReadout = new Text( '', { font: SMALL_FONT, fill: SECONDARY_FILL } );
+  numberProperty.link( value => {
+    valueReadout.string = `value: ${value}`;
+  } );
+
+  const entryColumn = new VBox( {
+    spacing: 28,
+    align: 'left',
+    children: [
+      new Text( 'How much time has passed?', { font: FONT } ),
+      numberField,
+      valueReadout,
+      new Text( 'Touch the field to begin a keypad edit. Click it to type instead.', { font: SMALL_FONT, fill: SECONDARY_FILL } )
+    ]
+  } );
+
+  return new Panel( new HBox( { spacing: 48, align: 'top', children: [ keypadHousing, entryColumn ] } ), {
+    fill: 'white',
+    stroke: null,
+    xMargin: 28,
+    yMargin: 24
+  } );
 }
 
 /**
