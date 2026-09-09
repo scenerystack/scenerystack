@@ -373,7 +373,14 @@ function createKeypadEntry( prompt: string, numberProperty: NumberProperty, rang
     align: 'left',
     children: [
       new Text( prompt, { font: FONT } ),
-      new VBox( { spacing: 6, align: 'left', children: [ numberField, valueReadout ] } )
+      new VBox( {
+        spacing: 6,
+        align: 'left',
+        children: [
+          new VBox( { spacing: 4, align: 'center', children: [ numberField, numberField.createRangeText( { font: SMALL_FONT, fill: SECONDARY_FILL } ) ] } ),
+          valueReadout
+        ]
+      } )
     ]
   } );
 }
