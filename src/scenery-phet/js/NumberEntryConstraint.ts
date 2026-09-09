@@ -54,7 +54,8 @@ type SelfOptions = {
 
   // Maximum digits allowed after the decimal point, or null for no limit. 0 removes the decimal point from the entry
   // grammar and the keypad. Committed and stepped values are rounded to this many places, so the number a field
-  // holds always matches the number it displays.
+  // holds always matches the number it displays. With no limit there is no rounding at all, so repeated fractional
+  // steps accumulate floating point drift (70.1 plus 0.1 may become 70.19999). Set a limit when stepping matters.
   decimalPlaces?: number | null;
 
   // Maximum length of entry text, or null for no limit.
