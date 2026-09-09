@@ -25,7 +25,8 @@
  *   movement.
  * - Touch/pen: the mobile soft keyboard is suppressed. The sim cannot accommodate it: it covers the interface, and
  *   iOS dismisses it when it cannot reveal the hidden element. By default a touch press focuses the element like a
- *   mouse press. Every touch press also fires touchPressEmitter, and with focusOnTouch false the element is left
+ *   mouse press. With a keypadOverlay, a touch press instead begins a keypad edit and shows the overlay's keypad
+ *   beside the field. Every touch press also fires touchPressEmitter, and with focusOnTouch false the element is left
  *   unfocused so a sim can show its own on-screen keypad instead, see the keypad editing API below.
  * - Keypad editing: insertText, deleteBackward, toggleSign, and commit let an on-screen keypad edit the field through
  *   the same path as typing, so the entry rules, caret, and selection behave identically. A keypad edit runs without
@@ -64,7 +65,8 @@ import TProperty from '../../axon/js/TProperty.js';
 import { TReadOnlyProperty } from '../../axon/js/TReadOnlyProperty.js';
 import Range from '../../dot/js/Range.js';
 import { toFixed } from '../../dot/js/util/toFixed.js';
-import optionize from '../../phet-core/js/optionize.js';
+import Vector2 from '../../dot/js/Vector2.js';
+import optionize, { combineOptions } from '../../phet-core/js/optionize.js';
 import StrictOmit from '../../phet-core/js/types/StrictOmit.js';
 import StringUtils from '../../phetcommon/js/util/StringUtils.js';
 import type Focus from '../../scenery/js/accessibility/Focus.js';
@@ -78,6 +80,9 @@ import RichText from '../../scenery/js/nodes/RichText.js';
 import Text from '../../scenery/js/nodes/Text.js';
 import TPaint from '../../scenery/js/util/TPaint.js';
 import SunConstants from '../../sun/js/SunConstants.js';
+import type Key from './keypad/Key.js';
+import type KeypadOverlay from './keypad/KeypadOverlay.js';
+import type { KeypadPlacement, PositionKeypadFunction } from './keypad/KeypadOverlay.js';
 import NumberDisplay, { NumberDisplayOptions } from './NumberDisplay.js';
 import NumberEntryConstraint, { OutOfRangeBehavior } from './NumberEntryConstraint.js';
 import sceneryPhet from './sceneryPhet.js';
@@ -124,8 +129,19 @@ type SelfOptions = {
 
   // Whether a touch or pen press focuses the element. Set false when a sim shows its own keypad on touch (see
   // touchPressEmitter), so that the keypad edits the field without focus rather than fighting the focus that a
-  // press on a keypad button would clear.
+  // press on a keypad button would clear. Ignored when a keypadOverlay is provided, which never focuses on touch.
   focusOnTouch?: boolean;
+
+  // An on-screen keypad shared by the fields of a screen, see KeypadOverlay. When provided, a touch press begins a
+  // keypad edit and shows the keypad beside this field. When null, touch behaves per focusOnTouch. Providing the
+  // overlay is the opt-in for a keypad: fields without one never show it.
+  keypadOverlay?: KeypadOverlay | null;
+
+  // Where the overlay places its keypad relative to this field. Defaults to centered above with a small gap.
+  keypadPlacement?: KeypadPlacement;
+
+  // Replaces keypadPlacement with full control over where the keypad panel goes, in the overlay's coordinate frame.
+  positionKeypad?: PositionKeypadFunction | null;
 
   // How far Up/Down arrows move the value. Required, since no default suits every range and precision, and a step
   // that is not a deliberate choice is how a field ends up stepping by nothing or by too much. Named to match the
@@ -298,6 +314,9 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
       onSubmit: null,
       selectOnFocus: true,
       focusOnTouch: true,
+      keypadOverlay: null,
+      keypadPlacement: {},
+      positionKeypad: null,
       shiftKeyboardStep: null,
       pageKeyboardStep: null,
       createAccessibleObjectResponse: null,
@@ -438,6 +457,13 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
     // The browser enforces the entry limit natively for typing, paste, and drag-drop.
     this.setPDOMAttribute( 'maxlength', maxCharacters );
 
+    const keypadPlacement = combineOptions<Required<KeypadPlacement>>( {
+      side: 'above',
+      align: 'center',
+      spacing: 10,
+      offset: Vector2.ZERO
+    }, options.keypadPlacement );
+
     // A pointer press focuses the element and places the caret at the pressed character. Dragging extends a selection
     // from the pressed character, and a second press in quick succession selects everything. The hidden element
     // never sees the pointer, so its selection is set here from the Scenery-side text measurements.
@@ -460,9 +486,16 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
           const wasKeypadEditing = this.keypadEditActive;
           this.touchPressEmitter.emit();
 
-          // The tap that begins a keypad edit leaves the whole entry selected so the first key replaces it. Later taps
-          // place the caret.
-          if ( !options.focusOnTouch ) {
+          // With an overlay, the tap that begins a keypad edit shows the keypad and leaves the whole entry selected so
+          // the first key replaces it. A tap on an already focused field keeps the focused edit.
+          if ( options.keypadOverlay && !wasKeypadEditing && !this.elementFocused ) {
+            this.beginKeypadEdit();
+            options.keypadOverlay.showForField( this, keypadPlacement, options.positionKeypad );
+            return;
+          }
+
+          // Without focus on touch, later taps during a keypad edit place the caret.
+          if ( options.keypadOverlay || !options.focusOnTouch ) {
             wasKeypadEditing && this.applySelection( selection );
             return;
           }
@@ -816,6 +849,13 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
    */
   public commit(): void {
     this.commitText( this.displayedText, false );
+  }
+
+  /**
+   * Returns the keypad layout that offers exactly the keys this field's entry rules allow, for an on-screen keypad.
+   */
+  public getKeypadLayout(): ( Key | null )[][] {
+    return this.constraint.getKeypadLayout();
   }
 
   /**
