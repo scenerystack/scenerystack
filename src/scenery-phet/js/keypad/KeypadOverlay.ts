@@ -3,7 +3,9 @@
 /**
  * An on-screen keypad for NumberFields, shown next to whichever field is in a keypad edit. One overlay serves every
  * field on a screen: a client creates it, adds it near the top of a ScreenView or Dialog so the keypad renders above
- * other content, and passes it to each field's keypadOverlay option. A touch press on such a field begins a keypad
+ * other content, and passes it to each field's keypadOverlay option. Add it as a direct child of the ScreenView or
+ * Dialog content rather than inside a layout container (VBox, HBox, Panel), since the keypad panel it draws contributes
+ * to bounds and would shift a layout when it appears. A touch press on such a field begins a keypad
  * edit and asks the overlay to show for that field.
  *
  * The keypad is built from the field's own entry rules (which keys it offers) and edits the field through the same
@@ -106,6 +108,12 @@ export default class KeypadOverlay extends Node {
    */
   public showForField( field: NumberField, placement: Required<KeypadPlacement>, positionKeypad: PositionKeypadFunction | null ): void {
     assert && assert( field.keypadEditActiveProperty.value, 'The field must be in a keypad edit before its keypad is shown.' );
+
+    // A different field still in its edit is dismissed, not just hidden, so its entry does not linger mid-edit. That
+    // hides its panel through the edit-active listener.
+    if ( this.activeEdit && this.activeEdit.field !== field ) {
+      this.activeEdit.field.dismissKeypadEdit();
+    }
     this.activeEdit && this.hide();
     this.disposeRetiredEdit();
 
