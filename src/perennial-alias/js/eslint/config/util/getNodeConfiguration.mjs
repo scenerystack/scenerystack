@@ -31,7 +31,7 @@ const getNodeConfiguration = ( pattern = {} ) => {
 
         // Rule that prevents importing from installed node_modules instead of reusing the installation from perennial
         'no-restricted-imports': [
-          'error', ...[ 'puppeteer', 'winston', 'axios', 'qunit' ].map( name => {
+          'error', ...[ 'puppeteer', 'winston', 'qunit' ].map( name => {
             return {
               name: name,
               message: 'Prefer importing from perennial/js/npm-dependencies instead of installing a separate copy'
