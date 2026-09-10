@@ -334,9 +334,20 @@ export default class SimDisplay extends Display {
   }
 
   /**
+   * Sends a burst of seeded random pointer events (mouse and touch), for tooling that drives the input fuzzer on its
+   * own schedule and at its own rate rather than through the fuzz query parameters' per-frame hook above.
+   *
+   * @param fuzzRate - how many pointer events to send this call
+   * @param fuzzPointers - how many simultaneous pointers they are spread over
+   */
+  public fuzzPointerEvents( fuzzRate: number, fuzzPointers: number ): void {
+    this.inputFuzzer.fuzzEvents( fuzzRate, true, true, fuzzPointers );
+  }
+
+  /**
    * Sends a burst of seeded random keyboard events to random focusable elements of the sim, for tooling that drives
-   * the keyboard fuzzer on its own schedule rather than through the query parameter, whose per-frame hook is gated on
-   * the document having focus (which a headless page cannot promise).
+   * the keyboard fuzzer on its own schedule and at its own rate rather than through the fuzzBoard query parameter's
+   * per-frame hook above.
    *
    * @param fuzzRate - how many key events to send this call, spread over the focused elements
    */
