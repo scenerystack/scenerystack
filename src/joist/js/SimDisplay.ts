@@ -329,8 +329,19 @@ export default class SimDisplay extends Display {
     // fire or synthesize keyboard input events
     if ( phet.chipper.queryParameters.fuzzBoard && document.hasFocus() ) {
       assert && assert( phet.chipper.queryParameters.supportsInteractiveDescription, 'fuzzBoard can only run with interactive description enabled.' );
-      this.keyboardFuzzer.fuzzBoardEvents( phet.chipper.queryParameters.fuzzRate );
+      this.fuzzKeyboardEvents( phet.chipper.queryParameters.fuzzRate );
     }
+  }
+
+  /**
+   * Sends a burst of seeded random keyboard events to random focusable elements of the sim, for tooling that drives
+   * the keyboard fuzzer on its own schedule rather than through the query parameter, whose per-frame hook is gated on
+   * the document having focus (which a headless page cannot promise).
+   *
+   * @param fuzzRate - how many key events to send this call, spread over the focused elements
+   */
+  public fuzzKeyboardEvents( fuzzRate: number ): void {
+    this.keyboardFuzzer.fuzzBoardEvents( fuzzRate );
   }
 
   public step( dt: number ): void {
