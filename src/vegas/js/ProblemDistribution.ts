@@ -9,8 +9,7 @@
  * WHY A VALUE RATHER THAN A SAMPLER. A single draw says nothing about the distribution it came from, so a design
  * that states "level 2 draws six of these seven fractions" cannot be verified by watching a sim play. When the
  * distribution is a value, the sim exposes it through PhET-iO, the design states the same value, and the two are
- * compared exactly; drawing one problem is then a single call on that value. The design viewer renders the same
- * value as sample problems and exact marginals.
+ * compared exactly; drawing one problem is then a single call on that value.
  *
  * OUTCOMES ARE PLAIN DATA. An outcome is a JSON value: null, a boolean, a finite number, a string, an array of
  * outcomes, or a plain object of outcomes. Two outcomes are the same outcome when they serialize the same (object
@@ -726,29 +725,6 @@ export default class ProblemDistribution<T> {
   }
 
   /**
-   * The identity of an outcome: its JSON with object keys in sorted order. Offered as a static so that code importing
-   * only this module's default export can reach it; under Node, a module of a repo without `"type": "module"` offers
-   * an ES-module importer no named exports.
-   *
-   * @param value - an outcome
-   * @returns its canonical key
-   */
-  public static outcomeKey( value: unknown ): string {
-    return outcomeKey( value );
-  }
-
-  /**
-   * A probability as an ordinary number, for display and for sampling checks. Offered as a static for the same
-   * reason as the outcome identity above.
-   *
-   * @param probability - an exact probability
-   * @returns the same probability as a floating-point number
-   */
-  public static probabilityToNumber( probability: Probability ): number {
-    return probabilityToNumber( probability );
-  }
-
-  /**
    * Whether a value is a well-formed serialized distribution.
    *
    * @param value - anything, typically deserialized JSON
@@ -801,13 +777,6 @@ export default class ProblemDistribution<T> {
    */
   public sample( random: ProblemRandomSource ): T {
     return sampleState( this.state, random ) as T;
-  }
-
-  /**
-   * An upper bound on how many distinct problems this can pose; exact when no two constructions coincide.
-   */
-  public supportBound(): bigint {
-    return supportBound( this.state );
   }
 
   /**

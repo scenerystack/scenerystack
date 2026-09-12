@@ -73,17 +73,16 @@ QUnit.test( 'a per-element dependent choice holds one case per element and enume
   const halvesAndThirds = tableEach.find( row => outcomeKey( row.value ) === outcomeKey( { denominators: [ 2, 3 ], numerators: [ 1, 2 ] } ) )!;
   assert.equal( probabilityToNumber( halvesAndThirds.probability ), 1 / 3 * 1 / 2 * 1 / 3, 'one pair of denominators, then one numerator for each' );
   assert.equal( tableEach.length, 2 * 3 + 2 * 4 + 3 * 4 );
-  assert.equal( each.supportBound(), 26n );
   const sample = each.sample( new Random( { seed: 7 } ) );
   assert.equal( sample.denominators.length, 2 );
   assert.ok( sample.numerators.every( ( n, i ) => n >= 1 && n <= sample.denominators[ i ] ) );
 } );
 
-QUnit.test( 'enumeration declines beyond the limit while the support bound still reports the size', assert => {
+QUnit.test( 'enumeration declines beyond the limit without building the table', assert => {
   const large = ProblemDistribution.draw( Array.from( { length: 21 }, ( _, i ) => i ), 6, { ordered: true } );
-  assert.equal( large.enumerate( 10000 ), null );
-  assert.equal( large.supportBound(), 21n * 20n * 19n * 18n * 17n * 16n );
-  assert.equal( ProblemDistribution.draw( [ 1, 2, 3, 4, 5 ], 2 ).supportBound(), 10n );
+  assert.equal( large.enumerate( 10000 ), null, '21 * 20 * 19 * 18 * 17 * 16 ordered draws exceed the limit' );
+  assert.equal( ProblemDistribution.draw( [ 1, 2, 3, 4, 5 ], 2 ).enumerate( 10 )!.length, 10, 'a limit equal to the size still enumerates' );
+  assert.equal( ProblemDistribution.draw( [ 1, 2, 3, 4, 5 ], 2 ).enumerate( 9 ), null );
 } );
 
 QUnit.test( 'samples stay inside the enumerated support with roughly the enumerated frequencies', assert => {
