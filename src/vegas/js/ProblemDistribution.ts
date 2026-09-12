@@ -3,9 +3,8 @@
 /**
  * An exact, finite probability distribution over the problems a game level can pose, built from a small closed
  * algebra: a certain value, a weighted choice, a draw without replacement from a pool, an independent product (as a
- * record or a tuple), a concatenation of array-valued parts, an independent repetition, and a choice whose
- * distribution depends on an earlier choice through a finite table of cases, either on the whole of it or on each
- * element of an array-valued one (a numerator for each drawn denominator).
+ * record or a tuple), a concatenation of array-valued parts, an independent repetition, and a choice made for each
+ * element of an earlier array-valued choice through a finite table of cases (a numerator for each drawn denominator).
  *
  * WHY A VALUE RATHER THAN A SAMPLER. A single draw says nothing about the distribution it came from, so a design
  * that states "level 2 draws six of these seven fractions" cannot be verified by watching a sim play. When the
@@ -74,7 +73,6 @@ export type ProblemDistributionState =
   { kind: 'tuple'; factors: ProblemDistributionState[] } |
   { kind: 'concat'; parts: ProblemDistributionState[]; ordered: boolean } |
   { kind: 'repeat'; of: ProblemDistributionState; count: number; ordered: boolean } |
-  { kind: 'dependent'; name: string; over: ProblemDistributionState; dependentName: string; cases: { given: Outcome; then: ProblemDistributionState }[] } |
   { kind: 'dependentEach'; name: string; over: ProblemDistributionState; dependentName: string; cases: { given: Outcome; then: ProblemDistributionState }[] };
 
 type Rational = Probability;
@@ -310,25 +308,6 @@ const canonicalize = ( state: ProblemDistributionState ): ProblemDistributionSta
       return { kind: 'repeat', of: of, count: state.count, ordered: state.ordered };
     }
 
-    case 'dependent': {
-      affirm( state.name !== state.dependentName, 'a dependent choice needs two different names' );
-      const over = canonicalize( state.over );
-      const cases = state.cases.map( entry => ( { given: entry.given, then: canonicalize( entry.then ) } ) );
-      const byKey = new Map( cases.map( entry => [ outcomeKey( entry.given ), entry ] ) );
-      affirm( byKey.size === cases.length, 'a dependent choice states each case once' );
-      if ( isCertain( over ) ) {
-        const only = byKey.get( outcomeKey( over.value ) );
-        affirm( only, 'a dependent choice over a certain value needs a case for that value' );
-        return canonicalize( { kind: 'record', factors: { [ state.name ]: over, [ state.dependentName ]: only.then } } );
-      }
-      const support = enumerateState( over, null )!.map( row => outcomeKey( row.value ) );
-      support.forEach( key => affirm( byKey.has( key ), `a dependent choice needs a case for every possible value, missing ${key}` ) );
-      const supportSet = new Set( support );
-      const kept = cases.filter( entry => supportSet.has( outcomeKey( entry.given ) ) );
-      kept.sort( ( a, b ) => compareKeys( a.given, b.given ) );
-      return { kind: 'dependent', name: state.name, over: over, dependentName: state.dependentName, cases: kept };
-    }
-
     case 'dependentEach': {
       affirm( state.name !== state.dependentName, 'a dependent choice needs two different names' );
       const over = canonicalize( state.over );
@@ -400,8 +379,6 @@ const supportBound = ( state: ProblemDistributionState ): bigint => {
       const size = supportBound( state.of );
       return state.ordered ? size ** BigInt( state.count ) : binomial( size + BigInt( state.count ) - 1n, BigInt( state.count ) );
     }
-    case 'dependent':
-      return state.cases.reduce( ( sum, entry ) => sum + supportBound( entry.then ), 0n );
     case 'dependentEach':
       return enumerateState( state.over, null )!.reduce( ( sum, row ) =>
         sum + ( row.value as Outcome[] ).reduce( ( product, element ) => product * supportBound( caseFor( state.cases, element ) ), 1n ), 0n );
@@ -523,19 +500,6 @@ const enumerateState = ( state: ProblemDistributionState, limit: bigint | null )
       } ) ) );
     }
 
-    case 'dependent': {
-      const rows: Table = [];
-      for ( const overRow of enumerateState( state.over, null )! ) {
-        for ( const thenRow of enumerateState( caseFor( state.cases, overRow.value ), null )! ) {
-          rows.push( {
-            value: { [ state.name ]: overRow.value, [ state.dependentName ]: thenRow.value },
-            probability: multiplyRational( overRow.probability, thenRow.probability )
-          } );
-        }
-      }
-      return mergeTable( rows );
-    }
-
     case 'dependentEach': {
       const rows: Table = [];
       for ( const overRow of enumerateState( state.over, null )! ) {
@@ -604,11 +568,6 @@ const sampleState = ( state: ProblemDistributionState, random: ProblemRandomSour
       return state.ordered ? values : sortedByKey( values );
     }
 
-    case 'dependent': {
-      const given = sampleState( state.over, random );
-      return { [ state.name ]: given, [ state.dependentName ]: sampleState( caseFor( state.cases, given ), random ) };
-    }
-
     case 'dependentEach': {
       const given = sampleState( state.over, random ) as Outcome[];
       return { [ state.name ]: given, [ state.dependentName ]: given.map( element => sampleState( caseFor( state.cases, element ), random ) ) };
@@ -642,7 +601,6 @@ const isStateShape = ( value: unknown ): value is ProblemDistributionState => {
       return Array.isArray( value.parts ) && value.parts.every( isStateShape ) && typeof value.ordered === 'boolean';
     case 'repeat':
       return isStateShape( value.of ) && typeof value.count === 'number' && typeof value.ordered === 'boolean';
-    case 'dependent':
     case 'dependentEach':
       return typeof value.name === 'string' && typeof value.dependentName === 'string' && isStateShape( value.over ) &&
              Array.isArray( value.cases ) && value.cases.every( entry => isPlainObject( entry ) && isOutcome( entry.given ) && isStateShape( entry.then ) );
@@ -745,25 +703,6 @@ export default class ProblemDistribution<T> {
    */
   public static repeat<T>( of: ProblemDistribution<T>, count: number, options?: { ordered?: boolean } ): ProblemDistribution<T[]> {
     return new ProblemDistribution<T[]>( { kind: 'repeat', of: of.state, count: count, ordered: options?.ordered ?? false } );
-  }
-
-  /**
-   * A choice whose distribution depends on an earlier choice. The dependence is stated as a function, but the result
-   * is data: the function is applied once to every possible value of the first choice, and the resulting table of
-   * cases is what the distribution holds, compares by and serializes. The first choice must therefore be enumerable.
-   * The outcome is an object with both names.
-   *
-   * @param name - the outcome key of the first choice
-   * @param over - the first choice
-   * @param dependentName - the outcome key of the second choice
-   * @param then - the second choice, given the first
-   */
-  public static dependent<N extends string, T, M extends string, U>( name: N, over: ProblemDistribution<T>, dependentName: M,
-                                                                     then: ( given: T ) => ProblemDistribution<U> ): ProblemDistribution<Record<N, T> & Record<M, U>> {
-    const support = enumerateState( over.state, null );
-    affirm( support, 'a dependent choice needs an enumerable first choice' );
-    const cases = support.map( row => ( { given: row.value, then: then( row.value as T ).state } ) );
-    return new ProblemDistribution( { kind: 'dependent', name: name, over: over.state, dependentName: dependentName, cases: cases } );
   }
 
   /**

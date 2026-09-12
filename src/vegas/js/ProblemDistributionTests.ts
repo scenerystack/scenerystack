@@ -60,28 +60,18 @@ QUnit.test( 'exact enumeration of draws, products, concatenation, repetition and
 
   const repeat = ProblemDistribution.repeat( ProblemDistribution.uniform( [ 0, 1 ] ), 2 ).enumerate()!;
   assert.deepEqual( repeat.map( row => [ row.value, probabilityToNumber( row.probability ) ] ), [ [ [ 0, 0 ], 0.25 ], [ [ 0, 1 ], 0.5 ], [ [ 1, 1 ], 0.25 ] ], 'unordered repetition merges permutations' );
-
-  const dependent = ProblemDistribution.dependent( 'denominator', ProblemDistribution.uniform( [ 2, 3 ] ), 'numerator',
-    denominator => ProblemDistribution.uniform( Array.from( { length: denominator }, ( _, i ) => i + 1 ) ) ).enumerate()!;
-  assert.equal( dependent.length, 5, 'two numerators for halves plus three for thirds' );
-  sumsToOne( assert, dependent, 'dependent choice' );
-  const twoThirds = dependent.find( row => outcomeKey( row.value ) === outcomeKey( { denominator: 3, numerator: 2 } ) )!;
-  assert.equal( probabilityToNumber( twoThirds.probability ), 1 / 6 );
-  assert.equal( dependent.filter( row => ( row.value as { denominator: number } ).denominator === 2 ).length, 2 );
 } );
 
-QUnit.test( 'a per-element dependent choice holds one case per element and enumerates like the whole-array form', assert => {
+QUnit.test( 'a per-element dependent choice holds one case per element and enumerates every aligned pair', assert => {
   const numeratorFor = ( denominator: number ) => ProblemDistribution.uniform( Array.from( { length: denominator }, ( _, i ) => i + 1 ) );
   const each = ProblemDistribution.dependentEach( 'denominators', ProblemDistribution.draw( [ 2, 3, 4 ], 2 ), 'numerators', numeratorFor );
-  const whole = ProblemDistribution.dependent( 'denominators', ProblemDistribution.draw( [ 2, 3, 4 ], 2 ), 'numerators',
-    denominators => ProblemDistribution.tuple( denominators.map( numeratorFor ) ) );
   const state = each.toStateObject() as { kind: string; cases: unknown[] };
   assert.equal( state.kind, 'dependentEach' );
   assert.equal( state.cases.length, 3, 'one case per denominator, not per pair of denominators' );
   const tableEach = each.enumerate()!;
-  const tableWhole = whole.enumerate()!;
-  assert.deepEqual( tableEach.map( row => [ outcomeKey( row.value ), probabilityToNumber( row.probability ) ] ),
-    tableWhole.map( row => [ outcomeKey( row.value ), probabilityToNumber( row.probability ) ] ), 'the same problems with the same probabilities' );
+  sumsToOne( assert, tableEach, 'per-element dependent choice' );
+  const halvesAndThirds = tableEach.find( row => outcomeKey( row.value ) === outcomeKey( { denominators: [ 2, 3 ], numerators: [ 1, 2 ] } ) )!;
+  assert.equal( probabilityToNumber( halvesAndThirds.probability ), 1 / 3 * 1 / 2 * 1 / 3, 'one pair of denominators, then one numerator for each' );
   assert.equal( tableEach.length, 2 * 3 + 2 * 4 + 3 * 4 );
   assert.equal( each.supportBound(), 26n );
   const sample = each.sample( new Random( { seed: 7 } ) );
@@ -125,8 +115,8 @@ QUnit.test( 'a sampled outcome is a fresh copy and does not alias the distributi
 } );
 
 QUnit.test( 'state round-trips through the PhET-iO type and rejects malformed state', assert => {
-  const distribution = ProblemDistribution.dependent( 'denominators', ProblemDistribution.draw( [ 2, 3, 4 ], 2 ), 'numerators',
-    denominators => ProblemDistribution.tuple( denominators.map( d => ProblemDistribution.uniform( Array.from( { length: d }, ( _, i ) => i + 1 ) ) ) ) );
+  const distribution = ProblemDistribution.dependentEach( 'denominators', ProblemDistribution.draw( [ 2, 3, 4 ], 2 ), 'numerators',
+    denominator => ProblemDistribution.uniform( Array.from( { length: denominator }, ( _, i ) => i + 1 ) ) );
   const state = ProblemDistributionIO.toStateObject( distribution );
   assert.ok( ProblemDistribution.isState( state ) );
   assert.ok( ProblemDistributionIO.fromStateObject( state ).equals( distribution ) );
