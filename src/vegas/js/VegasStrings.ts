@@ -1,11 +1,9 @@
 // Copyright 2021-2026, University of Colorado Boulder
+// AUTOMATICALLY GENERATED – DO NOT EDIT.
+// Generated from vegas-strings_en.yaml by modulify
 
 /* eslint-disable */
 /* @formatter:off */
-
-/**
- * Auto-generated from modulify, DO NOT manually modify.
- */
 
 import getStringModule from '../../chipper/js/browser/getStringModule.js';
 import type LocalizedStringProperty from '../../chipper/js/browser/LocalizedStringProperty.js';
