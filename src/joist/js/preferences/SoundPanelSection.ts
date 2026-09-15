@@ -76,7 +76,7 @@ class SoundPanelSection extends PreferencesPanelSection {
     const soundEnabledControl = new PreferencesControl( {
       labelNode: soundLabel,
       descriptionNode: soundEnabledVoicingText,
-      allowDescriptionStretch: false,
+      widthMode: 'alignWithDescription',
       controlNode: soundEnabledSwitch
     } );
 

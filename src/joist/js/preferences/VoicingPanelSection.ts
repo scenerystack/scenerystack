@@ -128,7 +128,7 @@ class VoicingPanelSection extends PreferencesPanelSection {
     const voicingEnabledSwitch = new PreferencesControl( {
       labelNode: voicingLabel,
       descriptionNode: voicingEnabledSwitchVoicingText,
-      allowDescriptionStretch: false,
+      widthMode: 'alignWithDescription',
       controlNode: voicingToggleSwitch
     } );
 

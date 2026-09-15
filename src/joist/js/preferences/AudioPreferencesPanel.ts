@@ -129,7 +129,7 @@ class AudioPreferencesTabPanel extends PreferencesPanel {
     const allAudioSwitch = new PreferencesControl( {
       labelNode: audioFeaturesText,
       controlNode: audioFeaturesSwitch,
-      headingControl: true
+      widthMode: 'heading'
     } );
 
     const audioEnabledListener = ( enabled: boolean ) => {
