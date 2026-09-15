@@ -3,8 +3,8 @@
 /**
  * Demo for NumberField and ArrowButtonNumberField, in two views chosen by radio buttons. The grid view has one column
  * per out-of-range behavior, with an info button explaining it and the range the column uses, and one row per
- * component. Every cell has its own value and a readout of committed values and submits. The keypad view has a single
- * field edited by an on-screen Keypad, the way a touch screen would enter a value. The demo also exercises the
+ * component. Every cell has its own value and a readout of committed values and submits. The keypad view has two
+ * fields edited by an on-screen keypad, the way a touch screen would enter a value. The demo also exercises the
  * integration points that make text entry tricky in Scenery: pan/zoom interop (test with zoom, arrow keys should move
  * the caret, not pan), units that stay visible while editing, and enabled/disabled behavior. See
  * https://github.com/phetsims/scenery-phet/issues/982.
@@ -296,7 +296,7 @@ export default function demoNumberField( layoutBounds: Bounds2 ): Node {
 
 /**
  * Creates the keypad view: two fields sharing one KeypadOverlay, the way a screen would offer touch entry. A touch
- * press on a field begins a keypad edit and the overlay shows its keypad where that field's placement says: to the
+ * press on a field focuses it and the overlay shows its keypad where that field's placement says: to the
  * left of the first field as in the design mockup, and to the right of and below the second, to exercise a different
  * placement. A mouse press focuses a field for typing as usual, so both entry paths can be compared. The overlay is
  * created here but added by the caller outside this view's layout, so the keypad panel it draws never shifts the
