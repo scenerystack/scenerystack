@@ -20,6 +20,7 @@ import Tandem from '../../tandem/js/Tandem.js';
 import IOType from '../../tandem/js/types/IOType.js';
 import ReferenceIO from '../../tandem/js/types/ReferenceIO.js';
 import sceneryPhet from './sceneryPhet.js';
+import { secondsUnit } from './units/secondsUnit.js';
 
 const DEFAULT_TIME_RANGE = new Range( 0, Number.POSITIVE_INFINITY );
 
@@ -58,7 +59,7 @@ export default class Stopwatch extends PhetioObject {
       isVisible: false,
       timePropertyOptions: {
         range: DEFAULT_TIME_RANGE, // When time reaches range.max, the Stopwatch automatically pauses.
-        units: 's',
+        units: secondsUnit,
         isValidValue: ( value: number ) => value >= 0,
         phetioReadOnly: true,
         phetioHighFrequency: true
