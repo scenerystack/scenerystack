@@ -186,8 +186,9 @@ export default class ArrowButtonNumberField extends Node {
     this.mutate( _.pick( options, forwardedKeys ) );
 
     // The field holds focus, but the whole component is the control, so the focus highlight surrounds the field and
-    // both arrow buttons together.
+    // both arrow buttons together, and clicking a button leaves the field focused so typing can continue.
     numberField.focusHighlight = new HighlightFromNode( this );
+    numberField.focusPreservingNodes = [ incrementButton, decrementButton ];
 
     // A button is enabled while there is somewhere left to step in its direction. Stepping clamps, so the ends of
     // the range are always reachable even when the range length is not a multiple of the step.

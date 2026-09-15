@@ -129,8 +129,12 @@ class HighlightVisibilityController {
 
           // If the event trail doesn't include the focusedNode, clear it - otherwise DOM focus is kept on the
           // active element so that it can remain the target for assistive devices using pointer events
-          // on behalf of the user, see https://github.com/phetsims/scenery/issues/1137
-          if ( !event.trail.nodes.includes( focusedNode ) ) {
+          // on behalf of the user, see https://github.com/phetsims/scenery/issues/1137. Focus is also kept when
+          // the press lands on a Node that the focused Node has declared part of its control, such as a text
+          // field's arrow buttons.
+          const trailNodes = event.trail.nodes;
+          const pressedFocusPreservingNode = focusedNode.focusPreservingNodes.some( node => trailNodes.includes( node ) );
+          if ( !trailNodes.includes( focusedNode ) && !pressedFocusPreservingNode ) {
             FocusManager.pdomFocus = null;
           }
         }

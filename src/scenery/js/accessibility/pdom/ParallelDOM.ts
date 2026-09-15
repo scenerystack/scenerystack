@@ -284,6 +284,7 @@ const ACCESSIBILITY_OPTION_KEYS = [
   'focusHighlight',
   'focusHighlightLayerable',
   'groupFocusHighlight',
+  'focusPreservingNodes',
   'accessibleVisibleProperty',
   'accessibleVisible',
   'pdomOrder',
@@ -349,6 +350,7 @@ type ParallelDOMSelfOptions = {
   focusHighlight?: Highlight; // Sets the focus highlight for the Node
   focusHighlightLayerable?: boolean; // Flag to determine if the focus highlight Node can be layered in the scene graph
   groupFocusHighlight?: Node | boolean; // Sets the outer focus highlight for this Node when a descendant has focus
+  focusPreservingNodes?: Node[]; // Nodes whose pointer presses leave this Node focused, see setFocusPreservingNodes()
   accessibleVisibleProperty?: TReadOnlyProperty<boolean> | null;
   accessibleVisible?: boolean; // Sets whether or not the Node's DOM element is visible in the parallel DOM
   pdomOrder?: ( Node | null )[] | null; // Modifies the order of accessible navigation
@@ -624,6 +626,9 @@ export default class ParallelDOM extends PhetioObject {
   // highlight will go around local bounds of this Node. Otherwise the custom Node will be used as the highlight/
   private _groupFocusHighlight: Node | boolean;
 
+  // Nodes that a pointer can press without removing focus from this Node, see setFocusPreservingNodes().
+  private _focusPreservingNodes: Node[];
+
   // Whether the pdom content will be visible from the browser and assistive
   // technologies.  When accessibleVisible is false, the Node's primary sibling will not be focusable, and it cannot
   // be found by the assistive technology virtual cursor. For more information on how assistive technologies
@@ -778,6 +783,7 @@ export default class ParallelDOM extends PhetioObject {
     this._focusHighlight = null;
     this._focusHighlightLayerable = false;
     this._groupFocusHighlight = false;
+    this._focusPreservingNodes = [];
     this._pdomOrder = null;
     this._pdomParent = null;
     this._focusPanTargetBoundsProperty = null;
@@ -2380,6 +2386,29 @@ export default class ParallelDOM extends PhetioObject {
    */
   public getGroupFocusHighlight(): Node | boolean {
     return this._groupFocusHighlight;
+  }
+
+  /**
+   * Sets the Nodes that a pointer can press without removing focus from this Node. A pointer press outside the
+   * focused Node normally clears focus, but a control is often larger than its focused element: a text field with
+   * arrow buttons beside it, or a field with an on-screen keypad. Presses on the listed Nodes, or on any of their
+   * descendants, leave this Node focused so that the control keeps working as one thing. The listed Nodes need not
+   * be related to this Node in the scene graph.
+   */
+  public setFocusPreservingNodes( focusPreservingNodes: Node[] ): void {
+    assert && assert( Array.isArray( focusPreservingNodes ) );
+    this._focusPreservingNodes = focusPreservingNodes;
+  }
+
+  public set focusPreservingNodes( focusPreservingNodes: Node[] ) { this.setFocusPreservingNodes( focusPreservingNodes ); }
+
+  public get focusPreservingNodes(): Node[] { return this.getFocusPreservingNodes(); }
+
+  /**
+   * Get the Nodes that a pointer can press without removing focus from this Node, see setter for more information.
+   */
+  public getFocusPreservingNodes(): Node[] {
+    return this._focusPreservingNodes;
   }
 
   /**
