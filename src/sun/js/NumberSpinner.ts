@@ -1,31 +1,36 @@
 // Copyright 2016-2026, University of Colorado Boulder
 
 /**
- * Spinner for numbers: a NumberDisplay with an increment and a decrement arrow button. By default the value can only
- * be stepped, with the arrow buttons or with the arrow keys, and this Node is the accessible element, a range input
- * managed by AccessibleNumberSpinner. With textEditable the value can also be typed: the display is then a NumberField,
- * which is the accessible element (a text input) and the focus stop in place of this Node, whose own accessible
- * content is removed. Focus methods on this Node delegate to the field so callers need not know which mode is in use.
- * The two modes keep their own accessibility stacks on purpose: a range input cannot take typing, and a text input
- * cannot fake a spinbutton for every screen reader, so each mode uses the element that browsers support for it.
+ * Spinner for numbers: a NumberDisplay with an increment and a decrement arrow button. The display is the accessible
+ * element and the focus stop in both of the spinner's modes, and this Node is a plain container. By default the value
+ * can only be stepped, with the arrow buttons or with the arrow keys, and the display is a range input managed by
+ * AccessibleNumberSpinner. With textEditable the value can also be typed: the display is then a NumberField, a text
+ * input in which keyboard users type, press Enter to commit, and step with the arrow keys. The two modes keep their
+ * own accessibility stacks on purpose: a range input cannot take typing, and a text input cannot fake a spinbutton for
+ * every screen reader, so each mode uses the element that browsers support for it.
+ *
+ * Accessible name, help text, and voicing responses set on this Node are forwarded to the display, and focus, blur,
+ * and focusedProperty delegate to it, so callers need not know which mode is in use. Anything else accessibility
+ * related is set on the public numberDisplay, as with NumberControl and its slider.
  * See https://github.com/phetsims/scenery-phet/issues/982.
  *
  * @author Chris Malley (PixelZoom, Inc.)
  * @author Andrea Lin (PhET Interactive Simulations)
  */
 
+import type BooleanProperty from '../../axon/js/BooleanProperty.js';
 import type Property from '../../axon/js/Property.js';
 import type { TReadOnlyProperty } from '../../axon/js/TReadOnlyProperty.js';
 import type Range from '../../dot/js/Range.js';
 import InstanceRegistry from '../../phet-core/js/documentation/InstanceRegistry.js';
 import optionize, { combineOptions } from '../../phet-core/js/optionize.js';
 import type StrictOmit from '../../phet-core/js/types/StrictOmit.js';
-import type BooleanProperty from '../../axon/js/BooleanProperty.js';
 import NumberDisplay, { type NumberDisplayOptions } from '../../scenery-phet/js/NumberDisplay.js';
 import NumberField, { type NumberFieldOptions } from '../../scenery-phet/js/NumberField.js';
+import HighlightFromNode from '../../scenery/js/accessibility/HighlightFromNode.js';
 import KeyboardUtils from '../../scenery/js/accessibility/KeyboardUtils.js';
 import ParallelDOM from '../../scenery/js/accessibility/pdom/ParallelDOM.js';
-import HighlightFromNode from '../../scenery/js/accessibility/HighlightFromNode.js';
+import { VOICING_OPTION_KEYS } from '../../scenery/js/accessibility/voicing/Voicing.js';
 import type SceneryEvent from '../../scenery/js/input/SceneryEvent.js';
 import Node, { type NodeOptions } from '../../scenery/js/nodes/Node.js';
 import SceneryConstants from '../../scenery/js/SceneryConstants.js';
@@ -35,7 +40,8 @@ import sharedSoundPlayers from '../../tambo/js/sharedSoundPlayers.js';
 import type TSoundPlayer from '../../tambo/js/TSoundPlayer.js';
 import { LinkedElementOptions } from '../../tandem/js/PhetioObject.js';
 import Tandem from '../../tandem/js/Tandem.js';
-import AccessibleNumberSpinner, { type AccessibleNumberSpinnerOptions } from './accessibility/AccessibleNumberSpinner.js';
+import AccessibleNumberSpinner, { ACCESSIBLE_NUMBER_SPINNER_OPTIONS, type AccessibleNumberSpinnerOptions } from './accessibility/AccessibleNumberSpinner.js';
+import { ACCESSIBLE_VALUE_HANDLER_OPTIONS } from './accessibility/AccessibleValueHandler.js';
 import ArrowButton, { type ArrowButtonOptions } from './buttons/ArrowButton.js';
 
 type NumberSpinnerArrowsPosition =
@@ -66,10 +72,10 @@ type SelfOptions = {
   xSpacing?: number;
   ySpacing?: number;
 
-  // Whether the value can be typed as well as stepped. When true the display is a NumberField and is the accessible
-  // element, so keyboard users type, press Enter to commit, and step with the arrow keys, all in one focus stop. The
-  // AccessibleNumberSpinner options of this Node then have no effect, and incrementFunction and decrementFunction may
-  // not be provided, since every step goes through the field so that keys and buttons round and clamp identically.
+  // Whether the value can be typed as well as stepped. When true the display is a NumberField, so keyboard users type,
+  // press Enter to commit, and step with the arrow keys, all in one focus stop. The AccessibleNumberSpinner options
+  // then have no effect, and incrementFunction and decrementFunction may not be provided, since every step goes
+  // through the field so that keys and buttons round and clamp identically.
   textEditable?: boolean;
 
   // NumberDisplay options, applied to the display in both modes. Formatting options that the field does not support
@@ -94,17 +100,34 @@ type SelfOptions = {
   // options for the addLinkedElement call
   linkedElementOptions?: LinkedElementOptions;
 };
+
+// The accessible options are accepted here and passed on to the display, which is the accessible element.
 type ParentOptions = AccessibleNumberSpinnerOptions & NodeOptions;
 export type NumberSpinnerOptions = SelfOptions &
   StrictOmit<ParentOptions, 'children' | 'valueProperty' | 'enabledRangeProperty' | 'onInput'>;
 
-export default class NumberSpinner extends AccessibleNumberSpinner( Node, 0 ) {
+// The display when the value can only be stepped: a NumberDisplay that is also the spinner's range input. The value
+// handler owns the tag name, so that key is left out to keep the intersection assignable from NumberDisplayOptions.
+type AccessibleNumberDisplayOptions = StrictOmit<AccessibleNumberSpinnerOptions, 'tagName'> & NumberDisplayOptions;
 
-  private readonly numberDisplay: NumberDisplay;
+class AccessibleNumberDisplay extends AccessibleNumberSpinner( NumberDisplay, 2 ) {}
 
-  // The display as an editable field when textEditable, otherwise null. When present it is the focus stop, and this
-  // Node's focus methods delegate to it.
-  private readonly numberField: NumberField | null;
+// Options of this Node that are the display's to apply: the value handler and spinner behavior, voicing, and the role
+// description, which is a default of the spinner mixin. Accessible name and help text are forwarded instead, so that
+// setting them on this Node later still reaches the display.
+const DISPLAY_ACCESSIBLE_OPTION_KEYS = [
+  ...ACCESSIBLE_VALUE_HANDLER_OPTIONS,
+  ...ACCESSIBLE_NUMBER_SPINNER_OPTIONS,
+  ...VOICING_OPTION_KEYS,
+  'accessibleRoleDescription'
+];
+const FORWARDED_OPTION_KEYS = [ 'accessibleName', 'accessibleHelpText' ] as const;
+
+export default class NumberSpinner extends Node {
+
+  // The display, which is also the accessible element and the focus stop. Accessibility settings beyond the ones this
+  // Node forwards are made here, as with NumberControl's slider.
+  public readonly numberDisplay: NumberDisplay;
 
   private readonly disposeNumberSpinner: () => void;
 
@@ -141,8 +164,7 @@ export default class NumberSpinner extends AccessibleNumberSpinner( Node, 0 ) {
         stroke: 'black',
         lineWidth: 1,
 
-        // Alt input is managed by AccessibleNumberSpinner, the arrow buttons are fully removed
-        // for accessibility.
+        // Alt input goes through the display, the arrow buttons are fully removed for accessibility.
         accessibleVisible: false,
 
         // Override the default sound player for the buttons since sound production is handled in this class.
@@ -159,14 +181,10 @@ export default class NumberSpinner extends AccessibleNumberSpinner( Node, 0 ) {
       mouseAreaXDilation: 0,
       mouseAreaYDilation: 0,
 
-      // AccessibleNumberSpinnerOptions
+      // AccessibleNumberSpinnerOptions, applied to the display
       valueProperty: numberProperty,
       enabledRangeProperty: rangeProperty,
       disabledOpacity: SceneryConstants.DISABLED_OPACITY,
-
-      // The focus highlight surrounds the entire component, but the spinner display is not interactive with
-      // mouse and touch events so this highlight is hidden. Instead, default highlights surround the arrow buttons.
-      interactiveHighlight: 'invisible',
 
       // PhET-iO
       tandem: Tandem.REQUIRED,
@@ -186,23 +204,50 @@ export default class NumberSpinner extends AccessibleNumberSpinner( Node, 0 ) {
     const incrementFunction = options.incrementFunction || ( ( value: number ) => value + options.deltaValue );
     const decrementFunction = options.decrementFunction || ( ( value: number ) => value - options.deltaValue );
 
-    // An editable spinner's accessible element is its field, so this Node's own accessible content is removed. The
-    // AccessibleNumberSpinner behavior stays constructed but has no element to act on, and its listener ignores the
-    // field's events.
-    if ( textEditable ) {
-      options.tagName = null;
-    }
+    // pdom - keyboardStep and shiftKeyboardStep should have the same behavior as the ArrowButtons AND the ArrowButtons
+    // should look depressed when interacting with those keys. To accomplish this we actually press the ArrowButtons in
+    // response to input with those keys, and the display's keyboard steps are set to zero below so the value isn't
+    // modified again by the value handler. See https://github.com/phetsims/scenery/issues/1340.
+    // Sounds are played when the button is pressed. But for 'home' and 'end' keys, the button is not pressed, so the
+    // sound is played manually.
+    const onInput = ( event: SceneryEvent, oldValue: number ) => {
+      if ( event.isFromPDOM() ) {
+        const domEvent = event.domEvent;
 
+        // The sound should not play if the value is already at the home or end value.
+        const currentValue = numberProperty.value;
+        if ( KeyboardUtils.isKeyEvent( domEvent, KeyboardUtils.KEY_HOME ) && oldValue !== currentValue ) {
+          options.arrowsSoundPlayer.play();
+        }
+        else if ( KeyboardUtils.isKeyEvent( domEvent, KeyboardUtils.KEY_END ) && oldValue !== currentValue ) {
+          options.arrowsSoundPlayer.play();
+        }
+      }
+    };
+
+    // The display is the accessible element in both modes, so the accessible options given to this Node are its. The
+    // pick narrows to those keys, which the type of a key list cannot express, so it is asserted by the cast.
+    const displayAccessibleOptions = _.pick( options, DISPLAY_ACCESSIBLE_OPTION_KEYS ) as Partial<AccessibleNumberDisplayOptions>;
     const displayTandem = options.tandem.createTandem( 'numberDisplay' );
+
     const numberField = textEditable ? new NumberField( numberProperty, rangeProperty, combineOptions<NumberFieldOptions>( {
       keyboardStep: options.deltaValue,
       createAccessibleObjectResponse: NumberSpinner.toAccessibleObjectResponse( options.createAriaValueText ),
       tandem: displayTandem
-    }, options.numberDisplayOptions as NumberFieldOptions, options.numberFieldOptions ) ) : null;
-    const numberDisplay = numberField || new NumberDisplay( numberProperty, rangeProperty.value,
-      combineOptions<NumberDisplayOptions>( {
-        tandem: displayTandem
-      }, options.numberDisplayOptions ) );
+    }, _.pick( options, VOICING_OPTION_KEYS ) as Partial<NumberFieldOptions>, options.numberDisplayOptions as NumberFieldOptions, options.numberFieldOptions ) ) : null;
+
+    const accessibleNumberDisplay = numberField ? null : new AccessibleNumberDisplay( numberProperty, rangeProperty.value, combineOptions<AccessibleNumberDisplayOptions>( {
+      valueProperty: numberProperty,
+      enabledRangeProperty: rangeProperty,
+      onInput: onInput,
+
+      // The display is not interactive with mouse and touch, so its highlight is hidden. Instead, default highlights
+      // surround the arrow buttons.
+      interactiveHighlight: 'invisible',
+      tandem: displayTandem
+    }, displayAccessibleOptions, options.numberDisplayOptions ) );
+
+    const numberDisplay: NumberDisplay = numberField || accessibleNumberDisplay!;
 
     // An editable spinner steps through its field so that buttons and arrow keys share one rounding and clamping
     // path, and one sound per changed value comes from the field's step emitter.
@@ -319,53 +364,29 @@ export default class NumberSpinner extends AccessibleNumberSpinner( Node, 0 ) {
 
     options.children = [ numberDisplay, incrementButton, decrementButton ];
 
-    // pdom - NumberSpinner uses AccessibleValueHandler for accessibility, but it was decided that keyboardStep
-    // and shiftKeyboardStep should have the same behavior as the NumberSpinner ArrowButtons AND the ArrowButtons
-    // should look depressed when interacting with those keys. To accomplish this we actually press the ArrowButtons
-    // in response to input with those keys. keyboardStep and shiftKeyboardStep are set to zero so the value isn't
-    // modified again by AccessibleValueHandler. See https://github.com/phetsims/scenery/issues/1340.
-    // Sounds are played when the button is pressed. But for 'home' and 'end' keys, the button is not pressed, so the
-    // sound is played manually.
-    options.onInput = ( ( ( event: SceneryEvent, oldValue: number ) => {
-      if ( event.isFromPDOM() ) {
-        const domEvent = event.domEvent;
-
-        // The sound should not play if the value is already at the home or end value.
-        const currentValue = numberProperty.value;
-        if ( KeyboardUtils.isKeyEvent( domEvent, KeyboardUtils.KEY_HOME ) && oldValue !== currentValue ) {
-          options.arrowsSoundPlayer.play();
-        }
-        else if ( KeyboardUtils.isKeyEvent( domEvent, KeyboardUtils.KEY_END ) && oldValue !== currentValue ) {
-          options.arrowsSoundPlayer.play();
-        }
-      }
-    } ) );
-
-    // Call super without the options that require valid bounds. Call mutate later with those options. An editable
-    // spinner's accessible name, help text, and voicing responses belong to the field, so they are applied after the
-    // forwarding below is installed.
-    const forwardedKeys = [ 'accessibleName', 'accessibleHelpText', 'voicingNameResponse', 'voicingObjectResponse', 'voicingContextResponse', 'voicingHintResponse' ] as const;
-    const deferredKeys = [ ...Node.REQUIRES_BOUNDS_OPTION_KEYS, ...( textEditable ? forwardedKeys : [] ) ];
+    // This Node takes only its own options. The display's accessible options were passed on above, and the forwarded
+    // ones are applied after the forwarding is installed. Options that require valid bounds also wait.
+    const deferredKeys = [ ...Node.REQUIRES_BOUNDS_OPTION_KEYS, ...FORWARDED_OPTION_KEYS ];
     const deferredOptions = _.pick( options, deferredKeys );
-    super( _.omit( options, deferredKeys ) );
+    super( _.omit( options, [ ...deferredKeys, ...DISPLAY_ACCESSIBLE_OPTION_KEYS, 'valueProperty', 'enabledRangeProperty', 'onInput' ] ) );
 
-    this.numberField = numberField;
+    this.numberDisplay = numberDisplay;
 
-    if ( numberField ) {
-      ParallelDOM.forwardAccessibleName( this, numberField );
-      ParallelDOM.forwardHelpText( this, numberField );
-      numberField.mutate( _.pick( options, [ 'voicingNameResponse', 'voicingObjectResponse', 'voicingContextResponse', 'voicingHintResponse' ] ) );
+    // Accessible name and help text set on this Node, now or later, reach the display.
+    ParallelDOM.forwardAccessibleName( this, numberDisplay );
+    ParallelDOM.forwardHelpText( this, numberDisplay );
 
-      // The field holds focus, but the whole spinner is the control, so the focus highlight surrounds the field and
-      // both buttons, and a click on a button leaves the field focused so typing can continue.
-      numberField.focusHighlight = new HighlightFromNode( this );
-      numberField.focusPreservingNodes = [ ...numberField.focusPreservingNodes, incrementButton, decrementButton ];
+    // The display holds focus, but the whole spinner is the control, so the focus highlight surrounds the display and
+    // both buttons, and a click on a button leaves the display focused.
+    numberDisplay.focusHighlight = new HighlightFromNode( this );
+    numberDisplay.focusPreservingNodes = [ ...numberDisplay.focusPreservingNodes, incrementButton, decrementButton ];
+
+    // Only stepped: the display responds to keyboard interaction through synthetic button clicks.
+    if ( accessibleNumberDisplay ) {
+      accessibleNumberDisplay.keyboardStep = 0;
+      accessibleNumberDisplay.shiftKeyboardStep = 0;
+      accessibleNumberDisplay.pageKeyboardStep = 0;
     }
-
-    // NumberSpinner responds to keyboard interaction through synthetic button clicks.
-    this.keyboardStep = 0;
-    this.shiftKeyboardStep = 0;
-    this.pageKeyboardStep = 0;
 
     // enable/disable arrow buttons. An editable spinner steps by clamping, so its ends are always reachable and a
     // button stays enabled until the value is at that end. Otherwise a button is enabled while a full step fits.
@@ -402,14 +423,14 @@ export default class NumberSpinner extends AccessibleNumberSpinner( Node, 0 ) {
     // and the buttons look depressed. An editable spinner's field handles its own arrow keys instead.
     const increasedListener = ( isDown: boolean ) => ( isDown && incrementButton.pdomClick() );
     const decreasedListener = ( isDown: boolean ) => ( isDown && decrementButton.pdomClick() );
-    if ( !numberField ) {
-      this.pdomIncrementDownEmitter.addListener( increasedListener );
-      this.pdomDecrementDownEmitter.addListener( decreasedListener );
+    if ( accessibleNumberDisplay ) {
+      accessibleNumberDisplay.pdomIncrementDownEmitter.addListener( increasedListener );
+      accessibleNumberDisplay.pdomDecrementDownEmitter.addListener( decreasedListener );
     }
 
-    // The field follows this Node's enabled state, and the buttons re-evaluate since they also depend on it.
+    // The display follows this Node's enabled state, and the buttons re-evaluate since they also depend on it.
     const enabledListener = ( enabled: boolean ) => {
-      numberField && ( numberField.enabledProperty.value = enabled );
+      numberDisplay.enabledProperty.value = enabled;
       updateEnabled();
     };
     this.enabledProperty.link( enabledListener );
@@ -418,15 +439,13 @@ export default class NumberSpinner extends AccessibleNumberSpinner( Node, 0 ) {
 
       // dispose of subcomponents
       numberField && numberField.stepEmitter.removeListener( stepListener );
+      if ( accessibleNumberDisplay ) {
+        accessibleNumberDisplay.pdomIncrementDownEmitter.removeListener( increasedListener );
+        accessibleNumberDisplay.pdomDecrementDownEmitter.removeListener( decreasedListener );
+      }
       numberDisplay.dispose();
       incrementButton.dispose();
       decrementButton.dispose();
-
-      // dispose a11y features
-      if ( !numberField ) {
-        this.pdomIncrementDownEmitter.removeListener( increasedListener );
-        this.pdomDecrementDownEmitter.removeListener( decreasedListener );
-      }
 
       this.enabledProperty.unlink( enabledListener );
       numberProperty.unlink( numberPropertyObserver );
@@ -434,8 +453,6 @@ export default class NumberSpinner extends AccessibleNumberSpinner( Node, 0 ) {
     };
 
     this.mutate( deferredOptions );
-
-    this.numberDisplay = numberDisplay;
 
     // Create a link to associated Property, so it's easier to find in Studio. Must be after instrumentation
     this.addLinkedElement( numberProperty, combineOptions<LinkedElementOptions>( {
@@ -454,44 +471,25 @@ export default class NumberSpinner extends AccessibleNumberSpinner( Node, 0 ) {
   }
 
   /**
-   * Focuses the spinner: its field when textEditable, otherwise this Node.
+   * Focuses the spinner, that is, its display.
    */
   public override focus(): void {
-    this.numberField ? this.numberField.focus() : super.focus();
+    this.numberDisplay.focus();
   }
 
   /**
-   * Blurs the spinner: its field when textEditable, otherwise this Node.
+   * Blurs the spinner, that is, its display.
    */
   public override blur(): void {
-    this.numberField ? this.numberField.blur() : super.blur();
+    this.numberDisplay.blur();
   }
 
   /**
-   * Whether the spinner is focused: its field when textEditable, otherwise this Node. The field is undefined while
-   * the superclass constructor runs, so the check tolerates that.
+   * Whether the spinner is focused, that is, its display. The display is not yet assigned while the superclass
+   * constructor runs, so this falls back to this Node's own Property until then.
    */
   public override get focusedProperty(): BooleanProperty {
-    return this.numberField ? this.numberField.focusedProperty : super.focusedProperty;
-  }
-
-  /**
-   * Whether the spinner can be focused, see the setter.
-   */
-  public override get focusable(): boolean {
-    return this.numberField ? this.numberField.focusable : super.focusable;
-  }
-
-  /**
-   * Sets whether the spinner can be focused: its field when textEditable, otherwise this Node.
-   */
-  public override set focusable( focusable: boolean | null ) {
-    if ( this.numberField ) {
-      this.numberField.focusable = focusable;
-    }
-    else {
-      super.focusable = focusable;
-    }
+    return this.numberDisplay ? this.numberDisplay.focusedProperty : super.focusedProperty;
   }
 
   /**
