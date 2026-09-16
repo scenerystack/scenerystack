@@ -923,8 +923,13 @@ class PDOMPeer {
     assert && assert( this._primarySibling, 'must have a primary sibling to focus' );
 
     // We do not want to steal focus from any parent application. For example, if this element is in an iframe.
-    // See https://github.com/phetsims/joist/issues/897.
-    if ( FocusManager.windowHasFocusProperty.value ) {
+    // See https://github.com/phetsims/joist/issues/897. A pointer press inside the sim is the exception: the user has
+    // chosen this frame by clicking in it, but the press does not activate the frame because its default is prevented,
+    // so a component that focuses itself from a press would otherwise be refused until something else activated the
+    // frame. Focus is only allowed while the press is being dispatched, so the request has to be synchronous.
+    // TODO: The fuller fix is to activate the frame on any press in the Display, so that Tab after a click enters the
+    //  sim and no component needs this exception, see https://github.com/phetsims/scenery/issues/1771
+    if ( FocusManager.windowHasFocusProperty.value || this.display.focusManager.pointerInteractionInProgress ) {
       this._primarySibling!.focus();
     }
   }

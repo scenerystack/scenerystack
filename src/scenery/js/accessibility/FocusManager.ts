@@ -96,6 +96,11 @@ export default class FocusManager {
 
   private readonly voicingFullyEnabledListener: ( enabled: boolean ) => void;
 
+  // Whether this Display is dispatching an event from a mouse, touch, or pen, that is, the user is acting inside it
+  // right now. Set by the input system for the duration of each such dispatch. Lets focus move into this Display's
+  // window during a press even when the window does not yet have focus, see PDOMPeer.focus.
+  private _pointerInteractionInProgress = false;
+
   // References to the window listeners that update when the window has focus. So they can be removed if needed.
   private static attachedWindowFocusListener: null | ( () => void ) = null;
   private static attachedWindowBlurListener: null | ( () => void ) = null;
@@ -165,6 +170,17 @@ export default class FocusManager {
     ].forEach( property => {
       property.link( this.onPointerFocusChange.bind( this ) );
     } );
+  }
+
+  /**
+   * Whether the user is acting inside this Display with a pointer at this moment, see the field. (scenery-internal)
+   */
+  public set pointerInteractionInProgress( inProgress: boolean ) {
+    this._pointerInteractionInProgress = inProgress;
+  }
+
+  public get pointerInteractionInProgress(): boolean {
+    return this._pointerInteractionInProgress;
   }
 
   public dispose(): void {
