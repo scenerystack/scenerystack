@@ -133,21 +133,23 @@ class PreferencesControl extends GridBox {
         options.controlNode!.enabled = enabled;
       } );
 
-      options.controlNode.layoutOptions =
-        layout === 'descriptionSpansColumns' ? {
+      if ( layout === 'descriptionSpansColumns' ) {
+        options.controlNode.layoutOptions = {
           row: 0,
           column: 1,
           xAlign: 'right'
-        } :
-        layout === 'controlSpansRows' ? {
+        };
+      }
+      else if ( layout === 'controlSpansRows' ) {
+        options.controlNode.layoutOptions = {
           row: 0,
           column: 1,
           verticalSpan: 2,
           xAlign: 'right',
           yAlign: 'center',
           xGrow: 0 // The control column does not grow so that all extra width goes to the description column
-        } :
-        ( () => { throw new Error( `Unrecognized layout: ${layout}` ); } )();
+        };
+      }
 
       this.addChild( options.controlNode );
 
@@ -177,8 +179,8 @@ class PreferencesControl extends GridBox {
     if ( options.descriptionNode && options.labelNode ) {
       affirm( options.descriptionNode.layoutOptions === null, 'PreferencesControl will control layout' );
 
-      options.descriptionNode.layoutOptions =
-        layout === 'descriptionSpansColumns' ? {
+      if ( layout === 'descriptionSpansColumns' ) {
+        options.descriptionNode.layoutOptions = {
           row: 1,
           column: 0,
           horizontalSpan: 2,
@@ -187,17 +189,19 @@ class PreferencesControl extends GridBox {
           // Takes up a minimum width and stretches so that the control aligns with the other controls in the dialog.
           minContentWidth: widthMode === 'alignWithOtherControls' ? MINIMUM_CONTENT_WIDTH : null,
           stretch: widthMode === 'alignWithOtherControls'
-        } :
+        };
+      }
+      else if ( layout === 'controlSpansRows' ) {
 
         // Stretches across the description column so that wrapped text runs right up to the control.
-        layout === 'controlSpansRows' ? {
+        options.descriptionNode.layoutOptions = {
           row: 1,
           column: 0,
           xAlign: 'left',
           xStretch: true,
           rightMargin: options.labelSpacing
-        } :
-        ( () => { throw new Error( `Unrecognized layout: ${layout}` ); } )();
+        };
+      }
       this.addChild( options.descriptionNode );
     }
 
