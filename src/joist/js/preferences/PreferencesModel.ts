@@ -459,9 +459,9 @@ export default class PreferencesModel extends PhetioObject {
   /**
    * Returns every preference joist owns to the value it had when the sim launched: the visual, audio, input and
    * localization settings the Preferences dialog edits, which Reset All deliberately preserves. A sim's own
-   * preferences are not joist's to know; the sim's factory reset reaches those through the reset callback the sim
-   * passes in its Sim options. Setting a value that has not changed notifies nobody, so an untouched preference
-   * costs nothing.
+   * preferences are not joist's to know; the factory reset restores those, along with everything else instrumented,
+   * from PhET-iO state. Setting a value that has not changed notifies nobody, so an untouched preference costs
+   * nothing.
    */
   public reset(): void {
     for ( const [ property, launchValue ] of this.launchValues ) {

@@ -31,7 +31,7 @@ import Dimension2 from '../../dot/js/Dimension2.js';
 import dotRandom from '../../dot/js/dotRandom.js';
 import Permutation from '../../dot/js/Permutation.js';
 import { linear } from '../../dot/js/util/linear.js';
-import { addAffirmationHook, setAffirmationDebuggerMode } from '../../perennial-alias/js/browser-and-node/affirm.js';
+import affirm, { addAffirmationHook, setAffirmationDebuggerMode } from '../../perennial-alias/js/browser-and-node/affirm.js';
 import optionize from '../../phet-core/js/optionize.js';
 import platform from '../../phet-core/js/platform.js';
 import type IntentionalAny from '../../phet-core/js/types/IntentionalAny.js';
@@ -112,12 +112,6 @@ type SelfOptions = {
   // The PreferencesModel defines the available features for the simulation that are controllable
   // through the Preferences Dialog. Will not be null! This is a workaround to prevent creating a "default" PreferencesModel
   preferencesModel?: PreferencesModel | null;
-
-  // Returns the sim's own preferences (the Properties behind its entries in the Preferences dialog, which Reset All
-  // deliberately preserves) to their launch values. The factory reset calls this before resetting joist's own
-  // preferences. A sim with preferences of its own must provide it, since joist has no other way to find them; the
-  // convention is `resetPreferences: () => MySimPreferences.reset()`.
-  resetPreferences?: () => void;
 
   // Passed to SimDisplay, but a top level option for API ease.
   webgl?: boolean;
@@ -243,9 +237,6 @@ export default class Sim extends PhetioObject {
   // PreferencesModel.
   public readonly preferencesModel: PreferencesModel;
 
-  // Returns the sim's own preferences to their launch values, for the factory reset.
-  private readonly resetPreferences: () => void;
-
   // list of nodes that are "modal" and hence block input with the barrierRectangle.  Used by modal dialogs
   // and the PhetMenu
   private modalNodeStack = createObservableArray<PopupableNode>();
@@ -322,9 +313,6 @@ export default class Sim extends PhetioObject {
       // button in the NavigationBar to open it. Simulation conditions (like what locales are available) might enable
       // a PreferencesDialog by default. But PreferencesModel has many options you can provide.
       preferencesModel: null,
-
-      // Nothing to reset, for a sim with no preferences of its own.
-      resetPreferences: _.noop,
 
       // Passed to SimDisplay, but a top level option for API ease.
       webgl: SimDisplay.DEFAULT_WEBGL,
@@ -663,7 +651,6 @@ export default class Sim extends PhetioObject {
     // }
 
     this.preferencesModel = options.preferencesModel;
-    this.resetPreferences = options.resetPreferences;
 
     // initialize audio and audio subcomponents
     audioManager.initialize( this );
@@ -1185,8 +1172,12 @@ export default class Sim extends PhetioObject {
    *
    * This should close any open dialogs, interrupt input, and return all values to their launch values (including
    * visual, audio, input, locale and region preferences).
+   *
+   * PhET-iO brand only: the sim's own preferences and all view state are returned to their launch values by
+   * restoring PhET-iO state, which does not exist in other brands.
    */
   public factoryReset(): void {
+    affirm( Tandem.PHET_IO_ENABLED, 'factoryReset restores launch values from PhET-iO state, so it requires PhET-iO brand' );
 
     // Clear popups and dialogs
     while ( this.modalNodeStack.length > 0 ) {
@@ -1194,8 +1185,8 @@ export default class Sim extends PhetioObject {
     }
     this.display.interruptInput();
 
-    // Reset global preferences (sim-specific first, then joist-wide).
-    this.resetPreferences();
+    // Reset joist's own preferences. A sim's own preferences are instrumented under the preferences tandem and are
+    // returned to their launch values by the PhET-iO state restore below.
     this.preferencesModel.reset();
 
     // Move back to the first screen
@@ -1211,9 +1202,7 @@ export default class Sim extends PhetioObject {
 
     // Return every instrumented element in the sim (view state and preferences included) to its restore point: a
     // wrapper's launch customization when one was set, otherwise the state captured at the end of construction.
-    if ( Tandem.PHET_IO_ENABLED ) {
-      phet.phetio.phetioEngine.phetioStateEngine.restoreStateForTandem( Tandem.ROOT );
-    }
+    phet.phetio.phetioEngine.phetioStateEngine.restoreStateForTandem( Tandem.ROOT );
 
     animatedPanZoomSingleton.initialized && animatedPanZoomSingleton.listener.resetTransform();
     FocusManager.pdomFocus = null;
