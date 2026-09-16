@@ -133,26 +133,21 @@ class PreferencesControl extends GridBox {
         options.controlNode!.enabled = enabled;
       } );
 
-      if ( layout === 'descriptionSpansColumns' ) {
-        options.controlNode.layoutOptions = {
+      options.controlNode.layoutOptions =
+        layout === 'descriptionSpansColumns' ? {
           row: 0,
           column: 1,
           xAlign: 'right'
-        };
-      }
-      else if ( layout === 'controlSpansRows' ) {
-        options.controlNode.layoutOptions = {
+        } :
+        layout === 'controlSpansRows' ? {
           row: 0,
           column: 1,
           verticalSpan: 2,
           xAlign: 'right',
           yAlign: 'center',
-          xGrow: 0 // The control column does not grow so that all extra width goes to the description column,
-        };
-      }
-      else {
-        throw new Error( `Unrecognized layout: ${layout}` );
-      }
+          xGrow: 0 // The control column does not grow so that all extra width goes to the description column
+        } :
+        ( () => { throw new Error( `Unrecognized layout: ${layout}` ); } )();
 
       this.addChild( options.controlNode );
 
@@ -170,51 +165,39 @@ class PreferencesControl extends GridBox {
     if ( options.labelNode ) {
       affirm( options.labelNode.layoutOptions === null, 'PreferencesControl will control layout' );
 
-      if ( layout === 'descriptionSpansColumns' || layout === 'controlSpansRows' ) {
-        options.labelNode.layoutOptions = {
-          row: 0,
-          column: 0,
-          xAlign: 'left',
-          rightMargin: options.labelSpacing
-        };
-      }
-      else {
-        throw new Error( `Unrecognized layout: ${layout}` );
-      }
+      options.labelNode.layoutOptions = {
+        row: 0,
+        column: 0,
+        xAlign: 'left',
+        rightMargin: options.labelSpacing
+      };
       this.addChild( options.labelNode );
     }
 
     if ( options.descriptionNode && options.labelNode ) {
       affirm( options.descriptionNode.layoutOptions === null, 'PreferencesControl will control layout' );
 
-      if ( layout === 'descriptionSpansColumns' ) {
-        const layoutOptions: TLayoutOptions = {
+      options.descriptionNode.layoutOptions =
+        layout === 'descriptionSpansColumns' ? {
           row: 1,
           column: 0,
           horizontalSpan: 2,
-          xAlign: 'left'
-        };
+          xAlign: 'left',
 
-        if ( widthMode === 'alignWithOtherControls' ) {
-          layoutOptions.minContentWidth = MINIMUM_CONTENT_WIDTH;
-          layoutOptions.stretch = true;
-        }
-        options.descriptionNode.layoutOptions = layoutOptions;
-      }
-      else if ( layout === 'controlSpansRows' ) {
+          // Takes up a minimum width and stretches so that the control aligns with the other controls in the dialog.
+          minContentWidth: widthMode === 'alignWithOtherControls' ? MINIMUM_CONTENT_WIDTH : null,
+          stretch: widthMode === 'alignWithOtherControls'
+        } :
 
         // Stretches across the description column so that wrapped text runs right up to the control.
-        options.descriptionNode.layoutOptions = {
+        layout === 'controlSpansRows' ? {
           row: 1,
           column: 0,
           xAlign: 'left',
           xStretch: true,
           rightMargin: options.labelSpacing
-        };
-      }
-      else {
-        throw new Error( `Unrecognized layout: ${layout}` );
-      }
+        } :
+        ( () => { throw new Error( `Unrecognized layout: ${layout}` ); } )();
       this.addChild( options.descriptionNode );
     }
 
