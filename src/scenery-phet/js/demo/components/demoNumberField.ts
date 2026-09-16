@@ -125,10 +125,9 @@ type ComponentRow = {
   // spoken role description.
   accessibleNameSuffix: string;
 
-  // Completes the tandem name of a cell after the behavior, and names the component within the cell. Cells are
-  // instrumented so the components can be inspected in Studio.
-  cellTandemSuffix: string;
-  componentTandemName: string;
+  // Completes the component's tandem name after the behavior. Components and their values are instrumented so the
+  // tree a sim gets can be inspected in Studio. Nothing else in the demo is.
+  tandemSuffix: string;
   create: ( numberProperty: NumberProperty, rangeProperty: TReadOnlyProperty<Range>, fieldOptions: NumberFieldOptions,
             accessibleName: string, step: number, tandem: Tandem ) => Node;
 };
@@ -137,16 +136,14 @@ const ROWS: ComponentRow[] = [
   {
     label: 'NumberField',
     accessibleNameSuffix: 'value',
-    cellTandemSuffix: 'NumberFieldCell',
-    componentTandemName: 'numberField',
+    tandemSuffix: 'NumberField',
     create: ( numberProperty, rangeProperty, fieldOptions, accessibleName, step, tandem ) => new NumberField( numberProperty, rangeProperty,
       combineOptions<NumberFieldOptions>( { accessibleName: accessibleName, tandem: tandem }, fieldOptions ) )
   },
   {
     label: 'NumberSpinner, textEditable',
     accessibleNameSuffix: 'value with arrows',
-    cellTandemSuffix: 'SpinnerCell',
-    componentTandemName: 'spinner',
+    tandemSuffix: 'Spinner',
     create: ( numberProperty, rangeProperty, fieldOptions, accessibleName, step, tandem ) => new NumberSpinner( numberProperty, rangeProperty, {
       textEditable: true,
       deltaValue: step,
@@ -319,7 +316,7 @@ export default function demoNumberField( layoutBounds: Bounds2, providedOptions:
  * layout when it appears.
  *
  * @param keypadOverlay - the overlay shared by this view's fields
- * @param tandem - for the entries
+ * @param tandem - for the fields and their values
  */
 function createKeypadDemo( keypadOverlay: KeypadOverlay, tandem: Tandem ): Node {
 
@@ -329,13 +326,13 @@ function createKeypadDemo( keypadOverlay: KeypadOverlay, tandem: Tandem ): Node 
     side: 'left',
     align: 'start',
     spacing: 48
-  }, { formatMin: min => toFixed( min, 0 ) }, tandem.createTandem( 'timeEntry' ) );
+  }, { formatMin: min => toFixed( min, 0 ) }, 'time', tandem );
   const angleEntry = createKeypadEntry( 'What is the angle?', -30, new Range( -180, 180 ), 0, keypadOverlay, {
     side: 'right',
     align: 'end',
     spacing: 24,
     offset: new Vector2( 0, 40 )
-  }, {}, tandem.createTandem( 'angleEntry' ) );
+  }, {}, 'angle', tandem );
 
   const instructions = new Text( 'Touch a field to open its keypad. Click a field to type instead.', {
     font: SMALL_FONT,
@@ -366,18 +363,19 @@ function createKeypadDemo( keypadOverlay: KeypadOverlay, tandem: Tandem ): Node 
  * @param keypadOverlay - the overlay shared by the view's fields
  * @param keypadPlacement - where the overlay puts this field's keypad
  * @param rangeTextOptions - formatting for the range label under the field
- * @param tandem - for the value and the field
+ * @param tandemPrefix - names the field and its value, e.g. 'time' for timeNumberField and timeValueProperty
+ * @param tandem - parent of both
  */
 function createKeypadEntry( prompt: string, initialValue: number, range: Range, decimalPlaces: number,
                             keypadOverlay: KeypadOverlay, keypadPlacement: KeypadPlacement,
-                            rangeTextOptions: NumberFieldRangeTextOptions, tandem: Tandem ): Node {
+                            rangeTextOptions: NumberFieldRangeTextOptions, tandemPrefix: string, tandem: Tandem ): Node {
 
   const numberProperty = new NumberProperty( initialValue, {
     range: range,
-    tandem: tandem.createTandem( 'numberProperty' )
+    tandem: tandem.createTandem( `${tandemPrefix}ValueProperty` )
   } );
   const numberField = new NumberField( numberProperty, new Property( range ), {
-    tandem: tandem.createTandem( 'numberField' ),
+    tandem: tandem.createTandem( `${tandemPrefix}NumberField` ),
     decimalPlaces: decimalPlaces,
     keyboardStep: Math.pow( 10, -decimalPlaces ),
     keypadOverlay: keypadOverlay,
@@ -467,15 +465,15 @@ function createColumnHeader( column: BehaviorColumn, gridColumn: number ): Node 
  * @param column - the behavior column
  * @param gridColumn - the column index in the grid
  * @param gridRow - the row index in the grid
- * @param tandem - for the cells
+ * @param tandem - for the component and its value
  */
 function createCell( row: ComponentRow, column: BehaviorColumn, gridColumn: number, gridRow: number, tandem: Tandem ): { node: Node; component: Node } {
 
-  const cellTandem = tandem.createTandem( `${column.outOfRangeBehavior}${row.cellTandemSuffix}` );
+  const tandemName = `${column.outOfRangeBehavior}${row.tandemSuffix}`;
   const numberProperty = new NumberProperty( column.range.min, {
     units: column.unit,
     range: column.range,
-    tandem: cellTandem.createTandem( 'numberProperty' )
+    tandem: tandem.createTandem( `${tandemName}ValueProperty` )
   } );
   let submitCount = 0;
 
@@ -499,7 +497,7 @@ function createCell( row: ComponentRow, column: BehaviorColumn, gridColumn: numb
       submitCount++;
       updateReadout();
     }
-  }, `${column.outOfRangeBehavior} ${row.accessibleNameSuffix}`, column.step, cellTandem.createTandem( row.componentTandemName ) );
+  }, `${column.outOfRangeBehavior} ${row.accessibleNameSuffix}`, column.step, tandem.createTandem( tandemName ) );
 
   const node = new VBox( {
     spacing: 8,
