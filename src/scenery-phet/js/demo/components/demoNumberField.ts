@@ -403,7 +403,7 @@ function createKeypadEntry( prompt: string, initialValue: number, range: Range, 
         spacing: 6,
         align: 'left',
         children: [
-          new VBox( { spacing: 4, align: 'center', children: [ numberField, numberField.createRangeText( combineOptions<NumberFieldRangeTextOptions>( { font: SMALL_FONT, fill: SECONDARY_FILL }, rangeTextOptions ) ) ] } ),
+          new VBox( { spacing: 4, align: 'center', children: [ numberField, numberField.createRangeText( combineOptions<NumberFieldRangeTextOptions>( { font: SMALL_FONT, fill: SECONDARY_FILL, tandem: tandem.createTandem( `${tandemPrefix}RangeText` ) }, rangeTextOptions ) ) ] } ),
           valueReadout
         ]
       } )
