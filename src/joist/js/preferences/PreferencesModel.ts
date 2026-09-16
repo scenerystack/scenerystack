@@ -27,7 +27,7 @@ import responseCollector from '../../../utterance-queue/js/responseCollector.js'
 import SpeechSynthesisAnnouncer from '../../../utterance-queue/js/SpeechSynthesisAnnouncer.js';
 import audioManager from '../audioManager.js';
 import localeProperty, { type LocaleProperty } from '../i18n/localeProperty.js';
-import regionAndCultureProperty, { supportedRegionAndCultureValues } from '../i18n/regionAndCultureProperty.js';
+import { supportedRegionAndCultureValues } from '../i18n/regionAndCultureProperty.js';
 import joist from '../joist.js';
 import PreferencesStorage from './PreferencesStorage.js';
 
@@ -201,16 +201,9 @@ export default class PreferencesModel extends PhetioObject {
   public readonly inputModel: InputModel;
   public readonly localizationModel: LocalizationModel;
 
-  // A list of all preferences Properties that joist owns (even if the sim doesn't support the feature).
-  // We'll need to reset all of these to "factory reset" the simulation, or do other things that a
-  // single-screen "reset all" isn't capable of doing.
-  public readonly preferenceProperties: ReadonlyArray<Property<IntentionalAny>>;
-
-  // The values of the preferences Properties from when the sim launched (after query parameters and stored preferences
-  // have been applied).
-  // NOTE: This is done since other code might rely on the initial values of the Properties themselves (doing things
-  // after a reset) that we don't want to break or constrain with this code.
-  private readonly launchValues: ReadonlyArray<readonly [ Property<IntentionalAny>, IntentionalAny ]>;
+  // The factory reset (see Sim.factoryReset) returns preferences to their launch values by restoring PhET-iO state,
+  // so only instrumented preference Properties take part. An uninstrumented one (a feature the sim does not support,
+  // or the voice selection, which cannot be serialized portably) falls outside that purview and keeps its value.
 
   public constructor( providedOptions: PreferencesModelOptions = {} ) {
 
@@ -426,47 +419,6 @@ export default class PreferencesModel extends PhetioObject {
     }
 
     this.registerPreferencesStorage();
-
-    this.preferenceProperties = [
-      this.visualModel.interactiveHighlightsEnabledProperty,
-      this.visualModel.patternsEnabledProperty,
-      this.visualModel.colorProfileProperty,
-      this.audioModel.audioEnabledProperty,
-      this.audioModel.soundEnabledProperty,
-      this.audioModel.extraSoundEnabledProperty,
-      this.audioModel.voicingEnabledProperty,
-      this.audioModel.voicingMainWindowVoicingEnabledProperty,
-      this.audioModel.voicingObjectResponsesEnabledProperty,
-      this.audioModel.voicingContextResponsesEnabledProperty,
-      this.audioModel.voicingHintResponsesEnabledProperty,
-      this.audioModel.voicePitchProperty,
-      this.audioModel.voiceRateProperty,
-      this.audioModel.voicingToolbarEnabledProperty,
-      this.inputModel.gestureControlsEnabledProperty,
-      this.localizationModel.localeProperty,
-      regionAndCultureProperty
-
-      // The voice selection is deliberately absent. The browser supplies voices asynchronously and a default is
-      // chosen once they arrive, so it has no stable launch value to return to, and a voice object cannot be
-      // serialized portably for PhET-iO. A leftover voice choice changes which voice speaks and nothing else.
-    ];
-
-    // Captured at the end of construction, because several of these are set here after their construction (voicing
-    // from its query parameter, say), so a Property's own initial value is not always its launch value.
-    this.launchValues = this.preferenceProperties.map( property => [ property, property.value ] as const );
-  }
-
-  /**
-   * Returns every preference joist owns to the value it had when the sim launched: the visual, audio, input and
-   * localization settings the Preferences dialog edits, which Reset All deliberately preserves. A sim's own
-   * preferences are not joist's to know; the factory reset restores those, along with everything else instrumented,
-   * from PhET-iO state. Setting a value that has not changed notifies nobody, so an untouched preference costs
-   * nothing.
-   */
-  public reset(): void {
-    for ( const [ property, launchValue ] of this.launchValues ) {
-      property.value = launchValue;
-    }
   }
 
   /**
