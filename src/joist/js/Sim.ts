@@ -1196,7 +1196,11 @@ export default class Sim extends PhetioObject {
 
     // Return every instrumented element in the sim (view state and preferences included) to its restore point: a
     // wrapper's launch customization when one was set, otherwise the state captured at the end of construction.
+    // Whether the sim is running is the caller's control rather than launch state (a test harness freezes the clock
+    // and drives frames itself), so it is carried across the restore instead of being returned to its launch value.
+    const active = this.activeProperty.value;
     phet.phetio.phetioEngine.phetioStateEngine.restoreStateForTandem( Tandem.ROOT, true );
+    this.activeProperty.value = active;
 
     animatedPanZoomSingleton.initialized && animatedPanZoomSingleton.listener.resetTransform();
     FocusManager.pdomFocus = null;
