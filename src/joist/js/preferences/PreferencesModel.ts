@@ -201,10 +201,6 @@ export default class PreferencesModel extends PhetioObject {
   public readonly inputModel: InputModel;
   public readonly localizationModel: LocalizationModel;
 
-  // The factory reset (see Sim.factoryReset) returns preferences to their launch values by restoring PhET-iO state,
-  // so only instrumented preference Properties take part. An uninstrumented one (a feature the sim does not support,
-  // or the voice selection, which cannot be serialized portably) falls outside that purview and keeps its value.
-
   public constructor( providedOptions: PreferencesModelOptions = {} ) {
 
     // initialize-globals uses package.json to determine defaults for features enabled by the sim and those defaults
