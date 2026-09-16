@@ -14,6 +14,21 @@
  * which required invasive changes to PDOM styling, stacking, and input systems, and fought iOS keyboard behavior.
  * Scoping to numbers makes the mirror tractable: short strings, no IME, no wrapping.
  *
+ * General text entry is out of scope, and this class should not be generalized into a text field. Numbers are a
+ * narrow case that the Scenery-drawn mirror can handle, and each thing that makes text different would need the real
+ * element on screen instead:
+ * - The mobile soft keyboard. It is suppressed here because the sim cannot make room for it and iOS dismisses it when
+ *   it cannot scroll the hidden element into view. Numbers have an on-screen keypad as a substitute, text does not.
+ * - Text shaping. Digits, a sign, and a point map one character to one glyph, so caret positions can be measured
+ *   from substring widths. Ligatures, combining marks, and bidirectional runs break that mapping, and right-to-left
+ *   text puts the caret on the other side of the glyph it follows.
+ * - Editing gestures. Word selection by double press, sentence selection, drag-to-reorder, and touch selection
+ *   handles are provided by the browser for a visible element and would all have to be reimplemented here.
+ * - Input method editors. Composition for languages such as Japanese and Chinese draws a candidate window anchored
+ *   to the element and delivers text in composition events that the mirror does not model.
+ * - Autocorrect, spellcheck, and autofill, which are disabled here but expected for text.
+ * A sim that needs text entry should show the native element, which is a different project.
+ *
  * Input routing:
  * - Desktop typing: Tab focuses the hidden element and selects its contents. A pointer press focuses it and places
  *   the caret at the pressed character, dragging selects a range, and a second press in quick succession selects
@@ -55,8 +70,8 @@
  * and the out-of-range message as a context response. Name, hint, and hover responses are the client's through the
  * usual Voicing options.
  *
- * PhET-iO instrumentation of the entry, locale decimal separators, and general text entry are intentionally out of
- * scope while this is a prototype.
+ * PhET-iO instrumentation of the entry and locale decimal separators are intentionally out of scope while this is a
+ * prototype.
  *
  * @author Jesse Greenberg (PhET Interactive Simulations)
  */
