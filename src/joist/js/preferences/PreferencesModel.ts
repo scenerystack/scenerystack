@@ -201,7 +201,7 @@ export default class PreferencesModel extends PhetioObject {
   public readonly inputModel: InputModel;
   public readonly localizationModel: LocalizationModel;
 
-  // A list of all preferences Properties that joist owns (even if the sim doesn't support it.
+  // A list of all preferences Properties that joist owns (even if the sim doesn't support the feature).
   // We'll need to reset all of these to "factory reset" the simulation, or do other things that a
   // single-screen "reset all" isn't capable of doing.
   public readonly preferenceProperties: ReadonlyArray<Property<IntentionalAny>>;
@@ -445,6 +445,10 @@ export default class PreferencesModel extends PhetioObject {
       this.inputModel.gestureControlsEnabledProperty,
       this.localizationModel.localeProperty,
       regionAndCultureProperty
+
+      // The voice selection is deliberately absent. The browser supplies voices asynchronously and a default is
+      // chosen once they arrive, so it has no stable launch value to return to, and a voice object cannot be
+      // serialized portably for PhET-iO. A leftover voice choice changes which voice speaks and nothing else.
     ];
 
     // Captured at the end of construction, because several of these are set here after their construction (voicing
@@ -455,8 +459,9 @@ export default class PreferencesModel extends PhetioObject {
   /**
    * Returns every preference joist owns to the value it had when the sim launched: the visual, audio, input and
    * localization settings the Preferences dialog edits, which Reset All deliberately preserves. A sim's own
-   * preferences are not joist's to know; the sim's factory reset finds those under the preferences tandem (see
-   * Sim.factoryReset). Setting a value that has not changed notifies nobody, so an untouched preference costs nothing.
+   * preferences are not joist's to know; the sim's factory reset reaches those through the reset callback the sim
+   * passes in its Sim options. Setting a value that has not changed notifies nobody, so an untouched preference
+   * costs nothing.
    */
   public reset(): void {
     for ( const [ property, launchValue ] of this.launchValues ) {

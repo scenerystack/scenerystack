@@ -1187,6 +1187,7 @@ export default class Sim extends PhetioObject {
    * visual, audio, input, locale and region preferences).
    */
   public factoryReset(): void {
+
     // Clear popups and dialogs
     while ( this.modalNodeStack.length > 0 ) {
       this.modalNodeStack[ this.modalNodeStack.length - 1 ].hide();
@@ -1205,12 +1206,13 @@ export default class Sim extends PhetioObject {
       if ( screen.hasModel() ) {
         screen.model.reset();
         screen.reset();
-
-        // Phet-io customization may need to be restored
-        if ( Tandem.PHET_IO_ENABLED && screen.isPhetioInstrumented() ) {
-          phet.phetio.phetioEngine.phetioStateEngine.restoreStateForPhetioObject( screen );
-        }
       }
+    }
+
+    // Return every instrumented element in the sim (view state and preferences included) to its restore point: a
+    // wrapper's launch customization when one was set, otherwise the state captured at the end of construction.
+    if ( Tandem.PHET_IO_ENABLED ) {
+      phet.phetio.phetioEngine.phetioStateEngine.restoreStateForTandem( Tandem.ROOT );
     }
 
     animatedPanZoomSingleton.initialized && animatedPanZoomSingleton.listener.resetTransform();
