@@ -77,7 +77,6 @@
  */
 
 import DerivedProperty from '../../axon/js/DerivedProperty.js';
-import GatedVisibleProperty from '../../axon/js/GatedVisibleProperty.js';
 import Emitter from '../../axon/js/Emitter.js';
 import stepTimer from '../../axon/js/stepTimer.js';
 import type TEmitter from '../../axon/js/TEmitter.js';
@@ -192,15 +191,12 @@ type RangeTextSelfOptions = {
   // minimum can drop its decimals while the maximum keeps them.
   formatMin?: ( min: number ) => string;
   formatMax?: ( max: number ) => string;
-
-  // A further condition on the label's visibility. Unlike the same option on other Nodes, this does not replace the
-  // label's visibility: the field's own visibility always gates the label, so hiding the field hides the label
-  // whatever this says. When omitted and the label is instrumented, PhET-iO clients get a selfVisibleProperty to hide
-  // the label on its own.
-  visibleProperty?: TReadOnlyProperty<boolean> | null;
 };
 
-export type NumberFieldRangeTextOptions = RangeTextSelfOptions & StrictOmit<TextOptions, 'visibleProperty'>;
+// The label's visibility is the field's, so the visibility options are not available: the label is part of the
+// control and cannot be hidden on its own, by sim code or by PhET-iO clients. That was a design decision, and a
+// separate control can be added later if asked for.
+export type NumberFieldRangeTextOptions = RangeTextSelfOptions & StrictOmit<TextOptions, 'visibleProperty' | 'visible' | 'phetioVisiblePropertyInstrumented' | 'visiblePropertyOptions'>;
 
 // The blink period of the caret while idle, matching typical operating system caret timing.
 const CARET_BLINK_INTERVAL = 0.5; // seconds
@@ -794,23 +790,25 @@ export default class NumberField extends Voicing( NumberDisplay ) {
    *  - matching the field's number formatting by default, with formatMin and formatMax to adjust either end;
    *  - reading correctly in right-to-left locales, since the numeric label is wrapped as left-to-right text;
    *  - inheriting the field's font, with any Text options layered on top;
-   *  - following the field's visibility, so a hidden field never leaves its range label behind. A visibleProperty in
-   *    the options is a further condition, not a replacement, see that option;
-   *  - PhET-iO, in that a tandem passed in the options instruments the label, and its visibility becomes a gated
-   *    Property with a selfVisibleProperty for clients to hide the label on its own;
-   *  - disposal, since the label and the Properties made for it are disposed with the field unless the caller
-   *    disposes the label first.
+   *  - sharing the field's visibility, so a hidden field never leaves its range label behind, and the label cannot be
+   *    hidden on its own, see the options type;
+   *  - PhET-iO, in that a tandem passed in the options instruments the label like any Text, with its visibility a
+   *    link to the field's;
+   *  - disposal, since the label and its string Property are disposed with the field unless the caller disposes the
+   *    label first.
    * The label shows bare numbers, no units. Units belong in the field's value pattern.
    *
    * @param providedOptions
    */
   public createRangeText( providedOptions?: NumberFieldRangeTextOptions ): Text {
 
-    const options = optionize<NumberFieldRangeTextOptions, RangeTextSelfOptions, StrictOmit<TextOptions, 'visibleProperty'>>()( {
+    const options = optionize<NumberFieldRangeTextOptions, RangeTextSelfOptions, TextOptions>()( {
       formatMin: min => this.formatValue( min ),
       formatMax: max => this.formatValue( max ),
-      visibleProperty: null,
-      font: this.valueText.font
+      font: this.valueText.font,
+
+      // The label is part of the control, so it shows exactly when the field does.
+      visibleProperty: this.visibleProperty
     }, providedOptions );
 
     // The label pattern, e.g. "0 – 100", follows the locale along with the range.
@@ -820,19 +818,8 @@ export default class NumberField extends Voicing( NumberDisplay ) {
         max: options.formatMax( range.max )
       } ) ) );
 
-    // The field's visibility gates the label's. A caller's condition is combined with it, an instrumented label gets a
-    // gated Property so clients can hide the label alone, and otherwise the label simply shares the field's
-    // visibility. Only the first two create a Property to dispose.
-    const ownsVisibleProperty = !!options.visibleProperty || ( !!options.tandem && options.tandem.supplied );
-    const visibleProperty: TReadOnlyProperty<boolean> = options.visibleProperty ? DerivedProperty.and( [ this.visibleProperty, options.visibleProperty ] ) :
-                                                        ownsVisibleProperty ? new GatedVisibleProperty( this.visibleProperty, options.tandem ) :
-                                                        this.visibleProperty;
-
-    const rangeText = new Text( stringProperty, combineOptions<TextOptions>( _.omit( options, 'visibleProperty' ), { visibleProperty: visibleProperty } ) );
-    rangeText.disposeEmitter.addListener( () => {
-      stringProperty.dispose();
-      ownsVisibleProperty && visibleProperty.dispose();
-    } );
+    const rangeText = new Text( stringProperty, options );
+    rangeText.disposeEmitter.addListener( () => stringProperty.dispose() );
     this.rangeTexts.push( rangeText );
     return rangeText;
   }
