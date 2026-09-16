@@ -128,15 +128,10 @@ const AccessibleNumberSpinner = <SuperType extends Constructor<Node>>( Type: Sup
         let downCallback: CallbackTimerCallback | null = null;
         let runningTimerCallbackEvent: Event | null = null; // {Event|null}
 
-        // Whether an accessible event was aimed at this Node's own element rather than at a focusable descendant.
-        // A composed spinner may put its focus stop on a child (an editable spinner's text field), and that child's
-        // key events bubble through this listener, which must leave them alone.
-        const isOwnEvent = ( event: SceneryEvent ) => event.trail.lastNode() === this;
-
         // handle all accessible event input
         const accessibleInputListener: TInputListener = {
           keydown: event => {
-            if ( this.enabledProperty.get() && isOwnEvent( event ) ) {
+            if ( this.enabledProperty.get() ) {
 
               // check for relevant keys here
               if ( KeyboardUtils.isRangeKey( event.domEvent ) ) {
@@ -168,7 +163,7 @@ const AccessibleNumberSpinner = <SuperType extends Constructor<Node>>( Type: Sup
 
             const key = KeyboardUtils.getEventCode( event.domEvent );
 
-            if ( KeyboardUtils.isRangeKey( event.domEvent ) && isOwnEvent( event ) ) {
+            if ( KeyboardUtils.isRangeKey( event.domEvent ) ) {
               if ( runningTimerCallbackEvent && key === KeyboardUtils.getEventCode( runningTimerCallbackEvent ) ) {
                 this._emitKeyState( event.domEvent!, false );
                 this._callbackTimer.stop( false );
@@ -182,9 +177,6 @@ const AccessibleNumberSpinner = <SuperType extends Constructor<Node>>( Type: Sup
             }
           },
           blur: event => {
-            if ( !isOwnEvent( event ) ) {
-              return;
-            }
 
             // if a key is currently down when focus leaves the spinner, stop callbacks and emit that the
             // key is up
@@ -198,10 +190,13 @@ const AccessibleNumberSpinner = <SuperType extends Constructor<Node>>( Type: Sup
 
             this.handleBlur( event );
           },
-          input: event => isOwnEvent( event ) && this.handleInput( event ),
-          change: event => isOwnEvent( event ) && this.handleChange( event )
+          input: this.handleInput.bind( this ),
+          change: this.handleChange.bind( this )
         };
-        this.addInputListener( accessibleInputListener );
+
+        // A Node that provides no accessible content installs no listener, so events from a focusable descendant that
+        // bubble through here are left alone.
+        this.accessibleContentEnabled && this.addInputListener( accessibleInputListener );
 
         this._disposeAccessibleNumberSpinner = () => {
           this._callbackTimer.dispose();
@@ -210,7 +205,7 @@ const AccessibleNumberSpinner = <SuperType extends Constructor<Node>>( Type: Sup
           this.pdomIncrementDownEmitter.dispose();
           this.pdomDecrementDownEmitter.dispose();
 
-          this.removeInputListener( accessibleInputListener );
+          this.accessibleContentEnabled && this.removeInputListener( accessibleInputListener );
         };
       }
 

@@ -28,7 +28,7 @@ import { numberOfDecimalPlaces } from '../../../dot/js/util/numberOfDecimalPlace
 import { roundSymmetric } from '../../../dot/js/util/roundSymmetric.js';
 import { toFixed } from '../../../dot/js/util/toFixed.js';
 import assertHasProperties from '../../../phet-core/js/assertHasProperties.js';
-import optionize, { combineOptions } from '../../../phet-core/js/optionize.js';
+import { combineOptions } from '../../../phet-core/js/optionize.js';
 import Orientation from '../../../phet-core/js/Orientation.js';
 import platform from '../../../phet-core/js/platform.js';
 import type Constructor from '../../../phet-core/js/types/Constructor.js';
@@ -122,6 +122,7 @@ export type VoicingOnEndResponseOptions = {
 export type VoicingOnEndResponse = ( valueOnStart: number, providedOptions?: VoicingOnEndResponseOptions ) => void;
 
 const ACCESSIBLE_VALUE_HANDLER_OPTIONS: string[] = [
+  'accessibleContentEnabled',
   'startInput',
   'endInput',
   'onInput',
@@ -267,9 +268,11 @@ type SelfOptions = {
    */
   descriptionDependencies?: TReadOnlyProperty<IntentionalAny>[];
 
-  // The tagName option must be null if provided since AccessibleValueHandler manages its own tagName.  Specifying null
-  // removes the accessible content from the PDOM.
-  tagName?: null;
+  // Whether this handler provides the Node's accessible content: the range input in the PDOM, its attributes, and the
+  // keyboard handling. Set false for a component that delegates its accessibility to a descendant, such as a spinner
+  // whose focus stop is an editable text field. The Node then has no PDOM element and the mixin's listeners are not
+  // installed, while the rest of the API stays callable and inert. Cannot change after construction.
+  accessibleContentEnabled?: boolean;
 
   // Customizations for the voicingOnEndResponse function, which is used to voice content at the end
   // of an interaction.
@@ -298,6 +301,7 @@ export type TAccessibleValueHandler = {
   setDescriptionDependencies( dependencies: TReadOnlyProperty<IntentionalAny>[] ): void;
   getDescriptionDependencies(): TReadOnlyProperty<IntentionalAny>[];
   descriptionDependencies: TReadOnlyProperty<IntentionalAny>[];
+  accessibleContentEnabled: boolean;
   alertContextResponse(): void;
   reset(): void;
   getAccessibleValueHandlerInputListener(): TInputListener;
@@ -417,6 +421,9 @@ const AccessibleValueHandler = <SuperType extends Constructor<Node>>( Type: Supe
       private readonly _pdomValueTextUpdateListener: () => void;
       private readonly _disposeAccessibleValueHandler: () => void;
 
+      // See options.accessibleContentEnabled.
+      private readonly _accessibleContentEnabled: boolean;
+
       public constructor( ...args: IntentionalAny[] ) {
 
         const providedOptions = args[ optionsArgPosition ] as AccessibleValueHandlerOptions;
@@ -425,8 +432,10 @@ const AccessibleValueHandler = <SuperType extends Constructor<Node>>( Type: Supe
         assert && assert( providedOptions.enabledRangeProperty, 'enabledRangeProperty is a required option' );
         assert && assert( providedOptions.valueProperty, 'valueProperty is a required option' );
 
-        assert && providedOptions && assert( !providedOptions.hasOwnProperty( 'tagName' ) || providedOptions.tagName === null,
-          'AccessibleValueHandler sets its own tagName. Only provide tagName to clear accessible content from the PDOM' );
+        assert && providedOptions && assert( !providedOptions.hasOwnProperty( 'tagName' ),
+          'AccessibleValueHandler sets its own tagName. Use accessibleContentEnabled to remove accessible content from the PDOM' );
+
+        const accessibleContentEnabled = !providedOptions || providedOptions.accessibleContentEnabled !== false;
 
         // cannot be set by client
         assert && providedOptions && assert( !providedOptions.hasOwnProperty( 'inputType' ), 'AccessibleValueHandler sets its own inputType.' );
@@ -437,23 +446,21 @@ const AccessibleValueHandler = <SuperType extends Constructor<Node>>( Type: Supe
           assert( providedOptions.keyboardStep, 'rounding to keyboardStep, define appropriate keyboardStep to round to' );
         }
 
-        // Override options
-        args[ optionsArgPosition ] = optionize<AccessibleValueHandlerOptions, SelfOptions, ParentOptions>()( {
+        // Override options. The options of this mixin itself are applied through DelayedMutate and have their defaults
+        // in the setters, so only the element options are defaulted here.
+        args[ optionsArgPosition ] = combineOptions<ParentOptions>( {
 
-          // TODO: See https://github.com/phetsims/phet-core/issues/128.  We want to narrow the type definition of
-          //       tagName in this file, but optionize doesn't support that yet (see Limitation IV in
-          //       WilderOptionsPatterns.ts).  For now, we use @ts-expect-error to suppress the error.
-          // @ts-expect-error
-          tagName: DEFAULT_TAG_NAME,
-
-          // parent options that we must provide a default to use
-          inputType: 'range',
+          // Without accessible content there is no element, and an input type would assert without an input tag.
+          tagName: accessibleContentEnabled ? DEFAULT_TAG_NAME : null,
+          inputType: accessibleContentEnabled ? 'range' : null,
 
           // By default, the accessible value handler voicingHintResponse uses the same content as the accessibleHelpText.
           accessibleNameBehavior: Voicing.BASIC_ACCESSIBLE_NAME_BEHAVIOR,
           accessibleHelpTextBehavior: Voicing.BASIC_HELP_TEXT_BEHAVIOR
         }, providedOptions );
         super( ...args );
+
+        this._accessibleContentEnabled = accessibleContentEnabled;
 
         // members of the Node API that are used by this trait
         assertHasProperties( this, [ 'inputValue', 'setPDOMAttribute' ] );
@@ -660,6 +667,9 @@ const AccessibleValueHandler = <SuperType extends Constructor<Node>>( Type: Supe
       }
 
       private invalidateEnabledRange( enabledRange: Range ): void {
+        if ( !this._accessibleContentEnabled ) {
+          return;
+        }
         const mappedMin = this._getMappedValue( enabledRange.min );
         const mappedMax = this._getMappedValue( enabledRange.max );
 
@@ -674,6 +684,9 @@ const AccessibleValueHandler = <SuperType extends Constructor<Node>>( Type: Supe
       }
 
       private invalidateValueProperty(): void {
+        if ( !this._accessibleContentEnabled ) {
+          return;
+        }
         const mappedValue = this._getMappedValue();
 
         // set the aria-valuenow attribute in case the AT requires it to read the value correctly, some may
@@ -755,6 +768,9 @@ const AccessibleValueHandler = <SuperType extends Constructor<Node>>( Type: Supe
        * as on reset.
        */
       private _setAriaValueTextImmediate( ariaValueText: string ): void {
+        if ( !this._accessibleContentEnabled ) {
+          return;
+        }
         this._ariaValueText = ariaValueText;
 
         // set the aria-valuetext attribute in the PDOM, this is read by assistive technology when the value changes
@@ -829,6 +845,22 @@ const AccessibleValueHandler = <SuperType extends Constructor<Node>>( Type: Supe
        */
       private _getMappedValue( value: number = this._valueProperty.value ): number {
         return this._mapPDOMValue( value );
+      }
+
+      /**
+       * Whether this handler provides the Node's accessible content, see options. Mixins that add the input listener
+       * skip it when this is false.
+       */
+      public get accessibleContentEnabled(): boolean {
+        return this._accessibleContentEnabled;
+      }
+
+      /**
+       * Accepts the option through mutate for consistency with the other options of this mixin, but the value is
+       * fixed at construction, since it decides whether the element exists.
+       */
+      public set accessibleContentEnabled( accessibleContentEnabled: boolean ) {
+        assert && assert( accessibleContentEnabled === this._accessibleContentEnabled, 'accessibleContentEnabled cannot change after construction' );
       }
 
       /**

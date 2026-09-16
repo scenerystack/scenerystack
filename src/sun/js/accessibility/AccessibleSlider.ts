@@ -78,13 +78,13 @@ const AccessibleSlider = <SuperType extends Constructor<Node>>( Type: SuperType,
         // members of the Node API that are used by this trait
         assertHasProperties( this, [ 'addInputListener', 'removeInputListener' ] );
 
-        // handle all accessible event input
+        // handle all accessible event input, unless this Node provides no accessible content
         const accessibleInputListener = this.getAccessibleValueHandlerInputListener();
-        this.addInputListener( accessibleInputListener );
+        this.accessibleContentEnabled && this.addInputListener( accessibleInputListener );
 
         // called by disposeAccessibleSlider to prevent memory leaks
         this._disposeAccessibleSlider = () => {
-          this.removeInputListener( accessibleInputListener );
+          this.accessibleContentEnabled && this.removeInputListener( accessibleInputListener );
         };
       }
 
