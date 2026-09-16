@@ -1,4 +1,4 @@
-// Copyright 2019-2024, University of Colorado Boulder
+// Copyright 2019-2026, University of Colorado Boulder
 
 /**
  * Stopwatch is the model for the stopwatch. It is responsible for time, position, and visibility.
