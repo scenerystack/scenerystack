@@ -413,7 +413,7 @@ units:
 
 # The label NumberField.createRangeText produces. min and max are the ends of the allowed range, already formatted.
 numberField:
-  rangePattern: '{{min}} – {{max}}'
+  rangePattern: '{{min}}–{{max}}'
 
 a11y:
   simSection:

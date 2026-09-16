@@ -80,7 +80,6 @@ type SelfOptions = {
 
   // NumberDisplay options, applied to the display in both modes. Formatting options that the field does not support
   // (numberFormatter, unlimited decimal places) are only allowed when not textEditable.
-  // TODO: Rename to numberFieldOptions once NumberField is the display in both modes, see https://github.com/phetsims/scenery-phet/issues/982
   numberDisplayOptions?: NumberDisplayOptions;
 
   // Entry options for the field when textEditable, layered over numberDisplayOptions: out-of-range behavior, error
