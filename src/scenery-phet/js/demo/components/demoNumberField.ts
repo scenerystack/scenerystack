@@ -1,7 +1,7 @@
 // Copyright 2026, University of Colorado Boulder
 
 /**
- * Demo for NumberField and ArrowButtonNumberField, in two views chosen by radio buttons. The grid view has one column
+ * Demo for NumberField and an editable NumberSpinner, in two views chosen by radio buttons. The grid view has one column
  * per out-of-range behavior, with an info button explaining it and the range the column uses, and one row per
  * component. Every cell has its own value and a readout of committed values and submits. The keypad view has two
  * fields edited by an on-screen keypad, the way a touch screen would enter a value. The demo also exercises the
@@ -34,6 +34,8 @@ import RichText from '../../../../scenery/js/nodes/RichText.js';
 import Text from '../../../../scenery/js/nodes/Text.js';
 import Color from '../../../../scenery/js/util/Color.js';
 import RectangularRadioButtonGroup from '../../../../sun/js/buttons/RectangularRadioButtonGroup.js';
+import NumberSpinner from '../../../../sun/js/NumberSpinner.js';
+import Tandem from '../../../../tandem/js/Tandem.js';
 import Checkbox from '../../../../sun/js/Checkbox.js';
 import Dialog from '../../../../sun/js/Dialog.js';
 import Panel from '../../../../sun/js/Panel.js';
@@ -41,7 +43,6 @@ import InfoButton from '../../buttons/InfoButton.js';
 import KeypadOverlay, { KeypadPlacement } from '../../keypad/KeypadOverlay.js';
 import { OutOfRangeBehavior } from '../../NumberEntryConstraint.js';
 import NumberField, { NumberFieldOptions, NumberFieldRangeTextOptions } from '../../NumberField.js';
-import ArrowButtonNumberField from '../../ArrowButtonNumberField.js';
 import PhetFont from '../../PhetFont.js';
 import { centimetersUnit } from '../../units/centimetersUnit.js';
 
@@ -115,7 +116,7 @@ const COLUMNS: BehaviorColumn[] = [
 ];
 
 // One row of the grid: a component and how to build it for a column. The accessible name is separate from the field
-// options because the composite component takes it at the top level and forwards it to its field.
+// options because the spinner takes it at the top level and forwards it to its field.
 type ComponentRow = {
   label: string;
 
@@ -134,12 +135,14 @@ const ROWS: ComponentRow[] = [
       combineOptions<NumberFieldOptions>( { accessibleName: accessibleName }, fieldOptions ) )
   },
   {
-    label: 'ArrowButtonNumberField',
+    label: 'NumberSpinner, textEditable',
     accessibleNameSuffix: 'value with arrows',
-    create: ( numberProperty, rangeProperty, fieldOptions, accessibleName, step ) => new ArrowButtonNumberField( numberProperty, rangeProperty, {
+    create: ( numberProperty, rangeProperty, fieldOptions, accessibleName, step ) => new NumberSpinner( numberProperty, rangeProperty, {
+      textEditable: true,
       deltaValue: step,
       accessibleName: accessibleName,
-      numberFieldOptions: fieldOptions
+      numberFieldOptions: _.omit( fieldOptions, 'keyboardStep' ),
+      tandem: Tandem.OPT_OUT
     } )
   }
 ];
