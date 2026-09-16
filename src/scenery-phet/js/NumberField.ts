@@ -97,6 +97,7 @@ import RichText from '../../scenery/js/nodes/RichText.js';
 import Text, { TextOptions } from '../../scenery/js/nodes/Text.js';
 import TPaint from '../../scenery/js/util/TPaint.js';
 import SunConstants from '../../sun/js/SunConstants.js';
+import Tandem from '../../tandem/js/Tandem.js';
 import type Key from './keypad/Key.js';
 import type KeypadOverlay from './keypad/KeypadOverlay.js';
 import type { KeypadPlacement, PositionKeypadFunction } from './keypad/KeypadOverlay.js';
@@ -477,6 +478,9 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     // never sees the pointer, so its selection is set here from the Scenery-side text measurements.
     const pressListener = new DragListener( {
       pressCursor: 'text',
+
+      // Not instrumented: the press only places the caret or selects text, and the committed value is the record.
+      tandem: Tandem.OPT_OUT,
       press: event => {
         if ( !this.focusable ) {
           return;
