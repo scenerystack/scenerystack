@@ -29,6 +29,7 @@ import Node from '../../../scenery/js/nodes/Node.js';
 import Text from '../../../scenery/js/nodes/Text.js';
 import RectangularPushButton from '../../../sun/js/buttons/RectangularPushButton.js';
 import Panel from '../../../sun/js/Panel.js';
+import Tandem from '../../../tandem/js/Tandem.js';
 import type NumberField from '../NumberField.js';
 import PhetFont from '../PhetFont.js';
 import sceneryPhet from '../sceneryPhet.js';
@@ -99,11 +100,14 @@ export default class KeypadOverlay extends Node {
     this.activeEdit && this.hide();
     this.disposeRetiredEdit();
 
+    // The keypad and its Enter button are transient, created for one edit and disposed afterwards, so they are not
+    // instrumented. The field's committed value is the PhET-iO record of the edit.
     const keypad = new Keypad( field.getKeypadLayout(), {
       accumulator: new NumberFieldKeyAccumulator( field ),
       buttonWidth: KEY_SIZE,
       buttonHeight: KEY_SIZE,
-      accessibleVisible: false
+      accessibleVisible: false,
+      tandem: Tandem.OPT_OUT
     } );
 
     const enterButton = new RectangularPushButton( {
@@ -112,6 +116,7 @@ export default class KeypadOverlay extends Node {
       minWidth: keypad.width,
       yMargin: 8,
       accessibleVisible: false,
+      tandem: Tandem.OPT_OUT,
 
       // Enter commits and finishes: the blur hides the keypad. A flagged out-of-range entry does not commit, so the
       // field stays focused with its error shown, exactly as pressing Enter on the keyboard would.
