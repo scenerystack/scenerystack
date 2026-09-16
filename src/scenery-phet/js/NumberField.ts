@@ -51,8 +51,12 @@
  * support. Keyboard and this component's own calls are the only mutation sources - the hidden element receives no
  * pointer input, so pointer selection is translated into setSelectionRange calls here.
  *
- * PhET-iO instrumentation of the entry, Voicing, locale decimal separators, and general text entry are intentionally
- * out of scope while this is a prototype.
+ * Voicing mirrors the description responses: the committed value is voiced as an object response on Enter commits,
+ * and the out-of-range message as a context response. Name, hint, and hover responses are the client's through the
+ * usual Voicing options.
+ *
+ * PhET-iO instrumentation of the entry, locale decimal separators, and general text entry are intentionally out of
+ * scope while this is a prototype.
  *
  * @author Jesse Greenberg (PhET Interactive Simulations)
  */
@@ -71,8 +75,7 @@ import optionize, { combineOptions } from '../../phet-core/js/optionize.js';
 import StrictOmit from '../../phet-core/js/types/StrictOmit.js';
 import StringUtils from '../../phetcommon/js/util/StringUtils.js';
 import KeyboardUtils from '../../scenery/js/accessibility/KeyboardUtils.js';
-import type { InteractiveHighlightingOptions } from '../../scenery/js/accessibility/voicing/InteractiveHighlighting.js';
-import InteractiveHighlighting from '../../scenery/js/accessibility/voicing/InteractiveHighlighting.js';
+import Voicing, { type VoicingOptions } from '../../scenery/js/accessibility/voicing/Voicing.js';
 import DragListener from '../../scenery/js/listeners/DragListener.js';
 import Rectangle from '../../scenery/js/nodes/Rectangle.js';
 import RichText from '../../scenery/js/nodes/RichText.js';
@@ -159,7 +162,7 @@ type SelfOptions = {
 };
 
 // The display's formatter options are excluded, see decimalPlaces.
-type ParentOptions = InteractiveHighlightingOptions &
+type ParentOptions = VoicingOptions &
   StrictOmit<NumberDisplayOptions, 'decimalPlaces' | 'numberFormatter' | 'numberFormatterDependencies'>;
 
 export type NumberFieldOptions = SelfOptions & ParentOptions;
@@ -195,7 +198,7 @@ const RANGE_TEXT_PATTERN = '{{min}} \u2013 {{max}}';
 // TODO: Localize once the out-of-range design settles, see https://github.com/phetsims/scenery-phet/issues/982
 const OUT_OF_RANGE_RESPONSE_PATTERN = 'Out of range. Enter a number between {{min}} and {{max}}.';
 
-export default class NumberField extends InteractiveHighlighting( NumberDisplay ) {
+export default class NumberField extends Voicing( NumberDisplay ) {
 
   // The number synchronized with the field, updated on commit.
   private readonly numberProperty: TProperty<number>;
@@ -1073,10 +1076,12 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
 
     if ( resolution.type === 'outOfRange' && !editEnding ) {
       this.setErrorShown( true );
-      this.addAccessibleContextResponse( StringUtils.fillIn( OUT_OF_RANGE_RESPONSE_PATTERN, {
+      const response = StringUtils.fillIn( OUT_OF_RANGE_RESPONSE_PATTERN, {
         min: this.formatValue( this.constraint.range!.min ),
         max: this.formatValue( this.constraint.range!.max )
-      } ) );
+      } );
+      this.addAccessibleContextResponse( response );
+      this.voicingSpeakContextResponse( { contextResponse: response } );
       return false;
     }
 
@@ -1100,11 +1105,13 @@ export default class NumberField extends InteractiveHighlighting( NumberDisplay 
   }
 
   /**
-   * Speaks the committed value with its units as an accessible object response. Successive responses share a group,
-   * so repeated commits replace each other rather than queueing up.
+   * Speaks the committed value with its units as an object response, for description and for Voicing. Successive
+   * description responses share a group, so repeated commits replace each other rather than queueing up.
    */
   private speakValue(): void {
-    this.addAccessibleObjectResponse( this.getValueResponse(), { responseGroup: 'NumberField-value' } );
+    const response = this.getValueResponse();
+    this.addAccessibleObjectResponse( response, { responseGroup: 'NumberField-value' } );
+    this.voicingSpeakObjectResponse( { objectResponse: response } );
   }
 
   /**
