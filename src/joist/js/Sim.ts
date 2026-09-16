@@ -39,6 +39,7 @@ import type PickOptional from '../../phet-core/js/types/PickOptional.js';
 import StringUtils from '../../phetcommon/js/util/StringUtils.js';
 import { QueryStringMachine } from '../../query-string-machine/js/QueryStringMachineModule.js';
 import BarrierRectangle from '../../scenery-phet/js/BarrierRectangle.js';
+import FocusManager from '../../scenery/js/accessibility/FocusManager.js';
 import globalKeyStateTracker from '../../scenery/js/accessibility/globalKeyStateTracker.js';
 import HighlightPath from '../../scenery/js/accessibility/HighlightPath.js';
 import voicingManager from '../../scenery/js/accessibility/voicing/voicingManager.js';
@@ -111,6 +112,12 @@ type SelfOptions = {
   // The PreferencesModel defines the available features for the simulation that are controllable
   // through the Preferences Dialog. Will not be null! This is a workaround to prevent creating a "default" PreferencesModel
   preferencesModel?: PreferencesModel | null;
+
+  // Returns the sim's own preferences (the Properties behind its entries in the Preferences dialog, which Reset All
+  // deliberately preserves) to their launch values. The factory reset calls this before resetting joist's own
+  // preferences. A sim with preferences of its own must provide it, since joist has no other way to find them; the
+  // convention is `resetPreferences: () => MySimPreferences.reset()`.
+  resetPreferences?: () => void;
 
   // Passed to SimDisplay, but a top level option for API ease.
   webgl?: boolean;
@@ -236,6 +243,9 @@ export default class Sim extends PhetioObject {
   // PreferencesModel.
   public readonly preferencesModel: PreferencesModel;
 
+  // Returns the sim's own preferences to their launch values, for the factory reset.
+  private readonly resetPreferences: () => void;
+
   // list of nodes that are "modal" and hence block input with the barrierRectangle.  Used by modal dialogs
   // and the PhetMenu
   private modalNodeStack = createObservableArray<PopupableNode>();
@@ -312,6 +322,9 @@ export default class Sim extends PhetioObject {
       // button in the NavigationBar to open it. Simulation conditions (like what locales are available) might enable
       // a PreferencesDialog by default. But PreferencesModel has many options you can provide.
       preferencesModel: null,
+
+      // Nothing to reset, for a sim with no preferences of its own.
+      resetPreferences: _.noop,
 
       // Passed to SimDisplay, but a top level option for API ease.
       webgl: SimDisplay.DEFAULT_WEBGL,
@@ -650,6 +663,7 @@ export default class Sim extends PhetioObject {
     // }
 
     this.preferencesModel = options.preferencesModel;
+    this.resetPreferences = options.resetPreferences;
 
     // initialize audio and audio subcomponents
     audioManager.initialize( this );
@@ -1165,6 +1179,45 @@ export default class Sim extends PhetioObject {
     Tandem.PHET_IO_ENABLED && !phet.phetio.phetioEngine.fuzzElements();
   }
 
+
+  /**
+   * Resets not just the screens, but the sim and global preferences (as far as possible).
+   *
+   * This should close any open dialogs, interrupt input, and return all values to their launch values (including
+   * visual, audio, input, locale and region preferences).
+   */
+  public factoryReset(): void {
+    // Clear popups and dialogs
+    while ( this.modalNodeStack.length > 0 ) {
+      this.modalNodeStack[ this.modalNodeStack.length - 1 ].hide();
+    }
+    this.display.interruptInput();
+
+    // Reset global preferences (sim-specific first, then joist-wide).
+    this.resetPreferences();
+    this.preferencesModel.reset();
+
+    // Move back to the first screen
+    this.selectedScreenProperty.reset();
+
+    // Reset all screens.
+    for ( const screen of this.screens ) {
+      if ( screen.hasModel() ) {
+        screen.model.reset();
+        screen.reset();
+
+        // Phet-io customization may need to be restored
+        if ( Tandem.PHET_IO_ENABLED && screen.isPhetioInstrumented() ) {
+          phet.phetio.phetioEngine.phetioStateEngine.restoreStateForPhetioObject( screen );
+        }
+      }
+    }
+
+    animatedPanZoomSingleton.initialized && animatedPanZoomSingleton.listener.resetTransform();
+    FocusManager.pdomFocus = null;
+    this.display.descriptionUtteranceQueue.clear();
+    voicingUtteranceQueue.clear();
+  }
 
   /**
    * Get helpful information for replicating the bug when an assertion occurs.
