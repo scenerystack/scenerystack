@@ -5,8 +5,7 @@
  * be stepped, with the arrow buttons or with the arrow keys, and this Node is the accessible element, a range input
  * managed by AccessibleNumberSpinner. With textEditable the value can also be typed: the display is then a NumberField,
  * which is the accessible element (a text input) and the focus stop in place of this Node, whose own accessible
- * content is removed. focus, blur, and focusedProperty on this Node delegate to the field so callers need not know
- * which mode is in use. focusable is not delegated, since the scene graph reads it for this Node's own element.
+ * content is removed. Focus methods on this Node delegate to the field so callers need not know which mode is in use.
  * The two modes keep their own accessibility stacks on purpose: a range input cannot take typing, and a text input
  * cannot fake a spinbutton for every screen reader, so each mode uses the element that browsers support for it.
  * See https://github.com/phetsims/scenery-phet/issues/982.
@@ -473,6 +472,25 @@ export default class NumberSpinner extends AccessibleNumberSpinner( Node, 0 ) {
    */
   public override get focusedProperty(): BooleanProperty {
     return this.numberField ? this.numberField.focusedProperty : super.focusedProperty;
+  }
+
+  /**
+   * Whether the spinner can be focused, see the setter.
+   */
+  public override get focusable(): boolean {
+    return this.numberField ? this.numberField.focusable : super.focusable;
+  }
+
+  /**
+   * Sets whether the spinner can be focused: its field when textEditable, otherwise this Node.
+   */
+  public override set focusable( focusable: boolean | null ) {
+    if ( this.numberField ) {
+      this.numberField.focusable = focusable;
+    }
+    else {
+      super.focusable = focusable;
+    }
   }
 
   /**
