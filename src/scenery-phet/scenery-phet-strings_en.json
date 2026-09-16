@@ -1132,6 +1132,11 @@
       }
     }
   },
+  "numberField": {
+    "rangePattern": {
+      "value": "{{min}} – {{max}}"
+    }
+  },
   "a11y": {
     "simSection": {
       "screenSummary": {
@@ -1991,6 +1996,14 @@
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } volt per nanometer\n  *[other] { $value } volts per nanometer\n}"
         }
+      }
+    },
+    "numberField": {
+      "accessibleRoleDescription": {
+        "value": "editable number field"
+      },
+      "outOfRangeContextResponse": {
+        "value": "Out of range. Enter a number between { $min } and { $max }."
       }
     }
   }

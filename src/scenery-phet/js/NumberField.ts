@@ -88,6 +88,7 @@ import type { KeypadPlacement, PositionKeypadFunction } from './keypad/KeypadOve
 import NumberDisplay, { NumberDisplayOptions } from './NumberDisplay.js';
 import NumberEntryConstraint, { OutOfRangeBehavior } from './NumberEntryConstraint.js';
 import sceneryPhet from './sceneryPhet.js';
+import SceneryPhetFluent from './SceneryPhetFluent.js';
 
 type SelfOptions = {
 
@@ -184,19 +185,6 @@ const CARET_BLINK_INTERVAL = 0.5; // seconds
 // Two presses closer together than this select the whole entry, like a native double-click. Matches the typical
 // operating system double-click interval.
 const DOUBLE_PRESS_INTERVAL = 400; // ms
-
-// Spoken in place of the role name, so screen reader users learn the field steps with arrow keys as well as taking
-// typed input. Replaces the native "edit text" announcement entirely, so it must still convey that typing works.
-// TODO: Localize, see https://github.com/phetsims/scenery-phet/issues/982
-const ROLE_DESCRIPTION = 'editable number field';
-
-// The label produced by createRangeText, e.g. "0 – 100". An en dash, as is typical for ranges.
-// TODO: Localize, see https://github.com/phetsims/scenery-phet/issues/982
-const RANGE_TEXT_PATTERN = '{{min}} \u2013 {{max}}';
-
-// Spoken when a committed value is refused as out of range under the 'flag' behavior.
-// TODO: Localize once the out-of-range design settles, see https://github.com/phetsims/scenery-phet/issues/982
-const OUT_OF_RANGE_RESPONSE_PATTERN = 'Out of range. Enter a number between {{min}} and {{max}}.';
 
 export default class NumberField extends Voicing( NumberDisplay ) {
 
@@ -336,7 +324,12 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       tagName: 'input',
       inputType: 'text',
       focusable: true,
-      cursor: 'text'
+      cursor: 'text',
+
+      // Spoken in place of the role name, so screen reader users learn the field steps with arrow keys as well as
+      // taking typed input. Replaces the native "edit text" announcement entirely, so it must still convey that typing
+      // works.
+      accessibleRoleDescription: SceneryPhetFluent.a11y.numberField.accessibleRoleDescriptionStringProperty
     }, providedOptions );
 
     // The display sizes itself for the initial range. The entry rules follow the range as it changes.
@@ -444,8 +437,6 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     // it, it covers the interface, and iOS dismisses it when it cannot scroll the hidden element into view. Touch
     // entry will come from an on-screen keypad instead.
     this.setPDOMAttribute( 'inputmode', 'none' );
-
-    this.setPDOMAttribute( 'aria-roledescription', ROLE_DESCRIPTION );
 
     // Marks the element for EventContext.isDOMInputActive, which suppresses global hotkeys while typing here.
     this.setPDOMAttribute( 'data-scenery-allow-input', 'true' );
@@ -792,10 +783,12 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       font: this.valueText.font
     }, providedOptions );
 
-    const stringProperty = new DerivedProperty( [ this.rangeProperty ], range => StringUtils.wrapLTR( StringUtils.fillIn( RANGE_TEXT_PATTERN, {
-      min: options.formatMin( range.min ),
-      max: options.formatMax( range.max )
-    } ) ) );
+    // The label pattern, e.g. "0 – 100", follows the locale along with the range.
+    const stringProperty = new DerivedProperty( [ this.rangeProperty, SceneryPhetFluent.numberField.rangePatternStringProperty ],
+      ( range, pattern ) => StringUtils.wrapLTR( StringUtils.fillIn( pattern, {
+        min: options.formatMin( range.min ),
+        max: options.formatMax( range.max )
+      } ) ) );
 
     const rangeText = new Text( stringProperty, options );
     rangeText.disposeEmitter.addListener( () => stringProperty.dispose() );
@@ -1076,7 +1069,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
 
     if ( resolution.type === 'outOfRange' && !editEnding ) {
       this.setErrorShown( true );
-      const response = StringUtils.fillIn( OUT_OF_RANGE_RESPONSE_PATTERN, {
+      const response = SceneryPhetFluent.a11y.numberField.outOfRangeContextResponse.format( {
         min: this.formatValue( this.constraint.range!.min ),
         max: this.formatValue( this.constraint.range!.max )
       } );

@@ -507,6 +507,9 @@ type StringsType = {
       'symbolPatternStringProperty': LocalizedStringProperty;
     }
   };
+  'numberField': {
+    'rangePatternStringProperty': LocalizedStringProperty;
+  };
   'a11y': {
     'simSection': {
       'screenSummary': {
@@ -959,6 +962,10 @@ type StringsType = {
       'voltsPerNanometer': {
         'patternStringProperty': LocalizedStringProperty;
       }
+    };
+    'numberField': {
+      'accessibleRoleDescriptionStringProperty': LocalizedStringProperty;
+      'outOfRangeContextResponseStringProperty': LocalizedStringProperty;
     }
   }
 };

@@ -440,6 +440,8 @@ addToMapIfDefined( 'a11y_units_inverseFemtoseconds_pattern', 'a11y.units.inverse
 addToMapIfDefined( 'a11y_units_inverseNanometers_pattern', 'a11y.units.inverseNanometers.patternStringProperty' );
 addToMapIfDefined( 'a11y_units_inverseSquareRootNanometers_pattern', 'a11y.units.inverseSquareRootNanometers.patternStringProperty' );
 addToMapIfDefined( 'a11y_units_voltsPerNanometer_pattern', 'a11y.units.voltsPerNanometer.patternStringProperty' );
+addToMapIfDefined( 'a11y_numberField_accessibleRoleDescription', 'a11y.numberField.accessibleRoleDescriptionStringProperty' );
+addToMapIfDefined( 'a11y_numberField_outOfRangeContextResponse', 'a11y.numberField.outOfRangeContextResponseStringProperty' );
 
 // A function that creates contents for a new Fluent file, which will be needed if any string changes.
 const createFluentFile = (): string => {
@@ -964,6 +966,12 @@ const SceneryPhetFluent = {
       symbolPatternStringProperty: _.get( SceneryPhetStrings, 'units.voltsPerNanometer.symbolPatternStringProperty' )
     }
   },
+  _comment_0: new FluentComment( {"comment":"The label NumberField.createRangeText produces. min and max are the ends of the allowed range, already formatted.","associatedKey":"numberField"} ),
+  _comment_1: new FluentComment( {"comment":"NumberField's role description replaces the screen reader's \"edit text\", so it must still say typing works","associatedKey":"numberField"} ),
+  _comment_2: new FluentComment( {"comment":"while hinting that arrow keys step. The response is spoken when a typed value is refused as out of range.","associatedKey":"numberField"} ),
+  numberField: {
+    rangePatternStringProperty: _.get( SceneryPhetStrings, 'numberField.rangePatternStringProperty' )
+  },
   a11y: {
     simSection: {
       screenSummary: {
@@ -1435,6 +1443,13 @@ const SceneryPhetFluent = {
       voltsPerNanometer: {
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_voltsPerNanometer_pattern', _.get( SceneryPhetStrings, 'a11y.units.voltsPerNanometer.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       }
+    },
+    _comment_0: new FluentComment( {"comment":"The label NumberField.createRangeText produces. min and max are the ends of the allowed range, already formatted.","associatedKey":"numberField"} ),
+    _comment_1: new FluentComment( {"comment":"NumberField's role description replaces the screen reader's \"edit text\", so it must still say typing works","associatedKey":"numberField"} ),
+    _comment_2: new FluentComment( {"comment":"while hinting that arrow keys step. The response is spoken when a typed value is refused as out of range.","associatedKey":"numberField"} ),
+    numberField: {
+      accessibleRoleDescriptionStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_numberField_accessibleRoleDescription', _.get( SceneryPhetStrings, 'a11y.numberField.accessibleRoleDescriptionStringProperty' ) ),
+      outOfRangeContextResponse: new FluentPattern<{ max: FluentVariable, min: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_numberField_outOfRangeContextResponse', _.get( SceneryPhetStrings, 'a11y.numberField.outOfRangeContextResponseStringProperty' ), [{"name":"max"},{"name":"min"}] )
     }
   }
 };

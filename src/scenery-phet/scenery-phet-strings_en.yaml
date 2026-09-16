@@ -411,6 +411,10 @@ units:
     symbol:        V/nm
     symbolPattern: '{{value}} V/nm'
 
+# The label NumberField.createRangeText produces. min and max are the ends of the allowed range, already formatted.
+numberField:
+  rangePattern: '{{min}} – {{max}}'
+
 a11y:
   simSection:
     screenSummary:
@@ -1091,3 +1095,9 @@ a11y:
                  [one] { $value } volt per nanometer
                  *[other] { $value } volts per nanometer
                }
+
+  # NumberField's role description replaces the screen reader's "edit text", so it must still say typing works
+  # while hinting that arrow keys step. The response is spoken when a typed value is refused as out of range.
+  numberField:
+    accessibleRoleDescription: editable number field
+    outOfRangeContextResponse: 'Out of range. Enter a number between { $min } and { $max }.'
