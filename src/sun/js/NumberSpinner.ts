@@ -96,7 +96,7 @@ type SelfOptions = {
 };
 type ParentOptions = AccessibleNumberSpinnerOptions & NodeOptions;
 export type NumberSpinnerOptions = SelfOptions &
-  StrictOmit<ParentOptions, 'children' | 'valueProperty' | 'enabledRangeProperty' | 'onInput' | 'accessibleContentEnabled'>;
+  StrictOmit<ParentOptions, 'children' | 'valueProperty' | 'enabledRangeProperty' | 'onInput'>;
 
 export default class NumberSpinner extends AccessibleNumberSpinner( Node, 0 ) {
 
@@ -186,10 +186,11 @@ export default class NumberSpinner extends AccessibleNumberSpinner( Node, 0 ) {
     const incrementFunction = options.incrementFunction || ( ( value: number ) => value + options.deltaValue );
     const decrementFunction = options.decrementFunction || ( ( value: number ) => value - options.deltaValue );
 
-    // An editable spinner's accessible element is its field, so this Node provides no accessible content of its own:
-    // no range input and no key handling. The AccessibleNumberSpinner API stays callable but inert.
+    // An editable spinner's accessible element is its field, so this Node's own accessible content is removed. The
+    // AccessibleNumberSpinner behavior stays constructed but has no element to act on, and its listener ignores the
+    // field's events.
     if ( textEditable ) {
-      options.accessibleContentEnabled = false;
+      options.tagName = null;
     }
 
     const displayTandem = options.tandem.createTandem( 'numberDisplay' );
