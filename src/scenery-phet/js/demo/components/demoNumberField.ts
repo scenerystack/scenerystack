@@ -34,6 +34,7 @@ import RichText from '../../../../scenery/js/nodes/RichText.js';
 import Text from '../../../../scenery/js/nodes/Text.js';
 import Color from '../../../../scenery/js/util/Color.js';
 import RectangularRadioButtonGroup from '../../../../sun/js/buttons/RectangularRadioButtonGroup.js';
+import { SunDemoOptions } from '../../../../sun/js/demo/DemosScreenView.js';
 import NumberSpinner from '../../../../sun/js/NumberSpinner.js';
 import Tandem from '../../../../tandem/js/Tandem.js';
 import Checkbox from '../../../../sun/js/Checkbox.js';
@@ -123,31 +124,43 @@ type ComponentRow = {
   // Completes the accessible name after the behavior. Avoids the class name, which is hard to tell apart from the
   // spoken role description.
   accessibleNameSuffix: string;
+
+  // Completes the tandem name of a cell after the behavior, and names the component within the cell. Cells are
+  // instrumented so the components can be inspected in Studio.
+  cellTandemSuffix: string;
+  componentTandemName: string;
   create: ( numberProperty: NumberProperty, rangeProperty: TReadOnlyProperty<Range>, fieldOptions: NumberFieldOptions,
-            accessibleName: string, step: number ) => Node;
+            accessibleName: string, step: number, tandem: Tandem ) => Node;
 };
 
 const ROWS: ComponentRow[] = [
   {
     label: 'NumberField',
     accessibleNameSuffix: 'value',
-    create: ( numberProperty, rangeProperty, fieldOptions, accessibleName ) => new NumberField( numberProperty, rangeProperty,
-      combineOptions<NumberFieldOptions>( { accessibleName: accessibleName }, fieldOptions ) )
+    cellTandemSuffix: 'NumberFieldCell',
+    componentTandemName: 'numberField',
+    create: ( numberProperty, rangeProperty, fieldOptions, accessibleName, step, tandem ) => new NumberField( numberProperty, rangeProperty,
+      combineOptions<NumberFieldOptions>( { accessibleName: accessibleName, tandem: tandem }, fieldOptions ) )
   },
   {
     label: 'NumberSpinner, textEditable',
     accessibleNameSuffix: 'value with arrows',
-    create: ( numberProperty, rangeProperty, fieldOptions, accessibleName, step ) => new NumberSpinner( numberProperty, rangeProperty, {
+    cellTandemSuffix: 'SpinnerCell',
+    componentTandemName: 'spinner',
+    create: ( numberProperty, rangeProperty, fieldOptions, accessibleName, step, tandem ) => new NumberSpinner( numberProperty, rangeProperty, {
       textEditable: true,
       deltaValue: step,
       accessibleName: accessibleName,
       numberFieldOptions: _.omit( fieldOptions, 'keyboardStep' ),
-      tandem: Tandem.OPT_OUT
+      tandem: tandem
     } )
   }
 ];
 
-export default function demoNumberField( layoutBounds: Bounds2 ): Node {
+export default function demoNumberField( layoutBounds: Bounds2, providedOptions: SunDemoOptions ): Node {
+
+  assert && assert( providedOptions.tandem );
+  const tandem = providedOptions.tandem!;
 
   // Content occupies the even rows and columns. The odd rows and columns hold separators, so grid lines fall between
   // every header, label, and cell. Horizontal separators span the full width. Vertical separators are one per content
@@ -181,7 +194,7 @@ export default function demoNumberField( layoutBounds: Bounds2 ): Node {
     } ) );
 
     COLUMNS.forEach( ( column, columnIndex ) => {
-      const cell = createCell( row, column, gridColumnOf( columnIndex + 1 ), gridRowOf( rowIndex + 1 ) );
+      const cell = createCell( row, column, gridColumnOf( columnIndex + 1 ), gridRowOf( rowIndex + 1 ), tandem );
       gridBox.addChild( cell.node );
       rowIndex === 0 && firstRowComponents.push( cell.component );
     } );
@@ -279,7 +292,7 @@ export default function demoNumberField( layoutBounds: Bounds2 ): Node {
 
   // Both views are given the same footprint so the radio buttons stay put when the view changes.
   const keypadOverlay = new KeypadOverlay();
-  const keypadPanel = createKeypadDemo( keypadOverlay );
+  const keypadPanel = createKeypadDemo( keypadOverlay, tandem );
   const viewAlignGroup = new AlignGroup();
   const gridView = viewAlignGroup.createBox( gridPanel, { visibleProperty: new DerivedProperty( [ modeProperty ], mode => mode === 'grid' ) } );
   const keypadView = viewAlignGroup.createBox( keypadPanel, { visibleProperty: new DerivedProperty( [ modeProperty ], mode => mode === 'keypad' ) } );
@@ -306,22 +319,23 @@ export default function demoNumberField( layoutBounds: Bounds2 ): Node {
  * layout when it appears.
  *
  * @param keypadOverlay - the overlay shared by this view's fields
+ * @param tandem - for the entries
  */
-function createKeypadDemo( keypadOverlay: KeypadOverlay ): Node {
+function createKeypadDemo( keypadOverlay: KeypadOverlay, tandem: Tandem ): Node {
 
   // The time range reads "0 – 1000.0", as in the design mockup: a whole-number minimum and a maximum at the field's
   // precision. The angle range uses the field's formatting for both ends.
-  const timeEntry = createKeypadEntry( 'How much time has passed?', new NumberProperty( 2.5 ), new Range( 0, 1000 ), 1, keypadOverlay, {
+  const timeEntry = createKeypadEntry( 'How much time has passed?', 2.5, new Range( 0, 1000 ), 1, keypadOverlay, {
     side: 'left',
     align: 'start',
     spacing: 48
-  }, { formatMin: min => toFixed( min, 0 ) } );
-  const angleEntry = createKeypadEntry( 'What is the angle?', new NumberProperty( -30 ), new Range( -180, 180 ), 0, keypadOverlay, {
+  }, { formatMin: min => toFixed( min, 0 ) }, tandem.createTandem( 'timeEntry' ) );
+  const angleEntry = createKeypadEntry( 'What is the angle?', -30, new Range( -180, 180 ), 0, keypadOverlay, {
     side: 'right',
     align: 'end',
     spacing: 24,
     offset: new Vector2( 0, 40 )
-  }, {} );
+  }, {}, tandem.createTandem( 'angleEntry' ) );
 
   const instructions = new Text( 'Touch a field to open its keypad. Click a field to type instead.', {
     font: SMALL_FONT,
@@ -346,18 +360,24 @@ function createKeypadDemo( keypadOverlay: KeypadOverlay ): Node {
  * Creates one keypad-view entry: a prompt, a field wired to the shared overlay, and a readout of the committed value.
  *
  * @param prompt - the question above the field
- * @param numberProperty - the value
+ * @param initialValue - the value to start with
  * @param range - the allowed range
  * @param decimalPlaces - the field's precision
  * @param keypadOverlay - the overlay shared by the view's fields
  * @param keypadPlacement - where the overlay puts this field's keypad
  * @param rangeTextOptions - formatting for the range label under the field
+ * @param tandem - for the value and the field
  */
-function createKeypadEntry( prompt: string, numberProperty: NumberProperty, range: Range, decimalPlaces: number,
+function createKeypadEntry( prompt: string, initialValue: number, range: Range, decimalPlaces: number,
                             keypadOverlay: KeypadOverlay, keypadPlacement: KeypadPlacement,
-                            rangeTextOptions: NumberFieldRangeTextOptions ): Node {
+                            rangeTextOptions: NumberFieldRangeTextOptions, tandem: Tandem ): Node {
 
+  const numberProperty = new NumberProperty( initialValue, {
+    range: range,
+    tandem: tandem.createTandem( 'numberProperty' )
+  } );
   const numberField = new NumberField( numberProperty, new Property( range ), {
+    tandem: tandem.createTandem( 'numberField' ),
     decimalPlaces: decimalPlaces,
     keyboardStep: Math.pow( 10, -decimalPlaces ),
     keypadOverlay: keypadOverlay,
@@ -447,10 +467,16 @@ function createColumnHeader( column: BehaviorColumn, gridColumn: number ): Node 
  * @param column - the behavior column
  * @param gridColumn - the column index in the grid
  * @param gridRow - the row index in the grid
+ * @param tandem - for the cells
  */
-function createCell( row: ComponentRow, column: BehaviorColumn, gridColumn: number, gridRow: number ): { node: Node; component: Node } {
+function createCell( row: ComponentRow, column: BehaviorColumn, gridColumn: number, gridRow: number, tandem: Tandem ): { node: Node; component: Node } {
 
-  const numberProperty = new NumberProperty( column.range.min, { units: column.unit } );
+  const cellTandem = tandem.createTandem( `${column.outOfRangeBehavior}${row.cellTandemSuffix}` );
+  const numberProperty = new NumberProperty( column.range.min, {
+    units: column.unit,
+    range: column.range,
+    tandem: cellTandem.createTandem( 'numberProperty' )
+  } );
   let submitCount = 0;
 
   // One muted line under the field: the committed value and how many commits produced it.
@@ -473,7 +499,7 @@ function createCell( row: ComponentRow, column: BehaviorColumn, gridColumn: numb
       submitCount++;
       updateReadout();
     }
-  }, `${column.outOfRangeBehavior} ${row.accessibleNameSuffix}`, column.step );
+  }, `${column.outOfRangeBehavior} ${row.accessibleNameSuffix}`, column.step, cellTandem.createTandem( row.componentTandemName ) );
 
   const node = new VBox( {
     spacing: 8,
