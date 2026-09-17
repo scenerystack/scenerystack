@@ -232,7 +232,10 @@ export default class NumberSpinner extends Node {
     const numberField = textEditable ? new NumberField( numberProperty, rangeProperty, combineOptions<NumberFieldOptions>( {
       keyboardStep: options.deltaValue,
       createAccessibleObjectResponse: NumberSpinner.toAccessibleObjectResponse( options.createAriaValueText ),
-      tandem: displayTandem
+      tandem: displayTandem,
+
+      // The spinner's own enabledProperty drives the field, so the field does not offer a second one.
+      phetioEnabledPropertyInstrumented: false
     }, _.pick( options, VOICING_OPTION_KEYS ) as Partial<NumberFieldOptions>, options.numberDisplayOptions as NumberFieldOptions, options.numberFieldOptions ) ) : null;
 
     const accessibleNumberDisplay = numberField ? null : new AccessibleNumberDisplay( numberProperty, rangeProperty.value, combineOptions<AccessibleNumberDisplayOptions>( {

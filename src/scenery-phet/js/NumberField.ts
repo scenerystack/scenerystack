@@ -336,6 +336,9 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       align: 'left',
       disabledOpacity: 0.5,
 
+      // An interactive control, so PhET-iO clients can disable it, as they can a slider or a spinner.
+      phetioEnabledPropertyInstrumented: true,
+
       // The hidden element is a real <input type="text"> - its native semantics are the accessible representation.
       // type="number" is avoided because it does not support the selection API that the caret mirror depends on,
       // reads back an empty value while the text is invalid, and filters keys differently across browsers.
