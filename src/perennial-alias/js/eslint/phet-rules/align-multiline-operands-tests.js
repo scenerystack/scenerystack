@@ -52,19 +52,31 @@ qunit.test( 'unit cases', assert => {
            a > 0 ||
            b > 0;`,
 
-      // The chain passes through a call, so the continuation aligns with the outer operand, not the inner one.
+      // The chain passes through a call with the same operator, so the continuation aligns with the outer operand.
       `const w = a + fn( b +
           c );`,
 
-      // Parentheses, a template literal and a ternary each start their own chain.
+      // A different operator across a call or parentheses starts its own chain.
+      `const w = a && fn( b ||
+                   c );`,
       `const z = a + ( b *
                 c );`,
-      `const t = \`\${a +
-             b}\`;`,
+
+      // The same operator crosses parentheses and a template literal's embedded expression.
+      `const z = a + ( b +
+          c );`,
+      `const t = s + \`\${a +
+          b}\`;`,
+
+      // A ternary inside parentheses has its own alignment.
       `const z = a + ( cond ? 1 :
                 2 );`,
 
-      // A continuation that begins with an object or array literal is left at the continuation indent.
+      // A `:` that begins its line goes under its `?`.
+      `const x = cond ? a
+               : b;`,
+
+      // A bare object or array literal that begins a line is indented one level in from the expression's line.
       `const y = cond ? null :
   { p: 1 };`,
       `const y = cond ?
@@ -83,6 +95,24 @@ qunit.test( 'unit cases', assert => {
   b;`,
         output: `const x = cond ? a :
           b;`,
+        errors: 1
+      },
+      {
+
+        // The `:` goes under the `?`, not under the start of the expression.
+        code: `const x = cond ? a
+  : b;`,
+        output: `const x = cond ? a
+               : b;`,
+        errors: 1
+      },
+      {
+
+        // A bare array literal is pulled back to one indent level in from the expression's line.
+        code: `const x = cond ? a :
+          [ 1 ];`,
+        output: `const x = cond ? a :
+  [ 1 ];`,
         errors: 1
       },
       {

@@ -6,7 +6,7 @@
  * @author Test
  */
 
-export default function cases( cond: boolean, other: string, a: number, b: number, c: number, d: number, s: string, fn: ( ...x: number[] ) => number, obj: { m: ( x: number ) => number } ): void {
+export default function cases( cond: boolean, other: string, a: number, b: number, c: number, d: number, s: string, fn: ( ...x: number[] ) => number, obj: { m: ( x: number ) => number }, p: boolean, q: boolean, r: boolean, gn: ( ...x: unknown[] ) => boolean, arr: number[] | null, obj2: object | null ): void {
 
   // 1. operator-first ternary
   const x1 = cond
@@ -233,5 +233,266 @@ line`;
   fn( a, b, a *
     b );
 
-  console.log( x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x12, x13, x14, y1, y2, y3, y4, y5, y6, y7, y8, y9, y10, y12, y13, y14, y15, y16, z1, z2, z3, z4, z5, z6, z7, z8, z9, z10, w1, w2, w4, w5, w6, w7, w8, w9, w11 );
+  // 17. the chain begins its own line inside a call whose enclosing chain has a different operator
+  p && gn(
+    q ||
+    r ||
+    ( p && q ),
+    'message'
+  );
+
+  // 18. different logical operator through a call, the argument on the call's line
+  const v18 = p && gn( q ||
+    r );
+
+  // 19. different arithmetic operator through a call
+  const v19 = a + fn( b *
+    c );
+
+  // 20. same logical operator through a call
+  const v20 = p && gn( q &&
+    r );
+
+  // 21. logical outside, arithmetic inside
+  const v21 = p || gn( a +
+    b );
+
+  // 22. arithmetic outside, logical inside
+  const v22 = a + fn( p ||
+    q );
+
+  // 23. same operator through a call, two arguments
+  const v23 = p && gn( q &&
+    r, 'message' );
+
+  // 24. different operator through a member call
+  const v24 = p && obj.m( b +
+    c );
+
+  // 25. different operator through new
+  const v25 = p && new Number( a +
+    b );
+
+  // 26. same operator, argument list on its own lines
+  const v26 = p && gn(
+    q &&
+    r
+  );
+
+  // 27. the operator at the continuation matches outside, but the root of the chain inside the call differs
+  const v27 = a * fn( b + c *
+    d );
+
+  // 28. the operator at the continuation differs, but the root of the chain inside the call matches outside
+  const v28 = a + fn( b * c +
+    d );
+
+  // 29. the nearest operator outside differs, the root of the outer chain matches
+  const v29 = a + b * fn( c +
+    d );
+
+  // 30. plus and minus are different operators
+  const v30 = a + fn( b -
+    c );
+
+  // 31. same operator through a call that itself begins a continuation line
+  const v31 = a +
+    fn( b +
+      c );
+
+  // 32. same operator, the call is the left operand
+  const v32 = fn( a +
+    b ) + c;
+
+  // 33. same operator through an arrow-body argument
+  const v33 = a + fn( () => b +
+    c );
+
+  // 34. same operator, a single-line inner chain on its own line is pulled to the enclosing chain
+  const v34 = p && gn(
+    q && r
+  );
+
+  // 35. same operator, plain arguments on their own lines are not chains and stay put
+  const v35 = p && gn(
+    q,
+    r
+  );
+
+  // 36. same operator, an inner chain beginning its line as the second argument
+  const v36 = p && gn( 'x',
+    q &&
+    r );
+
+  // 37. same operator, the inner chain's first operand spans lines and moves as a unit
+  const v37 = p && gn(
+    gn( q,
+      r ) &&
+    p
+  );
+
+  // 38. same operator, an arrow body beginning its own line inside the call
+  const v38 = a + fn( () =>
+    b +
+    c );
+
+  // 39. same operator, the inner chain begins its line after arguments on the call's line
+  const v39 = p && gn( q, r,
+    p &&
+    q );
+
+  // 40. different operator, a single-line inner chain on its own line stays put
+  const v40 = p && gn(
+    q || r
+  );
+
+  // 41. same operator, the inner chain is followed by another argument, which stays put
+  const v41 = p && gn(
+    q &&
+    r,
+    'message'
+  );
+
+  // 42. same operator through a unary, parentheses and a call
+  const v42 = p && gn( !( q &&
+    r ) );
+
+  // 43. same operator through parentheses only
+  const v43 = p && ( q &&
+    r );
+
+  // 44. different operator through parentheses
+  const v44 = p && ( q ||
+    r );
+
+  // 45. same arithmetic operator through parentheses
+  const v45 = a + ( b +
+    c );
+
+  // 46. same operator through an array literal, which always cuts
+  const v46 = a + [ b +
+    c ][ 0 ];
+
+  // 47. same operator through a template literal's embedded expression
+  const v47 = s + `${b +
+    c}`;
+
+  // 48. different operator through a template literal's embedded expression
+  const v48 = s + `${b *
+    c}`;
+
+  // 49. same operator through parentheses, the inner chain in the middle of the outer one
+  const v49 = p && ( q &&
+    r ) && p;
+
+  // 50. different operator through parentheses, the inner chain begins its line and stays put
+  const v50 = p && (
+    q ||
+    r );
+
+  // 51. same operator through parentheses, the inner chain begins its line and is pulled out
+  const v51 = p && (
+    q &&
+    r );
+
+  // 52. same operator, a parenthesized argument
+  const v52 = p && gn( ( q &&
+    r ) );
+
+  // 53. same operator through parentheses and a ternary branch
+  const v53 = a + ( p ? b +
+    c : d );
+
+  // 54. different operator, a parenthesized operand that begins its line, its inner chain aligned inside
+  const v54 = a + b *
+    ( c -
+      d );
+
+  // 55. same operator, a parenthesized operand that begins its line, its inner chain pulled to the outer one
+  const v55 = a + b +
+    ( c +
+      d );
+
+  // 56. same operator across a unary, parentheses and a call, then a different operator cut by parentheses
+  const v56 = p && gn( !( a === 0 &&
+    ( q ||
+      r ||
+      p ) ),
+    'message' );
+
+  // 57. a colon that begins its line after a same-line consequent goes under the question mark
+  const v57 = cond ? a
+    : b;
+
+  // 58. nested ternaries with leading colons, each under its own question mark
+  const v58 = cond ? a
+    : other === 'b' ? b
+    : c;
+
+  // 59. leading colon after a multi-line consequent
+  const v59 = cond ? fn( a,
+                     b )
+    : c;
+
+  // 60. leading colon before a bare array literal aligns as an operator
+  const v60 = cond ? a
+    : [ 1 ];
+
+  // 61. a leading colon after a bare multi-line object consequent
+  const v61 = cond ?
+    {
+      p: 1
+    }
+    : b;
+
+  // 62. a bare array literal at the end of a nested ternary chain is indented from the inner ternary's line
+  const v62 = cond ? a :
+    other === 'b' ? b :
+    [ 1 ];
+
+  // 63. a bare array literal in the middle branch of a nested chain
+  const v63 = cond ? [ 1 ] :
+    other === 'b' ?
+    [ 2 ] :
+    [ 3 ];
+
+  // 64. a bare array literal as the right operand of a logical operator
+  const v64 = arr ||
+    [];
+
+  // 65. a bare object literal as the right operand of ??
+  const v65 = obj2 ??
+    {};
+
+  // 66. an arrow body on its own line, its ternary's bare array alternate indented from the arrow body's line
+  const v66 = () =>
+    cond ? a :
+  [ 1 ];
+
+  // 67. a ternary as an argument on its own line, same indentation rule
+  fn( a,
+    cond ? a :
+  [ 1 ] );
+
+  // 68. a bare multi-line array literal as the right operand of ||
+  const v68 = arr ||
+    [
+      1
+    ];
+
+  // 69. an array literal with a member call is an ordinary operand
+  const v69 = cond ?
+    [ 1 ].map( x => x ) :
+    [ 2 ].map( x => x );
+
+  // 70. an array literal under a const assertion
+  const v70 = cond ? a :
+    [ 1 ] as const;
+
+  // 71. a parenthesized object literal is an ordinary operand, aligned with the expression
+  const v71 = cond ? ( { p: 1 } ) :
+    other === 'b' ? ( { p: 2 } ) :
+      ( { p: 3 } );
+
+  console.log( x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x12, x13, x14, y1, y2, y3, y4, y5, y6, y7, y8, y9, y10, y12, y13, y14, y15, y16, z1, z2, z3, z4, z5, z6, z7, z8, z9, z10, w1, w2, w4, w5, w6, w7, w8, w9, w11, v18, v19, v20, v21, v22, v23, v24, v25, v26, v27, v28, v29, v30, v31, v32, v33, v34, v35, v36, v37, v38, v39, v40, v41, v42, v43, v44, v45, v46, v47, v48, v49, v50, v51, v52, v53, v54, v55, v56, v57, v58, v59, v60, v61, v62, v63, v64, v65, v66, v68, v69, v70, v71 );
 }
