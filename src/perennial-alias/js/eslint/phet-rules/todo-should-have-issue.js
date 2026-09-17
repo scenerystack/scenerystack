@@ -124,7 +124,10 @@ module.exports = {
                   if ( !url.startsWith( 'https://' ) ) {
                     console.error( `Unexpected URL being written: \n\t${url}\n\t${filename}\n\t${comment}` );
                   }
-                  fs.writeFileSync( todoIssuesFilepath, fs.readFileSync( todoIssuesFilepath ).toString() + `${url}\n` );
+                  // Append rather than read-and-rewrite. Lint runs in several processes that all record into this one
+                  // file, and a whole-file rewrite truncates it first, so a concurrent writer can wipe everything
+                  // collected so far. An append of a single short line is atomic at the OS level.
+                  fs.appendFileSync( todoIssuesFilepath, `${url}\n` );
                 }
               }
             }
