@@ -15,9 +15,11 @@
  * DECIMATION IS THE POINT. The result is not a scene-graph dump: nesting is thrown away and only leaves that
  * render something survive. A node is skipped, along with its whole subtree, when it is invisible, fully
  * transparent, or cut away entirely by an ancestor `clipArea`; and a leaf contributes nothing when it renders
- * nothing (an empty Text, a Path with neither fill nor stroke). Paints, fonts and image sources are normalized to
- * comparable values, and bounds are rounded to a tenth of a unit. What comes back is small enough to read, diff
- * and check into a corpus.
+ * nothing (an empty Text, a Path with neither fill nor stroke). A leaf shown at less than full opacity, whether its
+ * own or inherited from an ancestor, records the opacity it is actually drawn at, so a design's dimmed elements are
+ * a recorded fact rather than an invisible one. Paints, fonts and image sources are normalized to comparable
+ * values, and bounds are rounded to a tenth of a unit. What comes back is small enough to read, diff and check into
+ * a corpus.
  *
  * COORDINATE FRAME. Every `bounds` is in `rootNode`'s LOCAL frame: the walk starts at identity and accumulates
  * each child's `matrix` on the way down, so `rootNode`'s own transform is deliberately not applied. Passing a
@@ -111,6 +113,11 @@ export type VisualLeafElement = {
   naturalHeight?: number;
   src?: string;
 
+  // Present when the leaf is drawn at less than full opacity: the product of the effective opacity of every node
+  // from the root down to this one (a disabled node's dimming included), rounded to a thousandth. Omitted at full
+  // opacity, so an opaque leaf's record is unchanged by this key existing.
+  opacity?: number;
+
   // null when the node's painted bounds are not finite.
   bounds: VisualLeafBounds | null;
 
@@ -172,6 +179,15 @@ const MAX_SOURCE_LENGTH = 32;
  */
 // eslint-disable-next-line phet/bad-sim-text
 const round = ( value: number ): number => Math.round( value * 10 ) / 10;
+
+/**
+ * Rounds a composite opacity to a thousandth.
+ *
+ * A product of a few ancestor opacities carries float noise in its last digits (0.3 × 0.1 is not exactly 0.03), and
+ * three places is finer than any opacity a design specifies. `Math.round` for the same reason as above.
+ */
+// eslint-disable-next-line phet/bad-sim-text
+const roundOpacity = ( value: number ): number => Math.round( value * 1000 ) / 1000;
 
 /**
  * A short stable fingerprint of a long string (djb2), so that data-URL images stay matchable while staying small.
@@ -389,11 +405,17 @@ const extractVisualLeaves = ( rootNode: Node, options: ExtractVisualLeavesOption
    * @param breadcrumb - the interesting ancestor constructor names above it, outermost first
    * @param clipBoundsList - every ancestor clipArea, already in the root Node's local frame
    * @param matrix - transform from this node's local frame to the root Node's local frame
+   * @param inheritedOpacity - the product of every ancestor's effective opacity, from the root down to this node's parent
    */
-  const visit = ( node: Node, breadcrumb: string[], clipBoundsList: Bounds2[], matrix: Matrix3 ): void => {
-    if ( !node.visible || node.opacity === 0 ) {
+  const visit = ( node: Node, breadcrumb: string[], clipBoundsList: Bounds2[], matrix: Matrix3, inheritedOpacity: number ): void => {
+    if ( !node.visible || node.effectiveOpacity === 0 ) {
       return;
     }
+
+    // What this node's pixels are actually shown at: its own effective opacity, which already folds in the dimming
+    // of a disabled node, under every ancestor's. Kept unrounded here so that the rounding never compounds down
+    // the tree; it is rounded once, when a leaf records it.
+    const opacity = inheritedOpacity * node.effectiveOpacity;
 
     let clips = clipBoundsList;
     if ( node.clipArea ) {
@@ -461,6 +483,7 @@ const extractVisualLeaves = ( rootNode: Node, options: ExtractVisualLeavesOption
       if ( fields.naturalWidth !== undefined ) { element.naturalWidth = fields.naturalWidth; }
       if ( fields.naturalHeight !== undefined ) { element.naturalHeight = fields.naturalHeight; }
       if ( fields.src !== undefined ) { element.src = fields.src; }
+      if ( roundOpacity( opacity ) < 1 ) { element.opacity = roundOpacity( opacity ); }
       element.bounds = bounds;
       if ( clipped ) { element.clipped = true; }
       elements.push( element );
@@ -520,10 +543,10 @@ const extractVisualLeaves = ( rootNode: Node, options: ExtractVisualLeavesOption
     const childBreadcrumb = LAYOUT_CONSTRUCTOR_NAMES.includes( constructor ) ||
                             breadcrumb[ breadcrumb.length - 1 ] === constructor ?
                             breadcrumb : breadcrumb.concat( [ constructor ] );
-    node.children.forEach( child => visit( child, childBreadcrumb, clips, matrix.timesMatrix( child.matrix ) ) );
+    node.children.forEach( child => visit( child, childBreadcrumb, clips, matrix.timesMatrix( child.matrix ), opacity ) );
   };
 
-  visit( rootNode, [], [], Matrix3.IDENTITY );
+  visit( rootNode, [], [], Matrix3.IDENTITY, 1 );
 
   return elements;
 };
