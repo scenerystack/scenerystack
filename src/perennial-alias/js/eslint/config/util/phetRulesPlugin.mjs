@@ -1,6 +1,7 @@
 // Copyright 2015-2026, University of Colorado Boulder
 
 import additionalBadText from '../../phet-rules/additional-bad-text.js';
+import alignMultilineOperands from '../../phet-rules/align-multiline-operands.js';
 import authorAnnotation from '../../phet-rules/author-annotation.js';
 import badChipperText from '../../phet-rules/bad-chipper-text.js';
 import requireFluent from '../../phet-rules/require-fluent.js';
@@ -129,6 +130,10 @@ export default {
     'grunt-task-kebab-case': gruntTaskKebabCase,
 
     'documentation-before-imports': documentationBeforeImports,
+
+    // Continuation lines of a multi-line ternary or binary expression align with the expression's first token, as the
+    // PhET IDE code style lays them out. Autofixable, for code written where no IDE runs.
+    'align-multiline-operands': alignMultilineOperands,
 
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     // Type checking rules. Documentation is at the usage site below

@@ -1,0 +1,237 @@
+// Copyright 2026, University of Colorado Boulder
+
+/**
+ * Fixture for the align-multiline-operands lint rule: every case here begins misaligned. The expected file is what
+ * IntelliJ IDEA's command-line formatter produces from this file with PhET's code style, so the rule's fix must match it exactly.
+ * @author Test
+ */
+
+export default function cases( cond: boolean, other: string, a: number, b: number, c: number, d: number, s: string, fn: ( ...x: number[] ) => number, obj: { m: ( x: number ) => number } ): void {
+
+  // 1. operator-first ternary
+  const x1 = cond
+             ? a
+             : b;
+
+  // 2. operator-last ternary already aligned
+  const x2 = cond ? a :
+             b;
+
+  // 3. operator-last ternary with 2-space continuation
+  const x3 = cond ? a :
+             b;
+
+  // 4. nested chain misaligned
+  const x4 = other === 'a' ? 1 :
+             other === 'b' ? 2 :
+             other === 'c' ? 3 :
+             4;
+
+  // 5. binary operator-last misaligned
+  const x5 = a +
+             b +
+             c;
+
+  // 6. binary operator-first
+  const x6 = a
+             + b
+             + c;
+
+  // 7. logical operators
+  const x7 = cond &&
+             a > 0 ||
+             b > 0;
+
+  // 8. nullish
+  const x8 = s ??
+             'default';
+
+  // 9. mixed precedence
+  const x9 = a +
+             b *
+             c;
+
+  // 10. parenthesized
+  const x10 = ( a +
+                b ) * c;
+
+  // 11. ternary in call arg with multi-line object consequent
+  console.log( cond ?
+    {
+      p: 1,
+      q: 2
+    } :
+               null );
+
+  // 13. template literal multi-line inside ternary alternate
+  const x12 = cond ? 'short' :
+              `multi
+line`;
+
+  // 14. string concatenation chain
+  const x13 = 'alpha' +
+              'beta' +
+              'gamma';
+
+  // 15. ternary test spanning lines
+  const x14 = a > 0 &&
+              b > 0 ? 'yes' :
+              'no';
+
+  // A. object literal alternate
+  const y1 = cond ? null :
+    { p: 1 };
+
+  // B. object literal consequent in const
+  const y2 = cond ?
+    { p: 1 } :
+             null;
+
+  // C. array literal consequent and alternate
+  const y3 = cond ?
+    [ 1, 2 ] :
+    [ 3 ];
+
+  // D. arrow function alternate
+  const y4 = cond ? null :
+             () => a;
+
+  // E. new expression consequent
+  const y5 = cond ?
+             new Map<string, number>() :
+             null;
+
+  // F. parenthesized consequent
+  const y6 = cond ?
+             ( a + b ) :
+             a;
+
+  // G. parenthesized test
+  const y7 = ( a > b ) ? 1 :
+             2;
+
+  // H. parenthesized left operand of binary
+  const y8 = ( a + b ) *
+             a;
+
+  // I. unary left operand
+  const y9 = !cond &&
+             a > 0;
+
+  // J. binary with object right operand
+  const y10 = cond ||
+    { p: 1 };
+
+  // L. call consequent starting its own line with multi-line args
+  const y12 = cond ?
+              Math.max(
+                a,
+                b
+              ) :
+              a;
+
+  // M. ternary nested in parens as alternate
+  const y13 = cond ? 1 :
+              ( a > b ? 2 :
+                3 );
+
+  // N. await-like: typeof test
+  const y14 = typeof a === 'number' ? a :
+              b;
+
+  // O. line comment between branches
+  const y15 = cond ? a :
+    // fallback
+              b;
+
+  // P. member chain right operand
+  const y16 = a +
+              Math.floor( b ).valueOf();
+
+  // Q. inner arithmetic chain begins mid-line
+  const z1 = 0.2 + ( a - b ) * 0.8 /
+             ( c - b );
+
+  // R. logical then arithmetic, inner begins mid-line
+  const z2 = cond && a + b *
+             c;
+
+  // S. binary inside ternary consequent
+  const z3 = cond ? a +
+                    b : c;
+
+  // T. parenthesized inner beginning mid-line
+  const z4 = a + ( b *
+                   c );
+
+  // U. ternary inside binary
+  const z5 = a + ( cond ? 1 :
+                   2 );
+
+  // V. chain inside call argument
+  const z6 = a + fn( b +
+             c );
+
+  // W. binary as ternary alternate
+  const z7 = cond ? b : c +
+                        a;
+
+  // X. comparison chain with logical
+  const z8 = a > b && b > c ||
+             a === c;
+
+  // Y. nested ternary as consequent beginning mid-line
+  const z9 = cond ? a > b ? 1 :
+                    2 : 3;
+
+  // Z. left operand parenthesized whole chain
+  const z10 = ( a + b +
+                c ) * 2;
+
+  // V1. call arg, second argument
+  const w1 = a + fn( b, c +
+             d );
+
+  // V2. array element
+  const w2 = a + [ b +
+                   c ][ 0 ];
+
+  // V4. member call
+  const w4 = a + obj.m( b +
+             c );
+
+  // V5. arrow body inside call
+  const w5 = a + fn( ...[ 1 ].map( x => x +
+             c ) );
+
+  // V6. template literal expression
+  const w6 = `${a +
+                b}`;
+
+  // V7. call alone (no outer binary)
+  const w7 = fn( b +
+                 c );
+
+  // V8. nested call inside call
+  const w8 = fn( fn( b +
+                     c ) );
+
+  // V9. new expression argument inside binary
+  const w9 = a + new Number( b +
+             c ).valueOf();
+
+  // V10. outer binary begins mid-line in a call arg, inner in nested call
+  console.log( a + fn( b +
+               c ) );
+
+  // V11. assignment target
+  let w11 = 0;
+  w11 = a + fn( b +
+        c );
+
+  // 16. binary continuation inside a call argument list, no enclosing chain
+  fn( a, b, a *
+            b );
+
+  console.log( x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x12, x13, x14, y1, y2, y3, y4, y5, y6, y7, y8, y9, y10, y12, y13, y14, y15, y16, z1, z2, z3, z4, z5, z6, z7, z8, z9, z10, w1, w2, w4, w5, w6, w7, w8, w9, w11 );
+}
