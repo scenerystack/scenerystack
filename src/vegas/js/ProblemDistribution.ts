@@ -202,6 +202,20 @@ const binomial = ( n: bigint, k: bigint ): bigint => {
 // Canonical form
 //----------------------------------------------------------------------------------------------------------------------
 
+/**
+ * Rejects a malformed state. Unlike an assertion, this throws whether or not assertions are enabled, because
+ * canonicalization is also how serialized state from outside the sim (PhET-iO, saved designs) gets validated, and a
+ * well-formedness check that only runs in debug builds would accept garbage in production.
+ *
+ * @param condition - what must hold for the state to be well-formed
+ * @param message - why it is malformed, for the thrown error
+ */
+function check( condition: unknown, message: string ): asserts condition {
+  if ( !condition ) {
+    throw new Error( `Malformed problem distribution: ${message}` );
+  }
+}
+
 const isCertain = ( state: ProblemDistributionState ): state is { kind: 'certain'; value: Outcome } => state.kind === 'certain';
 
 /**
@@ -211,7 +225,7 @@ const isCertain = ( state: ProblemDistributionState ): state is { kind: 'certain
 const canonicalWeighted = ( entries: readonly { value: Outcome; weight: number }[] ): ProblemDistributionState => {
   const merged = new Map<string, { value: Outcome; weight: number }>();
   for ( const entry of entries ) {
-    affirm( Number.isInteger( entry.weight ) && entry.weight > 0, `a weight must be a positive integer, not ${entry.weight}` );
+    check( Number.isInteger( entry.weight ) && entry.weight > 0, `a weight must be a positive integer, not ${entry.weight}` );
     const key = outcomeKey( entry.value );
     const existing = merged.get( key );
     if ( existing ) {
@@ -222,7 +236,7 @@ const canonicalWeighted = ( entries: readonly { value: Outcome; weight: number }
     }
   }
   const list = [ ...merged.values() ].sort( ( a, b ) => compareKeys( a.value, b.value ) );
-  affirm( list.length > 0, 'a weighted choice needs at least one entry' );
+  check( list.length > 0, 'a weighted choice needs at least one entry' );
   if ( list.length === 1 ) {
     return { kind: 'certain', value: list[ 0 ].value };
   }
@@ -242,17 +256,17 @@ const canonicalWeighted = ( entries: readonly { value: Outcome; weight: number }
 const canonicalize = ( state: ProblemDistributionState ): ProblemDistributionState => {
   switch( state.kind ) {
     case 'certain':
-      affirm( isOutcome( state.value ), 'a certain value must be plain data' );
+      check( isOutcome( state.value ), 'a certain value must be plain data' );
       return { kind: 'certain', value: state.value };
 
     case 'weighted':
-      state.entries.forEach( entry => affirm( isOutcome( entry.value ), 'a weighted value must be plain data' ) );
+      state.entries.forEach( entry => check( isOutcome( entry.value ), 'a weighted value must be plain data' ) );
       return canonicalWeighted( state.entries );
 
     case 'draw': {
-      affirm( Number.isInteger( state.count ) && state.count >= 0 && state.count <= state.pool.length,
+      check( Number.isInteger( state.count ) && state.count >= 0 && state.count <= state.pool.length,
         `a draw of ${state.count} needs a pool of at least that many entries, but the pool has ${state.pool.length}` );
-      state.pool.forEach( value => affirm( isOutcome( value ), 'a pool entry must be plain data' ) );
+      state.pool.forEach( value => check( isOutcome( value ), 'a pool entry must be plain data' ) );
       if ( state.count === 0 ) {
         return { kind: 'certain', value: [] };
       }
@@ -287,7 +301,7 @@ const canonicalize = ( state: ProblemDistributionState ): ProblemDistributionSta
       if ( parts.every( isCertain ) ) {
         const values = parts.flatMap( part => {
           const value = ( part as { value: Outcome } ).value;
-          affirm( Array.isArray( value ), 'a concatenated part must be array-valued' );
+          check( Array.isArray( value ), 'a concatenated part must be array-valued' );
           return value;
         } );
         return { kind: 'certain', value: state.ordered ? values : sortedByKey( values ) };
@@ -296,7 +310,7 @@ const canonicalize = ( state: ProblemDistributionState ): ProblemDistributionSta
     }
 
     case 'repeat': {
-      affirm( Number.isInteger( state.count ) && state.count >= 0, `a repetition count must be a non-negative integer, not ${state.count}` );
+      check( Number.isInteger( state.count ) && state.count >= 0, `a repetition count must be a non-negative integer, not ${state.count}` );
       const of = canonicalize( state.of );
       if ( state.count === 0 ) {
         return { kind: 'certain', value: [] };
@@ -308,13 +322,13 @@ const canonicalize = ( state: ProblemDistributionState ): ProblemDistributionSta
     }
 
     case 'dependentEach': {
-      affirm( state.name !== state.dependentName, 'a dependent choice needs two different names' );
+      check( state.name !== state.dependentName, 'a dependent choice needs two different names' );
       const over = canonicalize( state.over );
       const cases = state.cases.map( entry => ( { given: entry.given, then: canonicalize( entry.then ) } ) );
       const byKey = new Map( cases.map( entry => [ outcomeKey( entry.given ), entry ] ) );
-      affirm( byKey.size === cases.length, 'a per-element dependent choice states each element once' );
+      check( byKey.size === cases.length, 'a per-element dependent choice states each element once' );
       const elements = elementsOf( over );
-      elements.forEach( key => affirm( byKey.has( key ), `a per-element dependent choice needs a case for every element that can be drawn, missing ${key}` ) );
+      elements.forEach( key => check( byKey.has( key ), `a per-element dependent choice needs a case for every element that can be drawn, missing ${key}` ) );
       if ( isCertain( over ) ) {
         const thens = ( over.value as Outcome[] ).map( element => byKey.get( outcomeKey( element ) )!.then );
         return canonicalize( { kind: 'record', factors: { [ state.name ]: over, [ state.dependentName ]: { kind: 'tuple', factors: thens } } } );
