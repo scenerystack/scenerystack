@@ -130,6 +130,8 @@ export default class KeypadOverlay extends Node {
     } );
 
     const enterButton = new RectangularPushButton( {
+
+      // TODO: Translate this label, see https://github.com/phetsims/scenery-phet/issues/982
       content: new Text( 'Enter', { font: new PhetFont( { size: 18, weight: 'bold' } ) } ),
       baseColor: 'white',
       minWidth: keypad.width,

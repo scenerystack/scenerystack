@@ -913,7 +913,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   }
 
   /**
-   * Creates a label showing the field's range, e.g. "0 – 100", for a design that displays the allowed range near the
+   * Creates a label showing the field's range, e.g. "0–100", for a design that displays the allowed range near the
    * field. The caller places it, typically below the box, so that the field's own bounds, focus highlight, and any
    * arrow buttons are unaffected. The label takes care of:
    *  - staying in sync with the range Property, updating whenever the range changes;
@@ -941,7 +941,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       visibleProperty: this.visibleProperty
     }, providedOptions );
 
-    // The label pattern, e.g. "0 – 100", follows the locale along with the range.
+    // The label pattern, e.g. "0–100", follows the locale along with the range.
     const stringProperty = new DerivedProperty( [ this.rangeProperty, SceneryPhetFluent.numberField.rangePatternStringProperty ],
       ( range, pattern ) => StringUtils.wrapLTR( StringUtils.fillIn( pattern, {
         min: options.formatMin( range.min ),
