@@ -110,7 +110,7 @@ type SelfOptions = {
   // number and the field reverted, or for keyboard steps, which are not submits.
   onSubmit?: ( ( value: number ) => void ) | null;
 
-  // When true, focusing the field from the keyboard (Tab) or beginning a keypad edit selects its entire contents - the
+  // When true, focusing the field from the keyboard (Tab) or beginning a keypad edit selects its entire contents, the
   // common convention for fields whose value is usually replaced rather than edited. A pointer press always places
   // the caret where pressed instead, as native inputs do.
   selectOnFocus?: boolean;
@@ -182,7 +182,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   // The allowed range, see the constructor.
   private readonly rangeProperty: TReadOnlyProperty<Range>;
 
-  // Labels created by createRangeText that have not been disposed by their owners, disposed with the field.
+  // Labels created by createRangeText that have not been disposed by their owners. Disposed with the field.
   private readonly rangeTexts: Text[] = [];
 
   // Fires after a step (arrow key, or a host calling stepValue) changes the value. Lets a host play a sound or give
@@ -245,7 +245,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   // aligned in its place to find where the caret belongs.
   private readonly emptyTextAnchor: Rectangle;
 
-  // The text currently mirrored in editText - the single source for rendering and for commit when the element is
+  // The text currently shown as the entry, and the single source for rendering and for commit when the element is
   // unavailable. Kept identical to the hidden element's value (asserted at sync points).
   private displayedText: string;
 
@@ -323,7 +323,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       // An interactive control, so PhET-iO clients can disable it, as they can a slider or a spinner.
       phetioEnabledPropertyInstrumented: true,
 
-      // The hidden element is a real <input type="text"> - its native semantics are the accessible representation.
+      // The hidden element is a real <input type="text">, so its native semantics are the accessible representation.
       // type="number" is avoided because it does not support the selection API that the caret mirror depends on,
       // reads back an empty value while the text is invalid, and filters keys differently across browsers.
       // inputmode is set below instead.
@@ -580,7 +580,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
         this.selectionNode.visible = false;
       },
 
-      // The element accumulated a user edit (typing, paste, cut, undo) - mirror it. Any edit is a step toward
+      // The element accumulated a user edit (typing, paste, cut, undo), so mirror it. Any edit is a step toward
       // correcting a flagged entry, so the error colors clear.
       input: () => {
         this.setErrorShown( false );
@@ -617,13 +617,13 @@ export default class NumberField extends Voicing( NumberDisplay ) {
         }
         else if ( KeyboardUtils.isArrowKey( domEvent ) ) {
 
-          // Left/Right move the caret and must not pan the zoomed-in sim - the same intent mechanism
+          // Left/Right move the caret and must not pan the zoomed-in sim. This is the same intent mechanism
           // KeyboardListener uses to reserve keys for keyboard dragging.
           event.pointer.reserveForKeyboardDrag();
         }
 
         // The caret moves as the default action AFTER keydown dispatch, and key-repeat streams keydowns without
-        // keyups - so sync a frame later to track held arrow keys.
+        // keyups. So sync a frame later to track held arrow keys.
         window.requestAnimationFrame( () => {
           !this.isDisposed && this.syncCaretFromElement();
         } );
@@ -661,7 +661,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     };
     document.addEventListener( 'beforeinput', documentBeforeinputListener, true );
 
-    // External changes to the number Property update the entry text, unless the user is mid-edit - their in-progress
+    // External changes to the number Property update the entry text, unless the user is mid-edit. Their in-progress
     // text would be destroyed, and their own commit will resynchronize when editing ends.
     const numberPropertyListener = ( value: number ) => {
       if ( !this.isEditing ) {
@@ -671,7 +671,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     };
     numberProperty.link( numberPropertyListener );
 
-    // Block text entry while disabled with readOnly rather than the native disabled property - disabled would
+    // Block text entry while disabled with readOnly rather than the native disabled property. Disabled would
     // remove the element from the browser's tab order, and PhET's convention keeps disabled components in traversal
     // order (Scenery already conveys the disabled state with aria-disabled, see ParallelDOM.pdomInputEnabledListener
     // and https://github.com/phetsims/sun/issues/519). A keypad edit in progress ends, as a press elsewhere would end
@@ -974,7 +974,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
 
   /**
    * Returns the hidden native input element (the PDOM primary sibling), or null when this Node is not displayed.
-   * Must not be cached - Scenery recreates PDOM elements when accessible content changes, so look it up at each
+   * Must not be cached. Scenery recreates PDOM elements when accessible content changes, so look it up at each
    * point of use.
    */
   private get inputElement(): HTMLInputElement | null {
@@ -1084,7 +1084,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       this.caretNode.setRect( this.getXForCharacterIndex( selectionStart ), 0, 1.5, textHeight );
       this.caretNode.centerY = centerY;
 
-      // A moving caret is always shown immediately, restarting the blink phase - matching native caret behavior.
+      // A moving caret is always shown immediately, restarting the blink phase, matching native caret behavior.
       this.caretNode.visible = true;
       this.startCaretBlink();
     }
@@ -1134,7 +1134,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
 
   /**
    * Returns the entry character index whose boundary is nearest to an x-position, for placing the caret from a
-   * pointer. The inverse of getXForCharacterIndex, by measuring each boundary in turn - entries are short, so the
+   * pointer. The inverse of getXForCharacterIndex, by measuring each boundary in turn. Entries are short, so the
    * linear scan is cheap. Positions before the entry map to 0 and positions past it (including over the units) map
    * to the end.
    *
