@@ -24,20 +24,22 @@
 
 import Bounds2 from '../../../dot/js/Bounds2.js';
 import Vector2 from '../../../dot/js/Vector2.js';
+import optionize, { combineOptions } from '../../../phet-core/js/optionize.js';
+import type StrictOmit from '../../../phet-core/js/types/StrictOmit.js';
 import type Display from '../../../scenery/js/display/Display.js';
 import type SceneryEvent from '../../../scenery/js/input/SceneryEvent.js';
 import type TInputListener from '../../../scenery/js/input/TInputListener.js';
 import VBox from '../../../scenery/js/layout/nodes/VBox.js';
-import Node from '../../../scenery/js/nodes/Node.js';
-import Text from '../../../scenery/js/nodes/Text.js';
-import RectangularPushButton from '../../../sun/js/buttons/RectangularPushButton.js';
-import Panel from '../../../sun/js/Panel.js';
+import Node, { type NodeOptions } from '../../../scenery/js/nodes/Node.js';
+import Text, { type TextOptions } from '../../../scenery/js/nodes/Text.js';
+import RectangularPushButton, { type RectangularPushButtonOptions } from '../../../sun/js/buttons/RectangularPushButton.js';
+import Panel, { type PanelOptions } from '../../../sun/js/Panel.js';
 import Tandem from '../../../tandem/js/Tandem.js';
 import type NumberField from '../NumberField.js';
 import PhetFont from '../PhetFont.js';
 import sceneryPhet from '../sceneryPhet.js';
 import SceneryPhetFluent from '../SceneryPhetFluent.js';
-import Keypad from './Keypad.js';
+import Keypad, { type KeypadOptions } from './Keypad.js';
 import NumberFieldKeyAccumulator from './NumberFieldKeyAccumulator.js';
 
 // Where the keypad sits relative to its field, in the overlay's coordinate frame.
@@ -59,6 +61,28 @@ export type KeypadPlacement = {
 // Full control over placement, for a keypad that should sit somewhere unrelated to its field.
 export type PositionKeypadFunction = ( panel: Node, fieldBounds: Bounds2 ) => void;
 
+type SelfOptions = {
+
+  // The keypad's appearance: button size, font, colors. The layout and accumulator come from the field being edited,
+  // and the keypad is transient, so those and its tandem are not available.
+  keypadOptions?: StrictOmit<KeypadOptions, 'accumulator' | 'tandem'>;
+
+  // The Enter button below the keypad. Its content, listener, and width follow the keypad and the field.
+  enterButtonOptions?: StrictOmit<RectangularPushButtonOptions, 'content' | 'listener' | 'minWidth' | 'tandem'>;
+
+  // The Enter button's label. Its width is limited to the button.
+  enterButtonTextOptions?: StrictOmit<TextOptions, 'maxWidth'>;
+
+  // The panel around the keypad and Enter button.
+  panelOptions?: PanelOptions;
+
+  // Vertical gap between the keypad and the Enter button.
+  spacing?: number;
+};
+
+// Visibility is the overlay's own, shown while an edit is in progress.
+export type KeypadOverlayOptions = SelfOptions & StrictOmit<NodeOptions, 'children' | 'visible' | 'visibleProperty'>;
+
 // The panel and the pieces created for one edit, released together when the edit ends. The Keypad owns and disposes
 // its accumulator, so that is not tracked here.
 type ActiveEdit = {
@@ -70,9 +94,8 @@ type ActiveEdit = {
   editActiveListener: ( active: boolean ) => void;
 };
 
-// Sized for touch. The Enter button matches the keypad's button width so the column reads as one control.
+// Sized for touch.
 const KEY_SIZE = 40;
-const ENTER_BUTTON_X_MARGIN = 8;
 
 export default class KeypadOverlay extends Node {
 
@@ -89,8 +112,48 @@ export default class KeypadOverlay extends Node {
   // for this overlay's disposal.
   private retiredEdit: ActiveEdit | null = null;
 
-  public constructor() {
-    super( { visible: false } );
+  // Applied to the keypad, Enter button, and panel built for each edit.
+  private readonly keypadOptions: StrictOmit<KeypadOptions, 'accumulator' | 'tandem'>;
+  private readonly enterButtonOptions: StrictOmit<RectangularPushButtonOptions, 'content' | 'listener' | 'minWidth' | 'tandem'>;
+  private readonly enterButtonTextOptions: StrictOmit<TextOptions, 'maxWidth'>;
+  private readonly panelOptions: PanelOptions;
+  private readonly spacing: number;
+
+  public constructor( providedOptions?: KeypadOverlayOptions ) {
+
+    const options = optionize<KeypadOverlayOptions, SelfOptions, NodeOptions>()( {
+      keypadOptions: {},
+      enterButtonOptions: {},
+      enterButtonTextOptions: {},
+      panelOptions: {},
+      spacing: 14,
+      visible: false
+    }, providedOptions );
+
+    super( options );
+
+    // The nested defaults are layered under the client's, so a client can change one color without restating the rest.
+    this.keypadOptions = combineOptions<KeypadOptions>( {
+      buttonWidth: KEY_SIZE,
+      buttonHeight: KEY_SIZE
+    }, options.keypadOptions );
+    this.enterButtonOptions = combineOptions<RectangularPushButtonOptions>( {
+      baseColor: 'white',
+      xMargin: 8,
+      yMargin: 8
+    }, options.enterButtonOptions );
+    this.enterButtonTextOptions = combineOptions<TextOptions>( {
+      font: new PhetFont( { size: 18, weight: 'bold' } )
+    }, options.enterButtonTextOptions );
+    this.panelOptions = combineOptions<PanelOptions>( {
+      fill: 'rgb(235,235,235)',
+      stroke: 'rgb(120,120,120)',
+      lineWidth: 2,
+      cornerRadius: 12,
+      xMargin: 16,
+      yMargin: 16
+    }, options.panelOptions );
+    this.spacing = options.spacing;
 
     this.displayDownListener = {
       down: ( event: SceneryEvent ) => {
@@ -122,41 +185,33 @@ export default class KeypadOverlay extends Node {
     this.disposeRetiredEdit();
 
     // The keypad and its Enter button are transient, created for one edit and disposed afterwards, so they are not
-    // instrumented. The field's committed value is the PhET-iO record of the edit.
-    const keypad = new Keypad( field.getKeypadLayout(), {
+    // instrumented. The field's committed value is the PhET-iO record of the edit. Both are pointer-only, keyboard and
+    // screen reader users type into the field.
+    const keypad = new Keypad( field.getKeypadLayout(), combineOptions<KeypadOptions>( {
+      accessibleVisible: false
+    }, this.keypadOptions, {
       accumulator: new NumberFieldKeyAccumulator( field ),
-      buttonWidth: KEY_SIZE,
-      buttonHeight: KEY_SIZE,
-      accessibleVisible: false,
       tandem: Tandem.OPT_OUT
-    } );
+    } ) );
 
-    // A long translation shrinks to the keypad's width rather than widening the panel past it. The button does not
-    // dispose its content, and the label listens to a translated string, so it is disposed with the button.
-    const enterLabel = new Text( SceneryPhetFluent.numberField.keypad.enterStringProperty, {
-      font: new PhetFont( { size: 18, weight: 'bold' } ),
-      maxWidth: keypad.width - 2 * ENTER_BUTTON_X_MARGIN
-    } );
-    const enterButton = new RectangularPushButton( {
-      content: enterLabel,
-      baseColor: 'white',
+    // The Enter button matches the keypad's width so the column reads as one control, and a long translation of its
+    // label shrinks to fit rather than widening the panel. The button does not dispose its content, and the label
+    // listens to a translated string, so it is disposed with the button.
+    const enterButtonOptions = combineOptions<RectangularPushButtonOptions>( {
+      accessibleVisible: false
+    }, this.enterButtonOptions, {
       minWidth: keypad.width,
-      xMargin: ENTER_BUTTON_X_MARGIN,
-      yMargin: 8,
-      accessibleVisible: false,
       tandem: Tandem.OPT_OUT,
       listener: () => field.endKeypadEdit()
     } );
+    const enterLabel = new Text( SceneryPhetFluent.numberField.keypad.enterStringProperty, combineOptions<TextOptions>( {}, this.enterButtonTextOptions, {
+      maxWidth: keypad.width - 2 * ( enterButtonOptions.xMargin || 0 )
+    } ) );
+    enterButtonOptions.content = enterLabel;
+    const enterButton = new RectangularPushButton( enterButtonOptions );
     enterButton.disposeEmitter.addListener( () => enterLabel.dispose() );
 
-    const panel = new Panel( new VBox( { spacing: 14, children: [ keypad, enterButton ] } ), {
-      fill: 'rgb(235,235,235)',
-      stroke: 'rgb(120,120,120)',
-      lineWidth: 2,
-      cornerRadius: 12,
-      xMargin: 16,
-      yMargin: 16
-    } );
+    const panel = new Panel( new VBox( { spacing: this.spacing, children: [ keypad, enterButton ] } ), this.panelOptions );
     this.addChild( panel );
 
     const fieldBounds = this.globalToLocalBounds( field.globalBounds );
