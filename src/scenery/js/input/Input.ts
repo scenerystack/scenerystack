@@ -1834,9 +1834,10 @@ export default class Input extends PhetioObject {
 
     this.currentSceneryEvent = inputEvent;
 
-    // A mouse, touch, or pen event means the user is acting inside this Display, which matters for whether focus may
-    // move into its window, see FocusManager.
-    const isPointerInteraction = !( pointer instanceof PDOMPointer );
+    // A press or release from a mouse, touch, or pen means the user is acting inside this Display, which matters for
+    // whether focus may move into its window, see FocusManager. Hover, wheel, and cancel events do not count, since
+    // they can happen without the user choosing this Display.
+    const isPointerInteraction = pointer.type !== 'pdom' && ( type === 'down' || type === 'up' );
     isPointerInteraction && ( this.display.focusManager.pointerInteractionInProgress = true );
 
     // first run through the pointer's listeners to see if one of them will handle the event
