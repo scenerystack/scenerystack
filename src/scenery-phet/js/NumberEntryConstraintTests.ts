@@ -59,11 +59,15 @@ QUnit.test( 'sign and decimal rules', assert => {
 } );
 
 QUnit.test( 'maxCharacters', assert => {
-  const constraint = new NumberEntryConstraint( { maxCharacters: 3 } );
+  const maxCharactersProperty = new Property( 3 );
+  const constraint = new NumberEntryConstraint( { maxCharactersProperty: maxCharactersProperty } );
   assert.equal( constraint.classify( '123' ), 'acceptable' );
   assert.equal( constraint.classify( '1234' ), 'invalid' );
   assert.equal( constraint.classify( '-12' ), 'acceptable', 'sign counts toward the limit' );
   assert.equal( constraint.classify( '-123' ), 'invalid' );
+
+  maxCharactersProperty.value = 4;
+  assert.equal( constraint.classify( '1234' ), 'acceptable', 'the limit follows its Property' );
 } );
 
 QUnit.test( 'range classification', assert => {
@@ -180,6 +184,6 @@ QUnit.test( 'keypad configuration', assert => {
   const unconstrained = new NumberEntryConstraint();
   assert.deepEqual( unconstrained.getAccumulatorOptions(), { maxDigitsRightOfMantissa: 10, maxDigits: 15 } );
 
-  const constrained = new NumberEntryConstraint( { decimalPlaces: 2, maxCharacters: 6 } );
+  const constrained = new NumberEntryConstraint( { decimalPlaces: 2, maxCharactersProperty: new Property( 6 ) } );
   assert.deepEqual( constrained.getAccumulatorOptions(), { maxDigitsRightOfMantissa: 2, maxDigits: 6 } );
 } );

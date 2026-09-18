@@ -383,8 +383,9 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     this.decimalPlaces = options.decimalPlaces;
 
     // Entry may be as long as the longer end of the range written out in full, so a value can always be typed and a
-    // default entry cannot outgrow the display. Programmatic values are not limited.
-    const maxCharacters = Math.max( this.formatValue( rangeProperty.value.min ).length, this.formatValue( rangeProperty.value.max ).length );
+    // default entry cannot outgrow the display. Follows the range. Programmatic values are not limited.
+    const maxCharactersProperty = new DerivedProperty( [ rangeProperty ],
+      range => Math.max( this.formatValue( range.min ).length, this.formatValue( range.max ).length ) );
 
     this.numberProperty = numberProperty;
     this.rangeProperty = rangeProperty;
@@ -400,7 +401,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     this.constraint = new NumberEntryConstraint( {
       rangeProperty: rangeProperty,
       decimalPlaces: options.decimalPlaces,
-      maxCharacters: maxCharacters,
+      maxCharactersProperty: maxCharactersProperty,
       outOfRangeBehavior: options.outOfRangeBehavior,
       constrainValue: options.constrainValue
     } );
@@ -495,7 +496,10 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     this.setPDOMAttribute( 'data-scenery-allow-input', 'true' );
 
     // The browser enforces the entry limit natively for typing, paste, and drag-drop.
-    this.setPDOMAttribute( 'maxlength', maxCharacters );
+    const maxCharactersListener = ( maxCharacters: number ) => {
+      this.setPDOMAttribute( 'maxlength', maxCharacters );
+    };
+    maxCharactersProperty.link( maxCharactersListener );
 
     const keypadPlacement = combineOptions<Required<KeypadPlacement>>( {
       side: 'above',
@@ -720,6 +724,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       this.entryPatternProperty.unlink( entryPatternListener );
       numberProperty.unlink( numberPropertyListener );
       this.enabledProperty.unlink( enabledListener );
+      maxCharactersProperty.dispose();
       this.stopCaretBlink();
     };
   }

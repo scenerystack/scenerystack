@@ -57,8 +57,9 @@ type SelfOptions = {
   // steps accumulate floating point drift (70.1 plus 0.1 may become 70.19999). Set a limit when stepping matters.
   decimalPlaces?: number | null;
 
-  // Maximum length of entry text, or null for no limit.
-  maxCharacters?: number | null;
+  // Maximum length of entry text, or null for no limit. Read at each use, like the range, so a limit that follows a
+  // changing range takes effect on the next keystroke.
+  maxCharactersProperty?: TReadOnlyProperty<number> | null;
 
   // What happens to a committed number outside the range. Ignored when there is no range.
   outOfRangeBehavior?: OutOfRangeBehavior;
@@ -80,8 +81,8 @@ export default class NumberEntryConstraint {
   // Maximum digits after the decimal point, see options.decimalPlaces.
   public readonly decimalPlaces: number | null;
 
-  // Maximum length of entry text, see options.maxCharacters.
-  public readonly maxCharacters: number | null;
+  // The source of the entry length limit, see options.maxCharactersProperty.
+  private readonly maxCharactersProperty: TReadOnlyProperty<number> | null;
 
   // What happens to a committed number outside the range, see options.outOfRangeBehavior.
   public readonly outOfRangeBehavior: OutOfRangeBehavior;
@@ -105,19 +106,17 @@ export default class NumberEntryConstraint {
     const options = optionize<NumberEntryConstraintOptions, SelfOptions>()( {
       rangeProperty: null,
       decimalPlaces: null,
-      maxCharacters: null,
+      maxCharactersProperty: null,
       outOfRangeBehavior: 'clamp',
       constrainValue: value => value
     }, providedOptions );
 
     assert && assert( options.decimalPlaces === null || ( Number.isInteger( options.decimalPlaces ) && options.decimalPlaces >= 0 ),
       `decimalPlaces must be a non-negative integer or null: ${options.decimalPlaces}` );
-    assert && assert( options.maxCharacters === null || options.maxCharacters > 0,
-      `maxCharacters must be positive or null: ${options.maxCharacters}` );
 
     this.rangeProperty = options.rangeProperty;
     this.decimalPlaces = options.decimalPlaces;
-    this.maxCharacters = options.maxCharacters;
+    this.maxCharactersProperty = options.maxCharactersProperty;
     this.outOfRangeBehavior = options.outOfRangeBehavior;
     this.constrainValueFunction = options.constrainValue;
     this.allowsDecimals = options.decimalPlaces === null || options.decimalPlaces > 0;
@@ -130,6 +129,15 @@ export default class NumberEntryConstraint {
    */
   public get range(): Range | null {
     return this.rangeProperty === null ? null : this.rangeProperty.value;
+  }
+
+  /**
+   * The current maximum length of entry text, or null when unlimited.
+   */
+  public get maxCharacters(): number | null {
+    const maxCharacters = this.maxCharactersProperty === null ? null : this.maxCharactersProperty.value;
+    assert && assert( maxCharacters === null || maxCharacters > 0, `maxCharacters must be positive or null: ${maxCharacters}` );
+    return maxCharacters;
   }
 
   /**
@@ -149,7 +157,8 @@ export default class NumberEntryConstraint {
    */
   public classify( text: string ): EntryClassification {
 
-    if ( this.maxCharacters !== null && text.length > this.maxCharacters ) {
+    const maxCharacters = this.maxCharacters;
+    if ( maxCharacters !== null && text.length > maxCharacters ) {
       return 'invalid';
     }
 
@@ -258,7 +267,7 @@ export default class NumberEntryConstraint {
       maxDigitsRightOfMantissa: this.decimalPlaces === null ? 10 : this.decimalPlaces,
 
       // 15 total digits stays within the accumulator's safe-integer limit.
-      maxDigits: this.maxCharacters === null ? 15 : this.maxCharacters
+      maxDigits: this.maxCharacters ?? 15
     };
   }
 
