@@ -548,8 +548,9 @@ export default class NumberField extends Voicing( NumberDisplay ) {
           }
         }
 
-        // An already editing field applies the selection now. Otherwise the focus handler applies it when focus lands.
-        if ( this.isEditing ) {
+        // A focused field applies the selection now. Otherwise the focus handler applies it when focus lands, and a
+        // keypad edit in progress continues as a focused edit, since the mouse user now means to type.
+        if ( this.elementFocused ) {
           this.applySelection( selection );
         }
         else {
