@@ -392,9 +392,9 @@ export default class NumberSpinner extends Node {
     ParallelDOM.forwardHelpText( this, numberDisplay );
 
     // The display holds focus, but the whole spinner is the control, so the focus highlight surrounds the display and
-    // both buttons, and a click on a button leaves the display focused.
+    // both buttons. A pointer press on a button is a press outside the focused display and clears focus, as a press on
+    // any other Node would.
     numberDisplay.focusHighlight = new HighlightFromNode( this );
-    numberDisplay.focusPreservingNodes = [ ...numberDisplay.focusPreservingNodes, incrementButton, decrementButton ];
 
     // Only stepped: the display responds to keyboard interaction through synthetic button clicks.
     if ( accessibleNumberDisplay ) {
