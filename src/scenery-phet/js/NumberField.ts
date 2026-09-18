@@ -146,8 +146,9 @@ type SelfOptions = {
   // which suits a light background. A dark background wants a darker or translucent fill so the text stays readable.
   selectionFill?: TPaint;
 
-  // Called with the committed (parsed, constrained, plain) text when the user commits: on Enter or blur.
-  onSubmit?: ( ( value: string ) => void ) | null;
+  // Called with the committed value when a typed entry commits, on Enter or blur. Not called when the entry was not a
+  // number and the field reverted, or for keyboard steps, which are not submits.
+  onSubmit?: ( ( value: number ) => void ) | null;
 
   // When true, focusing the field from the keyboard (Tab) or beginning a keypad edit selects its entire contents - the
   // common convention for fields whose value is usually replaced rather than edited. A pointer press always places
@@ -242,7 +243,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   private readonly pageKeyboardStep: number;
 
   // The client's commit callback, see options.onSubmit.
-  private readonly onSubmitCallback: ( ( value: string ) => void ) | null;
+  private readonly onSubmitCallback: ( ( value: number ) => void ) | null;
 
   // The client's spoken value text, see options.createAccessibleObjectResponse.
   private readonly createAccessibleObjectResponse: ( ( value: number ) => string ) | null;
@@ -1230,8 +1231,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   /**
    * Applies a committed entry: resolves the text through the entry rules, updates the number Property when a value
    * results, and resets the entry text to the plain form of what was committed. Text that is not a number reverts
-   * the field to the Property's current value. The client's onSubmit receives the plain text. Called on Enter and
-   * blur.
+   * the field to the Property's current value without a submit. Called on Enter and blur.
    *
    * An out-of-range value (only reported under the 'flag' behavior) is not committed. While the edit continues,
    * the entry is left in place with the error colors and a spoken explanation so the user can correct it. When the
@@ -1271,7 +1271,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     // what they typed. A commit that ends the edit (blur) stays quiet, as focus has moved elsewhere.
     !editEnding && this.speakValue();
 
-    this.onSubmitCallback && this.onSubmitCallback( formatted );
+    resolution.type === 'value' && this.onSubmitCallback && this.onSubmitCallback( this.numberProperty.value );
     return true;
   }
 
