@@ -179,11 +179,3 @@ QUnit.test( 'range changes take effect on the next call', assert => {
   assert.equal( constraint.classify( '-5' ), 'acceptable', 'the sign rule follows the range' );
   assert.deepEqual( constraint.resolveCommit( '150' ), { type: 'value', value: 150 } );
 } );
-
-QUnit.test( 'keypad configuration', assert => {
-  const unconstrained = new NumberEntryConstraint();
-  assert.deepEqual( unconstrained.getAccumulatorOptions(), { maxDigitsRightOfMantissa: 10, maxDigits: 15 } );
-
-  const constrained = new NumberEntryConstraint( { decimalPlaces: 2, maxCharactersProperty: new Property( 6 ) } );
-  assert.deepEqual( constrained.getAccumulatorOptions(), { maxDigitsRightOfMantissa: 2, maxDigits: 6 } );
-} );

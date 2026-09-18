@@ -22,7 +22,6 @@ import { toFixedNumber } from '../../dot/js/util/toFixedNumber.js';
 import optionize from '../../phet-core/js/optionize.js';
 import type Key from './keypad/Key.js';
 import Keypad from './keypad/Keypad.js';
-import type { NumberAccumulatorOptions } from './keypad/NumberAccumulator.js';
 import sceneryPhet from './sceneryPhet.js';
 
 // How in-progress entry text relates to the rules. See the file header for the meaning of each.
@@ -252,23 +251,6 @@ export default class NumberEntryConstraint {
            this.allowsNegative ? Keypad.PositiveAndNegativeIntegerLayout :
            this.allowsDecimals ? Keypad.PositiveFloatingPointLayout :
            Keypad.PositiveIntegerLayout;
-  }
-
-  /**
-   * Returns the digit limits for a keypad accumulator that match this constraint. The accumulator counts digits
-   * rather than characters and has no notion of "unlimited", so unconstrained fields get explicit bounds. The
-   * accumulator also counts digits only, so a sign or decimal point can exceed the character limit by up to 2.
-   * Close enough to keep keypad entry readable within a field sized for maxCharacters.
-   */
-  public getAccumulatorOptions(): Pick<NumberAccumulatorOptions, 'maxDigitsRightOfMantissa' | 'maxDigits'> {
-    return {
-
-      // 10 decimal digits is far more precision than any sim readout.
-      maxDigitsRightOfMantissa: this.decimalPlaces === null ? 10 : this.decimalPlaces,
-
-      // 15 total digits stays within the accumulator's safe-integer limit.
-      maxDigits: this.maxCharacters ?? 15
-    };
   }
 
   /**
