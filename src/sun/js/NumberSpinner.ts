@@ -90,7 +90,9 @@ type SelfOptions = {
   // ArrowButton options
   arrowButtonOptions?: ArrowButtonOptions;
 
-  // arrow button pointer areas
+  // arrow button pointer areas. When textEditable, a button's area is trimmed back to the button's edge on the side
+  // facing the display, since the display takes presses of its own, so the dilation only grows the area outward and
+  // between the buttons there.
   touchAreaXDilation?: number;
   touchAreaYDilation?: number;
   mouseAreaXDilation?: number;
@@ -330,39 +332,50 @@ export default class NumberSpinner extends Node {
     };
     numberDisplay.boundsProperty.link( () => updateLayout() );
 
-    // touch areas
-    if ( options.touchAreaXDilation || options.touchAreaYDilation ) {
+    // Pointer areas. The dilated areas of the two buttons are shifted apart where they sit next to each other, so they
+    // do not overlap. An editable display takes presses itself, so its buttons' areas are trimmed back to the button's
+    // own edge on the display's side, stopping at the gap rather than reaching over the display, while their outer
+    // extent is unchanged. A stepped-only display ignores presses, so its buttons keep their full areas. All in each
+    // button's local frame, like the dilations.
+    const dilatePointerAreas = ( areaName: 'touchArea' | 'mouseArea', xDilation: number, yDilation: number ) => {
+      if ( !xDilation && !yDilation ) {
+        return;
+      }
+      const incrementBounds = incrementButton.localBounds;
+      const decrementBounds = decrementButton.localBounds;
+      let incrementArea = incrementBounds.dilatedXY( xDilation, yDilation );
+      let decrementArea = decrementBounds.dilatedXY( xDilation, yDilation );
 
-      incrementButton.touchArea = incrementButton.localBounds.dilatedXY( options.touchAreaXDilation, options.touchAreaYDilation );
-      decrementButton.touchArea = decrementButton.localBounds.dilatedXY( options.touchAreaXDilation, options.touchAreaYDilation );
-
-      // shift touch areas for these options, to prevent overlap
       if ( options.arrowsPosition === 'bothRight' ) {
-        incrementButton.touchArea = incrementButton.touchArea.shiftedY( -options.touchAreaYDilation );
-        decrementButton.touchArea = decrementButton.touchArea.shiftedY( options.touchAreaYDilation );
+        incrementArea = incrementArea.shiftedY( -yDilation );
+        decrementArea = decrementArea.shiftedY( yDilation );
+        if ( textEditable ) {
+          incrementArea = incrementArea.withMinX( incrementBounds.minX );
+          decrementArea = decrementArea.withMinX( decrementBounds.minX );
+        }
       }
       else if ( options.arrowsPosition === 'bothBottom' ) {
-        incrementButton.touchArea = incrementButton.touchArea.shiftedX( options.touchAreaXDilation );
-        decrementButton.touchArea = decrementButton.touchArea.shiftedX( -options.touchAreaXDilation );
+        incrementArea = incrementArea.shiftedX( xDilation );
+        decrementArea = decrementArea.shiftedX( -xDilation );
+        if ( textEditable ) {
+          incrementArea = incrementArea.withMinY( incrementBounds.minY );
+          decrementArea = decrementArea.withMinY( decrementBounds.minY );
+        }
       }
-    }
-
-    // mouse areas
-    if ( options.mouseAreaXDilation || options.mouseAreaYDilation ) {
-
-      incrementButton.mouseArea = incrementButton.localBounds.dilatedXY( options.mouseAreaXDilation, options.mouseAreaYDilation );
-      decrementButton.mouseArea = decrementButton.localBounds.dilatedXY( options.mouseAreaXDilation, options.mouseAreaYDilation );
-
-      // shift touch areas for these options, to prevent overlap
-      if ( options.arrowsPosition === 'bothRight' ) {
-        incrementButton.mouseArea = incrementButton.mouseArea.shiftedY( -options.mouseAreaYDilation );
-        decrementButton.mouseArea = decrementButton.mouseArea.shiftedY( options.mouseAreaYDilation );
+      else if ( textEditable && options.arrowsPosition === 'leftRight' ) {
+        incrementArea = incrementArea.withMinX( incrementBounds.minX );
+        decrementArea = decrementArea.withMaxX( decrementBounds.maxX );
       }
-      else if ( options.arrowsPosition === 'bothBottom' ) {
-        incrementButton.mouseArea = incrementButton.mouseArea.shiftedX( options.mouseAreaXDilation );
-        decrementButton.mouseArea = decrementButton.mouseArea.shiftedX( -options.mouseAreaXDilation );
+      else if ( textEditable && options.arrowsPosition === 'topBottom' ) {
+        incrementArea = incrementArea.withMaxY( incrementBounds.maxY );
+        decrementArea = decrementArea.withMinY( decrementBounds.minY );
       }
-    }
+
+      incrementButton[ areaName ] = incrementArea;
+      decrementButton[ areaName ] = decrementArea;
+    };
+    dilatePointerAreas( 'touchArea', options.touchAreaXDilation, options.touchAreaYDilation );
+    dilatePointerAreas( 'mouseArea', options.mouseAreaXDilation, options.mouseAreaYDilation );
 
     options.children = [ numberDisplay, incrementButton, decrementButton ];
 
