@@ -713,9 +713,11 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     // Block text entry while disabled with readOnly rather than the native disabled property - disabled would
     // remove the element from the browser's tab order, and PhET's convention keeps disabled components in traversal
     // order (Scenery already conveys the disabled state with aria-disabled, see ParallelDOM.pdomInputEnabledListener
-    // and https://github.com/phetsims/sun/issues/519).
+    // and https://github.com/phetsims/sun/issues/519). A keypad edit in progress ends, as a press elsewhere would end
+    // it, since its keys would no longer do anything.
     const enabledListener = ( enabled: boolean ) => {
       this.setPDOMAttribute( 'readOnly', !enabled, { type: 'property' } );
+      !enabled && this.dismissKeypadEdit();
     };
     this.enabledProperty.link( enabledListener );
 
@@ -781,11 +783,11 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   /**
    * Begins a keypad edit: the field shows its entry text and caret and accepts keypad input, without focusing the
    * element (see the header for why). Selects the whole entry when selectOnFocus is set, so the first key replaces the
-   * value, as a Tab focus would. Does nothing while the field is already being edited. A host showing a keypad for
-   * more than one field dismisses the previous field's edit first, see KeypadOverlay.
+   * value, as a Tab focus would. Does nothing while the field is already being edited or is disabled. A host showing
+   * a keypad for more than one field dismisses the previous field's edit first, see KeypadOverlay.
    */
   public beginKeypadEdit(): void {
-    if ( this.isEditing ) {
+    if ( this.isEditing || !this.enabledProperty.value ) {
       return;
     }
 
@@ -895,12 +897,12 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   /**
    * Commits the current entry as pressing Enter would: the field stays in its edit, and an out-of-range entry under
    * the 'flag' behavior shows its error instead of committing. For a host's own Enter button. A keypad edit that
-   * should end on commit uses endKeypadEdit instead.
+   * should end on commit uses endKeypadEdit instead. Does nothing while the field is disabled.
    *
    * @returns whether the entry committed
    */
   public commit(): boolean {
-    return this.commitText( this.displayedText, false );
+    return this.enabledProperty.value && this.commitText( this.displayedText, false );
   }
 
   /**
@@ -986,7 +988,8 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   /**
    * Replaces a range of the entry text the way an edit would, refusing structurally invalid results, then places the
    * caret. A focused element is edited through its own selection API so the browser's undo history stays intact. An
-   * unfocused element has its value written directly, since changing its selection would focus it.
+   * unfocused element has its value written directly, since changing its selection would focus it. Refused while the
+   * field is disabled, as typing is.
    *
    * @param start - first character index to replace
    * @param end - index after the last character to replace
@@ -996,7 +999,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
    */
   private replaceEntryRange( start: number, end: number, text: string, caretIndex: number ): boolean {
     const element = this.inputElement;
-    if ( !element ) {
+    if ( !element || !this.enabledProperty.value ) {
       return false;
     }
 
