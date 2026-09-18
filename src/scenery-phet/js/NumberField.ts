@@ -165,8 +165,10 @@ type RangeTextSelfOptions = {
 
 // The label's visibility is the field's, so the visibility options are not available: the label is part of the
 // control and cannot be hidden on its own, by sim code or by PhET-iO clients. That was a design decision, and a
-// separate control can be added later if asked for.
-export type NumberFieldRangeTextOptions = RangeTextSelfOptions & StrictOmit<TextOptions, 'visibleProperty' | 'visible' | 'phetioVisiblePropertyInstrumented' | 'visiblePropertyOptions'>;
+// separate control can be added later if asked for. With nothing for a client to do with it, the label is not
+// instrumented, so a tandem is not available either.
+export type NumberFieldRangeTextOptions = RangeTextSelfOptions &
+  StrictOmit<TextOptions, 'visibleProperty' | 'visible' | 'phetioVisiblePropertyInstrumented' | 'visiblePropertyOptions' | 'tandem'>;
 
 // The blink period of the caret while idle, matching typical operating system caret timing.
 const CARET_BLINK_INTERVAL = 0.5; // seconds
@@ -872,9 +874,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
    *  - reading correctly in right-to-left locales, since the numeric label is wrapped as left-to-right text;
    *  - inheriting the field's font, with any Text options layered on top;
    *  - sharing the field's visibility, so a hidden field never leaves its range label behind, and the label cannot be
-   *    hidden on its own, see the options type;
-   *  - PhET-iO, in that a tandem passed in the options instruments the label like any Text, with its visibility a
-   *    link to the field's;
+   *    hidden on its own or instrumented, see the options type;
    *  - disposal, since the label and its string Property are disposed with the field unless the caller disposes the
    *    label first.
    * The label shows bare numbers, no units. Units belong in the field's value pattern.
