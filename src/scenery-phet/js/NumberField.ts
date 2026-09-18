@@ -1,82 +1,42 @@
 // Copyright 2026, University of Colorado Boulder
 
 /**
- * A NumberDisplay whose value can be edited by typing. A standard, hidden PDOM <input> is the real typing surface and
- * the accessible representation (native semantics: screen reader typing echo, value announcement, forms mode), while
- * Scenery draws everything visible. While the field is not being edited it looks and behaves exactly like its
- * NumberDisplay parent, with all of that class's formatting and styling. While focused, the formatted value is hidden
- * and the raw entry text is shown in its place inside the display's units pattern, so "12.5 cm" becomes "12.|5 cm"
- * with a blinking caret and selection highlight that mirror the hidden element's value and selection. The caret never
- * enters the units. Number formatting (decimal places, separators) returns when editing ends.
+ * A NumberDisplay whose value can be edited by typing. The hidden PDOM <input type="text"> is the real typing surface
+ * and the accessible representation, while Scenery draws everything visible. Outside an edit the field looks and
+ * behaves exactly like a NumberDisplay. During an edit the formatted value is hidden and the raw entry text is shown
+ * in its place inside the display's units pattern, so "12.5 cm" becomes "12.|5 cm", with a caret and selection that
+ * mirror the hidden element. The caret never enters the units. Formatting returns when the edit ends.
  *
- * This design deliberately avoids making the native element visible (explored on the 982-dom-input* branches),
- * which required invasive changes to PDOM styling, stacking, and input systems, and fought iOS keyboard behavior.
- * Scoping to numbers makes the mirror tractable: short strings, no IME, no wrapping.
+ * The native element stays hidden because showing it needs invasive changes to PDOM styling, stacking, and input, and
+ * fights the iOS keyboard. Scoping to numbers is what makes a Scenery-drawn mirror tractable: one character per glyph,
+ * no wrapping, no input method editors, no editing gestures beyond caret placement and selection, and an on-screen
+ * keypad in place of the soft keyboard. General text entry would need the native element on screen and is out of
+ * scope for this class.
  *
- * General text entry is out of scope, and this class should not be generalized into a text field. Numbers are a
- * narrow case that the Scenery-drawn mirror can handle, and each thing that makes text different would need the real
- * element on screen instead:
- * - The mobile soft keyboard. It is suppressed here because the sim cannot make room for it and iOS dismisses it when
- *   it cannot scroll the hidden element into view. Numbers have an on-screen keypad as a substitute, text does not.
- * - Text shaping. Digits, a sign, and a point map one character to one glyph, so caret positions can be measured
- *   from substring widths. Ligatures, combining marks, and bidirectional runs break that mapping, and right-to-left
- *   text puts the caret on the other side of the glyph it follows.
- * - Editing gestures. Word selection by double press, sentence selection, drag-to-reorder, and touch selection
- *   handles are provided by the browser for a visible element and would all have to be reimplemented here.
- * - Input method editors. Composition for languages such as Japanese and Chinese draws a candidate window anchored
- *   to the element and delivers text in composition events that the mirror does not model.
- * - Autocorrect, spellcheck, and autofill, which are disabled here but expected for text.
- * A sim that needs text entry should show the native element, which is a different project.
+ * Input:
+ * - Typing. Tab or a pointer press focuses the element. Keystrokes edit it natively and Scenery's input, keydown, and
+ *   keyup events keep the mirror in sync, with the caret read back a frame after keydown for key repeat. Structurally
+ *   invalid text is refused in a document-level beforeinput listener, since Scenery does not dispatch that event. The
+ *   number Property updates only on commit (Enter or blur). Escape reverts to the value when the edit began.
+ * - Stepping. Up/Down (Shift for finer, Page Up/Down for coarser) change the value by a step and commit at once, like
+ *   a native number input. Hosts with arrow buttons step through the same path, see stepValue.
+ * - Touch and pen. The soft keyboard is suppressed, since the sim cannot make room for it and iOS dismisses it when it
+ *   cannot reveal the hidden element. So a touch press does nothing by default. With a keypadOverlay it begins a
+ *   keypad edit, and focusOnTouch restores focusing for a touch screen with a hardware keyboard.
+ * - Keypad edits run without DOM focus, and must. A touch tap moves the browser's focus to the body and pointer events
+ *   cannot prevent it, so a field focused by a tap would lose focus on the next tap. The field keeps its own selection
+ *   for the caret and writes the element's value directly, since select() and setSelectionRange() would focus it. A
+ *   mouse press or keyboard focus folds the keypad edit into a focused edit.
+ * - Screen readers. The element keeps the native textbox role rather than spinbutton, because Safari reports each edit
+ *   of a spinbutton's value as a value change and VoiceOver re-reads it on every keystroke. The role description says
+ *   the field also steps. The committed value is spoken (and voiced) on Enter, the out-of-range message as a context
+ *   response. Arrow steps are not announced, Windows screen readers read the changed text natively. Known limitation:
+ *   VoiceOver and TalkBack touch activation focuses without a pointer press, so it does not open the keypad, and with
+ *   the soft keyboard suppressed those users cannot type.
  *
- * Input routing:
- * - Desktop typing: Tab focuses the hidden element and selects its contents. A pointer press focuses it and places
- *   the caret at the pressed character, dragging selects a range, and a second press in quick succession selects
- *   all, matching native text inputs. Keystrokes edit the element natively, and Scenery-dispatched
- *   'input'/'keydown'/'keyup' events keep the mirror and caret in sync. The number Property updates only when the
- *   user commits (Enter or blur); Escape reverts to the value when editing began.
- * - Keyboard stepping: Up/Down arrows change the value by a step (Shift for a finer step, Page Up/Down for a coarser
- *   one) and commit immediately, like a native number input or spinbutton. Home and End keep their native caret
- *   movement.
- * - Touch/pen: the mobile soft keyboard is suppressed. The sim cannot accommodate it: it covers the interface, and
- *   iOS dismisses it when it cannot reveal the hidden element. So without a way to enter digits, a touch press does
- *   nothing visible by default: no focus and no caret, since a caret that cannot be typed into is a dead end. A field
- *   in a host with arrow buttons is then a readout that touch changes only through the arrows. With a keypadOverlay, a
- *   touch press begins a keypad edit and shows the overlay's keypad beside the field. focusOnTouch restores focusing
- *   for setups with a hardware keyboard. Screen reader touch activation focuses through the DOM and is unaffected.
- * - Keypad editing: insertText, deleteBackward, toggleSign, and commit let an on-screen keypad edit the field through
- *   the same path as typing, so the entry rules, caret, and selection behave identically. A keypad edit runs without
- *   DOM focus, and must: a touch tap moves the browser's focus to the body as part of the tap gesture, and canceling
- *   the pointer event does not stop it (only canceling the touch events would, which Scenery does not receive on
- *   pointer-event browsers). So a field focused by a tap loses focus on the very next tap, on the keypad or on the
- *   field itself. Editing without focus sidesteps that, and matches how on-screen keypads behave generally. The DOM
- *   selection is not touched while unfocused either, since select() and setSelectionRange() focus the element in
- *   Chromium. The field keeps its own selection for the caret and applies edits by writing the element's value. The
- *   field shows its editing visuals for the duration, beginKeypadEdit through endKeypadEdit or dismissKeypadEdit.
- *   This was tried the other way once (a tap focusing the field, the keypad among its focus-preserving Nodes) and it
- *   worked with a mouse and with touch emulation but not on a real touch screen, see the Sep 2026 history.
- * - Screen readers: the element is a real text input in the PDOM, so typing echoes character by character. It keeps
- *   the native textbox role rather than spinbutton: Safari reports every edit of a spinbutton's native value as a
- *   value change, and VoiceOver then re-reads the value on each keystroke. The role description tells users the
- *   field also steps. When Enter commits a value, the value with units is spoken as an object response on every
- *   platform, confirming what was committed after any rounding or clamping. Arrow steps are not announced by the
- *   field: Windows screen readers read the changed text natively, and adding a response as well would double it,
- *   while VoiceOver stays silent on programmatic text changes. A VoiceOver-specific step response could be added
- *   later. The range belongs in the accessible help text, since the range attributes are spinbutton-only.
- *   Known limitation: VoiceOver/TalkBack touch activation focuses the element without a pointer press, so it does
- *   not open a keypadOverlay, and with the soft keyboard suppressed those users cannot type.
- *
- * The caret/selection mirror reads element.selectionStart/End at deterministic sync points (input, keyup, focus,
- * pointer press and drag, and a frame after keydown for key-repeat) rather than relying on selectionchange event
- * support. Keyboard and this component's own calls are the only mutation sources - the hidden element receives no
- * pointer input, so pointer selection is translated into setSelectionRange calls here.
- *
- * Voicing mirrors the description responses: the committed value is voiced as an object response on Enter commits,
- * and the out-of-range message as a context response. Name, hint, and hover responses are the client's through the
- * usual Voicing options.
- *
- * PhET-iO sees this as a NumberDisplay whose value can also be typed: the committed value is the record, typed text
- * is not state, and nothing about the entry is instrumented. Locale decimal separators are not supported, entry is
- * digits, a point, and a sign, a deliberate deferral.
+ * PhET-iO sees a NumberDisplay whose value can also be typed. The committed value is the record, typed text is not
+ * state, and nothing about the entry is instrumented. Locale decimal separators are a deliberate deferral, entry is
+ * digits, a point, and a sign.
  *
  * @author Jesse Greenberg (PhET Interactive Simulations)
  */
