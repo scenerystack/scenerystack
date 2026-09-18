@@ -411,9 +411,14 @@ units:
     symbol:        V/nm
     symbolPattern: '{{value}} V/nm'
 
-# The label NumberField.createRangeText produces. min and max are the ends of the allowed range, already formatted.
 numberField:
+
+  # The label NumberField.createRangeText produces. min and max are the ends of the allowed range, already formatted.
   rangePattern: '{{min}}–{{max}}'
+
+  # The button below the on-screen keypad that submits the typed value. A touch screen action, not a keyboard key.
+  keypad:
+    enter: Enter
 
 a11y:
   simSection:

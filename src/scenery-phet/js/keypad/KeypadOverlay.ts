@@ -36,6 +36,7 @@ import Tandem from '../../../tandem/js/Tandem.js';
 import type NumberField from '../NumberField.js';
 import PhetFont from '../PhetFont.js';
 import sceneryPhet from '../sceneryPhet.js';
+import SceneryPhetFluent from '../SceneryPhetFluent.js';
 import Keypad from './Keypad.js';
 import NumberFieldKeyAccumulator from './NumberFieldKeyAccumulator.js';
 
@@ -71,6 +72,7 @@ type ActiveEdit = {
 
 // Sized for touch. The Enter button matches the keypad's button width so the column reads as one control.
 const KEY_SIZE = 40;
+const ENTER_BUTTON_X_MARGIN = 8;
 
 export default class KeypadOverlay extends Node {
 
@@ -129,17 +131,23 @@ export default class KeypadOverlay extends Node {
       tandem: Tandem.OPT_OUT
     } );
 
+    // A long translation shrinks to the keypad's width rather than widening the panel past it. The button does not
+    // dispose its content, and the label listens to a translated string, so it is disposed with the button.
+    const enterLabel = new Text( SceneryPhetFluent.numberField.keypad.enterStringProperty, {
+      font: new PhetFont( { size: 18, weight: 'bold' } ),
+      maxWidth: keypad.width - 2 * ENTER_BUTTON_X_MARGIN
+    } );
     const enterButton = new RectangularPushButton( {
-
-      // TODO: Translate this label, see https://github.com/phetsims/scenery-phet/issues/982
-      content: new Text( 'Enter', { font: new PhetFont( { size: 18, weight: 'bold' } ) } ),
+      content: enterLabel,
       baseColor: 'white',
       minWidth: keypad.width,
+      xMargin: ENTER_BUTTON_X_MARGIN,
       yMargin: 8,
       accessibleVisible: false,
       tandem: Tandem.OPT_OUT,
       listener: () => field.endKeypadEdit()
     } );
+    enterButton.disposeEmitter.addListener( () => enterLabel.dispose() );
 
     const panel = new Panel( new VBox( { spacing: 14, children: [ keypad, enterButton ] } ), {
       fill: 'rgb(235,235,235)',

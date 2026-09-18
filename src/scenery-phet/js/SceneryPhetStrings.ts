@@ -509,6 +509,9 @@ type StringsType = {
   };
   'numberField': {
     'rangePatternStringProperty': LocalizedStringProperty;
+    'keypad': {
+      'enterStringProperty': LocalizedStringProperty;
+    }
   };
   'a11y': {
     'simSection': {

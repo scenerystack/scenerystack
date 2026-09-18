@@ -1135,6 +1135,11 @@
   "numberField": {
     "rangePattern": {
       "value": "{{min}}–{{max}}"
+    },
+    "keypad": {
+      "enter": {
+        "value": "Enter"
+      }
     }
   },
   "a11y": {
