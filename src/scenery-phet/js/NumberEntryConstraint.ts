@@ -3,8 +3,7 @@
 /**
  * The entry rules for a numeric text field: which in-progress text may appear while the user types, and what value
  * a finished entry commits to. The rules derive from a range and a decimal-place count, so a field and its on-screen
- * keypad share one definition and cannot drift apart. Prototype for
- * https://github.com/phetsims/scenery-phet/issues/982.
+ * keypad share one definition and cannot drift apart.
  *
  * Entry text is classified the way native toolkit validators do it. Text that could never become a valid number
  * (a second decimal point, a sign in the middle, too many decimal digits) is invalid and should be refused as it is

@@ -18,7 +18,6 @@
  *
  * Placement is decided per field, see NumberField's keypadPlacement option, and this overlay applies it in its own
  * coordinate frame. There is no automatic fitting within the screen, design chooses a side for each field.
- * Prototype for https://github.com/phetsims/scenery-phet/issues/982.
  *
  * @author Jesse Greenberg (PhET Interactive Simulations)
  */

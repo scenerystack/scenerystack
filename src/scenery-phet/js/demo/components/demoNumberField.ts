@@ -6,8 +6,7 @@
  * component. Every cell has its own value and a readout of committed values and submits. The keypad view has two
  * fields edited by an on-screen keypad, the way a touch screen would enter a value. The demo also exercises the
  * integration points that make text entry tricky in Scenery: pan/zoom interop (test with zoom, arrow keys should move
- * the caret, not pan), units that stay visible while editing, and enabled/disabled behavior. See
- * https://github.com/phetsims/scenery-phet/issues/982.
+ * the caret, not pan), units that stay visible while editing, and enabled/disabled behavior.
  *
  * @author Jesse Greenberg (PhET Interactive Simulations)
  */

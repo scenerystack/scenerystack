@@ -607,8 +607,7 @@ class PDOMPeer {
       // Skip the write when the element already holds this value. Assigning input.value (even the same string)
       // can collapse the caret/selection, which matters when the user's own typing is echoed back through
       // inputValue mid-edit. The cast is safe because inputValue is asserted to require an input tagName, and a
-      // non-input element would read undefined and simply take the write. See
-      // https://github.com/phetsims/scenery-phet/issues/982.
+      // non-input element would read undefined and simply take the write.
       if ( !this._primarySibling || ( this._primarySibling as HTMLInputElement ).value !== valueString ) {
         this.setAttributeToElement( 'value', valueString, { type: 'property' } );
       }

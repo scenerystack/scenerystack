@@ -6,7 +6,6 @@
  * toggles the sign. The field applies its entry rules, moves its caret, and redraws its selection exactly as it would
  * for a keystroke, so keypad and keyboard entry cannot drift apart. Nothing accumulates here. The field is the single
  * source of truth for the entry, and the string and value Properties the accumulator contract requires are inert.
- * Prototype for https://github.com/phetsims/scenery-phet/issues/982.
  *
  * @author Jesse Greenberg (PhET Interactive Simulations)
  */

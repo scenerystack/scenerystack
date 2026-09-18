@@ -12,7 +12,6 @@
  * Accessible name, help text, and voicing responses set on this Node are forwarded to the display, and focus, blur,
  * and focusedProperty delegate to it, so callers need not know which mode is in use. Anything else accessibility
  * related is set on the public numberDisplay, as with NumberControl and its slider.
- * See https://github.com/phetsims/scenery-phet/issues/982.
  *
  * @author Chris Malley (PixelZoom, Inc.)
  * @author Andrea Lin (PhET Interactive Simulations)

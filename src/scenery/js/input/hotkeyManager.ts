@@ -312,8 +312,7 @@ class HotkeyManager {
 
     // While the user is typing in an editable DOM element that has opted into direct input (e.g. a text field),
     // keystrokes are text entry and must not trigger hotkeys. This both blocks new activations and releases any
-    // active hotkeys on the next key event after focus moves into the element. See
-    // https://github.com/phetsims/scenery-phet/issues/982.
+    // active hotkeys on the next key event after focus moves into the element.
     const suppressedForDOMInput = EventContext.isDOMInputActive();
 
     for ( const hotkey of this.enabledHotkeysProperty.value ) {

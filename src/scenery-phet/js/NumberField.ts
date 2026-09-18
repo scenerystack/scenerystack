@@ -7,8 +7,7 @@
  * NumberDisplay parent, with all of that class's formatting and styling. While focused, the formatted value is hidden
  * and the raw entry text is shown in its place inside the display's units pattern, so "12.5 cm" becomes "12.|5 cm"
  * with a blinking caret and selection highlight that mirror the hidden element's value and selection. The caret never
- * enters the units. Number formatting (decimal places, separators) returns when editing ends. Prototype for
- * https://github.com/phetsims/scenery-phet/issues/982.
+ * enters the units. Number formatting (decimal places, separators) returns when editing ends.
  *
  * This design deliberately avoids making the native element visible (explored on the 982-dom-input* branches),
  * which required invasive changes to PDOM styling, stacking, and input systems, and fought iOS keyboard behavior.
@@ -75,8 +74,9 @@
  * and the out-of-range message as a context response. Name, hint, and hover responses are the client's through the
  * usual Voicing options.
  *
- * PhET-iO instrumentation of the entry and locale decimal separators are intentionally out of scope while this is a
- * prototype.
+ * PhET-iO sees this as a NumberDisplay whose value can also be typed: the committed value is the record, typed text
+ * is not state, and nothing about the entry is instrumented. Locale decimal separators are not supported, entry is
+ * digits, a point, and a sign, a deliberate deferral.
  *
  * @author Jesse Greenberg (PhET Interactive Simulations)
  */
