@@ -895,17 +895,6 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   }
 
   /**
-   * Commits the current entry as pressing Enter would: the field stays in its edit, and an out-of-range entry under
-   * the 'flag' behavior shows its error instead of committing. For a host's own Enter button. A keypad edit that
-   * should end on commit uses endKeypadEdit instead. Does nothing while the field is disabled.
-   *
-   * @returns whether the entry committed
-   */
-  public commit(): boolean {
-    return this.enabledProperty.value && this.commitText( this.displayedText, false );
-  }
-
-  /**
    * Returns the keypad layout that offers exactly the keys this field's entry rules allow, for an on-screen keypad.
    */
   public getKeypadLayout(): ( Key | null )[][] {
