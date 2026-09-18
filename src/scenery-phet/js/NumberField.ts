@@ -52,6 +52,7 @@ import type { TReadOnlyProperty } from '../../axon/js/TReadOnlyProperty.js';
 import type Range from '../../dot/js/Range.js';
 import { toFixed } from '../../dot/js/util/toFixed.js';
 import Vector2 from '../../dot/js/Vector2.js';
+import arrayRemove from '../../phet-core/js/arrayRemove.js';
 import optionize, { combineOptions } from '../../phet-core/js/optionize.js';
 import type StrictOmit from '../../phet-core/js/types/StrictOmit.js';
 import StringUtils from '../../phetcommon/js/util/StringUtils.js';
@@ -735,7 +736,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   public override dispose(): void {
     this.disposeNumberField();
     this.keypadEditActive && pdomFocusProperty.unlink( this.keypadFocusListener );
-    this.rangeTexts.forEach( rangeText => !rangeText.isDisposed && rangeText.dispose() );
+    this.rangeTexts.slice().forEach( rangeText => rangeText.dispose() );
     this.stepEmitter.dispose();
     this._keypadEditActiveProperty.dispose();
     super.dispose();
@@ -899,8 +900,11 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       } ) ) );
 
     const rangeText = new Text( stringProperty, options );
-    rangeText.disposeEmitter.addListener( () => stringProperty.dispose() );
     this.rangeTexts.push( rangeText );
+    rangeText.disposeEmitter.addListener( () => {
+      stringProperty.dispose();
+      arrayRemove( this.rangeTexts, rangeText );
+    } );
     return rangeText;
   }
 
