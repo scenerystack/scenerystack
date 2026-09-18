@@ -13,10 +13,10 @@
 import Property from '../../../axon/js/Property.js';
 import ReadOnlyProperty from '../../../axon/js/ReadOnlyProperty.js';
 import StringProperty from '../../../axon/js/StringProperty.js';
-import NumberField from '../NumberField.js';
+import type NumberField from '../NumberField.js';
 import sceneryPhet from '../sceneryPhet.js';
 import AbstractKeyAccumulator from './AbstractKeyAccumulator.js';
-import KeyID, { KeyIDValue } from './KeyID.js';
+import KeyID, { type KeyIDValue } from './KeyID.js';
 
 export default class NumberFieldKeyAccumulator extends AbstractKeyAccumulator {
 
