@@ -211,7 +211,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
 
   // The display's own paints, captured so the error colors can be undone. The client may have supplied color
   // Properties, so these are held as paints rather than resolved colors.
-  private readonly normalTextFill: TPaint;
+  private normalTextFill: TPaint;
   private readonly normalBackgroundFill: TPaint;
   private readonly normalBackgroundStroke: TPaint;
 
@@ -906,6 +906,19 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       arrayRemove( this.rangeTexts, rangeText );
     } );
     return rangeText;
+  }
+
+  /**
+   * Sets the number text fill, for the formatted value and for the entry text and caret shown while editing, since a
+   * native input draws its caret in the text color. Becomes the fill the error colors restore.
+   */
+  public override setNumberFill( fill: TPaint ): void {
+    super.setNumberFill( fill );
+    this.normalTextFill = fill;
+    this.caretNode.fill = fill;
+    if ( this.editText.fill !== this.errorTextColor ) {
+      this.editText.fill = fill;
+    }
   }
 
   /**
