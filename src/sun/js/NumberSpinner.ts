@@ -78,7 +78,7 @@ type SelfOptions = {
   textEditable?: boolean;
 
   // NumberDisplay options, applied to the display in both modes. Formatting options that the field does not support
-  // (numberFormatter, unlimited decimal places) are only allowed when not textEditable.
+  // (numberFormatter, unlimited decimal places) are only allowed when not textEditable, asserted below.
   numberDisplayOptions?: NumberDisplayOptions;
 
   // Entry options for the field when textEditable, layered over numberDisplayOptions: out-of-range behavior, error
@@ -122,6 +122,9 @@ const DISPLAY_ACCESSIBLE_OPTION_KEYS = [
   'accessibleRoleDescription'
 ];
 const FORWARDED_OPTION_KEYS = [ 'accessibleName', 'accessibleHelpText' ] as const;
+
+// The subset an editable display takes. The value handler options have no meaning for a text input.
+const FIELD_ACCESSIBLE_OPTION_KEYS = [ ...VOICING_OPTION_KEYS, 'accessibleRoleDescription' ];
 
 export default class NumberSpinner extends Node {
 
@@ -199,6 +202,8 @@ export default class NumberSpinner extends Node {
     assert && assert( !textEditable || ( !options.incrementFunction && !options.decrementFunction ),
       'incrementFunction and decrementFunction are not supported with textEditable, every step goes through the field' );
     assert && assert( textEditable || _.isEmpty( options.numberFieldOptions ), 'numberFieldOptions apply only with textEditable' );
+    assert && assert( !textEditable || !options.numberDisplayOptions.numberFormatter, 'numberFormatter is not supported with textEditable, use valuePattern' );
+    assert && assert( !textEditable || options.numberDisplayOptions.decimalPlaces !== null, 'textEditable requires decimalPlaces' );
 
     // Defaults for incrementFunction and decrementFunction
     const incrementFunction = options.incrementFunction || ( ( value: number ) => value + options.deltaValue );
@@ -237,7 +242,7 @@ export default class NumberSpinner extends Node {
 
       // The spinner's own enabledProperty drives the field, so the field does not offer a second one.
       phetioEnabledPropertyInstrumented: false
-    }, _.pick( options, VOICING_OPTION_KEYS ) as Partial<NumberFieldOptions>, options.numberDisplayOptions as NumberFieldOptions, options.numberFieldOptions ) ) : null;
+    }, _.pick( options, FIELD_ACCESSIBLE_OPTION_KEYS ) as Partial<NumberFieldOptions>, options.numberDisplayOptions as NumberFieldOptions, options.numberFieldOptions ) ) : null;
 
     const accessibleNumberDisplay = numberField ? null : new AccessibleNumberDisplay( numberProperty, rangeProperty.value, combineOptions<AccessibleNumberDisplayOptions>( {
       valueProperty: numberProperty,
