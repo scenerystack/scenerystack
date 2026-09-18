@@ -309,7 +309,7 @@ export default function demoNumberField( layoutBounds: Bounds2, providedOptions:
 
 /**
  * Creates the keypad view: two fields sharing one KeypadOverlay, the way a screen would offer touch entry. A touch
- * press on a field focuses it and the overlay shows its keypad where that field's placement says: to the
+ * press on a field begins a keypad edit and the overlay shows its keypad where that field's placement says: to the
  * left of the first field as in the design mockup, and to the right of and below the second, to exercise a different
  * placement. A mouse press focuses a field for typing as usual, so both entry paths can be compared. The overlay is
  * created here but added by the caller outside this view's layout, so the keypad panel it draws never shifts the
