@@ -1838,7 +1838,9 @@ export default class Input extends PhetioObject {
     // whether focus may move into its window, see FocusManager. Hover, wheel, and cancel events do not count, since
     // they can happen without the user choosing this Display.
     const isPointerInteraction = pointer.type !== 'pdom' && ( type === 'down' || type === 'up' );
-    isPointerInteraction && ( this.display.focusManager.pointerInteractionInProgress = true );
+    if ( isPointerInteraction ) {
+      this.display.focusManager.pointerInteractionInProgress = true;
+    }
 
     // first run through the pointer's listeners to see if one of them will handle the event
     this.dispatchToListeners<DOMEvent>( pointer, pointer.getListeners(), type, inputEvent );
@@ -1856,7 +1858,9 @@ export default class Input extends PhetioObject {
     }
 
     this.currentSceneryEvent = null;
-    isPointerInteraction && ( this.display.focusManager.pointerInteractionInProgress = false );
+    if ( isPointerInteraction ) {
+      this.display.focusManager.pointerInteractionInProgress = false;
+    }
 
     sceneryLog && sceneryLog.EventDispatch && sceneryLog.pop();
   }

@@ -46,7 +46,6 @@ export default class EventContext<out DOMEvent extends Event = Event> {
    * @param target - the DOM event target (or other element) to check, tolerating null for convenience at call sites
    */
   public static allowsDOMInputForTarget( target: EventTarget | null ): boolean {
-
     if ( target instanceof Element ) {
       let element: Node | null = target;
 
