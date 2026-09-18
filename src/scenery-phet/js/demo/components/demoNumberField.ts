@@ -249,10 +249,10 @@ export default function demoNumberField( layoutBounds: Bounds2, providedOptions:
   } );
 
   // The keypad view replaces the grid rather than sitting beside it, so each view has the screen to itself.
-  const modeProperty = new Property<DemoMode>( 'keypad' );
+  const modeProperty = new Property<DemoMode>( 'grid' );
   const modeRadioButtonGroup = new RectangularRadioButtonGroup( modeProperty, [
-    { value: 'keypad', createNode: () => new Text( 'Keypad', { font: SMALL_FONT } ), options: { accessibleName: 'Keypad' } },
-    { value: 'grid', createNode: () => new Text( 'Out of Range Behaviors', { font: SMALL_FONT } ), options: { accessibleName: 'Out of Range Behaviors' } }
+    { value: 'grid', createNode: () => new Text( 'Out of Range Behaviors', { font: SMALL_FONT } ), options: { accessibleName: 'Out of Range Behaviors' } },
+    { value: 'keypad', createNode: () => new Text( 'Keypad', { font: SMALL_FONT } ), options: { accessibleName: 'Keypad' } }
   ], {
     orientation: 'horizontal',
     spacing: 8,
