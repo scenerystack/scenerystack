@@ -159,15 +159,17 @@ type SelfOptions = {
   createAccessibleObjectResponse?: ( ( value: number ) => string ) | null;
 
   // The unit spoken after the value when the field is focused, e.g. "centimeters", so a user learns the unit before
-  // typing. Set as the element's description, from a hidden sibling holding only the unit name, so it reads after the
-  // name, role, and value and stays a single translatable word. Trial for accessibility testing.
-  // TODO: Why do we need a new option for this?
+  // typing. Held in the accessible paragraph sibling right after the input, which describes the input, so it reads
+  // after the name, role, and value and stays a single translatable word. The description sibling is left for the
+  // accessible help text. The paragraph is consumed for this, so the field does not offer the paragraph options.
   accessibleUnits?: PDOMValueType;
 };
 
-// The display's formatter options are excluded, see decimalPlaces.
+// The display's formatter options are excluded, see decimalPlaces. The accessible paragraph is the units, see
+// accessibleUnits.
 type ParentOptions = VoicingOptions &
-  StrictOmit<NumberDisplayOptions, 'decimalPlaces' | 'numberFormatter' | 'numberFormatterDependencies'>;
+  StrictOmit<NumberDisplayOptions, 'decimalPlaces' | 'numberFormatter' | 'numberFormatterDependencies' |
+    'accessibleParagraph' | 'accessibleParagraphContent' | 'accessibleParagraphBehavior'>;
 
 export type NumberFieldOptions = SelfOptions & ParentOptions;
 
@@ -474,17 +476,13 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     // entry will come from an on-screen keypad instead.
     this.setPDOMAttribute( 'inputmode', 'none' );
 
-    // The unit is the element's description sibling, placed right after the input as the visual unit follows the
-    // value, and the input is described by it. The description sibling is also where accessible help text goes, so
-    // the two cannot be combined yet. Trial.
-    // REVIEW: This hacks into the descriptoin content (accessibleHelpText). Find another way.
+    // The unit is the accessible paragraph sibling, placed right after the input as the visual unit follows the value,
+    // and the input is described by it. Set through the parent so the guard on the setters below does not fire.
     if ( options.accessibleUnits ) {
-      this.descriptionTagName = 'span';
-      this.descriptionContent = options.accessibleUnits;
-      this.appendDescription = true;
+      super.setAccessibleParagraphContent( options.accessibleUnits );
       this.addAriaDescribedbyAssociation( {
         otherNode: this,
-        otherElementName: PDOMPeer.DESCRIPTION_SIBLING,
+        otherElementName: PDOMPeer.PARAGRAPH_SIBLING,
         thisElementName: PDOMPeer.PRIMARY_SIBLING
       } );
     }
@@ -939,6 +937,20 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       arrayRemove( this.rangeTexts, rangeText );
     } );
     return rangeText;
+  }
+
+  /**
+   * The accessible paragraph holds the units, see the accessibleUnits option, so it cannot be set from outside.
+   */
+  public override setAccessibleParagraph( accessibleParagraph: PDOMValueType ): void {
+    assert && assert( false, 'NumberField uses the accessible paragraph for its units, see accessibleUnits' );
+  }
+
+  /**
+   * The accessible paragraph holds the units, see the accessibleUnits option, so it cannot be set from outside.
+   */
+  public override setAccessibleParagraphContent( accessibleParagraphContent: PDOMValueType ): void {
+    assert && assert( false, 'NumberField uses the accessible paragraph for its units, see accessibleUnits' );
   }
 
   /**
