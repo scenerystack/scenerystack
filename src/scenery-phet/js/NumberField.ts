@@ -1,6 +1,14 @@
 // Copyright 2026, University of Colorado Boulder
 
 /**
+ *
+ * // REVIEW: Re-organize this documentation. Its very long and not necessarily helpful. We don't need to describe
+ * //  so much history here, just how it behaves and how to use it. No need to go into implementation details like
+ * //  PDOM surface and things like that. DO add a section describing how it works with NumberDisplay - one
+ * //  system for typed input and another for display value. That may be needed to understand options.
+ * //  Perhaps it would be helpful to define terms for this component. "commit" and "submit" and how those work
+ * //  with the valueProperty.
+ *
  * A NumberDisplay whose value can be edited by typing. The hidden PDOM <input type="text"> is the real typing surface
  * and the accessible representation, while Scenery draws everything visible. Outside an edit the field looks and
  * behaves exactly like a NumberDisplay. During an edit the formatted value is hidden and the raw entry text is shown
@@ -77,6 +85,7 @@ import SceneryPhetFluent from './SceneryPhetFluent.js';
 
 type SelfOptions = {
 
+  // REVIEW: No colons. Replace with terse sentences.
   // Digits allowed after the decimal point, for both the formatted display and typed entry. Committed and stepped
   // values are rounded to this many places, so the number the field holds always matches what it shows. Unlike
   // NumberDisplay this cannot be null: an editable field must know its precision, since unlimited decimals let
@@ -93,7 +102,7 @@ type SelfOptions = {
   outOfRangeBehavior?: OutOfRangeBehavior;
 
   // Maps a committed or stepped number to an allowed one before rounding and the range behavior, see
-  // NumberEntryConstraint. Named to match the slider option so a control can hand the same function to both.
+  // NumberEntryConstraint.
   constrainValue?: ( value: number ) => number;
 
   // Colors while the field shows an out-of-range error, see outOfRangeBehavior. The fill and text sit inside the
