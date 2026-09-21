@@ -94,7 +94,8 @@ type BehaviorColumn = {
   unit: Unit | null;
   valuePattern: string | null;
 
-  // The spoken unit name, or null when the column has no units. Trial of the field's accessibleUnits option.
+  // The spoken unit name for a column whose units come from a pattern, or null to leave it to the field, which
+  // speaks a PhetUnit's own name.
   accessibleUnits: string | null;
   step: number;
 
@@ -106,7 +107,7 @@ type BehaviorColumn = {
 const COLUMNS: BehaviorColumn[] = [
   {
     outOfRangeBehavior: 'clamp', range: new Range( 0, 100 ), decimalPlaces: 2, unit: centimetersUnit, valuePattern: null,
-    accessibleUnits: 'centimeters', step: 0.5, shiftStep: 0.1, settingsDescription: '2 decimals, cm from a PhetUnit'
+    accessibleUnits: null, step: 0.5, shiftStep: 0.1, settingsDescription: '2 decimals, cm from a PhetUnit'
   },
   {
     outOfRangeBehavior: 'reject', range: new Range( -50, 50 ), decimalPlaces: 0, unit: null, valuePattern: '{{value}}\u00B0',

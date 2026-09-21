@@ -52,6 +52,7 @@
 import BooleanProperty from '../../axon/js/BooleanProperty.js';
 import DerivedProperty from '../../axon/js/DerivedProperty.js';
 import Emitter from '../../axon/js/Emitter.js';
+import ReadOnlyProperty from '../../axon/js/ReadOnlyProperty.js';
 import stepTimer from '../../axon/js/stepTimer.js';
 import type TEmitter from '../../axon/js/TEmitter.js';
 import type { TimerListener } from '../../axon/js/Timer.js';
@@ -159,9 +160,12 @@ type SelfOptions = {
   createAccessibleObjectResponse?: ( ( value: number ) => string ) | null;
 
   // The unit spoken after the value when the field is focused, e.g. "centimeters", so a user learns the unit before
-  // typing. Held in the accessible paragraph sibling right after the input, which describes the input, so it reads
-  // after the name, role, and value and stays a single translatable word. The description sibling is left for the
-  // accessible help text. The paragraph is consumed for this, so the field does not offer the paragraph options.
+  // typing. Usually not needed: when the number Property has a PhetUnit with a spoken symbol, that is used. This is
+  // the override for a field whose units come from a valuePattern instead, or whose unit has no spoken symbol.
+  //
+  // Held in the accessible paragraph sibling right after the input, which describes the input, so it reads after the
+  // name, role, and value and stays a single translatable word. The description sibling is left for the accessible
+  // help text. The paragraph is consumed for this, so the field does not offer the paragraph options.
   accessibleUnits?: PDOMValueType;
 };
 
@@ -478,8 +482,9 @@ export default class NumberField extends Voicing( NumberDisplay ) {
 
     // The unit is the accessible paragraph sibling, placed right after the input as the visual unit follows the value,
     // and the input is described by it. Set through the parent so the guard on the setters below does not fire.
-    if ( options.accessibleUnits ) {
-      super.setAccessibleParagraphContent( options.accessibleUnits );
+    const accessibleUnits = options.accessibleUnits || this.getUnitAccessibleSymbol( numberProperty );
+    if ( accessibleUnits ) {
+      super.setAccessibleParagraphContent( accessibleUnits );
       this.addAriaDescribedbyAssociation( {
         otherNode: this,
         otherElementName: PDOMPeer.PARAGRAPH_SIBLING,
@@ -937,6 +942,18 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       arrayRemove( this.rangeTexts, rangeText );
     } );
     return rangeText;
+  }
+
+  /**
+   * Returns the spoken unit of the number Property's PhetUnit, when it has one and the display shows it. Units that
+   * come from a valuePattern are not known here, see the accessibleUnits option.
+   *
+   * @param numberProperty - the Property whose units are spoken
+   */
+  private getUnitAccessibleSymbol( numberProperty: TProperty<number> ): TReadOnlyProperty<string> | null {
+    const showsUnit = numberProperty instanceof ReadOnlyProperty && numberProperty.units !== null &&
+                      typeof numberProperty.units !== 'string' && this.visualValuePatternProperty === numberProperty.units.visualSymbolPatternStringProperty;
+    return showsUnit && numberProperty.units.accessibleSymbolStringProperty ? numberProperty.units.accessibleSymbolStringProperty : null;
   }
 
   /**
