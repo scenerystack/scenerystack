@@ -14,7 +14,8 @@ import ReadOnlyProperty from '../../../axon/js/ReadOnlyProperty.js';
 export const molarAbsorptivityUnit = new PhetUnit<ReadOnlyProperty<string>>( '1/(cm*M)', {
   visualSymbolStringProperty: SceneryPhetFluent.units.molarAbsorptivity.symbolStringProperty,
   visualSymbolPatternStringProperty: SceneryPhetFluent.units.molarAbsorptivity.symbolPatternStringProperty,
-  accessiblePattern: SceneryPhetFluent.a11y.units.molarAbsorptivity.pattern
+  accessiblePattern: SceneryPhetFluent.a11y.units.molarAbsorptivity.pattern,
+  accessibleSymbolStringProperty: SceneryPhetFluent.a11y.units.molarAbsorptivity.symbolStringProperty
 } );
 
 sceneryPhet.register( 'molarAbsorptivityUnit', molarAbsorptivityUnit );

@@ -14,7 +14,8 @@ import ReadOnlyProperty from '../../../axon/js/ReadOnlyProperty.js';
 export const newtonsPerMeterUnit = new PhetUnit<ReadOnlyProperty<string>>( 'N/m', {
   visualSymbolStringProperty: SceneryPhetFluent.units.newtonsPerMeter.symbolStringProperty,
   visualSymbolPatternStringProperty: SceneryPhetFluent.units.newtonsPerMeter.symbolPatternStringProperty,
-  accessiblePattern: SceneryPhetFluent.a11y.units.newtonsPerMeter.pattern
+  accessiblePattern: SceneryPhetFluent.a11y.units.newtonsPerMeter.pattern,
+  accessibleSymbolStringProperty: SceneryPhetFluent.a11y.units.newtonsPerMeter.symbolStringProperty
 } );
 
 sceneryPhet.register( 'newtonsPerMeterUnit', newtonsPerMeterUnit );

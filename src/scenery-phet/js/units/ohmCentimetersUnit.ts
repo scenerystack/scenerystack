@@ -14,7 +14,8 @@ import ReadOnlyProperty from '../../../axon/js/ReadOnlyProperty.js';
 export const ohmCentimetersUnit = new PhetUnit<ReadOnlyProperty<string>>( 'Ω·cm', {
   visualSymbolStringProperty: SceneryPhetFluent.units.ohmCentimeters.symbolStringProperty,
   visualSymbolPatternStringProperty: SceneryPhetFluent.units.ohmCentimeters.symbolPatternStringProperty,
-  accessiblePattern: SceneryPhetFluent.a11y.units.ohmCentimeters.pattern
+  accessiblePattern: SceneryPhetFluent.a11y.units.ohmCentimeters.pattern,
+  accessibleSymbolStringProperty: SceneryPhetFluent.a11y.units.ohmCentimeters.symbolStringProperty
 } );
 
 sceneryPhet.register( 'ohmCentimetersUnit', ohmCentimetersUnit );

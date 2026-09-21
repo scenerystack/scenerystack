@@ -14,7 +14,8 @@ import ReadOnlyProperty from '../../../axon/js/ReadOnlyProperty.js';
 export const metersPerSecondUnit = new PhetUnit<ReadOnlyProperty<string>>( 'm/s', {
   visualSymbolStringProperty: SceneryPhetFluent.units.metersPerSecond.symbolStringProperty,
   visualSymbolPatternStringProperty: SceneryPhetFluent.units.metersPerSecond.symbolPatternStringProperty,
-  accessiblePattern: SceneryPhetFluent.a11y.units.metersPerSecond.pattern
+  accessiblePattern: SceneryPhetFluent.a11y.units.metersPerSecond.pattern,
+  accessibleSymbolStringProperty: SceneryPhetFluent.a11y.units.metersPerSecond.symbolStringProperty
 } );
 
 sceneryPhet.register( 'metersPerSecondUnit', metersPerSecondUnit );

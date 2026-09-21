@@ -13,5 +13,6 @@ import SceneryPhetFluent from '../SceneryPhetFluent.js';
 export const electronMassesUnit = new PhetUnit<ReadOnlyProperty<string>>( 'm<sub>e</sub>', {
   visualSymbolStringProperty: SceneryPhetFluent.units.electronMasses.symbolStringProperty,
   visualSymbolPatternStringProperty: SceneryPhetFluent.units.electronMasses.symbolPatternStringProperty,
-  accessiblePattern: SceneryPhetFluent.a11y.units.electronMasses.pattern
+  accessiblePattern: SceneryPhetFluent.a11y.units.electronMasses.pattern,
+  accessibleSymbolStringProperty: SceneryPhetFluent.a11y.units.electronMasses.symbolStringProperty
 } );

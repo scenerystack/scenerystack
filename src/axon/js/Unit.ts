@@ -25,6 +25,9 @@ export type Unit = {
   // Pattern for the accessible "value + units" combination
   accessiblePattern?: AccessibleValuePattern;
 
+  // String Property for the accessible "standalone" string (the spoken unit with no value), e.g. "centimeters"
+  accessibleSymbolStringProperty?: TReadOnlyProperty<string>;
+
   // Get the current value/translation of the standalone string (units with no value).
   getVisualSymbolString(): string;
 

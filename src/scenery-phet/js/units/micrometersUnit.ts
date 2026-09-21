@@ -14,7 +14,8 @@ import sceneryPhet from '../sceneryPhet.js';
 export const micrometersUnit = new PhetUnit<ReadOnlyProperty<string>>( 'μm', {
   visualSymbolStringProperty: SceneryPhetFluent.units.micrometers.symbolStringProperty,
   visualSymbolPatternStringProperty: SceneryPhetFluent.units.micrometers.symbolPatternStringProperty,
-  accessiblePattern: SceneryPhetFluent.a11y.units.micrometers.pattern
+  accessiblePattern: SceneryPhetFluent.a11y.units.micrometers.pattern,
+  accessibleSymbolStringProperty: SceneryPhetFluent.a11y.units.micrometers.symbolStringProperty
 } );
 
 sceneryPhet.register( 'micrometersUnit', micrometersUnit );

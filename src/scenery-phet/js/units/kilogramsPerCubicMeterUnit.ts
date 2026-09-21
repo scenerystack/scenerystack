@@ -14,7 +14,8 @@ import ReadOnlyProperty from '../../../axon/js/ReadOnlyProperty.js';
 export const kilogramsPerCubicMeterUnit = new PhetUnit<ReadOnlyProperty<string>>( 'kg/m^3', {
   visualSymbolStringProperty: SceneryPhetFluent.units.kilogramsPerCubicMeter.symbolStringProperty,
   visualSymbolPatternStringProperty: SceneryPhetFluent.units.kilogramsPerCubicMeter.symbolPatternStringProperty,
-  accessiblePattern: SceneryPhetFluent.a11y.units.kilogramsPerCubicMeter.pattern
+  accessiblePattern: SceneryPhetFluent.a11y.units.kilogramsPerCubicMeter.pattern,
+  accessibleSymbolStringProperty: SceneryPhetFluent.a11y.units.kilogramsPerCubicMeter.symbolStringProperty
 } );
 
 sceneryPhet.register( 'kilogramsPerCubicMeterUnit', kilogramsPerCubicMeterUnit );

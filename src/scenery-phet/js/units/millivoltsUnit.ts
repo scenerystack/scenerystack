@@ -14,7 +14,8 @@ import ReadOnlyProperty from '../../../axon/js/ReadOnlyProperty.js';
 export const millivoltsUnit = new PhetUnit<ReadOnlyProperty<string>>( 'mV', {
   visualSymbolStringProperty: SceneryPhetFluent.units.millivolts.symbolStringProperty,
   visualSymbolPatternStringProperty: SceneryPhetFluent.units.millivolts.symbolPatternStringProperty,
-  accessiblePattern: SceneryPhetFluent.a11y.units.millivolts.pattern
+  accessiblePattern: SceneryPhetFluent.a11y.units.millivolts.pattern,
+  accessibleSymbolStringProperty: SceneryPhetFluent.a11y.units.millivolts.symbolStringProperty
 } );
 
 sceneryPhet.register( 'millivoltsUnit', millivoltsUnit );

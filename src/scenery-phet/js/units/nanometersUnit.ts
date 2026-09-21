@@ -14,7 +14,8 @@ import ReadOnlyProperty from '../../../axon/js/ReadOnlyProperty.js';
 export const nanometersUnit = new PhetUnit<ReadOnlyProperty<string>>( 'nm', {
   visualSymbolStringProperty: SceneryPhetFluent.units.nanometers.symbolStringProperty,
   visualSymbolPatternStringProperty: SceneryPhetFluent.units.nanometers.symbolPatternStringProperty,
-  accessiblePattern: SceneryPhetFluent.a11y.units.nanometers.pattern
+  accessiblePattern: SceneryPhetFluent.a11y.units.nanometers.pattern,
+  accessibleSymbolStringProperty: SceneryPhetFluent.a11y.units.nanometers.symbolStringProperty
 } );
 
 sceneryPhet.register( 'nanometersUnit', nanometersUnit );

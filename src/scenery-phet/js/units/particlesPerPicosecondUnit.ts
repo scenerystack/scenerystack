@@ -14,7 +14,8 @@ import ReadOnlyProperty from '../../../axon/js/ReadOnlyProperty.js';
 export const particlesPerPicosecondUnit = new PhetUnit<ReadOnlyProperty<string>>( 'particles/ps', {
   visualSymbolStringProperty: SceneryPhetFluent.units.particlesPerPicosecond.symbolStringProperty,
   visualSymbolPatternStringProperty: SceneryPhetFluent.units.particlesPerPicosecond.symbolPatternStringProperty,
-  accessiblePattern: SceneryPhetFluent.a11y.units.particlesPerPicosecond.pattern
+  accessiblePattern: SceneryPhetFluent.a11y.units.particlesPerPicosecond.pattern,
+  accessibleSymbolStringProperty: SceneryPhetFluent.a11y.units.particlesPerPicosecond.symbolStringProperty
 } );
 
 sceneryPhet.register( 'particlesPerPicosecondUnit', particlesPerPicosecondUnit );

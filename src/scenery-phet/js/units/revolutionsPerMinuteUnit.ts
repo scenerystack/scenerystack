@@ -14,7 +14,8 @@ import ReadOnlyProperty from '../../../axon/js/ReadOnlyProperty.js';
 export const revolutionsPerMinuteUnit = new PhetUnit<ReadOnlyProperty<string>>( 'rpm', {
   visualSymbolStringProperty: SceneryPhetFluent.units.revolutionsPerMinute.symbolStringProperty,
   visualSymbolPatternStringProperty: SceneryPhetFluent.units.revolutionsPerMinute.symbolPatternStringProperty,
-  accessiblePattern: SceneryPhetFluent.a11y.units.revolutionsPerMinute.pattern
+  accessiblePattern: SceneryPhetFluent.a11y.units.revolutionsPerMinute.pattern,
+  accessibleSymbolStringProperty: SceneryPhetFluent.a11y.units.revolutionsPerMinute.symbolStringProperty
 } );
 
 sceneryPhet.register( 'revolutionsPerMinuteUnit', revolutionsPerMinuteUnit );

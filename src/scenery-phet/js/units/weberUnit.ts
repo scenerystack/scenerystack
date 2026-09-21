@@ -14,7 +14,8 @@ import ReadOnlyProperty from '../../../axon/js/ReadOnlyProperty.js';
 export const weberUnit = new PhetUnit<ReadOnlyProperty<string>>( 'Wb', {
   visualSymbolStringProperty: SceneryPhetFluent.units.webers.symbolStringProperty,
   visualSymbolPatternStringProperty: SceneryPhetFluent.units.webers.symbolPatternStringProperty,
-  accessiblePattern: SceneryPhetFluent.a11y.units.webers.pattern
+  accessiblePattern: SceneryPhetFluent.a11y.units.webers.pattern,
+  accessibleSymbolStringProperty: SceneryPhetFluent.a11y.units.webers.symbolStringProperty
 } );
 
 sceneryPhet.register( 'weberUnit', weberUnit );

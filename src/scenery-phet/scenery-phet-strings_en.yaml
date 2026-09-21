@@ -651,450 +651,529 @@ a11y:
   scientificNotation: '{ $value } times { $base } to the { $exponent } power'
   units:
     centimeters:
+      symbol: centimeters
       pattern: |-
                { $value ->
                  [one] { $value } centimeter
                  *[other] { $value } centimeters
                }
     centimetersSquared:
+      symbol: square centimeters
       pattern: |-
                { $value ->
                  [one] { $value } square centimeter
                  *[other] { $value } square centimeters
                }
     hertz:
+      symbol: hertz
       pattern: '{ $value } hertz'
     percent:
+      symbol: percent
       pattern: '{ $value } percent'
     seconds:
+      symbol: seconds
       pattern: |-
                { $value ->
                  [one] { $value } second
                  *[other] { $value } seconds
                }
     milliseconds:
+      symbol: milliseconds
       pattern: |-
                { $value ->
                  [one] { $value } millisecond
                  *[other] { $value } milliseconds
                }
     microseconds:
+      symbol: microseconds
       pattern: |-
                { $value ->
                  [one] { $value } microsecond
                  *[other] { $value } microseconds
                }
     femtoseconds:
+      symbol: femtoseconds
       pattern: |-
                { $value ->
                  [one] { $value } femtosecond
                  *[other] { $value } femtoseconds
                }
     kilopascals:
+      symbol: kilopascals
       pattern: |-
                { $value ->
                  [one] { $value } kilopascal
                  *[other] { $value } kilopascals
                }
     amperes:
+      symbol: amperes
       pattern: |-
                { $value ->
                  [one] { $value } ampere
                  *[other] { $value } amperes
                }
     volts:
+      symbol: volts
       pattern: |-
                { $value ->
                  [one] { $value } volt
                  *[other] { $value } volts
                }
     newtons:
+      symbol: newtons
       pattern: |-
                { $value ->
                  [one] { $value } newton
                  *[other] { $value } newtons
                }
     watts:
+      symbol: watts
       pattern: |-
                { $value ->
                  [one] { $value } watt
                  *[other] { $value } watts
                }
     joules:
+      symbol: joules
       pattern: |-
                { $value ->
                  [one] { $value } joule
                  *[other] { $value } joules
                }
     kelvin:
+      symbol: kelvins
       pattern: |-
                { $value ->
                  [one] { $value } kelvin
                  *[other] { $value } kelvins
                }
     degrees:
+      symbol: degrees
       pattern: |-
                { $value ->
                  [one] { $value } degree
                  *[other] { $value } degrees
                }
     degreesCelsius:
+      symbol: degrees Celsius
       pattern: |-
                { $value ->
                  [one] { $value } degree Celsius
                  *[other] { $value } degrees Celsius
                }
     degreesFahrenheit:
+      symbol: degrees Fahrenheit
       pattern: |-
                { $value ->
                  [one] { $value } degree Fahrenheit
                  *[other] { $value } degrees Fahrenheit
                }
     liters:
+      symbol: liters
       pattern: |-
                { $value ->
                  [one] { $value } liter
                  *[other] { $value } liters
                }
     litersPerSecond:
+      symbol: liters per second
       pattern: |-
                { $value ->
                  [one] { $value } liter per second
                  *[other] { $value } liters per second
                }
     meters:
+      symbol: meters
       pattern: |-
                { $value ->
                  [one] { $value } meter
                  *[other] { $value } meters
                }
     metersPerSecond:
+      symbol: meters per second
       pattern: |-
                { $value ->
                  [one] { $value } meter per second
                  *[other] { $value } meters per second
                }
     metersPerSecondSquared:
+      symbol: meters per second squared
       pattern: |-
                { $value ->
                  [one] { $value } meter per second squared
                  *[other] { $value } meters per second squared
                }
     metersPerSecondPerSecond:
+      symbol: meters per second per second
       pattern: |-
                { $value ->
                  [one] { $value } meter per second per second
                  *[other] { $value } meters per second per second
                }
     grams:
+      symbol: grams
       pattern: |-
                { $value ->
                  [one] { $value } gram
                  *[other] { $value } grams
                }
     kilograms:
+      symbol: kilograms
       pattern: |-
                { $value ->
                  [one] { $value } kilogram
                  *[other] { $value } kilograms
                }
     kilogramsPerLiter:
+      symbol: kilograms per liter
       pattern: |-
                { $value ->
                  [one] { $value } kilogram per liter
                  *[other] { $value } kilograms per liter
                }
     kilogramsPerCubicMeter:
+      symbol: kilograms per cubic meter
       pattern: |-
                { $value ->
                  [one] { $value } kilogram per cubic meter
                  *[other] { $value } kilograms per cubic meter
                }
     nanometers:
+      symbol: nanometers
       pattern: |-
                { $value ->
                  [one] { $value } nanometer
                  *[other] { $value } nanometers
                }
     nanometersPerPicosecond:
+      symbol: nanometers per picosecond
       pattern: |-
                { $value ->
                  [one] { $value } nanometer per picosecond
                  *[other] { $value } nanometers per picosecond
                }
     kilometersPerSecond:
+      symbol: kilometers per second
       pattern: |-
                { $value ->
                  [one] { $value } kilometer per second
                  *[other] { $value } kilometers per second
                }
     picometers:
+      symbol: picometers
       pattern: |-
                { $value ->
                  [one] { $value } picometer
                  *[other] { $value } picometers
                }
     picometersPerSecond:
+      symbol: picometers per second
       pattern: |-
                { $value ->
                  [one] { $value } picometer per second
                  *[other] { $value } picometers per second
                }
     picometersPerSecondSquared:
+      symbol: picometers per second squared
       pattern: |-
                { $value ->
                  [one] { $value } picometer per second squared
                  *[other] { $value } picometers per second squared
                }
     nanoseconds:
+      symbol: nanoseconds
       pattern: |-
                { $value ->
                  [one] { $value } nanosecond
                  *[other] { $value } nanoseconds
                }
     picoseconds:
+      symbol: picoseconds
       pattern: |-
                { $value ->
                  [one] { $value } picosecond
                  *[other] { $value } picoseconds
                }
     molarAbsorptivity:
+      symbol: per centimeter per molar
       pattern: '{ $value } per centimeter per molar'
     ohms:
+      symbol: ohms
       pattern: |-
                { $value ->
                  [one] { $value } ohm
                  *[other] { $value } ohms
                }
     ohmCentimeters:
+      symbol: ohm-centimeters
       pattern: |-
                { $value ->
                  [one] { $value } ohm-centimeter
                  *[other] { $value } ohm-centimeters
                }
     millivolts:
+      symbol: millivolts
       pattern: |-
                { $value ->
                  [one] { $value } millivolt
                  *[other] { $value } millivolts
                }
     milliamperes:
+      symbol: milliamperes
       pattern: |-
                { $value ->
                  [one] { $value } milliampere
                  *[other] { $value } milliamperes
                }
     microamperes:
+      symbol: microamperes
       pattern: |-
                { $value ->
                  [one] { $value } microampere
                  *[other] { $value } microamperes
                }
     farads:
+      symbol: farads
       pattern: |-
                { $value ->
                  [one] { $value } farad
                  *[other] { $value } farads
                }
     webers:
+      symbol: webers
       pattern: |-
                { $value ->
                  [one] { $value } weber
                  *[other] { $value } webers
                }
     gauss:
+      symbol: gauss
       pattern: '{ $value } gauss'
     pascalSeconds:
+      symbol: pascal seconds
       pattern: |-
                { $value ->
                  [one] { $value } pascal second
                  *[other] { $value } pascal seconds
                }
     newtonsPerMeter:
+      symbol: newtons per meter
       pattern: |-
                { $value ->
                  [one] { $value } newton per meter
                  *[other] { $value } newtons per meter
                }
     newtonSecondsPerMeter:
+      symbol: newton-seconds per meter
       pattern: |-
                { $value ->
                  [one] { $value } newton-second per meter
                  *[other] { $value } newton-seconds per meter
                }
     moles:
+      symbol: moles
       pattern: |-
                { $value ->
                  [one] { $value } mole
                  *[other] { $value } moles
                }
     molesPerSecond:
+      symbol: moles per second
       pattern: |-
                { $value ->
                  [one] { $value } mole per second
                  *[other] { $value } moles per second
                }
     molar:
+      symbol: molar
       pattern: '{ $value } molar'
     molesPerLiter:
+      symbol: moles per liter
       pattern: |-
                { $value ->
                  [one] { $value } mole per liter
                  *[other] { $value } moles per liter
                }
     radians:
+      symbol: radians
       pattern: |-
                { $value ->
                  [one] { $value } radian
                  *[other] { $value } radians
                }
     radiansPerSecond:
+      symbol: radians per second
       pattern: |-
                { $value ->
                  [one] { $value } radian per second
                  *[other] { $value } radians per second
                }
     radiansPerSecondSquared:
+      symbol: radians per second squared
       pattern: |-
                { $value ->
                  [one] { $value } radian per second squared
                  *[other] { $value } radians per second squared
                }
     years:
+      symbol: years
       pattern: |-
                { $value ->
                  [one] { $value } year
                  *[other] { $value } years
                }
     astronomicalUnits:
+      symbol: astronomical units
       pattern: |-
                { $value ->
                  [one] { $value } astronomical unit
                  *[other] { $value } astronomical units
                }
     astronomicalUnitsSquared:
+      symbol: square astronomical units
       pattern: |-
                { $value ->
                  [one] { $value } square astronomical unit
                  *[other] { $value } square astronomical units
                }
     viewCoordinatesPerSecond:
+      symbol: view-coordinates per second
       pattern: '{ $value } view-coordinates per second'
     atomicMassUnits:
+      symbol: atomic mass units
       pattern: |-
                { $value ->
                  [one] { $value } atomic mass unit
                  *[other] { $value } atomic mass units
                }
     coulombs:
+      symbol: coulombs
       pattern: |-
                { $value ->
                  [one] { $value } coulomb
                  *[other] { $value } coulombs
                }
     cubicMeters:
+      symbol: cubic meters
       pattern: |-
                { $value ->
                  [one] { $value } cubic meter
                  *[other] { $value } cubic meters
                }
     cubicPicometers:
+      symbol: cubic picometers
       pattern: |-
                { $value ->
                  [one] { $value } cubic picometer
                  *[other] { $value } cubic picometers
                }
     electronVolt:
+      symbol: electron volts
       pattern: |-
                { $value ->
                  [one] { $value } electron volt
                  *[other] { $value } electron volts
                }
     millimeters:
+      symbol: millimeters
       pattern: |-
                { $value ->
                  [one] { $value } millimeter
                  *[other] { $value } millimeters
                }
     micrometers:
+      symbol: micrometers
       pattern: |-
                { $value ->
                  [one] { $value } micrometer
                  *[other] { $value } micrometers
                }
     particlesPerPicosecond:
+      symbol: particles per picosecond
       pattern: |-
                { $value ->
                  [one] { $value } particle per picosecond
                  *[other] { $value } particles per picosecond
                }
     photonsPerSecond:
+      symbol: photons per second
       pattern: |-
                { $value ->
                  [one] { $value } photon per second
                  *[other] { $value } photons per second
                }
     revolutionsPerMinute:
+      symbol: revolutions per minute
       pattern: |-
                { $value ->
                  [one] { $value } revolution per minute
                  *[other] { $value } revolutions per minute
                }
     atmospheres:
+      symbol: atmospheres
       pattern: |-
                { $value ->
                  [one] { $value } atmosphere
                  *[other] { $value } atmospheres
                }
     kilogramMetersPerSecond:
+      symbol: kilogram-meters per second
       pattern: |-
                { $value ->
                  [one] { $value } kilogram-meter per second
                  *[other] { $value } kilogram-meters per second
                }
     picometersPerPicosecond:
+      symbol: picometers per picosecond
       pattern: |-
                { $value ->
                  [one] { $value } picometer per picosecond
                  *[other] { $value } picometers per picosecond
                }
     electronMasses:
+      symbol: electron masses
       pattern: |-
                { $value ->
                  [one] { $value } electron mass
                  *[other] { $value } electron masses
                }
     electronVolts:
+      symbol: electron volts
       pattern: |-
                { $value ->
                  [one] { $value } electron volt
                  *[other] { $value } electron volts
                }
     electronVoltsPerNanometerSquared:
+      symbol: electron volts per nanometer squared
       pattern: |-
                { $value ->
                  [one] { $value } electron volt per nanometer squared
                  *[other] { $value } electron volts per nanometer squared
                }
     inverseFemtoseconds:
+      symbol: inverse femtoseconds
       pattern: |-
                { $value ->
                  [one] { $value } inverse femtosecond
                  *[other] { $value } inverse femtoseconds
                }
     inverseNanometers:
+      symbol: inverse nanometers
       pattern: |-
                { $value ->
                  [one] { $value } inverse nanometer
                  *[other] { $value } inverse nanometers
                }
     inverseSquareRootNanometers:
+      symbol: inverse square root nanometers
       pattern: |-
                { $value ->
                  [one] { $value } inverse square root nanometer
                  *[other] { $value } inverse square root nanometers
                }
     voltsPerNanometer:
+      symbol: volts per nanometer
       pattern: |-
                { $value ->
                  [one] { $value } volt per nanometer

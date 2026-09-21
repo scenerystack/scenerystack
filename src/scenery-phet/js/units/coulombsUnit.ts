@@ -14,7 +14,8 @@ import ReadOnlyProperty from '../../../axon/js/ReadOnlyProperty.js';
 export const coulombsUnit = new PhetUnit<ReadOnlyProperty<string>>( 'C', {
   visualSymbolStringProperty: SceneryPhetFluent.units.coulombs.symbolStringProperty,
   visualSymbolPatternStringProperty: SceneryPhetFluent.units.coulombs.symbolPatternStringProperty,
-  accessiblePattern: SceneryPhetFluent.a11y.units.coulombs.pattern
+  accessiblePattern: SceneryPhetFluent.a11y.units.coulombs.pattern,
+  accessibleSymbolStringProperty: SceneryPhetFluent.a11y.units.coulombs.symbolStringProperty
 } );
 
 sceneryPhet.register( 'coulombsUnit', coulombsUnit );

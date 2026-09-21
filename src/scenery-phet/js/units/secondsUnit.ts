@@ -14,7 +14,8 @@ import ReadOnlyProperty from '../../../axon/js/ReadOnlyProperty.js';
 export const secondsUnit = new PhetUnit<ReadOnlyProperty<string>>( 's', {
   visualSymbolStringProperty: SceneryPhetFluent.units.seconds.symbolStringProperty,
   visualSymbolPatternStringProperty: SceneryPhetFluent.units.seconds.symbolPatternStringProperty,
-  accessiblePattern: SceneryPhetFluent.a11y.units.seconds.pattern
+  accessiblePattern: SceneryPhetFluent.a11y.units.seconds.pattern,
+  accessibleSymbolStringProperty: SceneryPhetFluent.a11y.units.seconds.symbolStringProperty
 } );
 
 sceneryPhet.register( 'secondsUnit', secondsUnit );

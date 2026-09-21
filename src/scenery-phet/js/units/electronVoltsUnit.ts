@@ -13,5 +13,6 @@ import SceneryPhetFluent from '../SceneryPhetFluent.js';
 export const electronVoltsUnit = new PhetUnit<ReadOnlyProperty<string>>( 'eV', {
   visualSymbolStringProperty: SceneryPhetFluent.units.electronVolts.symbolStringProperty,
   visualSymbolPatternStringProperty: SceneryPhetFluent.units.electronVolts.symbolPatternStringProperty,
-  accessiblePattern: SceneryPhetFluent.a11y.units.electronVolts.pattern
+  accessiblePattern: SceneryPhetFluent.a11y.units.electronVolts.pattern,
+  accessibleSymbolStringProperty: SceneryPhetFluent.a11y.units.electronVolts.symbolStringProperty
 } );

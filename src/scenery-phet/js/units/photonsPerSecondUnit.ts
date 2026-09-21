@@ -14,7 +14,8 @@ import ReadOnlyProperty from '../../../axon/js/ReadOnlyProperty.js';
 export const photonsPerSecondUnit = new PhetUnit<ReadOnlyProperty<string>>( 'photons/s', {
   visualSymbolStringProperty: SceneryPhetFluent.units.photonsPerSecond.symbolStringProperty,
   visualSymbolPatternStringProperty: SceneryPhetFluent.units.photonsPerSecond.symbolPatternStringProperty,
-  accessiblePattern: SceneryPhetFluent.a11y.units.photonsPerSecond.pattern
+  accessiblePattern: SceneryPhetFluent.a11y.units.photonsPerSecond.pattern,
+  accessibleSymbolStringProperty: SceneryPhetFluent.a11y.units.photonsPerSecond.symbolStringProperty
 } );
 
 sceneryPhet.register( 'photonsPerSecondUnit', photonsPerSecondUnit );

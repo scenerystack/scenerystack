@@ -14,7 +14,8 @@ import sceneryPhet from '../sceneryPhet.js';
 export const percentUnit = new PhetUnit<ReadOnlyProperty<string>>( '%', {
   visualSymbolStringProperty: SceneryPhetFluent.units.percent.symbolStringProperty,
   visualSymbolPatternStringProperty: SceneryPhetFluent.units.percent.symbolPatternStringProperty,
-  accessiblePattern: SceneryPhetFluent.a11y.units.percent.pattern
+  accessiblePattern: SceneryPhetFluent.a11y.units.percent.pattern,
+  accessibleSymbolStringProperty: SceneryPhetFluent.a11y.units.percent.symbolStringProperty
 } );
 
 sceneryPhet.register( 'percentUnit', percentUnit );

@@ -14,7 +14,8 @@ import ReadOnlyProperty from '../../../axon/js/ReadOnlyProperty.js';
 export const gaussUnit = new PhetUnit<ReadOnlyProperty<string>>( 'G', {
   visualSymbolStringProperty: SceneryPhetFluent.units.gauss.symbolStringProperty,
   visualSymbolPatternStringProperty: SceneryPhetFluent.units.gauss.symbolPatternStringProperty,
-  accessiblePattern: SceneryPhetFluent.a11y.units.gauss.pattern
+  accessiblePattern: SceneryPhetFluent.a11y.units.gauss.pattern,
+  accessibleSymbolStringProperty: SceneryPhetFluent.a11y.units.gauss.symbolStringProperty
 } );
 
 sceneryPhet.register( 'gaussUnit', gaussUnit );

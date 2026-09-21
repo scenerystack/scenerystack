@@ -13,5 +13,6 @@ import SceneryPhetFluent from '../SceneryPhetFluent.js';
 export const inverseNanometersUnit = new PhetUnit<ReadOnlyProperty<string>>( 'nm^-1', {
   visualSymbolStringProperty: SceneryPhetFluent.units.inverseNanometers.symbolStringProperty,
   visualSymbolPatternStringProperty: SceneryPhetFluent.units.inverseNanometers.symbolPatternStringProperty,
-  accessiblePattern: SceneryPhetFluent.a11y.units.inverseNanometers.pattern
+  accessiblePattern: SceneryPhetFluent.a11y.units.inverseNanometers.pattern,
+  accessibleSymbolStringProperty: SceneryPhetFluent.a11y.units.inverseNanometers.symbolStringProperty
 } );

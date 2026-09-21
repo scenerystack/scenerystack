@@ -14,7 +14,8 @@ import ReadOnlyProperty from '../../../axon/js/ReadOnlyProperty.js';
 export const centimetersSquaredUnit = new PhetUnit<ReadOnlyProperty<string>>( 'cm^2', {
   visualSymbolStringProperty: SceneryPhetFluent.units.centimetersSquared.symbolStringProperty,
   visualSymbolPatternStringProperty: SceneryPhetFluent.units.centimetersSquared.symbolPatternStringProperty,
-  accessiblePattern: SceneryPhetFluent.a11y.units.centimetersSquared.pattern
+  accessiblePattern: SceneryPhetFluent.a11y.units.centimetersSquared.pattern,
+  accessibleSymbolStringProperty: SceneryPhetFluent.a11y.units.centimetersSquared.symbolStringProperty
 } );
 
 sceneryPhet.register( 'centimetersSquaredUnit', centimetersSquaredUnit );
