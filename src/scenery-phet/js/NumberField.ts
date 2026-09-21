@@ -66,6 +66,8 @@ import type StrictOmit from '../../phet-core/js/types/StrictOmit.js';
 import StringUtils from '../../phetcommon/js/util/StringUtils.js';
 import type Focus from '../../scenery/js/accessibility/Focus.js';
 import KeyboardUtils from '../../scenery/js/accessibility/KeyboardUtils.js';
+import type { PDOMValueType } from '../../scenery/js/accessibility/pdom/ParallelDOM.js';
+import PDOMPeer from '../../scenery/js/accessibility/pdom/PDOMPeer.js';
 import { pdomFocusProperty } from '../../scenery/js/accessibility/pdomFocusProperty.js';
 import Voicing, { type VoicingOptions } from '../../scenery/js/accessibility/voicing/Voicing.js';
 import DragListener from '../../scenery/js/listeners/DragListener.js';
@@ -155,6 +157,12 @@ type SelfOptions = {
   // Creates the accessible object response spoken when Enter commits a value. When null, the display's accessible
   // value string (the accessible pattern with units, when provided) is used.
   createAccessibleObjectResponse?: ( ( value: number ) => string ) | null;
+
+  // The unit spoken after the value when the field is focused, e.g. "centimeters", so a user learns the unit before
+  // typing. Set as the element's description, from a hidden sibling holding only the unit name, so it reads after the
+  // name, role, and value and stays a single translatable word. Trial for accessibility testing.
+  // TODO: Why do we need a new option for this?
+  accessibleUnits?: PDOMValueType;
 };
 
 // The display's formatter options are excluded, see decimalPlaces.
@@ -327,6 +335,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       shiftKeyboardStep: null,
       pageKeyboardStep: null,
       createAccessibleObjectResponse: null,
+      accessibleUnits: null,
 
       // Typing reads left to right, so the entry text anchors to the left edge unlike a readout.
       align: 'left',
@@ -464,6 +473,21 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     // it, it covers the interface, and iOS dismisses it when it cannot scroll the hidden element into view. Touch
     // entry will come from an on-screen keypad instead.
     this.setPDOMAttribute( 'inputmode', 'none' );
+
+    // The unit is the element's description sibling, placed right after the input as the visual unit follows the
+    // value, and the input is described by it. The description sibling is also where accessible help text goes, so
+    // the two cannot be combined yet. Trial.
+    // REVIEW: This hacks into the descriptoin content (accessibleHelpText). Find another way.
+    if ( options.accessibleUnits ) {
+      this.descriptionTagName = 'span';
+      this.descriptionContent = options.accessibleUnits;
+      this.appendDescription = true;
+      this.addAriaDescribedbyAssociation( {
+        otherNode: this,
+        otherElementName: PDOMPeer.DESCRIPTION_SIBLING,
+        thisElementName: PDOMPeer.PRIMARY_SIBLING
+      } );
+    }
 
     // Marks the element for EventContext.isDOMInputActive, which suppresses global hotkeys while typing here.
     this.setPDOMAttribute( 'data-scenery-allow-input', 'true' );

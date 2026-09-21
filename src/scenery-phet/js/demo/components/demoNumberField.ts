@@ -93,6 +93,9 @@ type BehaviorColumn = {
   decimalPlaces: number;
   unit: Unit | null;
   valuePattern: string | null;
+
+  // The spoken unit name, or null when the column has no units. Trial of the field's accessibleUnits option.
+  accessibleUnits: string | null;
   step: number;
 
   // The Shift arrow step, or null for the field's default, which is the step itself.
@@ -103,15 +106,15 @@ type BehaviorColumn = {
 const COLUMNS: BehaviorColumn[] = [
   {
     outOfRangeBehavior: 'clamp', range: new Range( 0, 100 ), decimalPlaces: 2, unit: centimetersUnit, valuePattern: null,
-    step: 0.5, shiftStep: 0.1, settingsDescription: '2 decimals, cm from a PhetUnit'
+    accessibleUnits: 'centimeters', step: 0.5, shiftStep: 0.1, settingsDescription: '2 decimals, cm from a PhetUnit'
   },
   {
     outOfRangeBehavior: 'reject', range: new Range( -50, 50 ), decimalPlaces: 0, unit: null, valuePattern: '{{value}}\u00B0',
-    step: 1, shiftStep: null, settingsDescription: 'whole numbers, degrees from a pattern'
+    accessibleUnits: 'degrees', step: 1, shiftStep: null, settingsDescription: 'whole numbers, degrees from a pattern'
   },
   {
     outOfRangeBehavior: 'flag', range: new Range( 10, 200 ), decimalPlaces: 1, unit: null, valuePattern: null,
-    step: 1, shiftStep: null, settingsDescription: '1 decimal, no units'
+    accessibleUnits: null, step: 1, shiftStep: null, settingsDescription: '1 decimal, no units'
   }
 ];
 
@@ -485,6 +488,7 @@ function createCell( row: ComponentRow, column: BehaviorColumn, gridColumn: numb
   const component = row.create( numberProperty, new Property( column.range ), {
     decimalPlaces: column.decimalPlaces,
     valuePattern: column.valuePattern === null ? undefined : column.valuePattern,
+    accessibleUnits: column.accessibleUnits,
     outOfRangeBehavior: column.outOfRangeBehavior,
     keyboardStep: column.step,
     shiftKeyboardStep: column.shiftStep,
