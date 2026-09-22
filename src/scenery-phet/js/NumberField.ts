@@ -258,10 +258,6 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   // unavailable.
   private displayedText: string;
 
-  // Whether the hidden element currently has real DOM focus, tracked through Scenery's focus/blur events.
-  // REVIEW: Why do we need this and why can't we used focusedProperty or the Node getter for it?
-  private elementFocused = false;
-
   // Whether a keypad edit is in progress: the field shows its editing visuals and accepts keypad input while the
   // element is not focused. Ends on endKeypadEdit or dismissKeypadEdit, or folds into a focused edit if the element
   // gains focus. A host shows its keypad while this is true.
@@ -452,10 +448,8 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     };
     this.entryPatternProperty.link( entryPatternListener );
 
-    // The hidden element's persistent state. inputValue is always set imperatively with a primitive: a
-    // Property-valued inputValue routes through a full PDOM content rebuild on every change, while the imperative
-    // path is a granular element.value write (guarded against caret-collapsing rewrites in PDOMPeer).
-    // REVIEW: This is a very sophisticated comment. CAn we rephrase it in a more understandable way?
+    // The element's value, kept in the Node so that Scenery restores it if it rebuilds the element. Always set as a
+    // plain string. A Property here would rebuild the element on every change, which would lose the caret.
     this.inputValue = this.displayedText;
 
     // These features are helpful for forms, but not for simulations. Suppress browser assistance that would obscure
@@ -546,7 +540,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       },
       drag: event => {
         const element = this.inputElement;
-        if ( element && this.elementFocused ) {
+        if ( element && this.focused ) {
           const index = this.getCharacterIndexForX( this.globalToLocalPoint( event.pointer.point ).x );
 
           // The direction records which end is the active one, so keyboard extension continues from where the
@@ -597,7 +591,6 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       },
 
       blur: () => {
-        this.elementFocused = false;
         this.pendingPointerSelection = null;
         this.stopCaretBlink();
         this.commitText( this.displayedText, true );
@@ -649,14 +642,9 @@ export default class NumberField extends Voicing( NumberDisplay ) {
           event.pointer.reserveForKeyboardDrag();
         }
 
-        // The caret moves as the default action AFTER keydown dispatch, and key-repeat streams keydowns without
-        // keyups. So sync a frame later to track held arrow keys.
-        // REVIEW: Is there any way to do this without window? Perhaps with Timer.runOnNextTick. Or if there is
-        //  a better implementation that is good. But runOnNextTick is probably my favorite.
-        //  A KeyboardListener might not need this either - maybe KeyboardDragListener could be helpful here
-        //  because it does time based press and hold events to work around these sorts of things. But if not a
-        //  good fit, thats OK.
-        window.requestAnimationFrame( () => {
+        // The caret moves as the browser's default action after this dispatch, and a held key repeats keydowns
+        // without keyups. So sync on the next tick to track a held arrow key.
+        stepTimer.runOnNextTick( () => {
           !this.isDisposed && this.syncCaretFromElement();
         } );
       },
@@ -706,12 +694,11 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     };
     numberProperty.link( numberPropertyListener );
 
-    // Block text entry while disabled with readOnly rather than the native disabled property. Disabled would
-    // remove the element from the browser's tab order, and PhET's convention keeps disabled components in traversal
-    // order (Scenery already conveys the disabled state with aria-disabled, see ParallelDOM.pdomInputEnabledListener
-    // and https://github.com/phetsims/sun/issues/519). A keypad edit in progress ends, as a press elsewhere would end
-    // it, since its keys would no longer do anything.
-    // REVIEW: Why is this necessary?
+    // Disabling a Node stops Scenery from delivering input to it, but the browser still edits a focused native input
+    // on every keystroke. readOnly is what stops the typing. The native disabled property is not used because it
+    // would take the element out of the tab order, and PhET keeps disabled components in traversal order (Scenery
+    // already conveys the state with aria-disabled, see https://github.com/phetsims/sun/issues/519). A keypad edit in
+    // progress ends, as a press elsewhere would end it, since its keys would no longer do anything.
     const enabledListener = ( enabled: boolean ) => {
       this.setPDOMAttribute( 'readOnly', !enabled, { type: 'property' } );
       !enabled && this.dismissKeypadEdit();
@@ -978,7 +965,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
    * progress.
    */
   private get isEditing(): boolean {
-    return this.elementFocused || this.keypadEditActive;
+    return this.focused || this.keypadEditActive;
   }
 
   /**
@@ -995,7 +982,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   private getEntrySelection(): { start: number; end: number } {
     const element = this.inputElement;
 
-    if ( this.elementFocused && element && element.selectionStart !== null ) {
+    if ( this.focused && element && element.selectionStart !== null ) {
       return { start: element.selectionStart, end: element.selectionEnd ?? element.selectionStart };
     }
     if ( this.keypadSelection ) {
@@ -1027,7 +1014,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       return false;
     }
 
-    if ( this.elementFocused ) {
+    if ( this.focused ) {
       element.setRangeText( text, start, end, 'end' );
       element.setSelectionRange( caretIndex, caretIndex );
     }
@@ -1192,7 +1179,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     const element = this.inputElement;
     const length = this.displayedText.length;
 
-    if ( this.elementFocused && element ) {
+    if ( this.focused && element ) {
       selection === 'all' ? element.select() : element.setSelectionRange( selection, selection );
     }
     else {
