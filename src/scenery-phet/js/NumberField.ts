@@ -1320,6 +1320,8 @@ export default class NumberField extends Voicing( NumberDisplay ) {
 
     if ( resolution.type === 'outOfRange' && !editEnding ) {
       this.setErrorShown( true );
+
+      // REVIEW: I think this response should be customizable. Can we make an option for this pattern?
       const response = SceneryPhetFluent.a11y.numberField.outOfRangeContextResponse.format( {
         min: this.formatValue( this.constraint.range!.min ),
         max: this.formatValue( this.constraint.range!.max )
@@ -1354,7 +1356,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
    */
   private speakValue(): void {
     const response = this.getValueResponse();
-    this.addAccessibleObjectResponse( response, { responseGroup: 'NumberField-value' } );
+    this.addAccessibleObjectResponse( response, { responseGroup: 'numberField-value' } );
     this.voicingSpeakObjectResponse( { objectResponse: response } );
   }
 
