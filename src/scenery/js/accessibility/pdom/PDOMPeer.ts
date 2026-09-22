@@ -354,6 +354,7 @@ class PDOMPeer {
       if ( options.tagName!.toUpperCase() === INPUT_TAG && options.inputType ) {
         this.setAttributeToElement( 'type', options.inputType );
       }
+      this.updateAllowInput();
 
       // if the label element happens to be a 'label', associate with 'for' attribute (must be done after updating IDs)
       if ( options.labelTagName && options.labelTagName.toUpperCase() === LABEL_TAG ) {
@@ -442,6 +443,22 @@ class PDOMPeer {
     assert && assert( placeable, 'No placeable sibling found!' );
 
     return placeable;
+  }
+
+  /**
+   * Marks the primary sibling for native browser handling when it takes typed text, see PDOMUtils.isTextEditable, so
+   * that a text input works without its Node opting in. Called when the element is created and when its input type
+   * changes, since the type decides whether it takes text.
+   */
+  public updateAllowInput(): void {
+    if ( this._primarySibling ) {
+      if ( PDOMUtils.isTextEditable( this._primarySibling ) ) {
+        this._primarySibling.dataset[ PDOMUtils.DATASET_ALLOW_INPUT ] = 'true';
+      }
+      else {
+        delete this._primarySibling.dataset[ PDOMUtils.DATASET_ALLOW_INPUT ];
+      }
+    }
   }
 
   /**

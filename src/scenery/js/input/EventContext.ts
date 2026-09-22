@@ -8,6 +8,7 @@
 
 import IntentionalAny from '../../../phet-core/js/types/IntentionalAny.js';
 import IOType from '../../../tandem/js/types/IOType.js';
+import PDOMUtils from '../accessibility/pdom/PDOMUtils.js';
 import EventIO from '../input/EventIO.js';
 import scenery from '../scenery.js';
 import { deserializeDomEvent, serializeDomEvent } from './eventSerialization.js';
@@ -51,7 +52,7 @@ export default class EventContext<out DOMEvent extends Event = Event> {
 
       while ( element ) {
         // For DOM nodes, we can check for a data attribute
-        if ( element instanceof HTMLElement && element.dataset?.sceneryAllowInput === 'true' ) {
+        if ( element instanceof HTMLElement && element.dataset?.[ PDOMUtils.DATASET_ALLOW_INPUT ] === 'true' ) {
           return true;
         }
 
@@ -72,12 +73,7 @@ export default class EventContext<out DOMEvent extends Event = Event> {
 
     // Only text-editable elements conflict with typing. Radio buttons, checkboxes, etc. (including Scenery's own
     // PDOM inputs) are excluded because their keyboard interaction is already routed through Scenery.
-    const isTextEditable = activeElement instanceof HTMLInputElement ? !( [ 'button', 'checkbox', 'radio', 'range', 'reset', 'submit' ].includes( activeElement.type ) ) :
-                           activeElement instanceof HTMLTextAreaElement ? true :
-                           activeElement instanceof HTMLElement ? activeElement.isContentEditable :
-                           false;
-
-    return isTextEditable && EventContext.allowsDOMInputForTarget( activeElement );
+    return PDOMUtils.isTextEditable( activeElement ) && EventContext.allowsDOMInputForTarget( activeElement );
   }
 }
 

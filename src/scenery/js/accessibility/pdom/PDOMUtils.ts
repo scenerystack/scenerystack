@@ -226,6 +226,21 @@ function tagNameSupportsContent( tagName: string ): boolean {
   return !_.includes( ELEMENTS_WITHOUT_CLOSING_TAG, tagName.toUpperCase() );
 }
 
+// Input types whose keyboard interaction Scenery routes itself. Every other input type takes typed text.
+const INPUT_TYPES_WITHOUT_TEXT = [ 'button', 'checkbox', 'radio', 'range', 'reset', 'submit' ];
+
+/**
+ * Returns whether the element takes typed text from the browser, so that editing it depends on native behavior that
+ * Scenery would otherwise take over. Such an element must keep its selection, must not have its events' defaults
+ * prevented, and must suppress global hotkeys while it has focus.
+ */
+function isTextEditable( element: Element | null ): boolean {
+  return element instanceof HTMLInputElement ? !INPUT_TYPES_WITHOUT_TEXT.includes( element.type ) :
+         element instanceof HTMLTextAreaElement ? true :
+         element instanceof HTMLElement ? element.isContentEditable :
+         false;
+}
+
 const PDOMUtils = {
 
   /**
@@ -497,6 +512,10 @@ const PDOMUtils = {
     return tagNameSupportsContent( tagName );
   },
 
+  isTextEditable( element: Element | null ): boolean {
+    return isTextEditable( element );
+  },
+
   /**
    * Helper function to remove multiple HTMLElements from another HTMLElement
    */
@@ -637,7 +656,12 @@ const PDOMUtils = {
 
   // attribute used for elements which Scenery should not dispatch SceneryEvents when DOM event input is received on
   // them, see ParallelDOM.setExcludeLabelSiblingFromInput for more information
-  DATA_EXCLUDE_FROM_INPUT: 'data-exclude-from-input'
+  DATA_EXCLUDE_FROM_INPUT: 'data-exclude-from-input',
+
+  // The dataset key marking an element (or subtree) that the browser handles natively, so Scenery leaves its
+  // selection and event defaults alone and suppresses global hotkeys while it has focus. DOM Nodes set it when they
+  // allow input, and text-editable PDOM elements get it automatically. Read by EventContext.
+  DATASET_ALLOW_INPUT: 'sceneryAllowInput'
 };
 
 scenery.register( 'PDOMUtils', PDOMUtils );

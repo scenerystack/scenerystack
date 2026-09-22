@@ -1696,6 +1696,7 @@ export default class ParallelDOM extends PhetioObject {
         else {
           peer.setAttributeToElement( 'type', inputType );
         }
+        peer.updateAllowInput();
       }
     }
   }
