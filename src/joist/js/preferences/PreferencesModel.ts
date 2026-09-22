@@ -27,7 +27,7 @@ import responseCollector from '../../../utterance-queue/js/responseCollector.js'
 import SpeechSynthesisAnnouncer from '../../../utterance-queue/js/SpeechSynthesisAnnouncer.js';
 import audioManager from '../audioManager.js';
 import localeProperty, { type LocaleProperty } from '../i18n/localeProperty.js';
-import { supportedRegionAndCultureValues } from '../i18n/regionAndCultureProperty.js';
+import regionAndCultureProperty, { supportedRegionAndCultureValues } from '../i18n/regionAndCultureProperty.js';
 import joist from '../joist.js';
 import PreferencesStorage from './PreferencesStorage.js';
 
@@ -201,6 +201,13 @@ export default class PreferencesModel extends PhetioObject {
   public readonly inputModel: InputModel;
   public readonly localizationModel: LocalizationModel;
 
+  // Launch values for built-in preferences that PhET-iO state does not restore.
+  private readonly nonStatefulPreferenceValues: ReadonlyArray<readonly [ Property<IntentionalAny>, IntentionalAny ]>;
+
+  // Remembers whether returning to English should re-enable voicing.
+  private voicingDisabledFromLocale = false;
+  private readonly launchVoicingDisabledFromLocale: boolean;
+
   public constructor( providedOptions: PreferencesModelOptions = {} ) {
 
     // initialize-globals uses package.json to determine defaults for features enabled by the sim and those defaults
@@ -366,17 +373,16 @@ export default class PreferencesModel extends PhetioObject {
 
       // Voicing is only available in the 'en' locale currently. If the locale is changed away from English, Voicing is
       // disabled. The next time Voicing returns to 'en', Voicing will be enabled again.
-      let voicingDisabledFromLocale = false;
       localeProperty.link( locale => {
 
         const englishLocale = voicingManager.voicingSupportedForLocale( locale );
         if ( voicingManager.enabledProperty.value ) {
           voicingManager.enabledProperty.value = englishLocale;
-          voicingDisabledFromLocale = true;
+          this.voicingDisabledFromLocale = true;
         }
-        else if ( voicingDisabledFromLocale && englishLocale ) {
+        else if ( this.voicingDisabledFromLocale && englishLocale ) {
           voicingManager.enabledProperty.value = true;
-          voicingDisabledFromLocale = false;
+          this.voicingDisabledFromLocale = false;
         }
       } );
 
@@ -415,6 +421,47 @@ export default class PreferencesModel extends PhetioObject {
     }
 
     this.registerPreferencesStorage();
+
+    // Capture after query parameters and stored preferences have been applied. Stateful preferences are restored
+    // separately so a wrapper's customization takes precedence over these launch values.
+    const preferences: Property<IntentionalAny>[] = [
+      this.visualModel.interactiveHighlightsEnabledProperty,
+      this.visualModel.patternsEnabledProperty,
+      this.visualModel.colorProfileProperty,
+      this.audioModel.audioEnabledProperty,
+      this.audioModel.soundEnabledProperty,
+      this.audioModel.extraSoundEnabledProperty,
+      this.audioModel.voicingEnabledProperty,
+      this.audioModel.voicingMainWindowVoicingEnabledProperty,
+      this.audioModel.voicingObjectResponsesEnabledProperty,
+      this.audioModel.voicingContextResponsesEnabledProperty,
+      this.audioModel.voicingHintResponsesEnabledProperty,
+      this.audioModel.voicePitchProperty,
+      this.audioModel.voiceRateProperty,
+      this.audioModel.voicingToolbarEnabledProperty,
+      this.inputModel.gestureControlsEnabledProperty,
+      this.localizationModel.localeProperty,
+      regionAndCultureProperty
+    ];
+    this.nonStatefulPreferenceValues = preferences
+      .filter( property => !Tandem.PHET_IO_ENABLED || !property.isPhetioInstrumented() || !property.phetioState )
+      .map( property => [ property, property.value ] as const );
+    this.launchVoicingDisabledFromLocale = this.voicingDisabledFromLocale;
+  }
+
+  /**
+   * Restores built-in preferences omitted from PhET-iO state, after the sim's state restoration. Used only by
+   * factory reset; ordinary Reset All preserves preferences. The voice returns to the preferred available voice,
+   * since the browser may supply or replace its voice list after launch.
+   */
+  public resetNonStatefulPreferences(): void {
+    for ( const [ property, launchValue ] of this.nonStatefulPreferenceValues ) {
+      property.value = launchValue;
+    }
+    this.voicingDisabledFromLocale = this.launchVoicingDisabledFromLocale;
+    if ( this.audioModel.supportsVoicing ) {
+      this.audioModel.voiceProperty.value = voicingManager.getEnglishPrioritizedVoices()[ 0 ] ?? null;
+    }
   }
 
   /**

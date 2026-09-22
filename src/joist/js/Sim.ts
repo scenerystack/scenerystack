@@ -1173,9 +1173,9 @@ export default class Sim extends PhetioObject {
    * This should close any open dialogs, interrupt input, and return all values to their launch values (including
    * visual, audio, input, locale and region preferences).
    *
-   * PhET-iO brand only: preferences (joist's and the sim's) and all view state are returned to their launch values
-   * by restoring PhET-iO state, which does not exist in other brands. Uninstrumented Properties are outside its
-   * purview and keep their values.
+   * PhET-iO brand only: restores PhET-iO state and joist's built-in preferences omitted from that state. Sim-specific
+   * preferences must participate in PhET-iO state to be restored. Uninstrumented view state remains the screen's
+   * responsibility; the test harness also presses the selected screen's Reset All button.
    */
   public factoryReset(): void {
     affirm( Tandem.PHET_IO_ENABLED, 'factoryReset restores launch values from PhET-iO state, so it requires PhET-iO brand' );
@@ -1201,6 +1201,8 @@ export default class Sim extends PhetioObject {
     // listener on that flag also sets display interactivity and global keyboard tracking, and would override a
     // caller's explicit choices for those.
     phet.phetio.phetioEngine.phetioStateEngine.restoreStateForTandem( Tandem.ROOT, true, [ this.activeProperty.tandem.phetioID ] );
+
+    this.preferencesModel.resetNonStatefulPreferences();
 
     animatedPanZoomSingleton.initialized && animatedPanZoomSingleton.listener.resetTransform();
     FocusManager.pdomFocus = null;
