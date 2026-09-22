@@ -6,9 +6,9 @@
  * the display's units pattern with a caret and selection, so "12.5 cm" becomes "12.|5 cm". The caret never enters the
  * units, and the formatting returns when the edit ends.
  *
- * These terms are used throughout.
+ * These terms are used throughout:
  * - An "edit" begins when the field gains focus or a keypad edit starts, and ends when focus leaves or the keypad edit
- *   ends. Escape reverts the entry to the value from when the edit began.
+ *   ends.
  * - A "commit" resolves the entry text to a number and writes it to the number Property. Enter commits and keeps
  *   editing, leaving the field commits and ends the edit. A value outside the range is clamped, refused, or flagged as
  *   an error according to outOfRangeBehavior. Text that is not a number reverts to the current value.
@@ -22,12 +22,12 @@
  *
  * Keyboard users Tab to the field, type, and press Enter. Up and Down step, with Shift for the finer step and Page Up
  * and Page Down for the coarser one. A mouse press places the caret, a drag selects, and a quick second press selects
- * all. A touch press does nothing on its own, since the mobile soft keyboard is suppressed, so touch needs one of two
- * things. With a keypadOverlay, a touch press begins a keypad edit, in which an on-screen keypad edits the field
- * through NumberField methods like insertText. Or a host such as NumberSpinner adds arrow buttons that step through
- * stepValue, which is enough when a design does not need typed entry on touch. Screen readers find a native text
- * input whose role description says it also steps, with the unit as its description and the committed value spoken
- * on Enter.
+ * all. Escape reverts the entry to the value from when the edit began. A touch press does nothing on its own, since
+ * the mobile soft keyboard is suppressed, so touch needs one of two things. With a keypadOverlay, a touch press
+ * begins a keypad edit, in which an on-screen keypad edits the field through NumberField methods like insertText.
+ * Or a host such as NumberSpinner adds arrow buttons that step through stepValue, which is enough when a design does
+ * not need typed entry on touch. Screen readers find a native text input whose role description says it also steps,
+ * with the unit as its description and the committed value spoken on Enter.
  *
  * PhET-iO sees a NumberDisplay whose value can also be typed. The committed value is the record, typed text is not
  * state, and nothing about the entry is instrumented.
