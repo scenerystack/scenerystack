@@ -22,6 +22,7 @@ import namespaceMatch from '../../phet-rules/namespace-match.js';
 import noHtmlConstructors from '../../phet-rules/no-html-constructors.js';
 import noImportFromGruntTasks from '../../phet-rules/no-import-from-grunt-tasks.js';
 import noImportFromSpecs from '../../phet-rules/no-import-from-specs.js';
+import noImplementationImportInSpecs from '../../phet-rules/no-implementation-import-in-specs.js';
 import noInstanceofArray from '../../phet-rules/no-instanceof-array.js';
 import noObjectSpreadOnNonLiterals from '../../phet-rules/no-object-spread-on-non-literals.js';
 import noPropertyInRequireStatement from '../../phet-rules/no-property-in-require-statement.js';
@@ -125,6 +126,7 @@ export default {
 
     // A repo's specs/ tree holds specifications and design mockups; production code must never import from one.
     'no-import-from-specs': noImportFromSpecs,
+    'no-implementation-import-in-specs': noImplementationImportInSpecs,
 
     // Used for kebab-case convention for grunt tasks
     'grunt-task-kebab-case': gruntTaskKebabCase,

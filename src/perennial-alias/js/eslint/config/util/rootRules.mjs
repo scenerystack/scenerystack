@@ -937,6 +937,10 @@ export default {
   // read the sim, the sim may never read the specs. See design-lab/spec/README.md.
   'phet/no-import-from-specs': 'error',
 
+  // A reference and its specifications prescribe the implementation and may not read it; the generated string
+  // modules are a design input and are allowed. See no-implementation-import-in-specs.js.
+  'phet/no-implementation-import-in-specs': 'error',
+
   // Class names should match filename when exported.
   'phet/default-export-match-filename': 'error',
 

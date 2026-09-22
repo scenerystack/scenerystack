@@ -4,12 +4,17 @@
  * @fileoverview no-import-from-specs
  * Fails if a file outside a `specs/` tree imports anything from inside one.
  *
- * A repo's `specs/` directory holds its executable sim specifications and its design MOCKUPS (see
- * design-lab/spec/README.md). Those are claims and design canvases: they describe what the sim should be,
- * they are held to relaxed rules (hardcoded English, Properties created only to satisfy constructors, geometry
- * constants copied rather than imported), and they are never shipped. The dependency therefore has to run one way
- * only — specs may read the sim, the sim may never read the specs — or a mockup's throwaway constant becomes
- * production code by accident and the sim can no longer be changed without changing the thing that grades it.
+ * A repo's `specs/` directory holds its executable sim specifications, its executable reference and any design
+ * MOCKUPS it still has (see design-lab/spec/README.md). Those are claims and design canvases: they describe what the
+ * sim should be, they are held to relaxed rules (Properties created only to satisfy constructors, geometry constants
+ * copied rather than imported), and they are never shipped. So the sim may never read them, or a mockup's throwaway
+ * constant becomes production code by accident and the sim can no longer be changed without changing the thing that
+ * grades it.
+ *
+ * The other direction is closed too, by no-implementation-import-in-specs: a specs tree may not read the
+ * implementation of a repo under design either, since a reference that imported the model would agree with it by
+ * construction. The two trees are two codebases, and what passes between them is the design — a designed image, a
+ * designed sound, and the generated modules of the designed strings file.
  *
  * Imports WITHIN a specs/ tree, and between two repos' specs/ trees, are fine: that is the corpus talking to itself.
  *
