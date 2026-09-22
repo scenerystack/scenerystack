@@ -76,7 +76,6 @@ import SceneryPhetFluent from './SceneryPhetFluent.js';
 
 type SelfOptions = {
 
-  // REVIEW: No colons. Replace with terse sentences.
   // REVIEW: This is required. Should we make it not optional? Drop question mark or add to arguments?
   // Digits allowed after the decimal point, for both the formatted display and typed entry. Committed and stepped
   // values are rounded to this many places, so the number the field holds always matches what it shows. Unlike
@@ -214,9 +213,9 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   // The client's spoken value text, see options.createAccessibleObjectResponse.
   private readonly createAccessibleObjectResponse: ( ( value: number ) => string ) | null;
 
-  // The display's own paints, captured so the error colors can be undone. The client may have supplied color
-  // Properties, so these are held as paints rather than resolved colors.
-  // REVIEW: I don't understand this part, why do we need these?
+  // The fills and stroke the display had before an error, so they can be put back when the error clears. The error
+  // colors are set directly on the display's text and background, so the originals must be remembered here. They are
+  // kept as the paints the client gave, which may be color Properties, rather than as resolved colors.
   private normalTextFill: TPaint;
   private readonly normalBackgroundFill: TPaint;
   private readonly normalBackgroundStroke: TPaint;
@@ -232,7 +231,6 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   // while an entry can legitimately be longer.
   private readonly editText: Text | RichText;
 
-  // REVIEW: Replcae the colon in documentation.
   // The pattern the entry is shown inside while editing, so units stay visible. It is the display's own value
   // pattern, or a PhetUnit's symbol pattern. Its parts around the placeholder are recomputed whenever the pattern
   // changes, such as on a locale change.
@@ -259,8 +257,8 @@ export default class NumberField extends Voicing( NumberDisplay ) {
 
   // Whether a keypad edit is in progress, in which the field shows its editing visuals and accepts keypad input while
   // the element is not focused. Ends on endKeypadEdit or dismissKeypadEdit, or folds into a focused edit if the element
-  // gains focus. A host shows its keypad while this is true.
-  // REVIEW: Why the unusual underscore here?
+  // gains focus. A host shows its keypad while this is true. The underscore is the convention for a private field
+  // that a public getter of the same name exposes read-only.
   private readonly _keypadEditActiveProperty = new BooleanProperty( false );
 
   // The selection during a keypad edit, kept here rather than in the element because changing the element's selection
@@ -397,16 +395,15 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     this.displayedText = this.formatValue( numberProperty.value );
     this.lastCommittedValue = this.displayedText;
 
-    // Editing shows the units the display itself shows. Without a formatter the display always knows its pattern.
-    // REVIEW: I can't understand this requirement and assertion, can you clarify?
+    // The entry is drawn inside the display's pattern, "{{value}} cm" for example, so the field needs that pattern. The
+    // display only knows it when it formats with a value pattern or a unit's symbol pattern. A numberFormatter hides
+    // it, which is why that option is left out of this field's options. The assertion catches a formatter that arrived
+    // through a cast.
     assert && assert( this.visualValuePatternProperty, 'The display has no value pattern. Was a numberFormatter provided?' );
     this.entryPatternProperty = this.visualValuePatternProperty!;
 
     // The entry renders with the same kind of text as the display, so a pattern with markup (like a squared unit)
     // shows correctly during editing too.
-    // REVIEW: I see why this is necessary but this is kind of tricky. Can we get teh constructor name another way?
-    //  Or is there another way to ask RichText if it is RichText with an instance method or something? This is OK,
-    //  just brainstorming.
     const EditTextConstructor = this.valueText instanceof RichText ? RichText : Text;
     this.editText = new EditTextConstructor( '', {
       font: this.valueText.font,
