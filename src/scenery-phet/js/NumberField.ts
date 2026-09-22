@@ -6,29 +6,28 @@
  * the display's units pattern with a caret and selection, so "12.5 cm" becomes "12.|5 cm". The caret never enters the
  * units, and the formatting returns when the edit ends.
  *
- * Two systems share the box. The display formats the number Property for reading, with the decimal places, units, and
- * value pattern from NumberDisplay's options. Entry works on plain text, digits, a sign, and a point, under rules
- * built from the range and the decimal places, see NumberEntryConstraint. The rules refuse text that could never
- * become a valid number as it is typed, and decide what a finished entry is worth. The entry is shown inside the
- * display's pattern, so the display must format with a pattern rather than a numberFormatter, and it must have a
- * fixed number of decimal places.
- *
- * The terms used here.
- * - An edit begins when the field gains focus or a keypad edit starts, and ends when focus leaves or the keypad edit
+ * The terms used here:
+ * - An "edit" begins when the field gains focus or a keypad edit starts, and ends when focus leaves or the keypad edit
  *   ends. Escape reverts the entry to the value from when the edit began.
- * - A commit resolves the entry text to a number and writes it to the number Property. Enter commits and keeps
+ * - A "commit" resolves the entry text to a number and writes it to the number Property. Enter commits and keeps
  *   editing, leaving the field commits and ends the edit. A value outside the range is clamped, refused, or flagged as
  *   an error according to outOfRangeBehavior. Text that is not a number reverts to the current value.
- * - A submit is the onSubmit callback, called with the committed number when a typed entry commits.
- * - A step changes the value by a keyboard step and commits at once, from the arrow keys or from a host calling
+ * - A "submit" is the onSubmit callback, called with the committed number when a typed entry commits.
+ * - A "step" changes the value by a keyboard step and commits at once, from the arrow keys or from a host calling
  *   stepValue. Steps are rounded and clamped, never flagged, and are not submits.
+ *
+ * What may be typed, and the number a finished entry commits to, is decided by a NumberEntryConstraint built from
+ * the range and the decimal places. The same constraint chooses which keys an on-screen keypad offers, so typing and
+ * the keypad behave the same.
  *
  * Keyboard users Tab to the field, type, and press Enter. Up and Down step, with Shift for the finer step and Page Up
  * and Page Down for the coarser one. A mouse press places the caret, a drag selects, and a quick second press selects
- * all. A touch press does nothing on its own, since the mobile soft keyboard is suppressed. With a keypadOverlay it
- * begins a keypad edit, in which an on-screen keypad edits the field through insertText, deleteBackward, and
- * toggleSign without the field taking focus. Screen readers find a native text input whose role description says it
- * also steps, with the unit as its description and the committed value spoken on Enter.
+ * all. A touch press does nothing on its own, since the mobile soft keyboard is suppressed, so touch needs one of two
+ * things. With a keypadOverlay, a touch press begins a keypad edit, in which an on-screen keypad edits the field
+ * through NumberField methods like insertText. Or a host such as NumberSpinner adds arrow buttons that step through
+ * stepValue, which is enough when a design does not need typed entry on touch. Screen readers find a native text
+ * input whose role description says it also steps, with the unit as its description and the committed value spoken
+ * on Enter.
  *
  * PhET-iO sees a NumberDisplay whose value can also be typed. The committed value is the record, typed text is not
  * state, and nothing about the entry is instrumented.
