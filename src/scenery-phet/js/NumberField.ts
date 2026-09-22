@@ -1,50 +1,37 @@
 // Copyright 2026, University of Colorado Boulder
 
 /**
+ * A NumberDisplay whose value can be edited by typing. Outside an edit the field is exactly a NumberDisplay, with all
+ * of its formatting and styling. During an edit the formatted value is replaced by the raw entry text, shown inside
+ * the display's units pattern with a caret and selection, so "12.5 cm" becomes "12.|5 cm". The caret never enters the
+ * units, and the formatting returns when the edit ends.
  *
- * // REVIEW: Re-organize this documentation. Its very long and not necessarily helpful. We don't need to describe
- * //  so much history here, just how it behaves and how to use it. No need to go into implementation details like
- * //  PDOM surface and things like that. DO add a section describing how it works with NumberDisplay - one
- * //  system for typed input and another for display value. That may be needed to understand options.
- * //  Perhaps it would be helpful to define terms for this component. "commit" and "submit" and how those work
- * //  with the valueProperty.
+ * Two systems share the box. The display formats the number Property for reading, with the decimal places, units, and
+ * value pattern from NumberDisplay's options. Entry works on plain text, digits, a sign, and a point, under rules
+ * built from the range and the decimal places, see NumberEntryConstraint. The rules refuse text that could never
+ * become a valid number as it is typed, and decide what a finished entry is worth. The entry is shown inside the
+ * display's pattern, so the display must format with a pattern rather than a numberFormatter, and it must have a
+ * fixed number of decimal places.
  *
- * A NumberDisplay whose value can be edited by typing. The hidden PDOM <input type="text"> is the real typing surface
- * and the accessible representation, while Scenery draws everything visible. Outside an edit the field looks and
- * behaves exactly like a NumberDisplay. During an edit the formatted value is hidden and the raw entry text is shown
- * in its place inside the display's units pattern, so "12.5 cm" becomes "12.|5 cm", with a caret and selection that
- * mirror the hidden element. The caret never enters the units. Formatting returns when the edit ends.
+ * The terms used here.
+ * - An edit begins when the field gains focus or a keypad edit starts, and ends when focus leaves or the keypad edit
+ *   ends. Escape reverts the entry to the value from when the edit began.
+ * - A commit resolves the entry text to a number and writes it to the number Property. Enter commits and keeps
+ *   editing, leaving the field commits and ends the edit. A value outside the range is clamped, refused, or flagged as
+ *   an error according to outOfRangeBehavior. Text that is not a number reverts to the current value.
+ * - A submit is the onSubmit callback, called with the committed number when a typed entry commits.
+ * - A step changes the value by a keyboard step and commits at once, from the arrow keys or from a host calling
+ *   stepValue. Steps are rounded and clamped, never flagged, and are not submits.
  *
- * The native element stays hidden because showing it needs invasive changes to PDOM styling, stacking, and input, and
- * fights the iOS keyboard. Scoping to numbers is what makes a Scenery-drawn mirror tractable: one character per glyph,
- * no wrapping, no input method editors, no editing gestures beyond caret placement and selection, and an on-screen
- * keypad in place of the soft keyboard. General text entry would need the native element on screen and is out of
- * scope for this class.
- *
- * Input:
- * - Typing. Tab or a pointer press focuses the element. Keystrokes edit it natively and Scenery's input, keydown, and
- *   keyup events keep the mirror in sync, with the caret read back a frame after keydown for key repeat. Structurally
- *   invalid text is refused in a document-level beforeinput listener, since Scenery does not dispatch that event. The
- *   number Property updates only on commit (Enter or blur). Escape reverts to the value when the edit began.
- * - Stepping. Up/Down (Shift for finer, Page Up/Down for coarser) change the value by a step and commit at once, like
- *   a native number input. Hosts with arrow buttons step through the same path, see stepValue.
- * - Touch and pen. The soft keyboard is suppressed, since the sim cannot make room for it and iOS dismisses it when it
- *   cannot reveal the hidden element. So a touch press does nothing by default. With a keypadOverlay it begins a
- *   keypad edit, and focusOnTouch restores focusing for a touch screen with a hardware keyboard.
- * - Keypad edits run without DOM focus, and must. A touch tap moves the browser's focus to the body and pointer events
- *   cannot prevent it, so a field focused by a tap would lose focus on the next tap. The field keeps its own selection
- *   for the caret and writes the element's value directly, since select() and setSelectionRange() would focus it. A
- *   mouse press or keyboard focus folds the keypad edit into a focused edit.
- * - Screen readers. The element keeps the native textbox role rather than spinbutton, because Safari reports each edit
- *   of a spinbutton's value as a value change and VoiceOver re-reads it on every keystroke. The role description says
- *   the field also steps. The committed value is spoken (and voiced) on Enter, the out-of-range message as a context
- *   response. Arrow steps are not announced, Windows screen readers read the changed text natively. Known limitation:
- *   VoiceOver and TalkBack touch activation focuses without a pointer press, so it does not open the keypad, and with
- *   the soft keyboard suppressed those users cannot type.
+ * Keyboard users Tab to the field, type, and press Enter. Up and Down step, with Shift for the finer step and Page Up
+ * and Page Down for the coarser one. A mouse press places the caret, a drag selects, and a quick second press selects
+ * all. A touch press does nothing on its own, since the mobile soft keyboard is suppressed. With a keypadOverlay it
+ * begins a keypad edit, in which an on-screen keypad edits the field through insertText, deleteBackward, and
+ * toggleSign without the field taking focus. Screen readers find a native text input whose role description says it
+ * also steps, with the unit as its description and the committed value spoken on Enter.
  *
  * PhET-iO sees a NumberDisplay whose value can also be typed. The committed value is the record, typed text is not
- * state, and nothing about the entry is instrumented. Locale decimal separators are a deliberate deferral, entry is
- * digits, a point, and a sign.
+ * state, and nothing about the entry is instrumented.
  *
  * @author Jesse Greenberg (PhET Interactive Simulations)
  */
