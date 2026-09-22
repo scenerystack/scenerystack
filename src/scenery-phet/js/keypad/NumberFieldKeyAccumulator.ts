@@ -13,6 +13,7 @@
 import Property from '../../../axon/js/Property.js';
 import ReadOnlyProperty from '../../../axon/js/ReadOnlyProperty.js';
 import StringProperty from '../../../axon/js/StringProperty.js';
+import affirm from '../../../perennial-alias/js/browser-and-node/affirm.js';
 import type NumberField from '../NumberField.js';
 import sceneryPhet from '../sceneryPhet.js';
 import AbstractKeyAccumulator from './AbstractKeyAccumulator.js';
@@ -60,7 +61,7 @@ export default class NumberFieldKeyAccumulator extends AbstractKeyAccumulator {
       this.numberField.insertText( keyID );
     }
     else {
-      assert && assert( false, `unsupported key for a number field: ${keyID}` );
+      affirm( false, `unsupported key for a number field: ${keyID}` );
     }
   }
 

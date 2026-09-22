@@ -19,6 +19,7 @@
 import { TReadOnlyProperty } from '../../axon/js/TReadOnlyProperty.js';
 import Range from '../../dot/js/Range.js';
 import { toFixedNumber } from '../../dot/js/util/toFixedNumber.js';
+import affirm from '../../perennial-alias/js/browser-and-node/affirm.js';
 import optionize from '../../phet-core/js/optionize.js';
 import type Key from './keypad/Key.js';
 import Keypad from './keypad/Keypad.js';
@@ -109,7 +110,7 @@ export default class NumberEntryConstraint {
       constrainValue: value => value
     }, providedOptions );
 
-    assert && assert( options.decimalPlaces === null || ( Number.isInteger( options.decimalPlaces ) && options.decimalPlaces >= 0 ),
+    affirm( options.decimalPlaces === null || ( Number.isInteger( options.decimalPlaces ) && options.decimalPlaces >= 0 ),
       `decimalPlaces must be a non-negative integer or null: ${options.decimalPlaces}` );
 
     this.rangeProperty = options.rangeProperty;
@@ -134,7 +135,7 @@ export default class NumberEntryConstraint {
    */
   public get maxCharacters(): number | null {
     const maxCharacters = this.maxCharactersProperty === null ? null : this.maxCharactersProperty.value;
-    assert && assert( maxCharacters === null || maxCharacters > 0, `maxCharacters must be positive or null: ${maxCharacters}` );
+    affirm( maxCharacters === null || maxCharacters > 0, `maxCharacters must be positive or null: ${maxCharacters}` );
     return maxCharacters;
   }
 

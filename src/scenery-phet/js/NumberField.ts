@@ -49,6 +49,7 @@ import type { TReadOnlyProperty } from '../../axon/js/TReadOnlyProperty.js';
 import type Range from '../../dot/js/Range.js';
 import { toFixed } from '../../dot/js/util/toFixed.js';
 import Vector2 from '../../dot/js/Vector2.js';
+import affirm from '../../perennial-alias/js/browser-and-node/affirm.js';
 import optionize, { combineOptions } from '../../phet-core/js/optionize.js';
 import type StrictOmit from '../../phet-core/js/types/StrictOmit.js';
 import StringUtils from '../../phetcommon/js/util/StringUtils.js';
@@ -388,15 +389,13 @@ export default class NumberField extends Voicing( NumberDisplay ) {
 
     // A step below the precision unit rounds back to the same value and looks like a broken key. The tolerance
     // absorbs the floating point representation of the unit.
-    // REVIEW: All asserts in this file and related files should switch to affirm if possible.
-    if ( assert ) {
-      const precisionUnit = Math.pow( 10, -options.decimalPlaces ) - 1e-12;
-      assert( this.keyboardStep >= precisionUnit, `keyboardStep is finer than decimalPlaces allows: ${this.keyboardStep}` );
-      assert( this.shiftKeyboardStep >= precisionUnit, `shiftKeyboardStep is finer than decimalPlaces allows: ${this.shiftKeyboardStep}` );
-      assert( this.pageKeyboardStep >= precisionUnit, `pageKeyboardStep is finer than decimalPlaces allows: ${this.pageKeyboardStep}` );
-      assert( this.shiftKeyboardStep <= this.keyboardStep, 'shiftKeyboardStep is the finer step and may not exceed keyboardStep' );
-      assert( this.pageKeyboardStep >= this.keyboardStep, 'pageKeyboardStep is the coarser step and may not be below keyboardStep' );
-    }
+    const precisionUnit = Math.pow( 10, -options.decimalPlaces ) - 1e-12;
+    affirm( this.keyboardStep >= precisionUnit, `keyboardStep is finer than decimalPlaces allows: ${this.keyboardStep}` );
+    affirm( this.shiftKeyboardStep >= precisionUnit, `shiftKeyboardStep is finer than decimalPlaces allows: ${this.shiftKeyboardStep}` );
+    affirm( this.pageKeyboardStep >= precisionUnit, `pageKeyboardStep is finer than decimalPlaces allows: ${this.pageKeyboardStep}` );
+    affirm( this.shiftKeyboardStep <= this.keyboardStep, 'shiftKeyboardStep is the finer step and may not exceed keyboardStep' );
+    affirm( this.pageKeyboardStep >= this.keyboardStep, 'pageKeyboardStep is the coarser step and may not be below keyboardStep' );
+
     this.normalTextFill = this.valueText.fill;
     this.normalBackgroundFill = this.backgroundNode.fill;
     this.normalBackgroundStroke = this.backgroundNode.stroke;
@@ -410,7 +409,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     // display only knows it when it formats with a value pattern or a unit's symbol pattern. A numberFormatter hides
     // it, which is why that option is left out of this field's options. The assertion catches a formatter that arrived
     // through a cast.
-    assert && assert( this.visualValuePatternProperty, 'The display has no value pattern. Was a numberFormatter provided?' );
+    affirm( this.visualValuePatternProperty, 'The display has no value pattern. Was a numberFormatter provided?' );
     this.entryPatternProperty = this.visualValuePatternProperty!;
 
     // The entry renders with the same kind of text as the display, so a pattern with markup (like a squared unit)
@@ -446,7 +445,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     // from the end of the prefix.
     const entryPatternListener = ( pattern: string ) => {
       const parts = pattern.split( SunConstants.VALUE_NAMED_PLACEHOLDER );
-      assert && assert( parts.length === 2, `The entry pattern must contain the value placeholder exactly once: ${pattern}` );
+      affirm( parts.length === 2, `The entry pattern must contain the value placeholder exactly once: ${pattern}` );
 
       this.entryPrefix = parts.length === 2 ? parts[ 0 ] : '';
       this.entrySuffix = parts.length === 2 ? parts[ 1 ] : '';
@@ -942,14 +941,14 @@ export default class NumberField extends Voicing( NumberDisplay ) {
    * The accessible paragraph holds the units, see the accessibleUnits option, so it cannot be set from outside.
    */
   public override setAccessibleParagraph( accessibleParagraph: PDOMValueType ): void {
-    assert && assert( false, 'NumberField uses the accessible paragraph for its units, see accessibleUnits' );
+    affirm( false, 'NumberField uses the accessible paragraph for its units, see accessibleUnits' );
   }
 
   /**
    * The accessible paragraph holds the units, see the accessibleUnits option, so it cannot be set from outside.
    */
   public override setAccessibleParagraphContent( accessibleParagraphContent: PDOMValueType ): void {
-    assert && assert( false, 'NumberField uses the accessible paragraph for its units, see accessibleUnits' );
+    affirm( false, 'NumberField uses the accessible paragraph for its units, see accessibleUnits' );
   }
 
   /**
@@ -1123,7 +1122,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       return;
     }
 
-    assert && assert( element.value === this.displayedText, 'Scenery mirror out of sync with the hidden element' );
+    affirm( element.value === this.displayedText, 'Scenery mirror out of sync with the hidden element' );
 
     const { start: selectionStart, end: selectionEnd } = this.getEntrySelection();
 

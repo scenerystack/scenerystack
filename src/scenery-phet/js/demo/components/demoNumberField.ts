@@ -21,6 +21,7 @@ import Bounds2 from '../../../../dot/js/Bounds2.js';
 import Range from '../../../../dot/js/Range.js';
 import { toFixed } from '../../../../dot/js/util/toFixed.js';
 import Vector2 from '../../../../dot/js/Vector2.js';
+import affirm from '../../../../perennial-alias/js/browser-and-node/affirm.js';
 import { combineOptions } from '../../../../phet-core/js/optionize.js';
 import AlignGroup from '../../../../scenery/js/layout/constraints/AlignGroup.js';
 import GridBox from '../../../../scenery/js/layout/nodes/GridBox.js';
@@ -159,8 +160,8 @@ const ROWS: ComponentRow[] = [
 
 export default function demoNumberField( layoutBounds: Bounds2, providedOptions: SunDemoOptions ): Node {
 
-  assert && assert( providedOptions.tandem );
-  const tandem = providedOptions.tandem!;
+  affirm( providedOptions.tandem );
+  const tandem = providedOptions.tandem;
 
   // Content occupies the even rows and columns. The odd rows and columns hold separators, so grid lines fall between
   // every header, label, and cell. Horizontal separators span the full width. Vertical separators are one per content

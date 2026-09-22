@@ -24,6 +24,7 @@
 
 import Bounds2 from '../../../dot/js/Bounds2.js';
 import Vector2 from '../../../dot/js/Vector2.js';
+import affirm from '../../../perennial-alias/js/browser-and-node/affirm.js';
 import optionize, { combineOptions } from '../../../phet-core/js/optionize.js';
 import type StrictOmit from '../../../phet-core/js/types/StrictOmit.js';
 import type Display from '../../../scenery/js/display/Display.js';
@@ -174,7 +175,7 @@ export default class KeypadOverlay extends Node {
    * @param positionKeypad - replaces the placement logic when provided
    */
   public showForField( field: NumberField, placement: Required<KeypadPlacement>, positionKeypad: PositionKeypadFunction | null ): void {
-    assert && assert( field.keypadEditActiveProperty.value, 'The field must be in a keypad edit before its keypad is shown.' );
+    affirm( field.keypadEditActiveProperty.value, 'The field must be in a keypad edit before its keypad is shown.' );
 
     // A different field still in its edit is dismissed, not just hidden, so its entry does not linger mid-edit. That
     // hides its panel through the edit-active listener.
