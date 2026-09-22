@@ -63,6 +63,7 @@ import DragListener from '../../scenery/js/listeners/DragListener.js';
 import Rectangle from '../../scenery/js/nodes/Rectangle.js';
 import RichText from '../../scenery/js/nodes/RichText.js';
 import Text, { type TextOptions } from '../../scenery/js/nodes/Text.js';
+import SceneryConstants from '../../scenery/js/SceneryConstants.js';
 import type TPaint from '../../scenery/js/util/TPaint.js';
 import SunConstants from '../../sun/js/SunConstants.js';
 import Tandem from '../../tandem/js/Tandem.js';
@@ -151,10 +152,12 @@ type SelfOptions = {
 };
 
 // The display's formatter options are excluded, see decimalPlaces. The accessible paragraph is the units, see
-// accessibleUnits.
+// accessibleUnits. The element is a focusable text input with a text cursor, and typing depends on that, so those
+// options are fixed.
 type ParentOptions = VoicingOptions &
   StrictOmit<NumberDisplayOptions, 'decimalPlaces' | 'numberFormatter' | 'numberFormatterDependencies' |
-    'accessibleParagraph' | 'accessibleParagraphContent' | 'accessibleParagraphBehavior'>;
+    'accessibleParagraph' | 'accessibleParagraphContent' | 'accessibleParagraphBehavior' |
+    'tagName' | 'inputType' | 'focusable' | 'cursor'>;
 
 export type NumberFieldOptions = SelfOptions & ParentOptions;
 
@@ -323,21 +326,11 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       // Typing reads left to right, so the entry text anchors to the left edge unlike a readout.
       align: 'left',
 
-      // REVIEW: Why this value? Shouldn't the default be sufficient?
-      disabledOpacity: 0.5,
+      // Faded while disabled, like other controls. A Node's default is no change in opacity.
+      disabledOpacity: SceneryConstants.DISABLED_OPACITY,
 
       // An interactive control, so PhET-iO clients can disable it, as they can a slider or a spinner.
       phetioEnabledPropertyInstrumented: true,
-
-      // The hidden element is a real <input type="text">, so its native semantics are the accessible representation.
-      // type="number" is avoided because it does not support the selection API that the caret mirror depends on,
-      // reads back an empty value while the text is invalid, and filters keys differently across browsers.
-      // inputmode is set below instead.
-      // REVIEW: These should be excluded from options, the client should not be able to override these.
-      tagName: 'input',
-      inputType: 'text',
-      focusable: true,
-      cursor: 'text',
 
       // Spoken in place of the role name, so screen reader users learn the field steps with arrow keys as well as
       // taking typed input. Replaces the native "edit text" announcement entirely, so it must still convey that typing
@@ -345,8 +338,19 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       accessibleRoleDescription: SceneryPhetFluent.a11y.numberField.accessibleRoleDescriptionStringProperty
     }, providedOptions );
 
+    // The hidden element is a real <input type="text">, so its native semantics are the accessible representation.
+    // type="number" is avoided because it does not support the selection API that the caret mirror depends on,
+    // reads back an empty value while the text is invalid, and filters keys differently across browsers. inputmode is
+    // set below instead. Typing depends on these, so they are fixed rather than options.
+    const displayOptions = combineOptions<NumberDisplayOptions & VoicingOptions>( {
+      tagName: 'input',
+      inputType: 'text',
+      focusable: true,
+      cursor: 'text'
+    }, options );
+
     // The display sizes itself for the initial range. The entry rules follow the range as it changes.
-    super( numberProperty, rangeProperty.value, options );
+    super( numberProperty, rangeProperty.value, displayOptions );
 
     this.decimalPlaces = options.decimalPlaces;
 
