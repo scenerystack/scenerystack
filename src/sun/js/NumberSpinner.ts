@@ -73,8 +73,9 @@ type SelfOptions = {
 
   // Entry options for the field when textEditable, layered over numberDisplayOptions. These are the out-of-range
   // behavior, error colors, keypad overlay, and finer and coarser keyboard steps. Accessible content is set on this
-  // Node as usual and forwarded to the field, and the step size is deltaValue.
-  numberFieldOptions?: StrictOmit<NumberFieldOptions, 'accessibleName' | 'accessibleHelpText' | 'createAccessibleObjectResponse' | 'keyboardStep' | 'tandem'>;
+  // Node as usual and forwarded to the field, the step size is deltaValue, and the decimal places come from
+  // numberDisplayOptions.
+  numberFieldOptions?: StrictOmit<NumberFieldOptions, 'accessibleName' | 'accessibleHelpText' | 'createAccessibleObjectResponse' | 'keyboardStep' | 'decimalPlaces' | 'tandem'>;
 
   // ArrowButton options
   arrowButtonOptions?: ArrowButtonOptions;
@@ -193,7 +194,7 @@ export default class NumberSpinner extends Node {
       'incrementFunction and decrementFunction are not supported with textEditable, every step goes through the field' );
     assert && assert( textEditable || _.isEmpty( options.numberFieldOptions ), 'numberFieldOptions apply only with textEditable' );
     assert && assert( !textEditable || !options.numberDisplayOptions.numberFormatter, 'numberFormatter is not supported with textEditable, use valuePattern' );
-    assert && assert( !textEditable || options.numberDisplayOptions.decimalPlaces !== null, 'textEditable requires decimalPlaces' );
+    assert && assert( !textEditable || typeof options.numberDisplayOptions.decimalPlaces === 'number', 'textEditable requires numberDisplayOptions.decimalPlaces' );
 
     // Defaults for incrementFunction and decrementFunction
     const incrementFunction = options.incrementFunction || ( ( value: number ) => value + options.deltaValue );

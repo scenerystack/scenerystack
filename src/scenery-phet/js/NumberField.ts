@@ -76,17 +76,16 @@ import SceneryPhetFluent from './SceneryPhetFluent.js';
 
 type SelfOptions = {
 
-  // REVIEW: This is required. Should we make it not optional? Drop question mark or add to arguments?
   // Digits allowed after the decimal point, for both the formatted display and typed entry. Committed and stepped
-  // values are rounded to this many places, so the number the field holds always matches what it shows. Unlike
-  // NumberDisplay this cannot be null. An editable field must know its precision, since unlimited decimals let
-  // repeated fractional steps accumulate floating point drift and let a value grow past the display's width.
+  // values are rounded to this many places, so the number the field holds always matches what it shows. Required,
+  // and unlike NumberDisplay it cannot be null. An editable field must know its precision, since unlimited decimals
+  // let repeated fractional steps accumulate floating point drift and let a value grow past the display's width.
   //
   // For the same reason this field does not support NumberDisplay's numberFormatter. A formatter is opaque. The field
   // cannot tell which characters are the number and which are units, or how many decimals it produces, so units
   // would disappear while typing and the precision would be unknown. Use valuePattern (or a PhetUnit on the Property)
   // with this option instead, such as a valuePattern of '{{value}} nm' with 2 decimalPlaces.
-  decimalPlaces?: number;
+  decimalPlaces: number;
 
   // What happens when a committed value is outside the range, see NumberEntryConstraint. Under 'flag', the field
   // keeps the entry and shows the error colors below until the user corrects it, presses Escape, or leaves the field.
@@ -296,8 +295,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
    */
   public constructor( numberProperty: TProperty<number>, rangeProperty: TReadOnlyProperty<Range>, providedOptions?: NumberFieldOptions ) {
 
-    const options = optionize<NumberFieldOptions, StrictOmit<SelfOptions, 'keyboardStep'>, ParentOptions>()( {
-      decimalPlaces: 0,
+    const options = optionize<NumberFieldOptions, StrictOmit<SelfOptions, 'keyboardStep' | 'decimalPlaces'>, ParentOptions>()( {
       outOfRangeBehavior: 'clamp',
       constrainValue: value => value,
 
