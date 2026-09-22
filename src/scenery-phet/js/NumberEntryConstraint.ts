@@ -1,17 +1,17 @@
 // Copyright 2026, University of Colorado Boulder
 
 /**
- * The entry rules for a numeric text field: which in-progress text may appear while the user types, and what value
- * a finished entry commits to. The rules derive from a range and a decimal-place count, so a field and its on-screen
- * keypad share one definition and cannot drift apart.
+ * The entry rules for a numeric text field. They decide which in-progress text may appear while the user types, and
+ * what value a finished entry commits to. The rules derive from a range and a decimal-place count, so a field and its
+ * on-screen keypad share one definition and cannot drift apart.
  *
  * Entry text is classified the way native toolkit validators do it. Text that could never become a valid number
  * (a second decimal point, a sign in the middle, too many decimal digits) is invalid and should be refused as it is
  * typed. Text that is not yet a number but could become one (empty, a lone sign, a lone decimal point, a value
  * below the range minimum) is intermediate and should be allowed but not committed as-is. Everything else is
  * acceptable. Structural rules are enforced on every keystroke. Range is applied at commit, because a minimum cannot
- * be checked per keystroke: "5" is a valid prefix of "50". What happens to an out-of-range value is a design choice
- * that differs between sims, so it is an option rather than a fixed rule.
+ * be checked per keystroke, since "5" is a valid prefix of "50". What happens to an out-of-range value is a design
+ * choice that differs between sims, so it is an option rather than a fixed rule.
  *
  * @author Jesse Greenberg (PhET Interactive Simulations)
  */
@@ -27,12 +27,11 @@ import sceneryPhet from './sceneryPhet.js';
 // How in-progress entry text relates to the rules. See the file header for the meaning of each.
 export type EntryClassification = 'acceptable' | 'intermediate' | 'invalid';
 
-// What happens when a committed number falls outside the range.
-//  - 'clamp': the value is moved to the nearest end of the range.
-//  - 'reject': as 'clamp', but typing that could never come back into range (a magnitude past the largest allowed) is
-//    refused as it is typed, so most out-of-range entries never exist. A minimum still applies at commit.
-//  - 'flag': the value is reported as out of range and not committed, so the field can show an error and let the
-//    user correct the entry.
+// What happens when a committed number falls outside the range. With 'clamp' the value is moved to the nearest end of
+// the range. 'reject' is the same, but typing that could never come back into range (a magnitude past the largest
+// allowed) is refused as it is typed, so most out-of-range entries never exist, and a minimum still applies at commit.
+// With 'flag' the value is reported as out of range and not committed, so the field can show an error and let the
+// user correct the entry.
 export type OutOfRangeBehavior = 'clamp' | 'reject' | 'flag';
 
 // The outcome of committing entry text. 'revert' means the text was not a number at all and the field should return
@@ -219,8 +218,8 @@ export default class NumberEntryConstraint {
   }
 
   /**
-   * Constrains a value produced by something other than typing, such as keyboard stepping: passed through the
-   * client's constraint, rounded to the allowed decimal places, and clamped into the range. Stepping always clamps
+   * Constrains a value produced by something other than typing, such as keyboard stepping. The value is passed through
+   * the client's constraint, rounded to the allowed decimal places, and clamped into the range. Stepping always clamps
    * regardless of the out-of-range behavior, since pressing an arrow key at the end of the range should stop there
    * rather than produce an error.
    *
@@ -243,8 +242,8 @@ export default class NumberEntryConstraint {
   }
 
   /**
-   * Returns the keypad layout that offers exactly the keys the grammar allows: a sign key only when negatives are
-   * allowed, a decimal point key only when decimals are allowed.
+   * Returns the keypad layout that offers exactly the keys the grammar allows. A sign key appears only when negatives
+   * are allowed, and a decimal point key only when decimals are allowed.
    */
   public getKeypadLayout(): ( Key | null )[][] {
     return this.allowsNegative && this.allowsDecimals ? Keypad.PositiveAndNegativeFloatingPointLayout :
@@ -254,7 +253,7 @@ export default class NumberEntryConstraint {
   }
 
   /**
-   * Builds the pattern for structurally valid entry text: an optional leading minus when negatives are allowed,
+   * Builds the pattern for structurally valid entry text. That is an optional leading minus when negatives are allowed,
    * any number of integer digits, and an optional decimal point followed by up to the allowed number of decimal
    * digits. The pattern must accept in-progress text ("-", "3.", ".5") as well as complete numbers, so every part
    * is optional and the grammar alone never decides whether text is a number.

@@ -2,7 +2,7 @@
 
 /**
  * A key accumulator that forwards keypad presses into a NumberField, so that an on-screen Keypad edits the field
- * through the same path as typing: digits and the decimal point insert at the caret, backspace deletes, and plus/minus
+ * through the same path as typing. Digits and the decimal point insert at the caret, backspace deletes, and plus/minus
  * toggles the sign. The field applies its entry rules, moves its caret, and redraws its selection exactly as it would
  * for a keystroke, so keypad and keyboard entry cannot drift apart. Nothing accumulates here. The field is the single
  * source of truth for the entry, and the string and value Properties the accumulator contract requires are inert.

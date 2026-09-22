@@ -1,12 +1,12 @@
 // Copyright 2016-2026, University of Colorado Boulder
 
 /**
- * Spinner for numbers: a NumberDisplay with an increment and a decrement arrow button. The display is the accessible
+ * Spinner for numbers, a NumberDisplay with an increment and a decrement arrow button. The display is the accessible
  * element and the focus stop in both of the spinner's modes, and this Node is a plain container. By default the value
  * can only be stepped, with the arrow buttons or with the arrow keys, and the display is a range input managed by
- * AccessibleNumberSpinner. With textEditable the value can also be typed: the display is then a NumberField, a text
+ * AccessibleNumberSpinner. With textEditable the value can also be typed. The display is then a NumberField, a text
  * input in which keyboard users type, press Enter to commit, and step with the arrow keys. The two modes keep their
- * own accessibility stacks on purpose: a range input cannot take typing, and a text input cannot fake a spinbutton for
+ * own accessibility stacks on purpose. A range input cannot take typing, and a text input cannot fake a spinbutton for
  * every screen reader, so each mode uses the element that browsers support for it.
  *
  * Accessible name, help text, and voicing responses set on this Node are forwarded to the display, and focus, blur,
@@ -81,9 +81,9 @@ type SelfOptions = {
   // (numberFormatter, unlimited decimal places) are only allowed when not textEditable, asserted below.
   numberDisplayOptions?: NumberDisplayOptions;
 
-  // Entry options for the field when textEditable, layered over numberDisplayOptions: out-of-range behavior, error
-  // colors, keypad overlay, finer and coarser keyboard steps. Accessible content is set on this Node as usual and
-  // forwarded to the field, and the step size is deltaValue.
+  // Entry options for the field when textEditable, layered over numberDisplayOptions. These are the out-of-range
+  // behavior, error colors, keypad overlay, and finer and coarser keyboard steps. Accessible content is set on this
+  // Node as usual and forwarded to the field, and the step size is deltaValue.
   numberFieldOptions?: StrictOmit<NumberFieldOptions, 'accessibleName' | 'accessibleHelpText' | 'createAccessibleObjectResponse' | 'keyboardStep' | 'tandem'>;
 
   // ArrowButton options
@@ -106,15 +106,15 @@ type ParentOptions = AccessibleNumberSpinnerOptions & NodeOptions;
 export type NumberSpinnerOptions = SelfOptions &
   StrictOmit<ParentOptions, 'children' | 'valueProperty' | 'enabledRangeProperty' | 'onInput'>;
 
-// The display when the value can only be stepped: a NumberDisplay that is also the spinner's range input. The value
+// The display when the value can only be stepped, a NumberDisplay that is also the spinner's range input. The value
 // handler owns the tag name, so that key is left out to keep the intersection assignable from NumberDisplayOptions.
 type AccessibleNumberDisplayOptions = StrictOmit<AccessibleNumberSpinnerOptions, 'tagName'> & NumberDisplayOptions;
 
 class AccessibleNumberDisplay extends AccessibleNumberSpinner( NumberDisplay, 2 ) {}
 
-// Options of this Node that are the display's to apply: the value handler and spinner behavior, voicing, and the role
-// description, which is a default of the spinner mixin. Accessible name and help text are forwarded instead, so that
-// setting them on this Node later still reaches the display.
+// Options of this Node that are the display's to apply. These are the value handler and spinner behavior, voicing,
+// and the role description, which is a default of the spinner mixin. Accessible name and help text are forwarded
+// instead, so that setting them on this Node later still reaches the display.
 const DISPLAY_ACCESSIBLE_OPTION_KEYS = [
   ...ACCESSIBLE_VALUE_HANDLER_OPTIONS,
   ...ACCESSIBLE_NUMBER_SPINNER_OPTIONS,
@@ -400,7 +400,7 @@ export default class NumberSpinner extends Node {
     // any other Node would.
     numberDisplay.focusHighlight = new HighlightFromNode( this );
 
-    // Only stepped: the display responds to keyboard interaction through synthetic button clicks.
+    // When only stepped, the display responds to keyboard interaction through synthetic button clicks.
     if ( accessibleNumberDisplay ) {
       accessibleNumberDisplay.keyboardStep = 0;
       accessibleNumberDisplay.shiftKeyboardStep = 0;

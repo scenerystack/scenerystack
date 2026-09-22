@@ -428,10 +428,9 @@ export default class NumberDisplay extends Node {
   }
 
   /**
-   * Positions a Node within the background the same way the value text is positioned: vertically centered, and
-   * horizontally placed according to the align option and margin. For subclasses that draw their own content in
-   * place of the value text. Call again whenever the Node's bounds change, since this is a one-time placement rather
-   * than a constraint.
+   * Positions a Node within the background. Vertically centered and horizontally placed according to the align
+   * option and margin. For subclasses that draw their own content in place of the value text. Call again
+   * whenever the Node's bounds change, since this is a one-time placement rather than a constraint.
    *
    * @param node - a child of this display, in this display's local coordinate frame
    */

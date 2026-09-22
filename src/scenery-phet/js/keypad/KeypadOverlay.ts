@@ -2,18 +2,18 @@
 
 /**
  * An on-screen keypad for NumberFields, shown next to whichever field is in a keypad edit. One overlay serves every
- * field on a screen: a client creates it, adds it near the top of a ScreenView or Dialog so the keypad renders above
+ * field on a screen. A client creates it, adds it near the top of a ScreenView or Dialog so the keypad renders above
  * other content, and passes it to each field's keypadOverlay option. Add it as a direct child of the ScreenView or
  * Dialog content rather than inside a layout container (VBox, HBox, Panel), since the keypad panel it draws contributes
  * to bounds and would shift a layout when it appears. A touch press on such a field begins a keypad
  * edit and asks the overlay to show for that field.
  *
  * The keypad is built from the field's own entry rules (which keys it offers) and edits the field through the same
- * path as typing, see NumberFieldKeyAccumulator. The field is never focused for this: a touch tap moves the browser's
- * focus to the body and pointer events cannot prevent it, so a focused field would lose focus on the first key, see
- * NumberField. An Enter button below the keypad commits the entry. A press anywhere else on the display dismisses the
- * edit, committing like leaving a focused field would. The field itself dismisses when keyboard focus moves
- * elsewhere. The keypad and Enter button are pointer-only: keyboard and screen reader users type into the field
+ * path as typing, see NumberFieldKeyAccumulator. The field is never focused for this, since a touch tap moves the
+ * browser's focus to the body and pointer events cannot prevent it, so a focused field would lose focus on the first
+ * key, see NumberField. An Enter button below the keypad commits the entry. A press anywhere else on the display
+ * dismisses the edit, committing like leaving a focused field would. The field itself dismisses when keyboard focus
+ * moves elsewhere. The keypad and Enter button are pointer-only. Keyboard and screen reader users type into the field
  * directly and never meet them.
  *
  * Placement is decided per field, see NumberField's keypadPlacement option, and this overlay applies it in its own
@@ -48,7 +48,7 @@ export type KeypadPlacement = {
   // Which side of the field the keypad is on.
   side?: 'above' | 'below' | 'left' | 'right';
 
-  // Alignment along the field's edge: left to right for above and below, top to bottom for left and right.
+  // Alignment along the field's edge. Left to right for above and below, top to bottom for left and right.
   align?: 'start' | 'center' | 'end';
 
   // Gap between the field and the keypad panel.
@@ -63,8 +63,8 @@ export type PositionKeypadFunction = ( panel: Node, fieldBounds: Bounds2 ) => vo
 
 type SelfOptions = {
 
-  // The keypad's appearance: button size, font, colors. The layout and accumulator come from the field being edited,
-  // and the keypad is transient, so those and its tandem are not available.
+  // The keypad's appearance, such as button size, font, and colors. The layout and accumulator come from the field
+  // being edited, and the keypad is transient, so those and its tandem are not available.
   keypadOptions?: StrictOmit<KeypadOptions, 'accumulator' | 'tandem'>;
 
   // The Enter button below the keypad. Its content, listener, and width follow the keypad and the field.

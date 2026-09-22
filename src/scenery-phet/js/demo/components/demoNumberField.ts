@@ -5,8 +5,8 @@
  * per out-of-range behavior, with an info button explaining it and the range the column uses, and one row per
  * component. Every cell has its own value and a readout of committed values and submits. The keypad view has two
  * fields edited by an on-screen keypad, the way a touch screen would enter a value. The demo also exercises the
- * integration points that make text entry tricky in Scenery: pan/zoom interop (test with zoom, arrow keys should move
- * the caret, not pan), units that stay visible while editing, and enabled/disabled behavior.
+ * integration points that make text entry tricky in Scenery. For example, pan and zoom (test with zoom, arrow keys
+ * should move the caret, not pan), units that stay visible while editing, and enabled and disabled behavior.
  *
  * @author Jesse Greenberg (PhET Interactive Simulations)
  */
@@ -83,10 +83,10 @@ const BEHAVIOR_DESCRIPTIONS: Record<OutOfRangeBehavior, string> = {
         'reverts to the last committed value.'
 };
 
-// One column of the grid: an out-of-range behavior and the range settings that show it off. The ranges are chosen so
-// the behaviors differ visibly: decimals for clamp, negatives for reject, and a minimum well above zero for flag so
+// One column of the grid, an out-of-range behavior and the range settings that show it off. The ranges are chosen so
+// the behaviors differ visibly. Decimals for clamp, negatives for reject, and a minimum well above zero for flag so
 // that typing a small number is intermediate rather than invalid. The first two also show the two ways units reach a
-// field: a PhetUnit on the Property, and a value pattern. The settings description is the header's second line.
+// field, a PhetUnit on the Property and a value pattern. The settings description is the header's second line.
 type BehaviorColumn = {
   outOfRangeBehavior: OutOfRangeBehavior;
   range: Range;
@@ -119,7 +119,7 @@ const COLUMNS: BehaviorColumn[] = [
   }
 ];
 
-// One row of the grid: a component and how to build it for a column. The accessible name is separate from the field
+// One row of the grid, a component and how to build it for a column. The accessible name is separate from the field
 // options because the spinner takes it at the top level and forwards it to its field.
 type ComponentRow = {
   label: string;
@@ -176,7 +176,7 @@ export default function demoNumberField( layoutBounds: Bounds2, providedOptions:
     yAlign: 'top'
   } );
 
-  // Header row: a label for the columns, then one header per behavior.
+  // The header row is a label for the columns, then one header per behavior.
   gridBox.addChild( new Text( 'Out-of-range behavior', {
     font: HEADING_FONT,
     layoutOptions: { column: 0, row: 0, yAlign: 'center' }
@@ -262,7 +262,7 @@ export default function demoNumberField( layoutBounds: Bounds2, providedOptions:
     spacing: 8,
     accessibleName: 'Demo view',
 
-    // Styled as a quiet tab bar: white buttons with a soft blue fill and stroke marking the selected view, and the
+    // Styled as a quiet tab bar. White buttons with a soft blue fill and stroke marking the selected view, and the
     // deselected label dimmed rather than the whole button, so both stay legible.
     radioButtonOptions: {
       xMargin: 18,
@@ -311,20 +311,20 @@ export default function demoNumberField( layoutBounds: Bounds2, providedOptions:
 }
 
 /**
- * Creates the keypad view: two fields sharing one KeypadOverlay, the way a screen would offer touch entry. A touch
- * press on a field begins a keypad edit and the overlay shows its keypad where that field's placement says: to the
- * left of the first field as in the design mockup, and to the right of and below the second, to exercise a different
- * placement. A mouse press focuses a field for typing as usual, so both entry paths can be compared. The overlay is
- * created here but added by the caller outside this view's layout, so the keypad panel it draws never shifts the
- * layout when it appears.
+ * Creates the keypad view, two fields sharing one KeypadOverlay, the way a screen would offer touch entry. A touch
+ * press on a field begins a keypad edit and the overlay shows its keypad where that field's placement says. That is to
+ * the left of the first field as in the design mockup, and to the right of and below the second, to exercise a
+ * different placement. A mouse press focuses a field for typing as usual, so both entry paths can be compared. The
+ * overlay is created here but added by the caller outside this view's layout, so the keypad panel it draws never
+ * shifts the layout when it appears.
  *
  * @param keypadOverlay - the overlay shared by this view's fields
  * @param tandem - for the fields and their values
  */
 function createKeypadDemo( keypadOverlay: KeypadOverlay, tandem: Tandem ): Node {
 
-  // The time range reads "0 – 1000.0", as in the design mockup: a whole-number minimum and a maximum at the field's
-  // precision. The angle range uses the field's formatting for both ends.
+  // The time range reads "0 – 1000.0", as in the design mockup, with a whole-number minimum and a maximum at the
+  // field's precision. The angle range uses the field's formatting for both ends.
   const timeEntry = createKeypadEntry( 'How much time has passed?', 2.5, new Range( 0, 1000 ), 1, keypadOverlay, {
     side: 'left',
     align: 'start',
@@ -357,7 +357,7 @@ function createKeypadDemo( keypadOverlay: KeypadOverlay, tandem: Tandem ): Node 
 }
 
 /**
- * Creates one keypad-view entry: a prompt, a field wired to the shared overlay, and a readout of the committed value.
+ * Creates one keypad-view entry, a prompt, a field wired to the shared overlay, and a readout of the committed value.
  *
  * @param prompt - the question above the field
  * @param initialValue - the value to start with
@@ -415,8 +415,8 @@ function createKeypadEntry( prompt: string, initialValue: number, range: Range, 
 }
 
 /**
- * Creates the header for a behavior column: the behavior name with an info button that opens a dialog describing
- * it, and the column's range settings.
+ * Creates the header for a behavior column. It has the behavior name with an info button that opens a dialog
+ * describing it, and the column's range settings.
  *
  * @param column - the behavior column
  * @param gridColumn - the column index in the grid
@@ -461,7 +461,7 @@ function createColumnHeader( column: BehaviorColumn, gridColumn: number ): Node 
 }
 
 /**
- * Creates one grid cell: a component built for a behavior column, with readouts of its committed value and the
+ * Creates one grid cell, a component built for a behavior column, with readouts of its committed value and the
  * number of submits so the effect of each commit is visible.
  *
  * @param row - the component row
@@ -480,7 +480,7 @@ function createCell( row: ComponentRow, column: BehaviorColumn, gridColumn: numb
   } );
   let submitCount = 0;
 
-  // One muted line under the field: the committed value and how many commits produced it.
+  // One muted line under the field with the committed value and how many commits produced it.
   const readout = new Text( '', { font: SMALL_FONT, fill: SECONDARY_FILL } );
   const updateReadout = () => {
     readout.string = `value ${numberProperty.value}   ·   submits ${submitCount}`;

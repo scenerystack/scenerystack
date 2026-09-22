@@ -6,7 +6,7 @@
  * the display's units pattern with a caret and selection, so "12.5 cm" becomes "12.|5 cm". The caret never enters the
  * units, and the formatting returns when the edit ends.
  *
- * The terms used here:
+ * These terms are used throughout.
  * - An "edit" begins when the field gains focus or a keypad edit starts, and ends when focus leaves or the keypad edit
  *   ends. Escape reverts the entry to the value from when the edit began.
  * - A "commit" resolves the entry text to a number and writes it to the number Property. Enter commits and keeps
@@ -80,13 +80,13 @@ type SelfOptions = {
   // REVIEW: This is required. Should we make it not optional? Drop question mark or add to arguments?
   // Digits allowed after the decimal point, for both the formatted display and typed entry. Committed and stepped
   // values are rounded to this many places, so the number the field holds always matches what it shows. Unlike
-  // NumberDisplay this cannot be null: an editable field must know its precision, since unlimited decimals let
+  // NumberDisplay this cannot be null. An editable field must know its precision, since unlimited decimals let
   // repeated fractional steps accumulate floating point drift and let a value grow past the display's width.
   //
-  // For the same reason this field does not support NumberDisplay's numberFormatter. A formatter is opaque: the field
+  // For the same reason this field does not support NumberDisplay's numberFormatter. A formatter is opaque. The field
   // cannot tell which characters are the number and which are units, or how many decimals it produces, so units
   // would disappear while typing and the precision would be unknown. Use valuePattern (or a PhetUnit on the Property)
-  // with this option instead, e.g. valuePattern: '{{value}} nm' with decimalPlaces: 2.
+  // with this option instead, such as a valuePattern of '{{value}} nm' with 2 decimalPlaces.
   decimalPlaces?: number;
 
   // What happens when a committed value is outside the range, see NumberEntryConstraint. Under 'flag', the field
@@ -141,8 +141,8 @@ type SelfOptions = {
   createAccessibleObjectResponse?: ( ( value: number ) => string ) | null;
 
   // The unit spoken after the value when the field is focused, e.g. "centimeters", so a user learns the unit before
-  // typing. Usually not needed: when the number Property has a PhetUnit with a spoken symbol, that is used. This is
-  // the override for a field whose units come from a valuePattern instead, or whose unit has no spoken symbol.
+  // typing. Usually not needed, since a PhetUnit on the number Property supplies its spoken symbol. This is the
+  // override for a field whose units come from a valuePattern instead, or whose unit has no spoken symbol.
   //
   // Held in the accessible paragraph sibling right after the input, which describes the input, so it reads after the
   // name, role, and value and stays a single translatable word. The description sibling is left for the accessible
@@ -169,7 +169,7 @@ type RangeTextSelfOptions = {
   formatMax?: ( max: number ) => string;
 };
 
-// The label's visibility is the field's, so the visibility options are not available: the label is part of the
+// The label's visibility is the field's, so the visibility options are not available. The label is part of the
 // control and cannot be hidden on its own, by sim code or by PhET-iO clients. That was a design decision, and a
 // separate control can be added later if asked for. With nothing for a client to do with it, the label is not
 // instrumented, so a tandem is not available either.
@@ -228,14 +228,14 @@ export default class NumberField extends Voicing( NumberDisplay ) {
 
   // The entry text inside its units pattern, shown in place of the display's formatted value while the field is
   // focused. Uses the same font, fill, and text type as the formatted value so the swap is seamless, but may fill
-  // the whole inner width of the background: the formatted value is limited to the longest value in the range,
+  // the whole inner width of the background. The formatted value is limited to the longest value in the range,
   // while an entry can legitimately be longer.
   private readonly editText: Text | RichText;
 
   // REVIEW: Replcae the colon in documentation.
-  // The pattern the entry is shown inside while editing: the display's own value pattern, or a PhetUnit's symbol
-  // pattern, so units stay visible. Its parts around the placeholder are recomputed whenever the pattern changes,
-  // such as on a locale change.
+  // The pattern the entry is shown inside while editing, so units stay visible. It is the display's own value
+  // pattern, or a PhetUnit's symbol pattern. Its parts around the placeholder are recomputed whenever the pattern
+  // changes, such as on a locale change.
   private readonly entryPatternProperty: TReadOnlyProperty<string>;
   private entryPrefix = '';
   private entrySuffix = '';
@@ -257,8 +257,8 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   // unavailable.
   private displayedText: string;
 
-  // Whether a keypad edit is in progress: the field shows its editing visuals and accepts keypad input while the
-  // element is not focused. Ends on endKeypadEdit or dismissKeypadEdit, or folds into a focused edit if the element
+  // Whether a keypad edit is in progress, in which the field shows its editing visuals and accepts keypad input while
+  // the element is not focused. Ends on endKeypadEdit or dismissKeypadEdit, or folds into a focused edit if the element
   // gains focus. A host shows its keypad while this is true.
   // REVIEW: Why the unusual underscore here?
   private readonly _keypadEditActiveProperty = new BooleanProperty( false );
@@ -271,7 +271,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   // keypad edit is active.
   private readonly keypadFocusListener: ( focus: Focus | null ) => void;
 
-  // The value the field reverts to on Escape: the value when editing began, updated on each commit.
+  // The value the field reverts to on Escape. This is the value when editing began, updated on each commit.
   private lastCommittedValue: string;
 
   // The active caret-blink interval, or null while not blinking. Null-guarded so blur and dispose can both clear.
@@ -497,7 +497,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     const pressListener = new DragListener( {
       pressCursor: 'text',
 
-      // Not instrumented: the press only places the caret or selects text, and the committed value is the record.
+      // Not instrumented. The press only places the caret or selects text, and the committed value is the record.
       tandem: Tandem.OPT_OUT,
       press: event => {
         if ( !this.focusable ) {
@@ -796,7 +796,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   }
 
   /**
-   * Ends the keypad edit the way leaving a focused field does: the entry is committed as a final commit, so an
+   * Ends the keypad edit the way leaving a focused field does. The entry is committed as a final commit, so an
    * out-of-range value under the 'flag' behavior reverts rather than staying for correction, and the field returns to
    * its formatted display. For a press elsewhere, focus moving on, or a host closing its keypad. Does nothing unless a
    * keypad edit is in progress.
@@ -829,7 +829,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   }
 
   /**
-   * Inserts text at the caret, replacing any selection, the way a keystroke would: the result must be structurally
+   * Inserts text at the caret, replacing any selection, the way a keystroke would. The result must be structurally
    * valid entry text or the insertion is refused. For an on-screen keypad. Begins a keypad edit if the field is not
    * already being edited.
    *
@@ -885,15 +885,13 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   /**
    * Creates a label showing the field's range, e.g. "0–100", for a design that displays the allowed range near the
    * field. The caller places it, typically below the box, so that the field's own bounds, focus highlight, and any
-   * arrow buttons are unaffected. The label takes care of:
-   *  - staying in sync with the range Property, updating whenever the range changes;
-   *  - matching the field's number formatting by default, with formatMin and formatMax to adjust either end;
-   *  - reading correctly in right-to-left locales, since the numeric label is wrapped as left-to-right text;
-   *  - inheriting the field's font, with any Text options layered on top;
-   *  - sharing the field's visibility, so a hidden field never leaves its range label behind, and the label cannot be
-   *    hidden on its own or instrumented, see the options type;
-   *  - its string Property, disposed with the label. The caller owns the label and disposes it as any Node.
-   * The label shows bare numbers, no units. Units belong in the field's value pattern.
+   * arrow buttons are unaffected. The label stays in sync with the range Property. It matches the field's number
+   * formatting by default, with formatMin and formatMax to adjust either end. It reads correctly in right-to-left
+   * locales, since the numeric label is wrapped as left-to-right text. It inherits the field's font, with any Text
+   * options layered on top. It shares the field's visibility, so a hidden field never leaves its range label behind,
+   * and it cannot be hidden on its own or instrumented, see the options type. Its string Property is disposed with
+   * the label, and the caller owns the label and disposes it as any Node. The label shows bare numbers, no units.
+   * Units belong in the field's value pattern.
    *
    * @param providedOptions
    */
@@ -975,8 +973,8 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   }
 
   /**
-   * Returns the current selection of the entry text: the element's selection while it is focused, otherwise the
-   * selection kept for the keypad edit, otherwise a caret at the end.
+   * Returns the current selection of the entry text. This is the element's selection while it is focused, otherwise
+   * the selection kept for the keypad edit, otherwise a caret at the end.
    */
   private getEntrySelection(): { start: number; end: number } {
     const element = this.inputElement;
@@ -1054,10 +1052,10 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   }
 
   /**
-   * Sets the field's text in all mirrored places: the entry text, the persistent inputValue (so Scenery restores
-   * the text if the element is recreated), and the live element. The direct element write covers the case where the
-   * inputValue setter short-circuits because the stored value is unchanged (e.g. reverting an uncommitted entry
-   * back to the already-stored value).
+   * Sets the field's text in all mirrored places. These are the entry text, the persistent inputValue (so Scenery
+   * restores the text if the element is recreated), and the live element. The direct element write covers the case
+   * where the inputValue setter short-circuits because the stored value is unchanged (e.g. reverting an uncommitted
+   * entry back to the already-stored value).
    *
    * @param text - the text to show in the field
    */
@@ -1106,9 +1104,9 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   }
 
   /**
-   * Mirrors the element's caret/selection into the Scenery rendering: a selection highlight while the selection is
-   * non-empty, a (blink-reset) caret while it is empty and the element is focused. Called at every point the caret
-   * can have moved: input, keyup, focus, and a frame after keydown.
+   * Mirrors the element's caret and selection into the Scenery rendering. A selection highlight is shown while the
+   * selection is non-empty, and a caret with its blink restarted while it is empty. Called at every point the caret
+   * can have moved, which is input, keyup, focus, and a tick after keydown.
    */
   private syncCaretFromElement(): void {
     const element = this.inputElement;
@@ -1168,9 +1166,9 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   }
 
   /**
-   * Applies a pointer's selection: the caret at a character index, or everything for 'all'. Goes to the element while
-   * it is focused, and to the keypad edit's own selection otherwise, since selecting in an unfocused element would
-   * focus it.
+   * Applies a pointer's selection, either the caret at a character index or everything for 'all'. Goes to the element
+   * while it is focused, and to the keypad edit's own selection otherwise, since selecting in an unfocused element
+   * would focus it.
    *
    * @param selection - a caret index, or 'all'
    */
@@ -1244,7 +1242,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   }
 
   /**
-   * Applies a committed entry: resolves the text through the entry rules, updates the number Property when a value
+   * Applies a committed entry. Resolves the text through the entry rules, updates the number Property when a value
    * results, and resets the entry text to the plain form of what was committed. Text that is not a number reverts
    * the field to the Property's current value without a submit. Called on Enter and blur.
    *
@@ -1303,7 +1301,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   }
 
   /**
-   * Returns the spoken form of the committed value: the client's text when provided, otherwise the display's
+   * Returns the spoken form of the committed value. This is the client's text when provided, otherwise the display's
    * accessible value string, which includes units when the display has them.
    */
   private getValueResponse(): string {
@@ -1324,7 +1322,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   }
 
   /**
-   * Returns the plain entry text for a numeric value: digits, sign, and decimal point only, with the entry decimal
+   * Returns the plain entry text for a numeric value, digits, sign, and decimal point only, with the entry decimal
    * places applied. This is what the hidden element holds and what the user sees while editing. The display's own
    * formatting, with units and patterns, takes over when editing ends.
    *
