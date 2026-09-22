@@ -559,8 +559,10 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     } );
     this.addInputListener( pressListener );
 
-    // REVIEW: Could any of this be replaced by a KeyboardListener? Or a focusedProperty? Looking for ways to
-    //  avoid an object literal listener, but especially for key events.
+    // A plain listener rather than a KeyboardListener. A KeyboardListener that watches any arrow key prevents the
+    // browser default for every arrow key, which would stop Left and Right from moving the caret in the element. The
+    // input and keyup events also need handling for every key, to keep the mirror in sync, which a key list cannot
+    // express. Revisit if KeyboardListener narrows its default prevention to the keys it handles.
     this.addInputListener( {
 
       focus: () => {
