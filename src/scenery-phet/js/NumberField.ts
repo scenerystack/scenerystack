@@ -49,6 +49,8 @@
  * @author Jesse Greenberg (PhET Interactive Simulations)
  */
 
+// REVIEW: This class is pretty large. It might benefit from breaking up into components or smaller abstractions.
+
 import BooleanProperty from '../../axon/js/BooleanProperty.js';
 import DerivedProperty from '../../axon/js/DerivedProperty.js';
 import Emitter from '../../axon/js/Emitter.js';
@@ -89,6 +91,7 @@ import SceneryPhetFluent from './SceneryPhetFluent.js';
 type SelfOptions = {
 
   // REVIEW: No colons. Replace with terse sentences.
+  // REVIEW: This is required. Should we make it not optional? Drop question mark or add to arguments?
   // Digits allowed after the decimal point, for both the formatted display and typed entry. Committed and stepped
   // values are rounded to this many places, so the number the field holds always matches what it shows. Unlike
   // NumberDisplay this cannot be null: an editable field must know its precision, since unlimited decimals let
@@ -126,11 +129,13 @@ type SelfOptions = {
   // When true, focusing the field from the keyboard (Tab) or beginning a keypad edit selects its entire contents, the
   // common convention for fields whose value is usually replaced rather than edited. A pointer press always places
   // the caret where pressed instead, as native inputs do.
+  // REVIEW: Why is this an option? Do you think it should be removed? I can't think of why someone would want it.
   selectOnFocus?: boolean;
 
   // Whether a touch or pen press focuses the element. Off by default: the soft keyboard is suppressed, so a focused
   // field on a touch screen would show a caret that nothing can type into. Turn on for a touch screen device that has
   // a hardware keyboard. Ignored when a keypadOverlay is provided, which never focuses on touch, see the header.
+  // REVIEW: We do not support a hardware keyboard, should this be removed now?
   focusOnTouch?: boolean;
 
   // An on-screen keypad shared by the fields of a screen, see KeypadOverlay. When provided, a touch press begins a
@@ -157,6 +162,7 @@ type SelfOptions = {
 
   // Creates the accessible object response spoken when Enter commits a value. When null, the display's accessible
   // value string (the accessible pattern with units, when provided) is used.
+  // REVIEW: Do you think that this should just be "accessibleObjectResponse" with type TAlertable?
   createAccessibleObjectResponse?: ( ( value: number ) => string ) | null;
 
   // The unit spoken after the value when the field is focused, e.g. "centimeters", so a user learns the unit before
@@ -209,6 +215,8 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   private readonly rangeProperty: TReadOnlyProperty<Range>;
 
   // Labels created by createRangeText that have not been disposed by their owners. Disposed with the field.
+  // REVIEW: Is it really approprate for us to dispose of the rangeTexts? Client creates them, and they should
+  //  dispose them? What if they reuse the rangeTexts for more than one instance?
   private readonly rangeTexts: Text[] = [];
 
   // Fires after a step (arrow key, or a host calling stepValue) changes the value. Lets a host play a sound or give
@@ -236,6 +244,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
 
   // The display's own paints, captured so the error colors can be undone. The client may have supplied color
   // Properties, so these are held as paints rather than resolved colors.
+  // REVIEW: I don't understand this part, why do we need these?
   private normalTextFill: TPaint;
   private readonly normalBackgroundFill: TPaint;
   private readonly normalBackgroundStroke: TPaint;
@@ -251,6 +260,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   // while an entry can legitimately be longer.
   private readonly editText: Text | RichText;
 
+  // REVIEW: Replcae the colon in documentation.
   // The pattern the entry is shown inside while editing: the display's own value pattern, or a PhetUnit's symbol
   // pattern, so units stay visible. Its parts around the placeholder are recomputed whenever the pattern changes,
   // such as on a locale change.
@@ -272,15 +282,17 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   private readonly emptyTextAnchor: Rectangle;
 
   // The text currently shown as the entry, and the single source for rendering and for commit when the element is
-  // unavailable. Kept identical to the hidden element's value (asserted at sync points).
+  // unavailable.
   private displayedText: string;
 
   // Whether the hidden element currently has real DOM focus, tracked through Scenery's focus/blur events.
+  // REVIEW: Why do we need this and why can't we used focusedProperty or the Node getter for it?
   private elementFocused = false;
 
   // Whether a keypad edit is in progress: the field shows its editing visuals and accepts keypad input while the
   // element is not focused. Ends on endKeypadEdit or dismissKeypadEdit, or folds into a focused edit if the element
   // gains focus. A host shows its keypad while this is true.
+  // REVIEW: Why the unusual underscore here?
   private readonly _keypadEditActiveProperty = new BooleanProperty( false );
 
   // The selection during a keypad edit, kept here rather than in the element because changing the element's selection
@@ -345,6 +357,8 @@ export default class NumberField extends Voicing( NumberDisplay ) {
 
       // Typing reads left to right, so the entry text anchors to the left edge unlike a readout.
       align: 'left',
+
+      // REVIEW: Why this value? Shouldn't the default be sufficient?
       disabledOpacity: 0.5,
 
       // An interactive control, so PhET-iO clients can disable it, as they can a slider or a spinner.
@@ -354,6 +368,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       // type="number" is avoided because it does not support the selection API that the caret mirror depends on,
       // reads back an empty value while the text is invalid, and filters keys differently across browsers.
       // inputmode is set below instead.
+      // REVIEW: These should be excluded from options, the client should not be able to override these.
       tagName: 'input',
       inputType: 'text',
       focusable: true,
@@ -401,6 +416,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
 
     // A step below the precision unit rounds back to the same value and looks like a broken key. The tolerance
     // absorbs the floating point representation of the unit.
+    // REVIEW: All asserts in this file and related files should switch to affirm if possible.
     if ( assert ) {
       const precisionUnit = Math.pow( 10, -options.decimalPlaces ) - 1e-12;
       assert( this.keyboardStep >= precisionUnit, `keyboardStep is finer than decimalPlaces allows: ${this.keyboardStep}` );
@@ -419,11 +435,15 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     this.lastCommittedValue = this.displayedText;
 
     // Editing shows the units the display itself shows. Without a formatter the display always knows its pattern.
+    // REVIEW: I can't understand this requirement and assertion, can you clarify?
     assert && assert( this.visualValuePatternProperty, 'The display has no value pattern. Was a numberFormatter provided?' );
     this.entryPatternProperty = this.visualValuePatternProperty!;
 
     // The entry renders with the same kind of text as the display, so a pattern with markup (like a squared unit)
     // shows correctly during editing too.
+    // REVIEW: I see why this is necessary but this is kind of tricky. Can we get teh constructor name another way?
+    //  Or is there another way to ask RichText if it is RichText with an instance method or something? This is OK,
+    //  just brainstorming.
     const EditTextConstructor = this.valueText instanceof RichText ? RichText : Text;
     this.editText = new EditTextConstructor( '', {
       font: this.valueText.font,
@@ -432,7 +452,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       visible: false
     } );
 
-    // Behind the text so glyphs stay readable.
+    // Layered behind so text stays readable.
     this.selectionNode = new Rectangle( 0, 0, 1, 1, {
       fill: options.selectionFill,
       visible: false
@@ -467,10 +487,11 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     // The hidden element's persistent state. inputValue is always set imperatively with a primitive: a
     // Property-valued inputValue routes through a full PDOM content rebuild on every change, while the imperative
     // path is a granular element.value write (guarded against caret-collapsing rewrites in PDOMPeer).
+    // REVIEW: This is a very sophisticated comment. CAn we rephrase it in a more understandable way?
     this.inputValue = this.displayedText;
 
-    // Text entry is sim data, not web-form data, so suppress browser assistance that would obscure or alter it.
-    // autocomplete also opts out of browser session restore, which would repopulate the field across page reloads.
+    // These features are helpful for forms, but not for simulations. Suppress browser assistance that would obscure
+    // or alter it.
     this.setPDOMAttribute( 'autocomplete', 'off' );
     this.setPDOMAttribute( 'spellcheck', false );
     this.setPDOMAttribute( 'autocapitalize', 'off' );
@@ -493,6 +514,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     }
 
     // Marks the element for EventContext.isDOMInputActive, which suppresses global hotkeys while typing here.
+    // REVIEW: We might want a higher level API for this, this is very obscure.
     this.setPDOMAttribute( 'data-scenery-allow-input', 'true' );
 
     // The browser enforces the entry limit natively for typing, paste, and drag-drop.
@@ -573,6 +595,8 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     } );
     this.addInputListener( pressListener );
 
+    // REVIEW: Could any of this be replaced by a KeyboardListener? Or a focusedProperty? Looking for ways to
+    //  avoid an object literal listener, but especially for key events.
     this.addInputListener( {
 
       focus: () => {
@@ -663,6 +687,11 @@ export default class NumberField extends Voicing( NumberDisplay ) {
 
         // The caret moves as the default action AFTER keydown dispatch, and key-repeat streams keydowns without
         // keyups. So sync a frame later to track held arrow keys.
+        // REVIEW: Is there any way to do this without window? Perhaps with Timer.runOnNextTick. Or if there is
+        //  a better implementation that is good. But runOnNextTick is probably my favorite.
+        //  A KeyboardListener might not need this either - maybe KeyboardDragListener could be helpful here
+        //  because it does time based press and hold events to work around these sorts of things. But if not a
+        //  good fit, thats OK.
         window.requestAnimationFrame( () => {
           !this.isDisposed && this.syncCaretFromElement();
         } );
@@ -677,6 +706,9 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     // drag-drop, and fires before the element changes so its selection still describes where the insertion lands.
     // Scenery does not dispatch beforeinput, so listen at the document level (which survives element recreation)
     // and match against the current element.
+    // REVIEW: Very strange that this is added to the document. Why? Why not on the element itself? Does scenery
+    //  have a way to support this? If not, perhaps we should make a note to add it or something. Ideally this
+    //  could be added to the Node as part of the DOM input path.
     const documentBeforeinputListener = ( event: InputEvent ) => {
       const element = this.inputElement;
       if ( event.target !== element || !element ) {
@@ -715,6 +747,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     // order (Scenery already conveys the disabled state with aria-disabled, see ParallelDOM.pdomInputEnabledListener
     // and https://github.com/phetsims/sun/issues/519). A keypad edit in progress ends, as a press elsewhere would end
     // it, since its keys would no longer do anything.
+    // REVIEW: Why is this necessary?
     const enabledListener = ( enabled: boolean ) => {
       this.setPDOMAttribute( 'readOnly', !enabled, { type: 'property' } );
       !enabled && this.dismissKeypadEdit();
@@ -781,6 +814,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   }
 
   /**
+   * // REVIEW: Remove the colon, replace with terse sentence.
    * Begins a keypad edit: the field shows its entry text and caret and accepts keypad input, without focusing the
    * element (see the header for why). Selects the whole entry when selectOnFocus is set, so the first key replaces the
    * value, as a Tab focus would. Does nothing while the field is already being edited or is disabled. A host showing
