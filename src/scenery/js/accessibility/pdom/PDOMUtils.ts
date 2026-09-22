@@ -78,11 +78,11 @@ const ELEMENTS_WITHOUT_CLOSING_TAG = [ INPUT_TAG ];
 // valid DOM events that the display adds listeners to. For a list of scenery events that support pdom features
 // see Input.PDOM_EVENT_TYPES
 // NOTE: Update BrowserEvents if this is added to
-const DOM_EVENTS = [ 'focusin', 'focusout', 'input', 'change', 'click', 'keydown', 'keyup' ];
+const DOM_EVENTS = [ 'focusin', 'focusout', 'beforeinput', 'input', 'change', 'click', 'keydown', 'keyup' ];
 
 // DOM events that must have been triggered from user input of some kind, and will trigger the
 // DisplayGlobals.userGestureEmitter. focus and blur events will trigger from scripting so they must be excluded.
-const USER_GESTURE_EVENTS = [ 'input', 'change', 'click', 'keydown', 'keyup' ];
+const USER_GESTURE_EVENTS = [ 'beforeinput', 'input', 'change', 'click', 'keydown', 'keyup' ];
 
 // A collection of DOM events which should be blocked from reaching the scenery Display div
 // if they are targeted at an ancestor of the PDOM. Some screen readers try to send fake

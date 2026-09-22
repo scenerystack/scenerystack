@@ -734,6 +734,18 @@ export default class BrowserEvents {
     sceneryLog && sceneryLog.OnInput && sceneryLog.pop();
   }
 
+  public static onbeforeinput( domEvent: Event ): void {
+    sceneryLog && sceneryLog.OnInput && sceneryLog.OnInput( 'beforeinput' );
+    sceneryLog && sceneryLog.OnInput && sceneryLog.push();
+
+    // NOTE: Will be called without a proper 'this' reference. Do NOT rely on it here.
+
+    // Dispatched immediately, since the event is only useful while it can still be canceled.
+    BrowserEvents.batchWindowEvent( new EventContext( domEvent ), BatchedDOMEventType.ALT_TYPE, 'beforeinput', true );
+
+    sceneryLog && sceneryLog.OnInput && sceneryLog.pop();
+  }
+
   public static oninput( domEvent: Event ): void {
     sceneryLog && sceneryLog.OnInput && sceneryLog.OnInput( 'input' );
     sceneryLog && sceneryLog.OnInput && sceneryLog.push();

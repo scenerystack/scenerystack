@@ -47,6 +47,7 @@ type TInputListener = {
   globalkeyup?: SceneryListenerFunction<KeyboardEvent>;
 
   click?: SceneryListenerFunction<MouseEvent>;
+  beforeinput?: SceneryListenerFunction<InputEvent>;
   input?: SceneryListenerFunction<Event | InputEvent>;
   change?: SceneryListenerFunction;
 
