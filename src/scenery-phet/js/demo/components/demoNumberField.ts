@@ -152,7 +152,10 @@ const ROWS: ComponentRow[] = [
       textEditable: true,
       deltaValue: step,
       accessibleName: accessibleName,
-      numberFieldOptions: _.omit( fieldOptions, 'keyboardStep' ),
+
+      // The spinner takes the precision with its display options and the step as deltaValue.
+      numberDisplayOptions: { decimalPlaces: fieldOptions.decimalPlaces },
+      numberFieldOptions: _.omit( fieldOptions, 'keyboardStep', 'decimalPlaces' ),
       tandem: tandem
     } )
   }
