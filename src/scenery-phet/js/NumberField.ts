@@ -481,10 +481,6 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       } );
     }
 
-    // Marks the element for EventContext.isDOMInputActive, which suppresses global hotkeys while typing here.
-    // REVIEW: We might want a higher level API for this, this is very obscure.
-    this.setPDOMAttribute( 'data-scenery-allow-input', 'true' );
-
     // The browser enforces the entry limit natively for typing, paste, and drag-drop.
     const maxCharactersListener = ( maxCharacters: number ) => {
       this.setPDOMAttribute( 'maxlength', maxCharacters );
