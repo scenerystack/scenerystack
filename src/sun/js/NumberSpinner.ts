@@ -29,6 +29,7 @@ import sharedSoundPlayers from '../../tambo/js/sharedSoundPlayers.js';
 import type TSoundPlayer from '../../tambo/js/TSoundPlayer.js';
 import { LinkedElementOptions } from '../../tandem/js/PhetioObject.js';
 import Tandem from '../../tandem/js/Tandem.js';
+import type { TAlertable } from '../../utterance-queue/js/Utterance.js';
 import AccessibleNumberSpinner, { ACCESSIBLE_NUMBER_SPINNER_OPTIONS, type AccessibleNumberSpinnerOptions } from './accessibility/AccessibleNumberSpinner.js';
 import { ACCESSIBLE_VALUE_HANDLER_OPTIONS } from './accessibility/AccessibleValueHandler.js';
 import ArrowButton, { type ArrowButtonOptions } from './buttons/ArrowButton.js';
@@ -75,7 +76,7 @@ type SelfOptions = {
   // behavior, error colors, keypad overlay, and finer and coarser keyboard steps. Accessible content is set on this
   // Node as usual and forwarded to the field, the step size is deltaValue, and the decimal places come from
   // numberDisplayOptions.
-  numberFieldOptions?: StrictOmit<NumberFieldOptions, 'accessibleName' | 'accessibleHelpText' | 'createAccessibleObjectResponse' | 'keyboardStep' | 'decimalPlaces' | 'tandem'>;
+  numberFieldOptions?: StrictOmit<NumberFieldOptions, 'accessibleName' | 'accessibleHelpText' | 'accessibleObjectResponse' | 'keyboardStep' | 'decimalPlaces' | 'tandem'>;
 
   // ArrowButton options
   arrowButtonOptions?: ArrowButtonOptions;
@@ -228,7 +229,7 @@ export default class NumberSpinner extends Node {
 
     const numberField = textEditable ? new NumberField( numberProperty, rangeProperty, combineOptions<NumberFieldOptions>( {
       keyboardStep: options.deltaValue,
-      createAccessibleObjectResponse: NumberSpinner.toAccessibleObjectResponse( options.createAriaValueText ),
+      accessibleObjectResponse: NumberSpinner.toAccessibleObjectResponse( options.createAriaValueText, numberProperty ),
       tandem: displayTandem,
 
       // The spinner's own enabledProperty drives the field, so the field does not offer a second one.
@@ -505,15 +506,18 @@ export default class NumberSpinner extends Node {
   /**
    * Adapts an AccessibleNumberSpinner value text function to the field's object response, so an editable spinner's
    * createAriaValueText keeps working. The field speaks on commits rather than on every change, so there is no
-   * value-on-start to report and the value stands in for it.
+   * value-on-start to report and the committed value stands in for it.
    *
-   * @param createAriaValueText - the spinner option, or undefined for the display's own value text
+   * @param createAriaValueText - the spinner option, or undefined for the field's default response
+   * @param numberProperty - the committed value the response describes
    */
-  private static toAccessibleObjectResponse( createAriaValueText: NumberSpinnerOptions[ 'createAriaValueText' ] ): ( ( value: number ) => string ) | null {
+  private static toAccessibleObjectResponse( createAriaValueText: NumberSpinnerOptions[ 'createAriaValueText' ],
+                                             numberProperty: TReadOnlyProperty<number> ): TAlertable {
     if ( !createAriaValueText ) {
       return null;
     }
-    return value => {
+    return () => {
+      const value = numberProperty.value;
       const text = createAriaValueText( value, value, null );
       return text === null ? `${value}` :
              typeof text === 'string' ? text :

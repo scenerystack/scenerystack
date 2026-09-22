@@ -66,6 +66,7 @@ import SceneryConstants from '../../scenery/js/SceneryConstants.js';
 import type TPaint from '../../scenery/js/util/TPaint.js';
 import SunConstants from '../../sun/js/SunConstants.js';
 import Tandem from '../../tandem/js/Tandem.js';
+import Utterance, { type TAlertable } from '../../utterance-queue/js/Utterance.js';
 import type Key from './keypad/Key.js';
 import type KeypadOverlay from './keypad/KeypadOverlay.js';
 import type { KeypadPlacement, PositionKeypadFunction } from './keypad/KeypadOverlay.js';
@@ -133,10 +134,14 @@ type SelfOptions = {
   shiftKeyboardStep?: number | null;
   pageKeyboardStep?: number | null;
 
-  // Creates the accessible object response spoken when Enter commits a value. When null, the display's accessible
-  // value string (the accessible pattern with units, when provided) is used.
-  // REVIEW: Do you think that this should just be "accessibleObjectResponse" with type TAlertable?
-  createAccessibleObjectResponse?: ( ( value: number ) => string ) | null;
+  // The object response spoken when Enter commits a value, confirming what was committed after any rounding or
+  // clamping. A function or Property here reads the committed value from the number Property. Defaults to the
+  // display's accessible value string, which is the accessible pattern with units when there is one.
+  accessibleObjectResponse?: TAlertable;
+
+  // The context response spoken when a committed value is refused as out of range under the 'flag' behavior.
+  // Defaults to a message naming the allowed range.
+  outOfRangeContextResponse?: TAlertable;
 
   // The unit spoken after the value when the field is focused, e.g. "centimeters", so a user learns the unit before
   // typing. Usually not needed, since a PhetUnit on the number Property supplies its spoken symbol. This is the
@@ -209,8 +214,9 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   // The client's commit callback, see options.onSubmit.
   private readonly onSubmitCallback: ( ( value: number ) => void ) | null;
 
-  // The client's spoken value text, see options.createAccessibleObjectResponse.
-  private readonly createAccessibleObjectResponse: ( ( value: number ) => string ) | null;
+  // The responses spoken on commit and on an out-of-range refusal, see the matching options.
+  private readonly accessibleObjectResponse: TAlertable;
+  private readonly outOfRangeContextResponse: TAlertable;
 
   // The fills and stroke the display had before an error, so they can be put back when the error clears. The error
   // colors are set directly on the display's text and background, so the originals must be remembered here. They are
@@ -311,7 +317,8 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       positionKeypad: null,
       shiftKeyboardStep: null,
       pageKeyboardStep: null,
-      createAccessibleObjectResponse: null,
+      accessibleObjectResponse: null,
+      outOfRangeContextResponse: null,
       accessibleUnits: null,
 
       // Typing reads left to right, so the entry text anchors to the left edge unlike a readout.
@@ -368,7 +375,13 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       constrainValue: options.constrainValue
     } );
     this.onSubmitCallback = options.onSubmit;
-    this.createAccessibleObjectResponse = options.createAccessibleObjectResponse;
+    this.accessibleObjectResponse = options.accessibleObjectResponse ?? this.accessibleValueStringProperty;
+
+    // The range is read when spoken, so the message follows a changing range.
+    this.outOfRangeContextResponse = options.outOfRangeContextResponse ?? ( () => SceneryPhetFluent.a11y.numberField.outOfRangeContextResponse.format( {
+      min: this.formatValue( this.constraint.range!.min ),
+      max: this.formatValue( this.constraint.range!.max )
+    } ) );
     this.keyboardStep = options.keyboardStep;
     this.shiftKeyboardStep = options.shiftKeyboardStep ?? options.keyboardStep;
     this.pageKeyboardStep = options.pageKeyboardStep ?? options.keyboardStep;
@@ -1255,14 +1268,8 @@ export default class NumberField extends Voicing( NumberDisplay ) {
 
     if ( resolution.type === 'outOfRange' && !editEnding ) {
       this.setErrorShown( true );
-
-      // REVIEW: I think this response should be customizable. Can we make an option for this pattern?
-      const response = SceneryPhetFluent.a11y.numberField.outOfRangeContextResponse.format( {
-        min: this.formatValue( this.constraint.range!.min ),
-        max: this.formatValue( this.constraint.range!.max )
-      } );
-      this.addAccessibleContextResponse( response );
-      this.voicingSpeakContextResponse( { contextResponse: response } );
+      this.addAccessibleContextResponse( this.outOfRangeContextResponse );
+      this.voicingSpeakContextResponse( { contextResponse: Utterance.alertableToText( this.outOfRangeContextResponse ) } );
       return false;
     }
 
@@ -1286,23 +1293,12 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   }
 
   /**
-   * Speaks the committed value with its units as an object response, for description and for Voicing. Successive
-   * description responses share a group, so repeated commits replace each other rather than queueing up.
+   * Speaks the committed value as an object response, for description and for Voicing. Successive description
+   * responses share a group, so repeated commits replace each other rather than queueing up.
    */
   private speakValue(): void {
-    const response = this.getValueResponse();
-    this.addAccessibleObjectResponse( response, { responseGroup: 'numberField-value' } );
-    this.voicingSpeakObjectResponse( { objectResponse: response } );
-  }
-
-  /**
-   * Returns the spoken form of the committed value. This is the client's text when provided, otherwise the display's
-   * accessible value string, which includes units when the display has them.
-   */
-  private getValueResponse(): string {
-    return this.createAccessibleObjectResponse ?
-           this.createAccessibleObjectResponse( this.numberProperty.value ) :
-           this.accessibleValueStringProperty.value;
+    this.addAccessibleObjectResponse( this.accessibleObjectResponse, { responseGroup: 'numberField-value' } );
+    this.voicingSpeakObjectResponse( { objectResponse: Utterance.alertableToText( this.accessibleObjectResponse ) } );
   }
 
   /**
