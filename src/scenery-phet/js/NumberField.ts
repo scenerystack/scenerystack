@@ -113,21 +113,10 @@ type SelfOptions = {
   // number and the field reverted, or for keyboard steps, which are not submits.
   onSubmit?: ( ( value: number ) => void ) | null;
 
-  // When true, focusing the field from the keyboard (Tab) or beginning a keypad edit selects its entire contents, the
-  // common convention for fields whose value is usually replaced rather than edited. A pointer press always places
-  // the caret where pressed instead, as native inputs do.
-  // REVIEW: Why is this an option? Do you think it should be removed? I can't think of why someone would want it.
-  selectOnFocus?: boolean;
-
-  // Whether a touch or pen press focuses the element. Off by default: the soft keyboard is suppressed, so a focused
-  // field on a touch screen would show a caret that nothing can type into. Turn on for a touch screen device that has
-  // a hardware keyboard. Ignored when a keypadOverlay is provided, which never focuses on touch, see the header.
-  // REVIEW: We do not support a hardware keyboard, should this be removed now?
-  focusOnTouch?: boolean;
-
   // An on-screen keypad shared by the fields of a screen, see KeypadOverlay. When provided, a touch press begins a
-  // keypad edit and shows the keypad beside this field. When null, touch behaves per focusOnTouch. Providing the
-  // overlay is the opt-in for a keypad: fields without one never show it.
+  // keypad edit and shows the keypad beside this field. When null, a touch press does nothing, since the soft
+  // keyboard is suppressed and a caret that nothing can type into is a dead end. Providing the overlay is the opt-in
+  // for a keypad, fields without one never show it.
   keypadOverlay?: KeypadOverlay | null;
 
   // Where the overlay places its keypad relative to this field. Defaults to centered above with a small gap.
@@ -290,9 +279,6 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   // keypad edit is active.
   private readonly keypadFocusListener: ( focus: Focus | null ) => void;
 
-  // Whether beginning an edit selects the whole entry, see options.selectOnFocus.
-  private readonly selectOnFocus: boolean;
-
   // The value the field reverts to on Escape: the value when editing began, updated on each commit.
   private lastCommittedValue: string;
 
@@ -332,8 +318,6 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       errorBorderColor: 'rgb(206,55,47)',
       selectionFill: 'rgb(179,215,255)',
       onSubmit: null,
-      selectOnFocus: true,
-      focusOnTouch: false,
       keypadOverlay: null,
       keypadPlacement: {},
       positionKeypad: null,
@@ -380,7 +364,6 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     this.numberProperty = numberProperty;
     this.rangeProperty = rangeProperty;
     this.stepEmitter = new Emitter();
-    this.selectOnFocus = options.selectOnFocus;
 
     // Focus arriving on this field folds the keypad edit into a focused edit instead, see the focus listener.
     this.keypadFocusListener = focus => {
@@ -537,29 +520,25 @@ export default class NumberField extends Voicing( NumberDisplay ) {
         this.pressIndex = index;
         const selection = isDoublePress ? 'all' : index;
 
+        // A touch never focuses the field, see the header. With an overlay, the tap that begins a keypad edit shows the
+        // keypad and leaves the whole entry selected so the first key replaces it, and later taps during the edit
+        // place the caret. A tap on an already focused field keeps the focused edit. Without an overlay a touch has
+        // nothing to type with, so it does nothing.
         if ( event.pointer.isTouchLike() ) {
           const wasKeypadEditing = this.keypadEditActive;
-
-          // With an overlay, the tap that begins a keypad edit shows the keypad and leaves the whole entry selected so
-          // the first key replaces it. A tap on an already focused field keeps the focused edit. Never focus on touch
-          // here, see the header.
-          if ( options.keypadOverlay && !wasKeypadEditing && !this.elementFocused ) {
+          if ( options.keypadOverlay && !wasKeypadEditing && !this.focused ) {
             this.beginKeypadEdit();
             options.keypadOverlay.showForField( this, keypadPlacement, options.positionKeypad );
-            return;
           }
-
-          // Without focus on touch, later taps during a keypad edit place the caret, and a touch has nothing to type
-          // with otherwise, so by default it neither focuses nor places a caret.
-          if ( options.keypadOverlay || !options.focusOnTouch ) {
-            wasKeypadEditing && this.applySelection( selection );
-            return;
+          else if ( wasKeypadEditing ) {
+            this.applySelection( selection );
           }
+          return;
         }
 
         // A focused field applies the selection now. Otherwise the focus handler applies it when focus lands, and a
         // keypad edit in progress continues as a focused edit, since the mouse user now means to type.
-        if ( this.elementFocused ) {
+        if ( this.focused ) {
           this.applySelection( selection );
         }
         else {
@@ -602,16 +581,16 @@ export default class NumberField extends Voicing( NumberDisplay ) {
         else {
           this.lastCommittedValue = this.displayedText;
         }
-        this.elementFocused = true;
         this.keypadSelection = null;
         this.setEditing( true );
 
-        // A pointer press decides the selection when it caused the focus. Keyboard focus selects all when asked.
+        // A pointer press decides the selection when it caused the focus. Keyboard focus selects the whole entry, the
+        // convention for a field whose value is usually replaced rather than edited.
         if ( this.pendingPointerSelection !== null ) {
           this.applySelection( this.pendingPointerSelection );
           this.pendingPointerSelection = null;
         }
-        else if ( element && options.selectOnFocus && !continuingKeypadEdit ) {
+        else if ( element && !continuingKeypadEdit ) {
           element.select();
         }
 
@@ -794,18 +773,16 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   public override dispose(): void {
     this.disposeNumberField();
     this.keypadEditActive && pdomFocusProperty.unlink( this.keypadFocusListener );
-    this.rangeTexts.slice().forEach( rangeText => rangeText.dispose() );
     this.stepEmitter.dispose();
     this._keypadEditActiveProperty.dispose();
     super.dispose();
   }
 
   /**
-   * // REVIEW: Remove the colon, replace with terse sentence.
-   * Begins a keypad edit: the field shows its entry text and caret and accepts keypad input, without focusing the
-   * element (see the header for why). Selects the whole entry when selectOnFocus is set, so the first key replaces the
-   * value, as a Tab focus would. Does nothing while the field is already being edited or is disabled. A host showing
-   * a keypad for more than one field dismisses the previous field's edit first, see KeypadOverlay.
+   * Begins a keypad edit. The field shows its entry text and caret and accepts keypad input, without focusing the
+   * element (see the header for why). Selects the whole entry so the first key replaces the value, as keyboard focus
+   * does. Does nothing while the field is already being edited or is disabled. A host showing a keypad for more than
+   * one field dismisses the previous field's edit first, see KeypadOverlay.
    */
   public beginKeypadEdit(): void {
     if ( this.isEditing || !this.enabledProperty.value ) {
@@ -817,8 +794,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     this.setEditing( true );
     pdomFocusProperty.lazyLink( this.keypadFocusListener );
 
-    const length = this.displayedText.length;
-    this.keypadSelection = this.selectOnFocus ? { start: 0, end: length } : { start: length, end: length };
+    this.keypadSelection = { start: 0, end: this.displayedText.length };
 
     this.startCaretBlink();
     this.syncCaretFromElement();
