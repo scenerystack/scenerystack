@@ -657,40 +657,36 @@ export default class NumberField extends Voicing( NumberDisplay ) {
         } );
       },
 
-      keyup: () => this.syncCaretFromElement()
+      keyup: () => this.syncCaretFromElement(),
+
+      // Refuse edits that would make the text structurally invalid (a second decimal point, a misplaced sign, too
+      // many decimal digits), so such text never appears in the field. The whole proposed text is classified, not
+      // just the inserted characters, which is what catches "1.1.1". beforeinput (rather than keydown) also covers
+      // paste and drag-drop, and fires before the element changes so its selection still describes where the
+      // insertion lands.
+      beforeinput: event => {
+        const domEvent = event.domEvent!;
+        const element = this.inputElement;
+        if ( !element ) {
+          return;
+        }
+
+        // Pasted text arrives through dataTransfer in some browsers. Deletions, undo, and redo carry no text and are
+        // always allowed, since removing characters cannot make the grammar fail.
+        const insertedText = domEvent.data ?? domEvent.dataTransfer?.getData( 'text/plain' ) ?? null;
+        if ( insertedText === null ) {
+          return;
+        }
+
+        const selectionStart = element.selectionStart ?? element.value.length;
+        const selectionEnd = element.selectionEnd ?? selectionStart;
+        const proposedText = element.value.slice( 0, selectionStart ) + insertedText + element.value.slice( selectionEnd );
+
+        if ( this.constraint.classify( proposedText ) === 'invalid' ) {
+          domEvent.preventDefault();
+        }
+      }
     } );
-
-    // Refuse edits that would make the text structurally invalid (a second decimal point, a misplaced sign, too many
-    // decimal digits), so such text never appears in the field. The whole proposed text is classified, not just the
-    // inserted characters, which is what catches "1.1.1". beforeinput (rather than keydown) also covers paste and
-    // drag-drop, and fires before the element changes so its selection still describes where the insertion lands.
-    // Scenery does not dispatch beforeinput, so listen at the document level (which survives element recreation)
-    // and match against the current element.
-    // REVIEW: Very strange that this is added to the document. Why? Why not on the element itself? Does scenery
-    //  have a way to support this? If not, perhaps we should make a note to add it or something. Ideally this
-    //  could be added to the Node as part of the DOM input path.
-    const documentBeforeinputListener = ( event: InputEvent ) => {
-      const element = this.inputElement;
-      if ( event.target !== element || !element ) {
-        return;
-      }
-
-      // Pasted text arrives through dataTransfer in some browsers. Deletions, undo, and redo carry no text and are
-      // always allowed, since removing characters cannot make the grammar fail.
-      const insertedText = event.data ?? event.dataTransfer?.getData( 'text/plain' ) ?? null;
-      if ( insertedText === null ) {
-        return;
-      }
-
-      const selectionStart = element.selectionStart ?? element.value.length;
-      const selectionEnd = element.selectionEnd ?? selectionStart;
-      const proposedText = element.value.slice( 0, selectionStart ) + insertedText + element.value.slice( selectionEnd );
-
-      if ( this.constraint.classify( proposedText ) === 'invalid' ) {
-        event.preventDefault();
-      }
-    };
-    document.addEventListener( 'beforeinput', documentBeforeinputListener, true );
 
     // External changes to the number Property update the entry text, unless the user is mid-edit. Their in-progress
     // text would be destroyed, and their own commit will resynchronize when editing ends.
@@ -715,7 +711,6 @@ export default class NumberField extends Voicing( NumberDisplay ) {
 
     this.disposeNumberField = () => {
       pressListener.dispose();
-      document.removeEventListener( 'beforeinput', documentBeforeinputListener, true );
       this.entryPatternProperty.unlink( entryPatternListener );
       numberProperty.unlink( numberPropertyListener );
       this.enabledProperty.unlink( enabledListener );
