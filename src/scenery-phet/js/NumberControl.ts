@@ -11,6 +11,7 @@ import DerivedProperty from '../../axon/js/DerivedProperty.js';
 import PhetioProperty from '../../axon/js/PhetioProperty.js';
 import Property from '../../axon/js/Property.js';
 import { TReadOnlyProperty } from '../../axon/js/TReadOnlyProperty.js';
+import Bounds2 from '../../dot/js/Bounds2.js';
 import Dimension2 from '../../dot/js/Dimension2.js';
 import Range from '../../dot/js/Range.js';
 import { roundToInterval } from '../../dot/js/util/roundToInterval.js';
@@ -591,6 +592,7 @@ export default class NumberControl extends WidthSizable( Node ) {
 
     // pdom - if we include arrow buttons, use a groupFocusHighlight to surround the NumberControl to make it clear
     // that it is a composite component and there is only one stop in the traversal order.
+    let highlightBoundsListener: ( ( bounds: Bounds2 ) => void ) | null = null;
     if ( options.includeArrowButtons ) {
 
       // A custom group focus highlight is used so that it doesn't resize as the thumb moves beyond the track. The
@@ -598,14 +600,22 @@ export default class NumberControl extends WidthSizable( Node ) {
       // would grow and shrink as the thumb moves. Plain bounds include that spacer and stay still as the thumb moves.
       // The layout node contains all components and is an untransformed direct child, so its bounds are already in
       // this control's local frame. Following its bounds keeps the highlight accurate when the title or readout
-      // changes size (locale switch, dynamic strings) or the preferred width changes. No unlink is needed since the
-      // layout node and the highlight share this control's lifetime.
+      // changes size (locale switch, dynamic strings) or the preferred width changes. The layout node's bounds are
+      // empty (infinite) when it has no visible content, in which case there is no highlight shape.
       const groupFocusHighlight = new GroupHighlightPath( null );
-      child.boundsProperty.link( bounds => groupFocusHighlight.setShape( Shape.bounds( bounds.dilatedXY( 12, 12 ) ) ) );
+      highlightBoundsListener = bounds => {
+        groupFocusHighlight.setShape( bounds.isFinite() ? Shape.bounds( bounds.dilatedXY( 12, 12 ) ) : null );
+      };
+      child.boundsProperty.link( highlightBoundsListener );
       this.groupFocusHighlight = groupFocusHighlight;
     }
 
     this.disposeNumberControl = () => {
+
+      // Unlink first, because disposing the subcomponents below detaches them from the layout node, changing its
+      // bounds, see https://github.com/phetsims/quantum-bound-states/issues/215
+      highlightBoundsListener && child.boundsProperty.unlink( highlightBoundsListener );
+
       titleNode.dispose(); // may be linked to a string Property
       numberDisplay.dispose();
       this.slider.dispose();
