@@ -1,17 +1,7 @@
 // Copyright 2016-2026, University of Colorado Boulder
 
 /**
- * Spinner for numbers, a NumberDisplay with an increment and a decrement arrow button. The display is the accessible
- * element and the focus stop in both of the spinner's modes, and this Node is a plain container. By default the value
- * can only be stepped, with the arrow buttons or with the arrow keys, and the display is a range input managed by
- * AccessibleNumberSpinner. With textEditable the value can also be typed. The display is then a NumberField, a text
- * input in which keyboard users type, press Enter to commit, and step with the arrow keys. The two modes keep their
- * own accessibility stacks on purpose. A range input cannot take typing, and a text input cannot fake a spinbutton for
- * every screen reader, so each mode uses the element that browsers support for it.
- *
- * Accessible name, help text, and voicing responses set on this Node are forwarded to the display, and focus, blur,
- * and focusedProperty delegate to it, so callers need not know which mode is in use. Anything else accessibility
- * related is set on the public numberDisplay, as with NumberControl and its slider.
+ * Spinner for numbers.
  *
  * @author Chris Malley (PixelZoom, Inc.)
  * @author Andrea Lin (PhET Interactive Simulations)
