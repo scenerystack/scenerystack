@@ -31,7 +31,7 @@ import Dimension2 from '../../dot/js/Dimension2.js';
 import dotRandom from '../../dot/js/dotRandom.js';
 import Permutation from '../../dot/js/Permutation.js';
 import { linear } from '../../dot/js/util/linear.js';
-import { addAffirmationHook, setAffirmationDebuggerMode } from '../../perennial-alias/js/browser-and-node/affirm.js';
+import affirm, { addAffirmationHook, setAffirmationDebuggerMode } from '../../perennial-alias/js/browser-and-node/affirm.js';
 import optionize from '../../phet-core/js/optionize.js';
 import platform from '../../phet-core/js/platform.js';
 import type IntentionalAny from '../../phet-core/js/types/IntentionalAny.js';
@@ -39,6 +39,7 @@ import type PickOptional from '../../phet-core/js/types/PickOptional.js';
 import StringUtils from '../../phetcommon/js/util/StringUtils.js';
 import { QueryStringMachine } from '../../query-string-machine/js/QueryStringMachineModule.js';
 import BarrierRectangle from '../../scenery-phet/js/BarrierRectangle.js';
+import FocusManager from '../../scenery/js/accessibility/FocusManager.js';
 import globalKeyStateTracker from '../../scenery/js/accessibility/globalKeyStateTracker.js';
 import HighlightPath from '../../scenery/js/accessibility/HighlightPath.js';
 import voicingManager from '../../scenery/js/accessibility/voicing/voicingManager.js';
@@ -1165,6 +1166,47 @@ export default class Sim extends PhetioObject {
     Tandem.PHET_IO_ENABLED && !phet.phetio.phetioEngine.fuzzElements();
   }
 
+
+  /**
+   * Resets not just the screens, but the sim and global preferences (as far as possible).
+   *
+   * This should close any open dialogs, interrupt input, and return all values to their launch values (including
+   * visual, audio, input, locale and region preferences).
+   *
+   * PhET-iO brand only: preferences (joist's and the sim's) and all view state are returned to their launch values
+   * by restoring PhET-iO state, which does not exist in other brands. Uninstrumented Properties are outside its
+   * purview and keep their values.
+   */
+  public factoryReset(): void {
+    affirm( Tandem.PHET_IO_ENABLED, 'factoryReset restores launch values from PhET-iO state, so it requires PhET-iO brand' );
+
+    // Clear popups and dialogs
+    while ( this.modalNodeStack.length > 0 ) {
+      this.modalNodeStack[ this.modalNodeStack.length - 1 ].hide();
+    }
+    this.display.interruptInput();
+
+    // Reset all screens.
+    for ( const screen of this.screens ) {
+      if ( screen.hasModel() ) {
+        screen.model.reset();
+        screen.reset();
+      }
+    }
+
+    // Return every instrumented element in the sim (view state and preferences included) to its restore point: a
+    // wrapper's launch customization when one was set, otherwise the state captured at the end of construction.
+    // Whether the sim is running is the caller's control rather than launch state (a test harness freezes the clock
+    // and drives frames itself), so it is left out of the restore entirely. Merely toggling it would not do: a
+    // listener on that flag also sets display interactivity and global keyboard tracking, and would override a
+    // caller's explicit choices for those.
+    phet.phetio.phetioEngine.phetioStateEngine.restoreStateForTandem( Tandem.ROOT, true, [ this.activeProperty.tandem.phetioID ] );
+
+    animatedPanZoomSingleton.initialized && animatedPanZoomSingleton.listener.resetTransform();
+    FocusManager.pdomFocus = null;
+    this.display.descriptionUtteranceQueue.clear();
+    voicingUtteranceQueue.clear();
+  }
 
   /**
    * Get helpful information for replicating the bug when an assertion occurs.
