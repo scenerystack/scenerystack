@@ -50,7 +50,6 @@ import type { TReadOnlyProperty } from '../../axon/js/TReadOnlyProperty.js';
 import type Range from '../../dot/js/Range.js';
 import { toFixed } from '../../dot/js/util/toFixed.js';
 import Vector2 from '../../dot/js/Vector2.js';
-import arrayRemove from '../../phet-core/js/arrayRemove.js';
 import optionize, { combineOptions } from '../../phet-core/js/optionize.js';
 import type StrictOmit from '../../phet-core/js/types/StrictOmit.js';
 import StringUtils from '../../phetcommon/js/util/StringUtils.js';
@@ -189,11 +188,6 @@ export default class NumberField extends Voicing( NumberDisplay ) {
 
   // The allowed range, see the constructor.
   private readonly rangeProperty: TReadOnlyProperty<Range>;
-
-  // Labels created by createRangeText that have not been disposed by their owners. Disposed with the field.
-  // REVIEW: Is it really approprate for us to dispose of the rangeTexts? Client creates them, and they should
-  //  dispose them? What if they reuse the rangeTexts for more than one instance?
-  private readonly rangeTexts: Text[] = [];
 
   // Fires after a step (arrow key, or a host calling stepValue) changes the value. Lets a host play a sound or give
   // other feedback for stepping without routing the step through a button, so steps are not limited to what a button
@@ -908,8 +902,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
    *  - inheriting the field's font, with any Text options layered on top;
    *  - sharing the field's visibility, so a hidden field never leaves its range label behind, and the label cannot be
    *    hidden on its own or instrumented, see the options type;
-   *  - disposal, since the label and its string Property are disposed with the field unless the caller disposes the
-   *    label first.
+   *  - its string Property, disposed with the label. The caller owns the label and disposes it as any Node.
    * The label shows bare numbers, no units. Units belong in the field's value pattern.
    *
    * @param providedOptions
@@ -933,11 +926,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       } ) ) );
 
     const rangeText = new Text( stringProperty, options );
-    this.rangeTexts.push( rangeText );
-    rangeText.disposeEmitter.addListener( () => {
-      stringProperty.dispose();
-      arrayRemove( this.rangeTexts, rangeText );
-    } );
+    rangeText.disposeEmitter.addListener( () => stringProperty.dispose() );
     return rangeText;
   }
 
