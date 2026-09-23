@@ -1074,10 +1074,12 @@ export default class NumberField extends Voicing( NumberDisplay ) {
    * Shows the current entry inside the units pattern, positioned where the display places its formatted value.
    * Re-run after every entry or pattern change because maxWidth rescaling moves the text's bounds. Text that is
    * entirely empty (a bare placeholder pattern with no entry) has no bounds to position, and its caret position
-   * comes from the empty-text anchor instead.
+   * comes from the empty-text anchor instead. The digits are wrapped as a left-to-right run so that a trailing point
+   * or a leading minus stays where it was typed in a right-to-left locale, where the bidi algorithm would otherwise
+   * move a separator that is not between two digits to the other side of the number.
    */
   private renderEntry(): void {
-    this.editText.string = this.entryPrefix + this.displayedText + this.entrySuffix;
+    this.editText.string = this.entryPrefix + StringUtils.wrapLTR( this.displayedText ) + this.entrySuffix;
     this.alignInBackground( this.editText );
   }
 
