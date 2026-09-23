@@ -71,6 +71,7 @@ import SunConstants from '../../sun/js/SunConstants.js';
 import Tandem from '../../tandem/js/Tandem.js';
 import Utterance, { type TAlertable } from '../../utterance-queue/js/Utterance.js';
 import type Key from './keypad/Key.js';
+import Keypad from './keypad/Keypad.js';
 import type KeypadOverlay from './keypad/KeypadOverlay.js';
 import type { KeypadPlacement, PositionKeypadFunction } from './keypad/KeypadOverlay.js';
 import NumberDisplay, { type NumberDisplayOptions } from './NumberDisplay.js';
@@ -872,10 +873,16 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   }
 
   /**
-   * Returns the keypad layout that offers exactly the keys this field's entry rules allow, for an on-screen keypad.
+   * Returns the keypad layout that offers exactly the keys this field's entry rules allow, for an on-screen keypad. A
+   * sign key appears only when negatives are allowed, and a decimal point key only when decimals are allowed.
    */
   public getKeypadLayout(): ( Key | null )[][] {
-    return this.constraint.getKeypadLayout();
+    const allowsNegative = this.constraint.allowsNegative;
+    const allowsDecimals = this.constraint.allowsDecimals;
+    return allowsNegative && allowsDecimals ? Keypad.PositiveAndNegativeFloatingPointLayout :
+           allowsNegative ? Keypad.PositiveAndNegativeIntegerLayout :
+           allowsDecimals ? Keypad.PositiveFloatingPointLayout :
+           Keypad.PositiveIntegerLayout;
   }
 
   /**

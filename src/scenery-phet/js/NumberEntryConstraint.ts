@@ -21,8 +21,6 @@ import type Range from '../../dot/js/Range.js';
 import { toFixedNumber } from '../../dot/js/util/toFixedNumber.js';
 import affirm from '../../perennial-alias/js/browser-and-node/affirm.js';
 import optionize from '../../phet-core/js/optionize.js';
-import type Key from './keypad/Key.js';
-import Keypad from './keypad/Keypad.js';
 import sceneryPhet from './sceneryPhet.js';
 
 // How in-progress entry text relates to the rules. See the file header for the meaning of each.
@@ -224,17 +222,6 @@ export default class NumberEntryConstraint {
    */
   public constrainSteppedValue( value: number ): number {
     return this.range.constrainValue( toFixedNumber( this.constrainValueFunction( value ), this.decimalPlaces ) );
-  }
-
-  /**
-   * Returns the keypad layout that offers exactly the keys the grammar allows. A sign key appears only when negatives
-   * are allowed, and a decimal point key only when decimals are allowed.
-   */
-  public getKeypadLayout(): ( Key | null )[][] {
-    return this.allowsNegative && this.allowsDecimals ? Keypad.PositiveAndNegativeFloatingPointLayout :
-           this.allowsNegative ? Keypad.PositiveAndNegativeIntegerLayout :
-           this.allowsDecimals ? Keypad.PositiveFloatingPointLayout :
-           Keypad.PositiveIntegerLayout;
   }
 
   /**
