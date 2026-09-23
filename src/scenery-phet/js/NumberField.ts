@@ -32,6 +32,13 @@
  * PhET-iO sees a NumberDisplay whose value can also be typed. The committed value is the record, typed text is not
  * state, and nothing about the entry is instrumented.
  *
+ * Known limitations for translated sims. Entry is ASCII digits, a period, and a minus sign in every locale. A decimal
+ * comma, native digits, and grouping separators are not accepted, though the formatted display shows them as usual.
+ * In right-to-left locales the entry is drawn inside the directional embedding that wraps every translated string,
+ * which puts the unit on the left of the digits, while the caret math assumes string order is visual order, so the
+ * caret lands on the wrong side. Forcing the entry left-to-right while editing would fix the caret at the cost of the
+ * unit changing sides on focus. Both wait for a sim that needs them.
+ *
  * @author Jesse Greenberg (PhET Interactive Simulations)
  */
 
