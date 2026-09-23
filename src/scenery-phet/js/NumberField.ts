@@ -35,8 +35,6 @@
  * @author Jesse Greenberg (PhET Interactive Simulations)
  */
 
-// REVIEW: This class is pretty large. It might benefit from breaking up into components or smaller abstractions.
-
 import BooleanProperty from '../../axon/js/BooleanProperty.js';
 import DerivedProperty from '../../axon/js/DerivedProperty.js';
 import Emitter from '../../axon/js/Emitter.js';
