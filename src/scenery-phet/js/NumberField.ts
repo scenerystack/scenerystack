@@ -146,10 +146,11 @@ type SelfOptions = {
   // for a keypad, fields without one never show it.
   keypadOverlay?: KeypadOverlay | null;
 
-  // Where the overlay places its keypad relative to this field. Defaults to centered above with a small gap.
+  // Where the overlay places its keypad relative to this field, in the overlay's coordinate frame, which is the
+  // ScreenView's when the overlay is its direct child. Defaults to just above the field, horizontally centered on it.
   keypadPlacement?: KeypadPlacement;
 
-  // Replaces keypadPlacement with full control over where the keypad panel goes, in the overlay's coordinate frame.
+  // Replaces keypadPlacement with full control over where the keypad panel goes, in the same coordinate frame.
   positionKeypad?: PositionKeypadFunction | null;
 };
 

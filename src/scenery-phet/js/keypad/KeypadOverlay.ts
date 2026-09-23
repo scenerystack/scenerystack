@@ -39,7 +39,8 @@ import SceneryPhetFluent from '../SceneryPhetFluent.js';
 import Keypad, { type KeypadOptions } from './Keypad.js';
 import NumberFieldKeyAccumulator from './NumberFieldKeyAccumulator.js';
 
-// Where the keypad sits relative to its field, in the overlay's coordinate frame.
+// Where the keypad sits relative to its field. Distances are in the overlay's coordinate frame, which is the
+// ScreenView's when the overlay is added as its direct child, as the header asks.
 export type KeypadPlacement = {
 
   // Which side of the field the keypad is on.
@@ -55,7 +56,8 @@ export type KeypadPlacement = {
   offset?: Vector2;
 };
 
-// Full control over placement, for a keypad that should sit somewhere unrelated to its field.
+// Full control over placement, for a keypad that should sit somewhere unrelated to its field. The panel and the
+// field's bounds are both in the overlay's coordinate frame, see KeypadPlacement.
 export type PositionKeypadFunction = ( panel: Node, fieldBounds: Bounds2 ) => void;
 
 type SelfOptions = {
