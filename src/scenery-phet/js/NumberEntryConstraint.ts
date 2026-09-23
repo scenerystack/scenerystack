@@ -46,12 +46,12 @@ type CommitResolution =
 type SelfOptions = {
 
   // The allowed range. Committed values are clamped into it, or refused or flagged per outOfRangeBehavior. A range
-  // that excludes negatives also removes the sign from the entry grammar and the keypad.
+  // that excludes negatives also removes the sign from the entry grammar.
   rangeProperty: TReadOnlyProperty<Range>;
 
-  // Digits allowed after the decimal point. 0 removes the decimal point from the entry grammar and the keypad.
-  // Committed and stepped values are rounded to this many places, so the number a field holds always matches the
-  // number it displays, and repeated fractional steps cannot accumulate floating point drift.
+  // Digits allowed after the decimal point. 0 removes the decimal point from the entry grammar. Committed and stepped
+  // values are rounded to this many places, so the number a field holds always matches the number it displays, and
+  // repeated fractional steps cannot accumulate floating point drift.
   decimalPlaces: number;
 
   // Maximum length of entry text, or null for no limit.
