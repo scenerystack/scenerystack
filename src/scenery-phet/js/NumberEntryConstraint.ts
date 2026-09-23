@@ -35,11 +35,12 @@ type EntryClassification = 'acceptable' | 'intermediate' | 'invalid';
 //           user correct the entry.
 export type OutOfRangeBehavior = 'clamp' | 'reject' | 'flag';
 
-// The outcome of committing entry text. 'revert' means the text was not a number at all and the field should return
-// to its previous value. 'outOfRange' carries the parsed value for messaging and only occurs under the 'flag'
-// behavior.
+// The outcome of committing entry text. 'empty' means nothing was entered, which a field may treat as a value of its
+// own. 'revert' means the text was not a number, a lone sign or point, and the field should return to its previous
+// value. 'outOfRange' carries the parsed value for messaging and only occurs under the 'flag' behavior.
 type CommitResolution =
   { type: 'value'; value: number } |
+  { type: 'empty' } |
   { type: 'revert' } |
   { type: 'outOfRange'; value: number };
 
@@ -185,8 +186,8 @@ export default class NumberEntryConstraint {
   }
 
   /**
-   * Resolves finished entry text to the value the field should commit. Text that is not a number resolves to a
-   * revert. Numbers pass through the client's constraint and are rounded to the allowed decimal places first, so an
+   * Resolves finished entry text to the value the field should commit. Blank text is empty, and text that is not a
+   * number resolves to a revert. Numbers pass through the client's constraint and are rounded to the allowed decimal places first, so an
    * entry just past the range by less than the rounding unit lands in range. Numbers still outside the range are
    * clamped into it, or reported as out of range under the 'flag' behavior.
    *
@@ -196,7 +197,10 @@ export default class NumberEntryConstraint {
     const trimmed = text.trim();
     const parsed = Number( trimmed );
 
-    if ( trimmed.length === 0 || isNaN( parsed ) ) {
+    if ( trimmed.length === 0 ) {
+      return { type: 'empty' };
+    }
+    if ( isNaN( parsed ) ) {
       return { type: 'revert' };
     }
 

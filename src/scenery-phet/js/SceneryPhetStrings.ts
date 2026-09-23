@@ -1048,6 +1048,7 @@ type StringsType = {
     'numberField': {
       'accessibleRoleDescriptionStringProperty': LocalizedStringProperty;
       'outOfRangeContextResponseStringProperty': LocalizedStringProperty;
+      'emptyObjectResponseStringProperty': LocalizedStringProperty;
     }
   }
 };

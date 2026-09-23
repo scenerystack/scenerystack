@@ -522,6 +522,7 @@ addToMapIfDefined( 'a11y_units_voltsPerNanometer_symbol', 'a11y.units.voltsPerNa
 addToMapIfDefined( 'a11y_units_voltsPerNanometer_pattern', 'a11y.units.voltsPerNanometer.patternStringProperty' );
 addToMapIfDefined( 'a11y_numberField_accessibleRoleDescription', 'a11y.numberField.accessibleRoleDescriptionStringProperty' );
 addToMapIfDefined( 'a11y_numberField_outOfRangeContextResponse', 'a11y.numberField.outOfRangeContextResponseStringProperty' );
+addToMapIfDefined( 'a11y_numberField_emptyObjectResponse', 'a11y.numberField.emptyObjectResponseStringProperty' );
 
 // A function that creates contents for a new Fluent file, which will be needed if any string changes.
 const createFluentFile = (): string => {
@@ -1611,7 +1612,9 @@ const SceneryPhetFluent = {
     _comment_1: new FluentComment( {"comment":"while hinting that arrow keys step. The response is spoken when a typed value is refused as out of range.","associatedKey":"numberField"} ),
     numberField: {
       accessibleRoleDescriptionStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_numberField_accessibleRoleDescription', _.get( SceneryPhetStrings, 'a11y.numberField.accessibleRoleDescriptionStringProperty' ) ),
-      outOfRangeContextResponse: new FluentPattern<{ max: FluentVariable, min: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_numberField_outOfRangeContextResponse', _.get( SceneryPhetStrings, 'a11y.numberField.outOfRangeContextResponseStringProperty' ), [{"name":"max"},{"name":"min"}] )
+      outOfRangeContextResponse: new FluentPattern<{ max: FluentVariable, min: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_numberField_outOfRangeContextResponse', _.get( SceneryPhetStrings, 'a11y.numberField.outOfRangeContextResponseStringProperty' ), [{"name":"max"},{"name":"min"}] ),
+      _comment_0: new FluentComment( {"comment":"Spoken in place of the value when a field commits with nothing entered.","associatedKey":"emptyObjectResponse"} ),
+      emptyObjectResponseStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_numberField_emptyObjectResponse', _.get( SceneryPhetStrings, 'a11y.numberField.emptyObjectResponseStringProperty' ) )
     }
   }
 };

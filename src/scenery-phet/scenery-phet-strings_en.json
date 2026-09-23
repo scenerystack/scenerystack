@@ -2246,6 +2246,9 @@
       },
       "outOfRangeContextResponse": {
         "value": "Out of range. Enter a number between { $min } and { $max }."
+      },
+      "emptyObjectResponse": {
+        "value": "empty"
       }
     }
   }

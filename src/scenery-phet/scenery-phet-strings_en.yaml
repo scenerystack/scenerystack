@@ -1185,3 +1185,6 @@ a11y:
   numberField:
     accessibleRoleDescription: editable number field
     outOfRangeContextResponse: 'Out of range. Enter a number between { $min } and { $max }.'
+
+    # Spoken in place of the value when a field commits with nothing entered.
+    emptyObjectResponse: empty

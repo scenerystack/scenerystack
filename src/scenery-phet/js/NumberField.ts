@@ -11,8 +11,9 @@
  *   ends.
  * - A "commit" resolves the entry text to a number and writes it to the number Property. Enter commits and keeps
  *   editing, leaving the field commits and ends the edit. A value outside the range is clamped, refused, or flagged as
- *   an error according to outOfRangeBehavior. Text that is not a number reverts to the current value.
- * - A "submit" is the onSubmit callback, called with the committed number when a typed entry commits.
+ *   an error according to outOfRangeBehavior. Text that is not a number reverts to the current value. An empty entry
+ *   commits null when the field allows empty, and otherwise reverts.
+ * - A "submit" is the onSubmit callback, called with the committed value when a typed entry commits.
  * - A "step" changes the value by a keyboard step and commits at once, from the arrow keys or from a host calling
  *   stepValue. Steps are rounded and clamped, never flagged, and are not submits.
  *
@@ -111,9 +112,14 @@ type SelfOptions = {
   // which suits a light background. A dark background wants a darker or translucent fill so the text stays readable.
   selectionFill?: TPaint;
 
+  // Whether an empty entry commits as a value of null, so the user can clear the field. When false, an empty entry
+  // reverts to the current value. Requires a Property that allows null, which is asserted. A null Property value
+  // shows an empty box either way.
+  allowEmpty?: boolean;
+
   // Called with the committed value when a typed entry commits, on Enter or blur. Not called when the entry was not a
   // number and the field reverted, or for keyboard steps, which are not submits.
-  onSubmit?: ( ( value: number ) => void ) | null;
+  onSubmit?: ( ( value: number | null ) => void ) | null;
 
   // How far Up/Down arrows move the value. Required, since no default suits every range and precision, and a step
   // that is not a deliberate choice is how a field ends up stepping by nothing or by too much. Named to match the
@@ -199,8 +205,8 @@ const RTL_CHARACTERS = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
 
 export default class NumberField extends Voicing( NumberDisplay ) {
 
-  // The number synchronized with the field, updated on commit.
-  private readonly numberProperty: TProperty<number>;
+  // The number synchronized with the field, updated on commit. Null shows an empty box.
+  private readonly numberProperty: TProperty<number | null>;
 
   // The allowed range, see the constructor.
   private readonly rangeProperty: TReadOnlyProperty<Range>;
@@ -223,7 +229,10 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   private readonly pageKeyboardStep: number;
 
   // The client's commit callback, see options.onSubmit.
-  private readonly onSubmitCallback: ( ( value: number ) => void ) | null;
+  private readonly onSubmitCallback: ( ( value: number | null ) => void ) | null;
+
+  // Whether an empty entry commits as null, see options.allowEmpty.
+  private readonly allowEmpty: boolean;
 
   // The responses spoken on commit and on an out-of-range refusal, see the matching options.
   private readonly accessibleObjectResponse: TAlertable;
@@ -315,7 +324,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
    * @param rangeProperty - the allowed range, applied at commit and used to size the display
    * @param providedOptions
    */
-  public constructor( numberProperty: TProperty<number>, rangeProperty: TReadOnlyProperty<Range>, providedOptions?: NumberFieldOptions ) {
+  public constructor( numberProperty: TProperty<number | null>, rangeProperty: TReadOnlyProperty<Range>, providedOptions?: NumberFieldOptions ) {
 
     const options = optionize<NumberFieldOptions, StrictOmit<SelfOptions, 'keyboardStep' | 'decimalPlaces'>, ParentOptions>()( {
       outOfRangeBehavior: 'clamp',
@@ -327,6 +336,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       errorBackgroundColor: 'rgb(253,236,234)',
       errorBorderColor: 'rgb(206,55,47)',
       selectionFill: 'rgb(179,215,255)',
+      allowEmpty: false,
       onSubmit: null,
       keypadOverlay: null,
       keypadPlacement: {},
@@ -339,6 +349,9 @@ export default class NumberField extends Voicing( NumberDisplay ) {
 
       // Typing reads left to right, so the entry text anchors to the left edge unlike a readout.
       align: 'left',
+
+      // An empty field shows an empty box, not the default dash.
+      noValueString: '',
 
       // Faded while disabled, like other controls. A Node's default is no change in opacity.
       disabledOpacity: SceneryConstants.DISABLED_OPACITY,
@@ -391,7 +404,17 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       constrainValue: options.constrainValue
     } );
     this.onSubmitCallback = options.onSubmit;
-    this.accessibleObjectResponse = options.accessibleObjectResponse ?? this.accessibleValueStringProperty;
+    this.allowEmpty = options.allowEmpty;
+
+    // The type cannot say whether the Property allows null, so ask its validators. A NumberProperty refuses null and
+    // would fail on the first clear.
+    affirm( !options.allowEmpty || !( numberProperty instanceof ReadOnlyProperty ) || numberProperty.isValueValid( null ),
+      'allowEmpty requires a number Property that allows null' );
+
+    // An empty field says so, since the display's own string for no value is a dash.
+    this.accessibleObjectResponse = options.accessibleObjectResponse ?? ( () => this.numberProperty.value === null ?
+                                                                              SceneryPhetFluent.a11y.numberField.emptyObjectResponseStringProperty :
+                                                                              this.accessibleValueStringProperty );
 
     // The range is read when spoken, so the message follows a changing range.
     this.outOfRangeContextResponse = options.outOfRangeContextResponse ?? ( () => SceneryPhetFluent.a11y.numberField.outOfRangeContextResponse.format( {
@@ -698,7 +721,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
 
     // External changes to the number Property update the entry text, unless the user is mid-edit. Their in-progress
     // text would be destroyed, and their own commit will resynchronize when editing ends.
-    const numberPropertyListener = ( value: number ) => {
+    const numberPropertyListener = ( value: number | null ) => {
       if ( !this.isEditing ) {
         this.setElementText( this.formatValue( value ) );
         this.lastCommittedValue = this.displayedText;
@@ -730,8 +753,8 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   /**
    * Changes the value by a step and commits immediately, like a native number input. Used by keyboard stepping, and
    * available to hosts such as a spinner so that arrow buttons and arrow keys share one path. The step starts from
-   * the number currently in the field, or from the committed value when the field's text is not a number (empty,
-   * or a lone sign). The result is rounded and clamped, so stepping never produces an out-of-range error, even under
+   * the number currently in the field, or from the committed value when the field's text is not a number (a lone
+   * sign), or from the range minimum when there is no value at all. The result is rounded and clamped, so stepping never produces an out-of-range error, even under
    * the 'flag' behavior. The Escape baseline moves with each step, matching native behavior where arrow key changes
    * are not undone by Escape. Stepping does not count as a submit, and does nothing while the field is disabled.
    *
@@ -743,7 +766,8 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     }
 
     const parsed = Number( this.displayedText.trim() );
-    const base = this.displayedText.trim().length > 0 && !isNaN( parsed ) ? parsed : this.numberProperty.value;
+    const base = this.displayedText.trim().length > 0 && !isNaN( parsed ) ? parsed :
+                 this.numberProperty.value ?? this.constraint.range.min;
     const previousValue = this.numberProperty.value;
 
     this.numberProperty.value = this.constraint.constrainSteppedValue( base + delta );
@@ -923,7 +947,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
    *
    * @param numberProperty - the Property whose units are spoken
    */
-  private getUnitAccessibleSymbol( numberProperty: TProperty<number> ): TReadOnlyProperty<string> | null {
+  private getUnitAccessibleSymbol( numberProperty: TProperty<number | null> ): TReadOnlyProperty<string> | null {
     const showsUnit = numberProperty instanceof ReadOnlyProperty && numberProperty.units !== null &&
                       typeof numberProperty.units !== 'string' && this.visualValuePatternProperty === numberProperty.units.visualSymbolPatternStringProperty;
     return showsUnit && numberProperty.units.accessibleSymbolStringProperty ? numberProperty.units.accessibleSymbolStringProperty : null;
@@ -1265,7 +1289,8 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   /**
    * Applies a committed entry. Resolves the text through the entry rules, updates the number Property when a value
    * results, and resets the entry text to the plain form of what was committed. Text that is not a number reverts
-   * the field to the Property's current value without a submit. Called on Enter and blur.
+   * the field to the Property's current value without a submit, as does an empty entry when the field does not allow
+   * empty. Called on Enter and blur.
    *
    * An out-of-range value (only reported under the 'flag' behavior) is not committed. While the edit continues,
    * the entry is left in place with the error colors and a spoken explanation so the user can correct it. When the
@@ -1286,8 +1311,12 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       return false;
     }
 
+    const commits = resolution.type === 'value' || ( resolution.type === 'empty' && this.allowEmpty );
     if ( resolution.type === 'value' ) {
       this.numberProperty.value = resolution.value;
+    }
+    else if ( commits ) {
+      this.numberProperty.value = null;
     }
     this.showCommittedValue();
 
@@ -1299,7 +1328,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       this.voicingSpeakObjectResponse( { objectResponse: Utterance.alertableToText( this.accessibleObjectResponse ) } );
     }
 
-    resolution.type === 'value' && this.onSubmitCallback && this.onSubmitCallback( this.numberProperty.value );
+    commits && this.onSubmitCallback && this.onSubmitCallback( this.numberProperty.value );
     return true;
   }
 
@@ -1330,10 +1359,10 @@ export default class NumberField extends Voicing( NumberDisplay ) {
    * places applied. This is what the hidden element holds and what the user sees while editing. The display's own
    * formatting, with units and patterns, takes over when editing ends.
    *
-   * @param value - the numeric value to format
+   * @param value - the numeric value to format, or null for no value
    */
-  private formatValue( value: number ): string {
-    return toFixed( value, this.decimalPlaces );
+  private formatValue( value: number | null ): string {
+    return value === null ? '' : toFixed( value, this.decimalPlaces );
   }
 }
 

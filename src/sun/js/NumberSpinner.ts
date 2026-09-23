@@ -76,7 +76,7 @@ type SelfOptions = {
   // behavior, error colors, keypad overlay, and finer and coarser keyboard steps. Accessible content is set on this
   // Node as usual and forwarded to the field, the step size is deltaValue, and the decimal places come from
   // numberDisplayOptions.
-  numberFieldOptions?: StrictOmit<NumberFieldOptions, 'accessibleName' | 'accessibleHelpText' | 'accessibleObjectResponse' | 'keyboardStep' | 'decimalPlaces' | 'tandem'>;
+  numberFieldOptions?: StrictOmit<NumberFieldOptions, 'accessibleName' | 'accessibleHelpText' | 'accessibleObjectResponse' | 'keyboardStep' | 'decimalPlaces' | 'allowEmpty' | 'tandem'>;
 
   // ArrowButton options
   arrowButtonOptions?: ArrowButtonOptions;

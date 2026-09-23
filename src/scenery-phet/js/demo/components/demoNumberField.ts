@@ -37,6 +37,8 @@ import RectangularRadioButtonGroup from '../../../../sun/js/buttons/RectangularR
 import { SunDemoOptions } from '../../../../sun/js/demo/DemosScreenView.js';
 import NumberSpinner from '../../../../sun/js/NumberSpinner.js';
 import Tandem from '../../../../tandem/js/Tandem.js';
+import NullableIO from '../../../../tandem/js/types/NullableIO.js';
+import NumberIO from '../../../../tandem/js/types/NumberIO.js';
 import Checkbox from '../../../../sun/js/Checkbox.js';
 import Dialog from '../../../../sun/js/Dialog.js';
 import Panel from '../../../../sun/js/Panel.js';
@@ -328,13 +330,14 @@ export default function demoNumberField( layoutBounds: Bounds2, providedOptions:
 function createKeypadDemo( keypadOverlay: KeypadOverlay, tandem: Tandem ): Node {
 
   // The time range reads "0 – 1000.0", as in the design mockup, with a whole-number minimum and a maximum at the
-  // field's precision. The angle range uses the field's formatting for both ends.
+  // field's precision. The angle range uses the field's formatting for both ends, and the angle starts empty and may
+  // be cleared, to exercise a field without a value.
   const timeEntry = createKeypadEntry( 'How much time has passed?', 2.5, new Range( 0, 1000 ), 1, keypadOverlay, {
     side: 'left',
     align: 'start',
     spacing: 48
   }, { formatMin: min => toFixed( min, 0 ) }, 'time', tandem );
-  const angleEntry = createKeypadEntry( 'What is the angle?', -30, new Range( -180, 180 ), 0, keypadOverlay, {
+  const angleEntry = createKeypadEntry( 'What is the angle?', null, new Range( -180, 180 ), 0, keypadOverlay, {
     side: 'right',
     align: 'end',
     spacing: 24,
@@ -364,7 +367,7 @@ function createKeypadDemo( keypadOverlay: KeypadOverlay, tandem: Tandem ): Node 
  * Creates one keypad-view entry, a prompt, a field wired to the shared overlay, and a readout of the committed value.
  *
  * @param prompt - the question above the field
- * @param initialValue - the value to start with
+ * @param initialValue - the value to start with, or null to start empty
  * @param range - the allowed range
  * @param decimalPlaces - the field's precision
  * @param keypadOverlay - the overlay shared by the view's fields
@@ -373,16 +376,18 @@ function createKeypadDemo( keypadOverlay: KeypadOverlay, tandem: Tandem ): Node 
  * @param tandemPrefix - names the field and its value, e.g. 'time' for timeNumberField and timeValueProperty
  * @param tandem - parent of both
  */
-function createKeypadEntry( prompt: string, initialValue: number, range: Range, decimalPlaces: number,
+function createKeypadEntry( prompt: string, initialValue: number | null, range: Range, decimalPlaces: number,
                             keypadOverlay: KeypadOverlay, keypadPlacement: KeypadPlacement,
                             rangeTextOptions: NumberFieldRangeTextOptions, tandemPrefix: string, tandem: Tandem ): Node {
 
-  const numberProperty = new NumberProperty( initialValue, {
-    range: range,
-    tandem: tandem.createTandem( `${tandemPrefix}ValueProperty` )
+  // A Property that accepts null, so the field can be empty.
+  const numberProperty = new Property<number | null>( initialValue, {
+    tandem: tandem.createTandem( `${tandemPrefix}ValueProperty` ),
+    phetioValueType: NullableIO( NumberIO )
   } );
   const numberField = new NumberField( numberProperty, new Property( range ), {
     tandem: tandem.createTandem( `${tandemPrefix}NumberField` ),
+    allowEmpty: true,
     decimalPlaces: decimalPlaces,
     keyboardStep: Math.pow( 10, -decimalPlaces ),
     keypadOverlay: keypadOverlay,

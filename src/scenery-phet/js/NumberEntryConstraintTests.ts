@@ -109,7 +109,8 @@ QUnit.test( 'flag behavior reports out-of-range values instead of committing', a
   assert.deepEqual( constraint.resolveCommit( '50' ), { type: 'value', value: 50 } );
   assert.deepEqual( constraint.resolveCommit( '300' ), { type: 'outOfRange', value: 300 } );
   assert.deepEqual( constraint.resolveCommit( '5' ), { type: 'outOfRange', value: 5 } );
-  assert.deepEqual( constraint.resolveCommit( '' ), { type: 'revert' }, 'non-numbers still revert' );
+  assert.deepEqual( constraint.resolveCommit( '' ), { type: 'empty' }, 'empty is its own resolution' );
+  assert.deepEqual( constraint.resolveCommit( '-' ), { type: 'revert' }, 'non-numbers still revert' );
 } );
 
 QUnit.test( 'commit resolution', assert => {
@@ -118,7 +119,8 @@ QUnit.test( 'commit resolution', assert => {
   assert.deepEqual( wide.resolveCommit( ' 42 ' ), { type: 'value', value: 42 }, 'surrounding whitespace is trimmed' );
   assert.deepEqual( wide.resolveCommit( '007' ), { type: 'value', value: 7 }, 'leading zeros normalize' );
   assert.deepEqual( wide.resolveCommit( '.5' ), { type: 'value', value: 0.5 } );
-  assert.deepEqual( wide.resolveCommit( '' ), { type: 'revert' }, 'empty reverts' );
+  assert.deepEqual( wide.resolveCommit( '' ), { type: 'empty' }, 'empty is reported, the field decides what it means' );
+  assert.deepEqual( wide.resolveCommit( '   ' ), { type: 'empty' }, 'whitespace is empty' );
   assert.deepEqual( wide.resolveCommit( '-' ), { type: 'revert' }, 'lone sign reverts' );
   assert.deepEqual( wide.resolveCommit( '.' ), { type: 'revert' }, 'lone decimal point reverts' );
 
