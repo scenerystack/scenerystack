@@ -95,9 +95,9 @@ type SelfOptions = {
   // NumberEntryConstraint.
   constrainValue?: ( value: number ) => number;
 
-  // Colors while the field shows an out-of-range error, see outOfRangeBehavior. The fill and text sit inside the
-  // border so they stay distinguishable from the focus highlight drawn around it. The normal colors come from the
-  // NumberDisplay options.
+  // Colors while the field shows an out-of-range error, see outOfRangeBehavior. Only relevant for "flag" behavior.
+  // The fill and text sit inside the border so they stay distinguishable from the focus highlight drawn around it.
+  // The normal colors come from the NumberDisplay options.
   errorTextColor?: TPaint;
   errorBackgroundColor?: TPaint;
   errorBorderColor?: TPaint;
@@ -109,18 +109,6 @@ type SelfOptions = {
   // Called with the committed value when a typed entry commits, on Enter or blur. Not called when the entry was not a
   // number and the field reverted, or for keyboard steps, which are not submits.
   onSubmit?: ( ( value: number ) => void ) | null;
-
-  // An on-screen keypad shared by the fields of a screen, see KeypadOverlay. When provided, a touch press begins a
-  // keypad edit and shows the keypad beside this field. When null, a touch press does nothing, since the soft
-  // keyboard is suppressed and a caret that nothing can type into is a dead end. Providing the overlay is the opt-in
-  // for a keypad, fields without one never show it.
-  keypadOverlay?: KeypadOverlay | null;
-
-  // Where the overlay places its keypad relative to this field. Defaults to centered above with a small gap.
-  keypadPlacement?: KeypadPlacement;
-
-  // Replaces keypadPlacement with full control over where the keypad panel goes, in the overlay's coordinate frame.
-  positionKeypad?: PositionKeypadFunction | null;
 
   // How far Up/Down arrows move the value. Required, since no default suits every range and precision, and a step
   // that is not a deliberate choice is how a field ends up stepping by nothing or by too much. Named to match the
@@ -145,11 +133,19 @@ type SelfOptions = {
   // The unit spoken after the value when the field is focused, e.g. "centimeters", so a user learns the unit before
   // typing. Usually not needed, since a PhetUnit on the number Property supplies its spoken symbol. This is the
   // override for a field whose units come from a valuePattern instead, or whose unit has no spoken symbol.
-  //
-  // Held in the accessible paragraph sibling right after the input, which describes the input, so it reads after the
-  // name, role, and value and stays a single translatable word. The description sibling is left for the accessible
-  // help text. The paragraph is consumed for this, so the field does not offer the paragraph options.
   accessibleUnits?: PDOMValueType;
+
+  // An on-screen keypad shared by the fields of a screen, see KeypadOverlay. When provided, a touch press begins a
+  // keypad edit and shows the keypad beside this field. When null, a touch press does nothing, since the soft
+  // keyboard is suppressed and a caret that nothing can type into is a dead end. Providing the overlay is the opt-in
+  // for a keypad, fields without one never show it.
+  keypadOverlay?: KeypadOverlay | null;
+
+  // Where the overlay places its keypad relative to this field. Defaults to centered above with a small gap.
+  keypadPlacement?: KeypadPlacement;
+
+  // Replaces keypadPlacement with full control over where the keypad panel goes, in the overlay's coordinate frame.
+  positionKeypad?: PositionKeypadFunction | null;
 };
 
 // The display's formatter options are excluded, see decimalPlaces. The accessible paragraph is the units, see
@@ -171,9 +167,9 @@ type RangeTextSelfOptions = {
   formatMax?: ( max: number ) => string;
 };
 
-// The label's visibility is the field's, so the visibility options are not available. The label is part of the
-// control and cannot be hidden on its own, by sim code or by PhET-iO clients. That was a design decision, and a
-// separate control can be added later if asked for. With nothing for a client to do with it, the label is not
+// The range text's visibility is the field's, so the visibility options are not available. The range text is part
+// of the control and cannot be hidden on its own, by sim code or by PhET-iO clients. That was a design decision, and a
+// separate control can be added later if asked for. With nothing for a client to do with it, the range text is not
 // instrumented, so a tandem is not available either.
 export type NumberFieldRangeTextOptions = RangeTextSelfOptions &
   StrictOmit<TextOptions, 'visibleProperty' | 'visible' | 'phetioVisiblePropertyInstrumented' | 'visiblePropertyOptions' | 'tandem'>;
@@ -448,8 +444,8 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       const parts = pattern.split( SunConstants.VALUE_NAMED_PLACEHOLDER );
       affirm( parts.length === 2, `The entry pattern must contain the value placeholder exactly once: ${pattern}` );
 
-      this.entryPrefix = parts.length === 2 ? parts[ 0 ] : '';
-      this.entrySuffix = parts.length === 2 ? parts[ 1 ] : '';
+      this.entryPrefix = parts[ 0 ] ?? '';
+      this.entrySuffix = parts[ 1 ] ?? '';
       this.renderEntry();
       this.isEditing && this.syncCaretFromElement();
     };
@@ -482,11 +478,9 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       } );
     }
 
-    // The browser enforces the entry limit natively for typing, paste, and drag-drop.
-    const maxCharactersListener = ( maxCharacters: number ) => {
-      this.setPDOMAttribute( 'maxlength', maxCharacters );
-    };
-    maxCharactersProperty.link( maxCharactersListener );
+    // The browser enforces the entry limit natively for typing, paste, and drag-drop. Unlinked by disposing the
+    // Property.
+    maxCharactersProperty.link( maxCharacters => this.setPDOMAttribute( 'maxlength', maxCharacters ) );
 
     const keypadPlacement = combineOptions<Required<KeypadPlacement>>( {
       side: 'above',
@@ -597,12 +591,8 @@ export default class NumberField extends Voicing( NumberDisplay ) {
 
       blur: () => {
         this.pendingPointerSelection = null;
-        this.stopCaretBlink();
         this.commitText( this.displayedText, true );
         this.setEditing( false );
-
-        this.caretNode.visible = false;
-        this.selectionNode.visible = false;
       },
 
       // The element accumulated a user edit (typing, paste, cut, undo), so mirror it. Any edit is a step toward
@@ -739,15 +729,9 @@ export default class NumberField extends Voicing( NumberDisplay ) {
 
     this.numberProperty.value = this.constraint.constrainSteppedValue( base + delta );
 
-    this.setErrorShown( false );
-    const formatted = this.formatValue( this.numberProperty.value );
-
-    this.setElementText( formatted );
-    this.lastCommittedValue = formatted;
-
     // Writing the element's value leaves the browser's caret at the end of the new text, which is also where a
     // native number input places it after a step.
-    this.syncCaretFromElement();
+    this.showCommittedValue();
 
     if ( this.numberProperty.value !== previousValue ) {
       this.stepEmitter.emit();
@@ -766,10 +750,8 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   }
 
   /**
-   * Begins a keypad edit. The field shows its entry text and caret and accepts keypad input, without focusing the
-   * element (see the header for why). Selects the whole entry so the first key replaces the value, as keyboard focus
-   * does. Does nothing while the field is already being edited or is disabled. A host showing a keypad for more than
-   * one field dismisses the previous field's edit first, see KeypadOverlay.
+   * Begins a keypad edit without focusing the element, see the header. The whole entry is selected so the first key
+   * replaces the value. Does nothing while already editing or disabled.
    */
   public beginKeypadEdit(): void {
     if ( this.isEditing || !this.enabledProperty.value ) {
@@ -788,9 +770,8 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   }
 
   /**
-   * Commits the entry and, when it commits, ends the keypad edit so the field returns to its formatted display. An
-   * out-of-range entry under the 'flag' behavior does not commit, so the edit stays open with the error shown, exactly
-   * as pressing Enter on the keyboard would. Does nothing unless a keypad edit is in progress.
+   * Commits the entry and ends the keypad edit. Under 'flag' an out-of-range entry does not commit, so the edit stays
+   * open with the error shown, as Enter would. Does nothing unless a keypad edit is in progress.
    */
   public endKeypadEdit(): void {
     if ( this.keypadEditActive && this.commitText( this.displayedText, false ) ) {
@@ -799,10 +780,8 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   }
 
   /**
-   * Ends the keypad edit the way leaving a focused field does. The entry is committed as a final commit, so an
-   * out-of-range value under the 'flag' behavior reverts rather than staying for correction, and the field returns to
-   * its formatted display. For a press elsewhere, focus moving on, or a host closing its keypad. Does nothing unless a
-   * keypad edit is in progress.
+   * Ends the keypad edit as leaving a focused field would, so under 'flag' an out-of-range entry reverts. For a press
+   * elsewhere, focus moving on, or a host closing its keypad. Does nothing unless a keypad edit is in progress.
    */
   public dismissKeypadEdit(): void {
     if ( this.keypadEditActive ) {
@@ -818,10 +797,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     this._keypadEditActiveProperty.value = false;
     this.keypadSelection = null;
     pdomFocusProperty.unlink( this.keypadFocusListener );
-    this.stopCaretBlink();
     this.setEditing( false );
-    this.caretNode.visible = false;
-    this.selectionNode.visible = false;
   }
 
   /**
@@ -886,15 +862,10 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   }
 
   /**
-   * Creates a label showing the field's range, e.g. "0–100", for a design that displays the allowed range near the
-   * field. The caller places it, typically below the box, so that the field's own bounds, focus highlight, and any
-   * arrow buttons are unaffected. The label stays in sync with the range Property. It matches the field's number
-   * formatting by default, with formatMin and formatMax to adjust either end. It reads correctly in right-to-left
-   * locales, since the numeric label is wrapped as left-to-right text. It inherits the field's font, with any Text
-   * options layered on top. It shares the field's visibility, so a hidden field never leaves its range label behind,
-   * and it cannot be hidden on its own or instrumented, see the options type. Its string Property is disposed with
-   * the label, and the caller owns the label and disposes it as any Node. The label shows bare numbers, no units.
-   * Units belong in the field's value pattern.
+   * Creates a text showing the field's range, e.g. "0–100", for a design that displays the allowed range near the
+   * field. The caller places it and owns it. It follows the range Property and the locale, uses the field's number
+   * formatting unless formatMin or formatMax say otherwise, inherits the field's font, and shares the field's
+   * visibility, see the options type. It shows bare numbers, no units. Units belong in the field's value pattern.
    *
    * @param providedOptions
    */
@@ -905,11 +876,11 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       formatMax: max => this.formatValue( max ),
       font: this.valueText.font,
 
-      // The label is part of the control, so it shows exactly when the field does.
+      // The range text is part of the control, so it shows exactly when the field does.
       visibleProperty: this.visibleProperty
     }, providedOptions );
 
-    // The label pattern, e.g. "0–100", follows the locale along with the range.
+    // The pattern, e.g. "0–100", follows the locale along with the range.
     const stringProperty = new DerivedProperty( [ this.rangeProperty, SceneryPhetFluent.numberField.rangePatternStringProperty ],
       ( range, pattern ) => StringUtils.wrapLTR( StringUtils.fillIn( pattern, {
         min: options.formatMin( range.min ),
@@ -1040,7 +1011,8 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   /**
    * Swaps between the display's formatted value and the raw entry text. The formatted value stays in the scene graph
    * while hidden so the display's own layout is undisturbed. The entry text picks up the background's current inner
-   * width on each swap, since the background resizes with the formatted strings.
+   * width on each swap, since the background resizes with the formatted strings. Leaving the edit also hides the
+   * caret and selection and stops the blink.
    *
    * @param editing - whether the raw entry text is shown
    */
@@ -1051,6 +1023,11 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     if ( editing ) {
       this.editText.maxWidth = this.getInnerWidth();
       this.renderEntry();
+    }
+    else {
+      this.stopCaretBlink();
+      this.caretNode.visible = false;
+      this.selectionNode.visible = false;
     }
   }
 
@@ -1271,29 +1248,29 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     if ( resolution.type === 'value' ) {
       this.numberProperty.value = resolution.value;
     }
-
-    this.setErrorShown( false );
-    const formatted = this.formatValue( this.numberProperty.value );
-
-    this.setElementText( formatted );
-    this.lastCommittedValue = formatted;
-    this.isEditing && this.syncCaretFromElement();
+    this.showCommittedValue();
 
     // Confirm what was committed while the user is still in the field, since rounding or clamping may have changed
-    // what they typed. A commit that ends the edit (blur) stays quiet, as focus has moved elsewhere.
-    !editEnding && this.speakValue();
+    // what they typed. A commit that ends the edit (blur) stays quiet, as focus has moved elsewhere. Successive
+    // description responses share a group, so repeated commits replace each other rather than queueing up.
+    if ( !editEnding ) {
+      this.addAccessibleObjectResponse( this.accessibleObjectResponse, { responseGroup: 'numberField-value' } );
+      this.voicingSpeakObjectResponse( { objectResponse: Utterance.alertableToText( this.accessibleObjectResponse ) } );
+    }
 
     resolution.type === 'value' && this.onSubmitCallback && this.onSubmitCallback( this.numberProperty.value );
     return true;
   }
 
   /**
-   * Speaks the committed value as an object response, for description and for Voicing. Successive description
-   * responses share a group, so repeated commits replace each other rather than queueing up.
+   * Shows the committed value as the entry, clearing any error and making it the value Escape reverts to.
    */
-  private speakValue(): void {
-    this.addAccessibleObjectResponse( this.accessibleObjectResponse, { responseGroup: 'numberField-value' } );
-    this.voicingSpeakObjectResponse( { objectResponse: Utterance.alertableToText( this.accessibleObjectResponse ) } );
+  private showCommittedValue(): void {
+    this.setErrorShown( false );
+    const formatted = this.formatValue( this.numberProperty.value );
+    this.setElementText( formatted );
+    this.lastCommittedValue = formatted;
+    this.isEditing && this.syncCaretFromElement();
   }
 
   /**
