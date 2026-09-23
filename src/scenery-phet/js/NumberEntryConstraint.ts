@@ -2,16 +2,16 @@
 
 /**
  * The entry rules for a numeric text field. They decide which in-progress text may appear while the user types, and
- * what value a finished entry commits to. The rules derive from a range and a decimal-place count, so a field and its
- * on-screen keypad share one definition and cannot drift apart.
+ * what value a finished entry commits to. The rules derive from a range and a decimal-place count.
  *
- * Entry text is classified the way native toolkit validators do it. Text that could never become a valid number
- * (a second decimal point, a sign in the middle, too many decimal digits) is invalid and should be refused as it is
- * typed. Text that is not yet a number but could become one (empty, a lone sign, a lone decimal point, a value
- * below the range minimum) is intermediate and should be allowed but not committed as-is. Everything else is
- * acceptable. Structural rules are enforced on every keystroke. Range is applied at commit, because a minimum cannot
- * be checked per keystroke, since "5" is a valid prefix of "50". What happens to an out-of-range value is a design
- * choice that differs between sims, so it is an option rather than a fixed rule.
+ * Entry text is classification is based on Qt's validators. Text that could never become a valid number (a
+ * second decimal point, a sign in the middle, too many decimal digits) is invalid and should be refused as it is
+ * typed. Text that is not yet a number but could become one (empty, a lone sign, a lone decimal point, a value below
+ * the range minimum) is intermediate and should be allowed but not committed as-is. Everything else is acceptable.
+ * Structural rules are enforced on every keystroke. Range is applied at commit, because a minimum cannot be checked
+ * per keystroke, since "5" is a valid prefix of "50". Toolkits differ on what happens to an out-of-range value, Qt
+ * refuses it and Swing reverts it, and PhET's designers wanted a choice per sim, so it is an option rather than a
+ * fixed rule.
  *
  * @author Jesse Greenberg (PhET Interactive Simulations)
  */
@@ -26,19 +26,21 @@ import Keypad from './keypad/Keypad.js';
 import sceneryPhet from './sceneryPhet.js';
 
 // How in-progress entry text relates to the rules. See the file header for the meaning of each.
-export type EntryClassification = 'acceptable' | 'intermediate' | 'invalid';
+type EntryClassification = 'acceptable' | 'intermediate' | 'invalid';
 
-// What happens when a committed number falls outside the range. With 'clamp' the value is moved to the nearest end of
-// the range. 'reject' is the same, but typing that could never come back into range (a magnitude past the largest
-// allowed) is refused as it is typed, so most out-of-range entries never exist, and a minimum still applies at commit.
-// With 'flag' the value is reported as out of range and not committed, so the field can show an error and let the
-// user correct the entry.
+// What happens when a committed number falls outside the range.
+// - 'clamp': the value is moved to the nearest end of the range
+// - 'reject': the same as clamp, but typing that could never come back into range (a magnitude past the largest
+//             allowed) is refused as it is typed, so most out-of-range entries never exist, and a minimum still applies
+//             at commit.
+// - 'flag': the value is reported as out of range and not committed, so the field can show an error and let the
+//           user correct the entry.
 export type OutOfRangeBehavior = 'clamp' | 'reject' | 'flag';
 
 // The outcome of committing entry text. 'revert' means the text was not a number at all and the field should return
 // to its previous value. 'outOfRange' carries the parsed value for messaging and only occurs under the 'flag'
 // behavior.
-export type CommitResolution =
+type CommitResolution =
   { type: 'value'; value: number } |
   { type: 'revert' } |
   { type: 'outOfRange'; value: number };
@@ -46,8 +48,7 @@ export type CommitResolution =
 type SelfOptions = {
 
   // The allowed range. Committed values are clamped into it, or refused or flagged per outOfRangeBehavior. A range
-  // that excludes negatives also removes the sign from the entry grammar and the keypad. Read at each use, so a
-  // changing range takes effect on the next keystroke or commit.
+  // that excludes negatives also removes the sign from the entry grammar and the keypad.
   rangeProperty: TReadOnlyProperty<Range>;
 
   // Digits allowed after the decimal point. 0 removes the decimal point from the entry grammar and the keypad.
@@ -55,17 +56,16 @@ type SelfOptions = {
   // number it displays, and repeated fractional steps cannot accumulate floating point drift.
   decimalPlaces: number;
 
-  // Maximum length of entry text, or null for no limit. Read at each use, like the range, so a limit that follows a
-  // changing range takes effect on the next keystroke.
+  // Maximum length of entry text, or null for no limit.
   maxCharactersProperty?: TReadOnlyProperty<number> | null;
 
   // What happens to a committed number outside the range.
   outOfRangeBehavior?: OutOfRangeBehavior;
 
   // Maps a parsed or stepped number to an allowed one before rounding and the range behavior, for rules that
-  // decimal places cannot express, such as snapping to a slider's step. Named to match the slider option so a control
-  // can hand the same function to both. Rounding to decimalPlaces still runs afterwards so the result matches what a
-  // display shows. Not applied while classifying in-progress text, which is judged as typed.
+  // decimal places cannot express, such as snapping to a slider's step. Rounding to decimalPlaces still runs
+  // afterwards so the result matches what a display shows. Not applied while classifying in-progress text, which is
+  // judged as typed.
   constrainValue?: ( value: number ) => number;
 };
 
@@ -210,8 +210,8 @@ export default class NumberEntryConstraint {
     }
 
     return this.outOfRangeBehavior === 'flag' ?
-           { type: 'outOfRange', value: value } :
-           { type: 'value', value: range.constrainValue( value ) };
+      { type: 'outOfRange', value: value } :
+      { type: 'value', value: range.constrainValue( value ) };
   }
 
   /**
