@@ -83,8 +83,8 @@ type SelfOptions = {
   // and unlike NumberDisplay it cannot be null. An editable field must know its precision, since unlimited decimals
   // let repeated fractional steps accumulate floating point drift and let a value grow past the display's width.
   //
-  // For the same reason this field does not support NumberDisplay's numberFormatter. A formatter is opaque. The field
-  // cannot tell which characters are the number and which are units, or how many decimals it produces, so units
+  // For the same reason this field does not support NumberDisplay's numberFormatter. With numberFormatter, we
+  // cannot tell which characters are the number, which are units, or how many decimals it produces, so units
   // would disappear while typing and the precision would be unknown. Use valuePattern (or a PhetUnit on the Property)
   // with this option instead, such as a valuePattern of '{{value}} nm' with 2 decimalPlaces.
   decimalPlaces: number;
@@ -182,6 +182,9 @@ export type NumberFieldRangeTextOptions = RangeTextSelfOptions &
 
 // The blink period of the caret while idle, matching typical operating system caret timing.
 const CARET_BLINK_INTERVAL = 0.5; // seconds
+
+// Width of the caret, in the field's local coordinates. Thin enough to sit between glyphs without covering them.
+const CARET_WIDTH = 1.5;
 
 // Two presses closer together than this select the whole entry, like a native double-click. Matches the typical
 // operating system double-click interval.
@@ -428,7 +431,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       visible: false
     } );
 
-    this.caretNode = new Rectangle( 0, 0, 1.5, 1, {
+    this.caretNode = new Rectangle( 0, 0, CARET_WIDTH, 1, {
       fill: this.valueText.fill,
       visible: false
     } );
@@ -612,7 +615,8 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       },
 
       keydown: event => {
-        const domEvent = event.domEvent!;
+        const domEvent = event.domEvent;
+        affirm( domEvent, 'keydown is only dispatched for a DOM event' );
         const key = domEvent.key;
 
         if ( key === 'Enter' ) {
@@ -661,7 +665,8 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       // paste and drag-drop, and fires before the element changes so its selection still describes where the
       // insertion lands.
       beforeinput: event => {
-        const domEvent = event.domEvent!;
+        const domEvent = event.domEvent;
+        affirm( domEvent, 'beforeinput is only dispatched for a DOM event' );
         const element = this.inputElement;
         if ( !element ) {
           return;
@@ -1134,7 +1139,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     }
     else {
       this.selectionNode.visible = false;
-      this.caretNode.setRect( this.getXForCharacterIndex( selectionStart ), 0, 1.5, textHeight );
+      this.caretNode.setRect( this.getXForCharacterIndex( selectionStart ), 0, CARET_WIDTH, textHeight );
       this.caretNode.centerY = centerY;
 
       // A moving caret is always shown immediately, restarting the blink phase, matching native caret behavior.
