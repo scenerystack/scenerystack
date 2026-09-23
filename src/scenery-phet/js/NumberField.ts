@@ -34,9 +34,7 @@
  *
  * Entry is ASCII digits, a period, and a minus sign in every locale. A decimal comma, native digits, or other
  * grouping separators are not accepted. In a right-to-left locale the unit sits to the left of the digits, as it does
- * in the formatted display, and the caret math accounts for that by measuring the digits from the unit's right edge.
- * The layout is inferred from the pattern's direction and script rather than computed with the bidi algorithm, so a
- * unit that mixes scripts may place the caret a little off. Typing and committing are unaffected.
+ * in the formatted display.
  *
  * @author Jesse Greenberg (PhET Interactive Simulations)
  */
