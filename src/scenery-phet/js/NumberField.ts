@@ -33,9 +33,10 @@
  * state, and nothing about the entry is instrumented.
  *
  * Entry is ASCII digits, a period, and a minus sign in every locale. A decimal comma, native digits, or other
- * grouping separators are not accepted. While editing, the entry is drawn left to right in every locale, so the caret
- * math can rely on string order being visual order. In a right-to-left locale the formatted display puts the unit on
- * the left of the digits, so the unit moves to the right when the field gains focus and back when it loses it.
+ * grouping separators are not accepted. In a right-to-left locale the unit sits to the left of the digits, as it does
+ * in the formatted display, and the caret math accounts for that by measuring the digits from the unit's right edge.
+ * The layout is inferred from the pattern's direction and script rather than computed with the bidi algorithm, so a
+ * unit that mixes scripts may place the caret a little off. Typing and committing are unaffected.
  *
  * @author Jesse Greenberg (PhET Interactive Simulations)
  */
@@ -54,7 +55,6 @@ import { toFixed } from '../../dot/js/util/toFixed.js';
 import Vector2 from '../../dot/js/Vector2.js';
 import affirm from '../../perennial-alias/js/browser-and-node/affirm.js';
 import optionize, { combineOptions } from '../../phet-core/js/optionize.js';
-import stripEmbeddingMarks from '../../phet-core/js/stripEmbeddingMarks.js';
 import type StrictOmit from '../../phet-core/js/types/StrictOmit.js';
 import StringUtils from '../../phetcommon/js/util/StringUtils.js';
 import type Focus from '../../scenery/js/accessibility/Focus.js';
@@ -190,6 +190,13 @@ const CARET_WIDTH = 1.5;
 // operating system double-click interval.
 const DOUBLE_PRESS_INTERVAL = 400; // ms
 
+// The right-to-left embedding mark that begins every translated string in a right-to-left locale.
+const RTL_EMBEDDING = '\u202b';
+
+// Characters of the right-to-left scripts, Hebrew through Arabic and their presentation forms. A unit containing
+// one is laid out to the left of the digits inside a right-to-left embedding.
+const RTL_CHARACTERS = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
+
 export default class NumberField extends Voicing( NumberDisplay ) {
 
   // The number synchronized with the field, updated on commit.
@@ -246,6 +253,11 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   private readonly entryPatternProperty: TReadOnlyProperty<string>;
   private entryPrefix = '';
   private entrySuffix = '';
+
+  // Whether the entry lays out right to left, with the unit to the left of the digits. True when the pattern is
+  // wrapped in a right-to-left embedding and its unit is in a right-to-left script, since a Latin unit merges with
+  // the digits into one left-to-right run even in that embedding.
+  private rtlLayout = false;
 
   // Highlights the selected character range while the element has a non-empty selection (e.g. select-on-focus).
   private readonly selectionNode: Rectangle;
@@ -445,14 +457,14 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     this.addChild( this.caretNode );
 
     // Split the pattern around the placeholder so the entry can be rendered inside it and the caret can be measured
-    // from the end of the prefix. The directional marks that wrap every translated string are stripped, since the
-    // entry is drawn left to right in every locale, see the header.
+    // from the end of the prefix, or from the unit's right edge in a right-to-left layout.
     const entryPatternListener = ( pattern: string ) => {
       const parts = pattern.split( SunConstants.VALUE_NAMED_PLACEHOLDER );
       affirm( parts.length === 2, `The entry pattern must contain the value placeholder exactly once: ${pattern}` );
 
-      this.entryPrefix = stripEmbeddingMarks( parts[ 0 ] ?? '' );
-      this.entrySuffix = stripEmbeddingMarks( parts[ 1 ] ?? '' );
+      this.entryPrefix = parts[ 0 ] ?? '';
+      this.entrySuffix = parts[ 1 ] ?? '';
+      this.rtlLayout = this.entryPrefix.startsWith( RTL_EMBEDDING ) && RTL_CHARACTERS.test( this.entryPrefix + this.entrySuffix );
       this.renderEntry();
       this.isEditing && this.syncCaretFromElement();
     };
@@ -1062,10 +1074,10 @@ export default class NumberField extends Voicing( NumberDisplay ) {
    * Shows the current entry inside the units pattern, positioned where the display places its formatted value.
    * Re-run after every entry or pattern change because maxWidth rescaling moves the text's bounds. Text that is
    * entirely empty (a bare placeholder pattern with no entry) has no bounds to position, and its caret position
-   * comes from the empty-text anchor instead. Drawn left to right in every locale so that the caret measurements hold.
+   * comes from the empty-text anchor instead.
    */
   private renderEntry(): void {
-    this.editText.string = StringUtils.wrapLTR( this.entryPrefix + this.displayedText + this.entrySuffix );
+    this.editText.string = this.entryPrefix + this.displayedText + this.entrySuffix;
     this.alignInBackground( this.editText );
   }
 
@@ -1141,15 +1153,29 @@ export default class NumberField extends Voicing( NumberDisplay ) {
 
   /**
    * Returns the x-position (in local coordinates) of the caret when placed before the entry character at the given
-   * index, by measuring the width of the pattern prefix plus the preceding entry characters from the left edge of the
-   * entry text. The caret therefore always lands within the entry, never in the units. Accounts for the scale that
+   * index. The digits are always a left-to-right run, so the caret is the width of the preceding digits from where
+   * that run begins. In a left-to-right layout the run begins after the prefix. In a right-to-left layout the runs
+   * are placed right to left, so the text after the digits in the string is drawn to their left and the run begins
+   * after it. The caret therefore always lands within the entry, never in the units. Accounts for the scale that
    * maxWidth may have applied to the entry text.
    *
    * @param index - character index into the entry text, 0 through length
    */
   private getXForCharacterIndex( index: number ): number {
-    this.scratchText.string = StringUtils.wrapLTR( this.entryPrefix + this.displayedText.substring( 0, index ) );
-    return this.getEditTextLeft() + this.scratchText.width * this.editText.getScaleVector().x;
+    const scale = this.editText.getScaleVector().x;
+    const digits = this.displayedText.substring( 0, index );
+
+    if ( this.rtlLayout ) {
+
+      // Measured inside the same embedding as the entry, so the neutral space beside the unit lands on the same side.
+      this.scratchText.string = RTL_EMBEDDING + this.entrySuffix;
+      const runLeft = this.getEditTextLeft() + this.scratchText.width * scale;
+      this.scratchText.string = digits;
+      return runLeft + this.scratchText.width * scale;
+    }
+
+    this.scratchText.string = this.entryPrefix + digits;
+    return this.getEditTextLeft() + this.scratchText.width * scale;
   }
 
   /**
