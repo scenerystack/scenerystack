@@ -2,19 +2,16 @@
 
 /**
  * An on-screen keypad for NumberFields, shown next to whichever field is in a keypad edit. One overlay serves every
- * field on a screen. A client creates it, adds it near the top of a ScreenView or Dialog so the keypad renders above
- * other content, and passes it to each field's keypadOverlay option. Add it as a direct child of the ScreenView or
- * Dialog content rather than inside a layout container (VBox, HBox, Panel), since the keypad panel it draws contributes
- * to bounds and would shift a layout when it appears. A touch press on such a field begins a keypad
- * edit and asks the overlay to show for that field.
+ * field on a screen. A client creates it, adds it near the top of a ScreenView so the keypad renders above other
+ * content, and passes it to each field's keypadOverlay option. Add it as a direct child of the ScreenView rather than
+ * inside a layout container (VBox, HBox, Panel), since the keypad panel it draws contributes to bounds and would shift
+ * a layout when it appears. A touch press on such a field begins a keypad edit and asks the overlay to show for that
+ * field.
  *
  * The keypad is built from the field's own entry rules (which keys it offers) and edits the field through the same
- * path as typing, see NumberFieldKeyAccumulator. The field is never focused for this, since a touch tap moves the
- * browser's focus to the body and pointer events cannot prevent it, so a focused field would lose focus on the first
- * key, see NumberField. An Enter button below the keypad commits the entry. A press anywhere else on the display
- * dismisses the edit, committing like leaving a focused field would. The field itself dismisses when keyboard focus
- * moves elsewhere. The keypad and Enter button are pointer-only. Keyboard and screen reader users type into the field
- * directly and never meet them.
+ * path as typing, see NumberFieldKeyAccumulator. An Enter button below the keypad commits the entry. A press anywhere
+ * else on the display dismisses the edit, committing like leaving a focused field would. The keypad and Enter button
+ * are pointer-only. Keyboard and screen reader users type into the field directly and never meet them.
  *
  * Placement is decided per field, see NumberField's keypadPlacement option, and this overlay applies it in its own
  * coordinate frame. There is no automatic fitting within the screen, design chooses a side for each field.
@@ -27,7 +24,6 @@ import Vector2 from '../../../dot/js/Vector2.js';
 import affirm from '../../../perennial-alias/js/browser-and-node/affirm.js';
 import optionize, { combineOptions } from '../../../phet-core/js/optionize.js';
 import type StrictOmit from '../../../phet-core/js/types/StrictOmit.js';
-import type Display from '../../../scenery/js/display/Display.js';
 import type SceneryEvent from '../../../scenery/js/input/SceneryEvent.js';
 import type TInputListener from '../../../scenery/js/input/TInputListener.js';
 import VBox from '../../../scenery/js/layout/nodes/VBox.js';
@@ -85,14 +81,15 @@ type SelfOptions = {
 export type KeypadOverlayOptions = SelfOptions & StrictOmit<NodeOptions, 'children' | 'visible' | 'visibleProperty'>;
 
 // The panel and the pieces created for one edit, released together when the edit ends. The Keypad owns and disposes
-// its accumulator, so that is not tracked here.
+// its accumulator, so that is not tracked here. The panel disposes its layout box, so that is not tracked either.
 type ActiveEdit = {
   field: NumberField;
   panel: Node;
   keypad: Keypad;
   enterButton: RectangularPushButton;
-  display: Display | null;
-  editActiveListener: ( active: boolean ) => void;
+
+  // Removes the listeners added to the field and its Display for this edit.
+  detach: () => void;
 };
 
 // Sized for touch.
@@ -100,8 +97,7 @@ const KEY_SIZE = 40;
 
 export default class KeypadOverlay extends Node {
 
-  // The edit in progress, or null while idle (and invisible). Also guards against showing for a second field while
-  // one is active, since the second field's own edit would already have dismissed the first.
+  // The edit in progress, or null while idle (and invisible).
   private activeEdit: ActiveEdit | null = null;
 
   // Dismisses the edit on a press that lands outside the field and the keypad. Added to the field's Display while an
@@ -177,12 +173,11 @@ export default class KeypadOverlay extends Node {
   public showForField( field: NumberField, placement: Required<KeypadPlacement>, positionKeypad: PositionKeypadFunction | null ): void {
     affirm( field.keypadEditActiveProperty.value, 'The field must be in a keypad edit before its keypad is shown.' );
 
-    // A different field still in its edit is dismissed, not just hidden, so its entry does not linger mid-edit. That
-    // hides its panel through the edit-active listener.
-    if ( this.activeEdit && this.activeEdit.field !== field ) {
-      this.activeEdit.field.dismissKeypadEdit();
-    }
-    this.activeEdit && this.hide();
+    // An edit still in progress belongs to another field, since a field already in a keypad edit does not ask to show
+    // again. It is dismissed, not just hidden, so its entry does not linger mid-edit, and that hides its panel through
+    // the edit-active listener.
+    this.activeEdit && this.activeEdit.field.dismissKeypadEdit();
+    affirm( this.activeEdit === null, 'Dismissing the previous edit must hide its keypad.' );
     this.disposeRetiredEdit();
 
     // The keypad and its Enter button are transient, created for one edit and disposed afterwards, so they are not
@@ -212,7 +207,9 @@ export default class KeypadOverlay extends Node {
     const enterButton = new RectangularPushButton( enterButtonOptions );
     enterButton.disposeEmitter.addListener( () => enterLabel.dispose() );
 
-    const panel = new Panel( new VBox( { spacing: this.spacing, children: [ keypad, enterButton ] } ), this.panelOptions );
+    const content = new VBox( { spacing: this.spacing, children: [ keypad, enterButton ] } );
+    const panel = new Panel( content, this.panelOptions );
+    panel.disposeEmitter.addListener( () => content.dispose() );
     this.addChild( panel );
 
     const fieldBounds = this.globalToLocalBounds( field.globalBounds );
@@ -233,8 +230,10 @@ export default class KeypadOverlay extends Node {
       panel: panel,
       keypad: keypad,
       enterButton: enterButton,
-      display: display,
-      editActiveListener: editActiveListener
+      detach: () => {
+        field.keypadEditActiveProperty.unlink( editActiveListener );
+        display && display.removeInputListener( this.displayDownListener );
+      }
     };
     this.visible = true;
   }
@@ -251,8 +250,7 @@ export default class KeypadOverlay extends Node {
     this.activeEdit = null;
     this.visible = false;
 
-    activeEdit.field.keypadEditActiveProperty.unlink( activeEdit.editActiveListener );
-    activeEdit.display && activeEdit.display.removeInputListener( this.displayDownListener );
+    activeEdit.detach();
     this.removeChild( activeEdit.panel );
 
     this.disposeRetiredEdit();
