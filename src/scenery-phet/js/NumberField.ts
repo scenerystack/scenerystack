@@ -393,8 +393,8 @@ export default class NumberField extends Voicing( NumberDisplay ) {
 
     // The range is read when spoken, so the message follows a changing range.
     this.outOfRangeContextResponse = options.outOfRangeContextResponse ?? ( () => SceneryPhetFluent.a11y.numberField.outOfRangeContextResponse.format( {
-      min: this.formatValue( this.constraint.range!.min ),
-      max: this.formatValue( this.constraint.range!.max )
+      min: this.formatValue( this.constraint.range.min ),
+      max: this.formatValue( this.constraint.range.max )
     } ) );
     this.keyboardStep = options.keyboardStep;
     this.shiftKeyboardStep = options.shiftKeyboardStep ?? options.keyboardStep;

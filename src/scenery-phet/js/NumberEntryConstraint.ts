@@ -16,8 +16,8 @@
  * @author Jesse Greenberg (PhET Interactive Simulations)
  */
 
-import { TReadOnlyProperty } from '../../axon/js/TReadOnlyProperty.js';
-import Range from '../../dot/js/Range.js';
+import type { TReadOnlyProperty } from '../../axon/js/TReadOnlyProperty.js';
+import type Range from '../../dot/js/Range.js';
 import { toFixedNumber } from '../../dot/js/util/toFixedNumber.js';
 import affirm from '../../perennial-alias/js/browser-and-node/affirm.js';
 import optionize from '../../phet-core/js/optionize.js';
@@ -45,22 +45,21 @@ export type CommitResolution =
 
 type SelfOptions = {
 
-  // When provided, committed values are clamped into the current range. A range that excludes negatives also
-  // removes the sign from the entry grammar and the keypad. Read at each use, so a changing range takes effect on
-  // the next keystroke or commit.
-  rangeProperty?: TReadOnlyProperty<Range> | null;
+  // The allowed range. Committed values are clamped into it, or refused or flagged per outOfRangeBehavior. A range
+  // that excludes negatives also removes the sign from the entry grammar and the keypad. Read at each use, so a
+  // changing range takes effect on the next keystroke or commit.
+  rangeProperty: TReadOnlyProperty<Range>;
 
-  // Maximum digits allowed after the decimal point, or null for no limit. 0 removes the decimal point from the entry
-  // grammar and the keypad. Committed and stepped values are rounded to this many places, so the number a field
-  // holds always matches the number it displays. With no limit there is no rounding at all, so repeated fractional
-  // steps accumulate floating point drift (70.1 plus 0.1 may become 70.19999). Set a limit when stepping matters.
-  decimalPlaces?: number | null;
+  // Digits allowed after the decimal point. 0 removes the decimal point from the entry grammar and the keypad.
+  // Committed and stepped values are rounded to this many places, so the number a field holds always matches the
+  // number it displays, and repeated fractional steps cannot accumulate floating point drift.
+  decimalPlaces: number;
 
   // Maximum length of entry text, or null for no limit. Read at each use, like the range, so a limit that follows a
   // changing range takes effect on the next keystroke.
   maxCharactersProperty?: TReadOnlyProperty<number> | null;
 
-  // What happens to a committed number outside the range. Ignored when there is no range.
+  // What happens to a committed number outside the range.
   outOfRangeBehavior?: OutOfRangeBehavior;
 
   // Maps a parsed or stepped number to an allowed one before rounding and the range behavior, for rules that
@@ -75,16 +74,16 @@ export type NumberEntryConstraintOptions = SelfOptions;
 export default class NumberEntryConstraint {
 
   // The source of the current range, see options.rangeProperty.
-  private readonly rangeProperty: TReadOnlyProperty<Range> | null;
+  private readonly rangeProperty: TReadOnlyProperty<Range>;
 
-  // Maximum digits after the decimal point, see options.decimalPlaces.
-  public readonly decimalPlaces: number | null;
+  // Digits allowed after the decimal point, see options.decimalPlaces.
+  private readonly decimalPlaces: number;
 
   // The source of the entry length limit, see options.maxCharactersProperty.
   private readonly maxCharactersProperty: TReadOnlyProperty<number> | null;
 
   // What happens to a committed number outside the range, see options.outOfRangeBehavior.
-  public readonly outOfRangeBehavior: OutOfRangeBehavior;
+  private readonly outOfRangeBehavior: OutOfRangeBehavior;
 
   // The client's value mapping applied before rounding, see options.constrainValue.
   private readonly constrainValueFunction: ( value: number ) => number;
@@ -100,40 +99,38 @@ export default class NumberEntryConstraint {
   /**
    * @param providedOptions
    */
-  public constructor( providedOptions?: NumberEntryConstraintOptions ) {
+  public constructor( providedOptions: NumberEntryConstraintOptions ) {
 
     const options = optionize<NumberEntryConstraintOptions, SelfOptions>()( {
-      rangeProperty: null,
-      decimalPlaces: null,
       maxCharactersProperty: null,
       outOfRangeBehavior: 'clamp',
       constrainValue: value => value
     }, providedOptions );
 
-    affirm( options.decimalPlaces === null || ( Number.isInteger( options.decimalPlaces ) && options.decimalPlaces >= 0 ),
-      `decimalPlaces must be a non-negative integer or null: ${options.decimalPlaces}` );
+    affirm( Number.isInteger( options.decimalPlaces ) && options.decimalPlaces >= 0,
+      `decimalPlaces must be a non-negative integer: ${options.decimalPlaces}` );
 
     this.rangeProperty = options.rangeProperty;
     this.decimalPlaces = options.decimalPlaces;
     this.maxCharactersProperty = options.maxCharactersProperty;
     this.outOfRangeBehavior = options.outOfRangeBehavior;
     this.constrainValueFunction = options.constrainValue;
-    this.allowsDecimals = options.decimalPlaces === null || options.decimalPlaces > 0;
+    this.allowsDecimals = options.decimalPlaces > 0;
     this.signedGrammar = NumberEntryConstraint.createGrammar( true, this.decimalPlaces );
     this.unsignedGrammar = NumberEntryConstraint.createGrammar( false, this.decimalPlaces );
   }
 
   /**
-   * The current range, or null when unconstrained.
+   * The current range.
    */
-  public get range(): Range | null {
-    return this.rangeProperty === null ? null : this.rangeProperty.value;
+  public get range(): Range {
+    return this.rangeProperty.value;
   }
 
   /**
    * The current maximum length of entry text, or null when unlimited.
    */
-  public get maxCharacters(): number | null {
+  private get maxCharacters(): number | null {
     const maxCharacters = this.maxCharactersProperty === null ? null : this.maxCharactersProperty.value;
     affirm( maxCharacters === null || maxCharacters > 0, `maxCharacters must be positive or null: ${maxCharacters}` );
     return maxCharacters;
@@ -143,14 +140,13 @@ export default class NumberEntryConstraint {
    * Whether a leading minus sign is part of the entry grammar. False when the current range has no negative values.
    */
   public get allowsNegative(): boolean {
-    const range = this.range;
-    return range === null || range.min < 0;
+    return this.range.min < 0;
   }
 
   /**
    * Classifies in-progress entry text. Invalid text should be refused before it appears in the field. Intermediate
    * text is allowed while typing but is not a committable value on its own. Acceptable text is a number within the
-   * range (or any number, when there is no range).
+   * range.
    *
    * @param text - the entry text as it would read if the pending edit were applied
    */
@@ -172,7 +168,7 @@ export default class NumberEntryConstraint {
     }
 
     const range = this.range;
-    if ( range === null || range.contains( value ) ) {
+    if ( range.contains( value ) ) {
       return 'acceptable';
     }
 
@@ -206,10 +202,10 @@ export default class NumberEntryConstraint {
       return { type: 'revert' };
     }
 
-    const value = this.roundToDecimalPlaces( this.constrainValueFunction( parsed ) );
+    const value = toFixedNumber( this.constrainValueFunction( parsed ), this.decimalPlaces );
     const range = this.range;
 
-    if ( range === null || range.contains( value ) ) {
+    if ( range.contains( value ) ) {
       return { type: 'value', value: value };
     }
 
@@ -220,26 +216,14 @@ export default class NumberEntryConstraint {
 
   /**
    * Constrains a value produced by something other than typing, such as keyboard stepping. The value is passed through
-   * the client's constraint, rounded to the allowed decimal places, and clamped into the range. Stepping always clamps
-   * regardless of the out-of-range behavior, since pressing an arrow key at the end of the range should stop there
-   * rather than produce an error.
+   * the client's constraint, rounded to the allowed decimal places (which also removes the floating point drift of
+   * repeated fractional steps), and clamped into the range. Stepping always clamps regardless of the out-of-range
+   * behavior, since pressing an arrow key at the end of the range should stop there rather than produce an error.
    *
    * @param value - the unconstrained value
    */
   public constrainSteppedValue( value: number ): number {
-    const rounded = this.roundToDecimalPlaces( this.constrainValueFunction( value ) );
-    const range = this.range;
-    return range === null ? rounded : range.constrainValue( rounded );
-  }
-
-  /**
-   * Rounds to the allowed decimal places, or returns the value unchanged when decimals are unlimited. Also removes
-   * the floating point drift that repeated stepping by a fractional step accumulates.
-   *
-   * @param value - the value to round
-   */
-  private roundToDecimalPlaces( value: number ): number {
-    return this.decimalPlaces === null ? value : toFixedNumber( value, this.decimalPlaces );
+    return this.range.constrainValue( toFixedNumber( this.constrainValueFunction( value ), this.decimalPlaces ) );
   }
 
   /**
@@ -260,13 +244,11 @@ export default class NumberEntryConstraint {
    * is optional and the grammar alone never decides whether text is a number.
    *
    * @param allowsNegative - whether a leading minus sign is permitted
-   * @param decimalPlaces - maximum decimal digits, or null for unlimited
+   * @param decimalPlaces - maximum decimal digits
    */
-  private static createGrammar( allowsNegative: boolean, decimalPlaces: number | null ): RegExp {
+  private static createGrammar( allowsNegative: boolean, decimalPlaces: number ): RegExp {
     const sign = allowsNegative ? '-?' : '';
-    const decimals = decimalPlaces === null ? '(\\.\\d*)?' :
-                     decimalPlaces === 0 ? '' :
-                     `(\\.\\d{0,${decimalPlaces}})?`;
+    const decimals = decimalPlaces === 0 ? '' : `(\\.\\d{0,${decimalPlaces}})?`;
 
     return new RegExp( `^${sign}\\d*${decimals}$` );
   }

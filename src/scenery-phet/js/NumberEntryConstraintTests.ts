@@ -14,8 +14,11 @@ import NumberEntryConstraint from './NumberEntryConstraint.js';
 
 QUnit.module( 'NumberEntryConstraint' );
 
+// A range wide enough that the tests below are about the text, not the range.
+const WIDE_RANGE = new Range( -1000, 1000 );
+
 QUnit.test( 'structural grammar', assert => {
-  const constraint = new NumberEntryConstraint();
+  const constraint = new NumberEntryConstraint( { rangeProperty: new Property( WIDE_RANGE ), decimalPlaces: 2 } );
 
   assert.equal( constraint.classify( '1.1.1' ), 'invalid', 'second decimal point' );
   assert.equal( constraint.classify( '1-2' ), 'invalid', 'sign in the middle' );
@@ -36,22 +39,22 @@ QUnit.test( 'structural grammar', assert => {
 } );
 
 QUnit.test( 'sign and decimal rules', assert => {
-  const nonNegative = new NumberEntryConstraint( { rangeProperty: new Property( new Range( 0, 100 ) ) } );
+  const nonNegative = new NumberEntryConstraint( { rangeProperty: new Property( new Range( 0, 100 ) ), decimalPlaces: 0 } );
   assert.notOk( nonNegative.allowsNegative );
   assert.equal( nonNegative.classify( '-' ), 'invalid', 'sign refused when the range excludes negatives' );
   assert.equal( nonNegative.classify( '-5' ), 'invalid' );
 
-  const negative = new NumberEntryConstraint( { rangeProperty: new Property( new Range( -50, 50 ) ) } );
+  const negative = new NumberEntryConstraint( { rangeProperty: new Property( new Range( -50, 50 ) ), decimalPlaces: 0 } );
   assert.ok( negative.allowsNegative );
   assert.equal( negative.classify( '-5' ), 'acceptable' );
 
-  const integers = new NumberEntryConstraint( { decimalPlaces: 0 } );
+  const integers = new NumberEntryConstraint( { rangeProperty: new Property( WIDE_RANGE ), decimalPlaces: 0 } );
   assert.notOk( integers.allowsDecimals );
   assert.equal( integers.classify( '.' ), 'invalid', 'decimal point refused for integers' );
   assert.equal( integers.classify( '5.0' ), 'invalid' );
   assert.equal( integers.classify( '50' ), 'acceptable' );
 
-  const twoPlaces = new NumberEntryConstraint( { decimalPlaces: 2 } );
+  const twoPlaces = new NumberEntryConstraint( { rangeProperty: new Property( WIDE_RANGE ), decimalPlaces: 2 } );
   assert.ok( twoPlaces.allowsDecimals );
   assert.equal( twoPlaces.classify( '1.2' ), 'acceptable' );
   assert.equal( twoPlaces.classify( '1.23' ), 'acceptable' );
@@ -60,7 +63,7 @@ QUnit.test( 'sign and decimal rules', assert => {
 
 QUnit.test( 'maxCharacters', assert => {
   const maxCharactersProperty = new Property( 3 );
-  const constraint = new NumberEntryConstraint( { maxCharactersProperty: maxCharactersProperty } );
+  const constraint = new NumberEntryConstraint( { rangeProperty: new Property( new Range( -9999, 9999 ) ), decimalPlaces: 0, maxCharactersProperty: maxCharactersProperty } );
   assert.equal( constraint.classify( '123' ), 'acceptable' );
   assert.equal( constraint.classify( '1234' ), 'invalid' );
   assert.equal( constraint.classify( '-12' ), 'acceptable', 'sign counts toward the limit' );
@@ -71,7 +74,7 @@ QUnit.test( 'maxCharacters', assert => {
 } );
 
 QUnit.test( 'range classification', assert => {
-  const constraint = new NumberEntryConstraint( { rangeProperty: new Property( new Range( 10, 200 ) ) } );
+  const constraint = new NumberEntryConstraint( { rangeProperty: new Property( new Range( 10, 200 ) ), decimalPlaces: 0 } );
 
   assert.equal( constraint.classify( '5' ), 'intermediate', 'below the minimum could still become 50' );
   assert.equal( constraint.classify( '50' ), 'acceptable' );
@@ -80,18 +83,18 @@ QUnit.test( 'range classification', assert => {
 } );
 
 QUnit.test( 'reject behavior refuses hopeless text while typing', assert => {
-  const constraint = new NumberEntryConstraint( { rangeProperty: new Property( new Range( 10, 200 ) ), outOfRangeBehavior: 'reject' } );
+  const constraint = new NumberEntryConstraint( { rangeProperty: new Property( new Range( 10, 200 ) ), decimalPlaces: 1, outOfRangeBehavior: 'reject' } );
 
   assert.equal( constraint.classify( '5' ), 'intermediate', 'below the minimum could still become 50' );
   assert.equal( constraint.classify( '300' ), 'invalid', 'past the maximum can never recover' );
   assert.equal( constraint.classify( '200.5' ), 'invalid', 'a decimal past the maximum can never recover' );
   assert.equal( constraint.classify( '200' ), 'acceptable' );
 
-  const symmetric = new NumberEntryConstraint( { rangeProperty: new Property( new Range( -50, 50 ) ), outOfRangeBehavior: 'reject' } );
+  const symmetric = new NumberEntryConstraint( { rangeProperty: new Property( new Range( -50, 50 ) ), decimalPlaces: 0, outOfRangeBehavior: 'reject' } );
   assert.equal( symmetric.classify( '-60' ), 'invalid', 'magnitude is checked in both directions' );
   assert.equal( symmetric.classify( '-5' ), 'acceptable' );
 
-  const allNegative = new NumberEntryConstraint( { rangeProperty: new Property( new Range( -200, -10 ) ), outOfRangeBehavior: 'reject' } );
+  const allNegative = new NumberEntryConstraint( { rangeProperty: new Property( new Range( -200, -10 ) ), decimalPlaces: 0, outOfRangeBehavior: 'reject' } );
   assert.equal( allNegative.classify( '5' ), 'invalid', 'a positive value can never satisfy an all-negative range' );
   assert.equal( allNegative.classify( '-5' ), 'intermediate', 'could still become -50' );
   assert.equal( allNegative.classify( '-300' ), 'invalid' );
@@ -100,7 +103,7 @@ QUnit.test( 'reject behavior refuses hopeless text while typing', assert => {
 } );
 
 QUnit.test( 'flag behavior reports out-of-range values instead of committing', assert => {
-  const constraint = new NumberEntryConstraint( { rangeProperty: new Property( new Range( 10, 200 ) ), outOfRangeBehavior: 'flag' } );
+  const constraint = new NumberEntryConstraint( { rangeProperty: new Property( new Range( 10, 200 ) ), decimalPlaces: 0, outOfRangeBehavior: 'flag' } );
 
   assert.equal( constraint.classify( '300' ), 'intermediate', 'entry is unrestricted' );
   assert.deepEqual( constraint.resolveCommit( '50' ), { type: 'value', value: 50 } );
@@ -110,16 +113,16 @@ QUnit.test( 'flag behavior reports out-of-range values instead of committing', a
 } );
 
 QUnit.test( 'commit resolution', assert => {
-  const unconstrained = new NumberEntryConstraint();
-  assert.deepEqual( unconstrained.resolveCommit( '42' ), { type: 'value', value: 42 } );
-  assert.deepEqual( unconstrained.resolveCommit( ' 42 ' ), { type: 'value', value: 42 }, 'surrounding whitespace is trimmed' );
-  assert.deepEqual( unconstrained.resolveCommit( '007' ), { type: 'value', value: 7 }, 'leading zeros normalize' );
-  assert.deepEqual( unconstrained.resolveCommit( '.5' ), { type: 'value', value: 0.5 } );
-  assert.deepEqual( unconstrained.resolveCommit( '' ), { type: 'revert' }, 'empty reverts' );
-  assert.deepEqual( unconstrained.resolveCommit( '-' ), { type: 'revert' }, 'lone sign reverts' );
-  assert.deepEqual( unconstrained.resolveCommit( '.' ), { type: 'revert' }, 'lone decimal point reverts' );
+  const wide = new NumberEntryConstraint( { rangeProperty: new Property( WIDE_RANGE ), decimalPlaces: 2 } );
+  assert.deepEqual( wide.resolveCommit( '42' ), { type: 'value', value: 42 } );
+  assert.deepEqual( wide.resolveCommit( ' 42 ' ), { type: 'value', value: 42 }, 'surrounding whitespace is trimmed' );
+  assert.deepEqual( wide.resolveCommit( '007' ), { type: 'value', value: 7 }, 'leading zeros normalize' );
+  assert.deepEqual( wide.resolveCommit( '.5' ), { type: 'value', value: 0.5 } );
+  assert.deepEqual( wide.resolveCommit( '' ), { type: 'revert' }, 'empty reverts' );
+  assert.deepEqual( wide.resolveCommit( '-' ), { type: 'revert' }, 'lone sign reverts' );
+  assert.deepEqual( wide.resolveCommit( '.' ), { type: 'revert' }, 'lone decimal point reverts' );
 
-  const ranged = new NumberEntryConstraint( { rangeProperty: new Property( new Range( 0, 100 ) ) } );
+  const ranged = new NumberEntryConstraint( { rangeProperty: new Property( new Range( 0, 100 ) ), decimalPlaces: 0 } );
   assert.deepEqual( ranged.resolveCommit( '50' ), { type: 'value', value: 50 } );
   assert.deepEqual( ranged.resolveCommit( '150' ), { type: 'value', value: 100 }, 'clamped to the maximum' );
   assert.deepEqual( ranged.resolveCommit( '-5' ), { type: 'value', value: 0 }, 'clamped to the minimum' );
@@ -133,9 +136,6 @@ QUnit.test( 'rounding to decimal places', assert => {
   const flagged = new NumberEntryConstraint( { rangeProperty: new Property( new Range( 0, 100 ) ), decimalPlaces: 0, outOfRangeBehavior: 'flag' } );
   assert.deepEqual( flagged.resolveCommit( '100.4' ), { type: 'value', value: 100 }, 'rounding lands in range, so not flagged' );
   assert.deepEqual( flagged.resolveCommit( '100.6' ), { type: 'outOfRange', value: 101 }, 'the reported value is the rounded one' );
-
-  const unlimited = new NumberEntryConstraint();
-  assert.deepEqual( unlimited.resolveCommit( '1.256' ), { type: 'value', value: 1.256 }, 'no rounding without decimalPlaces' );
 } );
 
 QUnit.test( 'constrainSteppedValue', assert => {
@@ -144,8 +144,8 @@ QUnit.test( 'constrainSteppedValue', assert => {
   assert.equal( constraint.constrainSteppedValue( 1.1 ), 1, 'clamps even under flag' );
   assert.equal( constraint.constrainSteppedValue( -0.1 ), 0 );
 
-  const unconstrained = new NumberEntryConstraint();
-  assert.equal( unconstrained.constrainSteppedValue( 123.456 ), 123.456 );
+  const threePlaces = new NumberEntryConstraint( { rangeProperty: new Property( WIDE_RANGE ), decimalPlaces: 3 } );
+  assert.equal( threePlaces.constrainSteppedValue( 123.456 ), 123.456, 'a value within the range and precision is unchanged' );
 } );
 
 QUnit.test( 'custom constrainValue', assert => {
@@ -161,14 +161,14 @@ QUnit.test( 'custom constrainValue', assert => {
   assert.equal( constraint.classify( '12' ), 'acceptable', 'in-progress text is judged as typed, not snapped' );
 
   // Rounding to decimalPlaces runs after the client's constraint, so the Property matches the display.
-  const thirds = new NumberEntryConstraint( { decimalPlaces: 2, constrainValue: value => roundSymmetric( value * 3 ) / 3 } );
+  const thirds = new NumberEntryConstraint( { rangeProperty: new Property( WIDE_RANGE ), decimalPlaces: 2, constrainValue: value => roundSymmetric( value * 3 ) / 3 } );
   assert.deepEqual( thirds.resolveCommit( '1' ), { type: 'value', value: 1 } );
   assert.deepEqual( thirds.resolveCommit( '0.3' ), { type: 'value', value: 0.33 }, 'a third, rounded to two places' );
 } );
 
 QUnit.test( 'range changes take effect on the next call', assert => {
   const rangeProperty = new Property( new Range( 0, 100 ) );
-  const constraint = new NumberEntryConstraint( { rangeProperty: rangeProperty } );
+  const constraint = new NumberEntryConstraint( { rangeProperty: rangeProperty, decimalPlaces: 0 } );
 
   assert.notOk( constraint.allowsNegative );
   assert.equal( constraint.classify( '-5' ), 'invalid' );
