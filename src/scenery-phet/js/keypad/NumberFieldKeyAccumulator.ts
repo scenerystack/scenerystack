@@ -11,7 +11,7 @@
  */
 
 import Property from '../../../axon/js/Property.js';
-import ReadOnlyProperty from '../../../axon/js/ReadOnlyProperty.js';
+import type ReadOnlyProperty from '../../../axon/js/ReadOnlyProperty.js';
 import StringProperty from '../../../axon/js/StringProperty.js';
 import affirm from '../../../perennial-alias/js/browser-and-node/affirm.js';
 import type NumberField from '../NumberField.js';
