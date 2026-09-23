@@ -32,12 +32,10 @@
  * PhET-iO sees a NumberDisplay whose value can also be typed. The committed value is the record, typed text is not
  * state, and nothing about the entry is instrumented.
  *
- * Known limitations for translated sims. Entry is ASCII digits, a period, and a minus sign in every locale. A decimal
- * comma, native digits, and grouping separators are not accepted, though the formatted display shows them as usual.
- * In right-to-left locales the entry is drawn inside the directional embedding that wraps every translated string,
- * which puts the unit on the left of the digits, while the caret math assumes string order is visual order, so the
- * caret lands on the wrong side. Forcing the entry left-to-right while editing would fix the caret at the cost of the
- * unit changing sides on focus. Both wait for a sim that needs them.
+ * Entry is ASCII digits, a period, and a minus sign in every locale. A decimal comma, native digits, or other
+ * grouping separators are not accepted. While editing, the entry is drawn left to right in every locale, so the caret
+ * math can rely on string order being visual order. In a right-to-left locale the formatted display puts the unit on
+ * the left of the digits, so the unit moves to the right when the field gains focus and back when it loses it.
  *
  * @author Jesse Greenberg (PhET Interactive Simulations)
  */
@@ -56,6 +54,7 @@ import { toFixed } from '../../dot/js/util/toFixed.js';
 import Vector2 from '../../dot/js/Vector2.js';
 import affirm from '../../perennial-alias/js/browser-and-node/affirm.js';
 import optionize, { combineOptions } from '../../phet-core/js/optionize.js';
+import stripEmbeddingMarks from '../../phet-core/js/stripEmbeddingMarks.js';
 import type StrictOmit from '../../phet-core/js/types/StrictOmit.js';
 import StringUtils from '../../phetcommon/js/util/StringUtils.js';
 import type Focus from '../../scenery/js/accessibility/Focus.js';
@@ -446,13 +445,14 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     this.addChild( this.caretNode );
 
     // Split the pattern around the placeholder so the entry can be rendered inside it and the caret can be measured
-    // from the end of the prefix.
+    // from the end of the prefix. The directional marks that wrap every translated string are stripped, since the
+    // entry is drawn left to right in every locale, see the header.
     const entryPatternListener = ( pattern: string ) => {
       const parts = pattern.split( SunConstants.VALUE_NAMED_PLACEHOLDER );
       affirm( parts.length === 2, `The entry pattern must contain the value placeholder exactly once: ${pattern}` );
 
-      this.entryPrefix = parts[ 0 ] ?? '';
-      this.entrySuffix = parts[ 1 ] ?? '';
+      this.entryPrefix = stripEmbeddingMarks( parts[ 0 ] ?? '' );
+      this.entrySuffix = stripEmbeddingMarks( parts[ 1 ] ?? '' );
       this.renderEntry();
       this.isEditing && this.syncCaretFromElement();
     };
@@ -1062,10 +1062,10 @@ export default class NumberField extends Voicing( NumberDisplay ) {
    * Shows the current entry inside the units pattern, positioned where the display places its formatted value.
    * Re-run after every entry or pattern change because maxWidth rescaling moves the text's bounds. Text that is
    * entirely empty (a bare placeholder pattern with no entry) has no bounds to position, and its caret position
-   * comes from the empty-text anchor instead.
+   * comes from the empty-text anchor instead. Drawn left to right in every locale so that the caret measurements hold.
    */
   private renderEntry(): void {
-    this.editText.string = this.entryPrefix + this.displayedText + this.entrySuffix;
+    this.editText.string = StringUtils.wrapLTR( this.entryPrefix + this.displayedText + this.entrySuffix );
     this.alignInBackground( this.editText );
   }
 
@@ -1148,7 +1148,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
    * @param index - character index into the entry text, 0 through length
    */
   private getXForCharacterIndex( index: number ): number {
-    this.scratchText.string = this.entryPrefix + this.displayedText.substring( 0, index );
+    this.scratchText.string = StringUtils.wrapLTR( this.entryPrefix + this.displayedText.substring( 0, index ) );
     return this.getEditTextLeft() + this.scratchText.width * this.editText.getScaleVector().x;
   }
 
