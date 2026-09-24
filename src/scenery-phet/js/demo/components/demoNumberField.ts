@@ -32,7 +32,6 @@ import VSeparator from '../../../../scenery/js/layout/nodes/VSeparator.js';
 import Node from '../../../../scenery/js/nodes/Node.js';
 import RichText from '../../../../scenery/js/nodes/RichText.js';
 import Text from '../../../../scenery/js/nodes/Text.js';
-import Color from '../../../../scenery/js/util/Color.js';
 import RectangularRadioButtonGroup from '../../../../sun/js/buttons/RectangularRadioButtonGroup.js';
 import { SunDemoOptions } from '../../../../sun/js/demo/DemosScreenView.js';
 import NumberSpinner from '../../../../sun/js/NumberSpinner.js';
@@ -53,7 +52,6 @@ const FONT = new PhetFont( 20 );
 const TITLE_FONT = new PhetFont( { size: 22, weight: 'bold' } );
 const HEADING_FONT = new PhetFont( { size: 18, weight: 'bold' } );
 const SMALL_FONT = new PhetFont( 14 );
-const SELECTED_TAB_FILL = new Color( 225, 238, 252 );
 
 // Secondary text (settings, readouts, notes) is muted so the fields and behavior names stand out.
 const SECONDARY_FILL = 'rgb( 95, 95, 95 )';
@@ -105,25 +103,29 @@ type BehaviorColumn = {
   // The Shift arrow step, or null for the field's default, which is the step itself.
   shiftStep: number | null;
   settingsDescription: string;
+  accessibleHelpText: string;
 };
 
 const COLUMNS: BehaviorColumn[] = [
   {
     outOfRangeBehavior: 'clamp', range: new Range( 0, 100 ), decimalPlaces: 2, unit: centimetersUnit, valuePattern: null,
-    accessibleUnits: null, step: 0.5, shiftStep: 0.1, settingsDescription: '2 decimals, cm from a PhetUnit'
+    accessibleUnits: null, step: 0.5, shiftStep: 0.1, settingsDescription: '2 decimals, cm from a PhetUnit',
+    accessibleHelpText: 'Enter or adjust the value in centimeters.'
   },
   {
     outOfRangeBehavior: 'reject', range: new Range( -50, 50 ), decimalPlaces: 0, unit: null, valuePattern: '{{value}}\u00B0',
-    accessibleUnits: 'degrees', step: 1, shiftStep: null, settingsDescription: 'whole numbers, degrees from a pattern'
+    accessibleUnits: 'degrees', step: 1, shiftStep: null, settingsDescription: 'whole numbers, degrees from a pattern',
+    accessibleHelpText: 'Enter or adjust the value in degrees.'
   },
   {
     outOfRangeBehavior: 'flag', range: new Range( 10, 200 ), decimalPlaces: 1, unit: null, valuePattern: null,
-    accessibleUnits: null, step: 1, shiftStep: null, settingsDescription: '1 decimal, no units'
+    accessibleUnits: null, step: 1, shiftStep: null, settingsDescription: '1 decimal, no units',
+    accessibleHelpText: 'Enter or adjust the value.'
   }
 ];
 
-// One row of the grid, a component and how to build it for a column. The accessible name is separate from the field
-// options because the spinner takes it at the top level and forwards it to its field.
+// One row of the grid, a component and how to build it for a column. The accessible name and help text are separate
+// from the field options because the spinner takes them at the top level and forwards them to its field.
 type ComponentRow = {
   label: string;
 
@@ -135,7 +137,7 @@ type ComponentRow = {
   // tree a sim gets can be inspected in Studio. Nothing else in the demo is.
   tandemSuffix: string;
   create: ( numberProperty: NumberProperty, rangeProperty: TReadOnlyProperty<Range>, fieldOptions: NumberFieldOptions,
-            accessibleName: string, step: number, tandem: Tandem ) => Node;
+            accessibleName: string, accessibleHelpText: string, tandem: Tandem ) => Node;
 };
 
 const ROWS: ComponentRow[] = [
@@ -143,19 +145,20 @@ const ROWS: ComponentRow[] = [
     label: 'NumberField',
     accessibleNameSuffix: 'value',
     tandemSuffix: 'NumberField',
-    create: ( numberProperty, rangeProperty, fieldOptions, accessibleName, step, tandem ) => new NumberField( numberProperty, rangeProperty,
-      combineOptions<NumberFieldOptions>( { accessibleName: accessibleName, tandem: tandem }, fieldOptions ) )
+    create: ( numberProperty, rangeProperty, fieldOptions, accessibleName, accessibleHelpText, tandem ) => new NumberField( numberProperty, rangeProperty,
+      combineOptions<NumberFieldOptions>( { accessibleName: accessibleName, accessibleHelpText: accessibleHelpText, tandem: tandem }, fieldOptions ) )
   },
   {
     label: 'NumberSpinner, textEditable',
     accessibleNameSuffix: 'value with arrows',
     tandemSuffix: 'Spinner',
-    create: ( numberProperty, rangeProperty, fieldOptions, accessibleName, step, tandem ) => new NumberSpinner( numberProperty, rangeProperty, {
+    create: ( numberProperty, rangeProperty, fieldOptions, accessibleName, accessibleHelpText, tandem ) => new NumberSpinner( numberProperty, rangeProperty, {
       textEditable: true,
-      deltaValue: step,
       accessibleName: accessibleName,
+      accessibleHelpText: accessibleHelpText,
 
-      // The spinner takes the precision with its display options and the step as deltaValue.
+      // The spinner takes the step as deltaValue and the precision with its display options.
+      deltaValue: fieldOptions.keyboardStep,
       numberDisplayOptions: { decimalPlaces: fieldOptions.decimalPlaces },
       numberFieldOptions: _.omit( fieldOptions, 'keyboardStep', 'decimalPlaces' ),
       tandem: tandem
@@ -267,34 +270,8 @@ export default function demoNumberField( layoutBounds: Bounds2, providedOptions:
     orientation: 'horizontal',
     spacing: 8,
     accessibleName: 'Demo view',
-
-    // Styled as a quiet tab bar. White buttons with a soft blue fill and stroke marking the selected view, and the
-    // deselected label dimmed rather than the whole button, so both stay legible.
-    radioButtonOptions: {
-      xMargin: 18,
-      yMargin: 8,
-      cornerRadius: 6,
-      baseColor: 'white',
-      buttonAppearanceStrategyOptions: {
-        selectedStroke: new Color( 90, 140, 210 ),
-        selectedLineWidth: 2,
-        deselectedStroke: new Color( 190, 190, 190 ),
-        deselectedLineWidth: 1,
-        deselectedButtonOpacity: 1,
-        overButtonOpacity: 1,
-        overStroke: new Color( 150, 150, 150 )
-      },
-      contentAppearanceStrategyOptions: {
-        selectedContentOpacity: 1,
-        deselectedContentOpacity: 0.55,
-        overContentOpacity: 0.8
-      }
-    }
+    radioButtonOptions: { xMargin: 18, yMargin: 8, baseColor: 'white' }
   } );
-
-  // The selected button is filled to read as the active tab, with the fill following the selection.
-  modeRadioButtonGroup.getButtonForValue( 'keypad' ).baseColor = new DerivedProperty( [ modeProperty ], mode => mode === 'keypad' ? SELECTED_TAB_FILL : Color.WHITE );
-  modeRadioButtonGroup.getButtonForValue( 'grid' ).baseColor = new DerivedProperty( [ modeProperty ], mode => mode === 'grid' ? SELECTED_TAB_FILL : Color.WHITE );
 
   // Both views are given the same footprint so the radio buttons stay put when the view changes.
   const keypadOverlay = new KeypadOverlay();
@@ -332,12 +309,12 @@ function createKeypadDemo( keypadOverlay: KeypadOverlay, tandem: Tandem ): Node 
   // The time range reads "0 – 1000.0", as in the design mockup, with a whole-number minimum and a maximum at the
   // field's precision. The angle range uses the field's formatting for both ends, and the angle starts empty and may
   // be cleared, to exercise a field without a value.
-  const timeEntry = createKeypadEntry( 'How much time has passed?', 2.5, new Range( 0, 1000 ), 1, keypadOverlay, {
+  const timeEntry = createKeypadEntry( 'How much time has passed?', 'Enter or adjust the value in seconds.', 2.5, new Range( 0, 1000 ), 1, keypadOverlay, {
     side: 'left',
     align: 'start',
     spacing: 48
   }, { formatMin: min => toFixed( min, 0 ) }, 'time', tandem );
-  const angleEntry = createKeypadEntry( 'What is the angle?', null, new Range( -180, 180 ), 0, keypadOverlay, {
+  const angleEntry = createKeypadEntry( 'What is the angle?', 'Enter or adjust the value in degrees.', null, new Range( -180, 180 ), 0, keypadOverlay, {
     side: 'right',
     align: 'end',
     spacing: 24,
@@ -367,6 +344,7 @@ function createKeypadDemo( keypadOverlay: KeypadOverlay, tandem: Tandem ): Node 
  * Creates one keypad-view entry, a prompt, a field wired to the shared overlay, and a readout of the committed value.
  *
  * @param prompt - the question above the field
+ * @param accessibleHelpText - the field's help text
  * @param initialValue - the value to start with, or null to start empty
  * @param range - the allowed range
  * @param decimalPlaces - the field's precision
@@ -376,7 +354,7 @@ function createKeypadDemo( keypadOverlay: KeypadOverlay, tandem: Tandem ): Node 
  * @param tandemPrefix - names the field and its value, e.g. 'time' for timeNumberField and timeValueProperty
  * @param tandem - parent of both
  */
-function createKeypadEntry( prompt: string, initialValue: number | null, range: Range, decimalPlaces: number,
+function createKeypadEntry( prompt: string, accessibleHelpText: string, initialValue: number | null, range: Range, decimalPlaces: number,
                             keypadOverlay: KeypadOverlay, keypadPlacement: KeypadPlacement,
                             rangeTextOptions: NumberFieldRangeTextOptions, tandemPrefix: string, tandem: Tandem ): Node {
 
@@ -398,7 +376,7 @@ function createKeypadEntry( prompt: string, initialValue: number | null, range: 
     cornerRadius: 3,
     minBackgroundWidth: 200,
     accessibleName: prompt,
-    accessibleHelpText: `Enter a value from ${range.min} to ${range.max}.`
+    accessibleHelpText: accessibleHelpText
   } );
 
   const valueReadout = new Text( '', { font: SMALL_FONT, fill: SECONDARY_FILL } );
@@ -510,7 +488,7 @@ function createCell( row: ComponentRow, column: BehaviorColumn, gridColumn: numb
       submitCount++;
       updateReadout();
     }
-  }, `${column.outOfRangeBehavior} ${row.accessibleNameSuffix}`, column.step, tandem.createTandem( tandemName ) );
+  }, `${column.outOfRangeBehavior} ${row.accessibleNameSuffix}`, column.accessibleHelpText, tandem.createTandem( tandemName ) );
 
   const node = new VBox( {
     spacing: 8,
