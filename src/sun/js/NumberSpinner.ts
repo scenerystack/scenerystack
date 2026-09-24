@@ -398,7 +398,8 @@ export default class NumberSpinner extends Node {
     // The display holds focus, but the whole spinner is the control, so the focus highlight surrounds the display and
     // both buttons. A pointer press on a button is a press outside the focused display and clears focus, as a press on
     // any other Node would.
-    numberDisplay.focusHighlight = new HighlightFromNode( this );
+    const focusHighlight = new HighlightFromNode( this );
+    numberDisplay.focusHighlight = focusHighlight;
 
     // When only stepped, the display responds to keyboard interaction through synthetic button clicks.
     if ( accessibleNumberDisplay ) {
@@ -461,6 +462,7 @@ export default class NumberSpinner extends Node {
         accessibleNumberDisplay.pdomIncrementDownEmitter.removeListener( increasedListener );
         accessibleNumberDisplay.pdomDecrementDownEmitter.removeListener( decreasedListener );
       }
+      focusHighlight.dispose();
       numberDisplay.dispose();
       incrementButton.dispose();
       decrementButton.dispose();

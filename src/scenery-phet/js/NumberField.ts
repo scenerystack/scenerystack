@@ -797,8 +797,10 @@ export default class NumberField extends Voicing( NumberDisplay ) {
    * Releases references, timers, and DOM listeners.
    */
   public override dispose(): void {
+
+    // Ending the edit first lets a keypad host see it end and release its keypad.
+    this.keypadEditActive && this.closeKeypadEdit();
     this.disposeNumberField();
-    this.keypadEditActive && pdomFocusProperty.unlink( this.keypadFocusListener );
     this.stepEmitter.dispose();
     this._keypadEditActiveProperty.dispose();
     super.dispose();
