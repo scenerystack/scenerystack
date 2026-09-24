@@ -2614,7 +2614,15 @@ class Node extends ParallelDOM {
    * it modifies the node's transform so that:
    * - Transforming (1,0) with our transform will result in a vector with magnitude abs( x-scale-magnitude )
    * - Transforming (0,1) with our transform will result in a vector with magnitude abs( y-scale-magnitude )
-   * - If parameters are negative, it will flip orientation in that direct.
+   * - If parameters are negative, it will flip orientation in that direction RELATIVE TO THE CURRENT ORIENTATION.
+   *
+   * WARNING: this sets magnitudes, not signs. The current scale is read with getScaleVector(), which is always
+   * non-negative, so a negative parameter toggles the current orientation rather than setting it, and a positive
+   * parameter never flips a mirrored node back: setScaleMagnitude( -1, 1 ) on an already-mirrored node un-mirrors
+   * it, and setScaleMagnitude( 1, 1 ) on a mirrored node leaves it mirrored. To set orientation absolutely, assign
+   * the transform instead, e.g. node.matrix = Matrix3.scaling( facingLeft ? -1 : 1, 1 ), or apply a one-time
+   * scale( -1, 1 ) only when the orientation actually changes. Read the current orientation from the sign of
+   * getMatrix().m00(), not from getScaleVector().
    *
    * Allowed call signatures:
    * setScaleMagnitude( s )
@@ -2654,6 +2662,10 @@ class Node extends ParallelDOM {
    *
    * It is equivalent to:
    * ( T(1,0).magnitude(), T(0,1).magnitude() ) where T() transforms points with our transform.
+   *
+   * NOTE: these are magnitudes, so they are never negative: a node mirrored with scale( -1, 1 ) reports an x-scale
+   * of 1. To detect a mirrored node, check the sign of getMatrix().m00() (or m11() for a vertical flip). See
+   * setScaleMagnitude() for the consequence when setting scales.
    */
   public getScaleVector(): Vector2 {
     return this._transform.getMatrix().getScaleVector();
