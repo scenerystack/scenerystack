@@ -45,6 +45,7 @@ import DerivedProperty from '../../axon/js/DerivedProperty.js';
 import Emitter from '../../axon/js/Emitter.js';
 import ReadOnlyProperty from '../../axon/js/ReadOnlyProperty.js';
 import stepTimer from '../../axon/js/stepTimer.js';
+import StringProperty from '../../axon/js/StringProperty.js';
 import type TEmitter from '../../axon/js/TEmitter.js';
 import type { TimerListener } from '../../axon/js/Timer.js';
 import type TProperty from '../../axon/js/TProperty.js';
@@ -58,6 +59,7 @@ import type StrictOmit from '../../phet-core/js/types/StrictOmit.js';
 import StringUtils from '../../phetcommon/js/util/StringUtils.js';
 import type Focus from '../../scenery/js/accessibility/Focus.js';
 import KeyboardUtils from '../../scenery/js/accessibility/KeyboardUtils.js';
+import HotkeyData from '../../scenery/js/input/HotkeyData.js';
 import type { PDOMValueType } from '../../scenery/js/accessibility/pdom/ParallelDOM.js';
 import PDOMPeer from '../../scenery/js/accessibility/pdom/PDOMPeer.js';
 import { pdomFocusProperty } from '../../scenery/js/accessibility/pdomFocusProperty.js';
@@ -204,6 +206,16 @@ const RTL_EMBEDDING = '\u202b';
 const RTL_CHARACTERS = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
 
 export default class NumberField extends Voicing( NumberDisplay ) {
+
+  // The keys that step the value, for the keyboard help dialog. The field handles them in its own key listener
+  // rather than through a KeyboardListener, see the constructor, so this is a description and not the binding.
+  public static readonly ADJUST_VALUE_HOTKEY_DATA = new HotkeyData( {
+    keys: [ 'arrowUp', 'arrowDown' ],
+    repoName: sceneryPhet.name,
+
+    // TODO: Move to the strings file once the keyboard help content is signed off, see https://github.com/phetsims/scenery-phet/issues/982
+    keyboardHelpDialogLabelStringProperty: new StringProperty( 'Adjust value' )
+  } );
 
   // The number synchronized with the field, updated on commit. Null shows an empty box.
   private readonly numberProperty: TProperty<number | null>;
