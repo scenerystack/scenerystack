@@ -29,7 +29,6 @@ import sharedSoundPlayers from '../../tambo/js/sharedSoundPlayers.js';
 import type TSoundPlayer from '../../tambo/js/TSoundPlayer.js';
 import { LinkedElementOptions } from '../../tandem/js/PhetioObject.js';
 import Tandem from '../../tandem/js/Tandem.js';
-import type { TAlertable } from '../../utterance-queue/js/Utterance.js';
 import AccessibleNumberSpinner, { ACCESSIBLE_NUMBER_SPINNER_OPTIONS, type AccessibleNumberSpinnerOptions } from './accessibility/AccessibleNumberSpinner.js';
 import { ACCESSIBLE_VALUE_HANDLER_OPTIONS } from './accessibility/AccessibleValueHandler.js';
 import ArrowButton, { type ArrowButtonOptions } from './buttons/ArrowButton.js';
@@ -62,21 +61,17 @@ type SelfOptions = {
   xSpacing?: number;
   ySpacing?: number;
 
-  // Whether the value can be typed as well as stepped. When true the display is a NumberField, so keyboard users type,
-  // press Enter to commit, and step with the arrow keys, all in one focus stop. The AccessibleNumberSpinner options
-  // then have no effect, and incrementFunction and decrementFunction may not be provided, since every step goes
-  // through the field so that keys and buttons round and clamp identically.
+  // Whether the value can be typed as well as stepped. When true the display is a NumberField.
   textEditable?: boolean;
 
-  // NumberDisplay options, applied to the display in both modes. Formatting options that the field does not support
-  // (numberFormatter, unlimited decimal places) are only allowed when not textEditable, asserted below.
+  // NumberDisplay options, applied to the display in both modes. Formatting options that NumberField does not support
+  // are only allowed when not textEditable.
   numberDisplayOptions?: NumberDisplayOptions;
 
-  // Entry options for the field when textEditable, layered over numberDisplayOptions. These are the out-of-range
-  // behavior, error colors, keypad overlay, and finer and coarser keyboard steps. Accessible content is set on this
-  // Node as usual and forwarded to the field, the step size is deltaValue, and the decimal places come from
-  // numberDisplayOptions.
-  numberFieldOptions?: StrictOmit<NumberFieldOptions, 'accessibleName' | 'accessibleHelpText' | 'accessibleObjectResponse' | 'keyboardStep' | 'decimalPlaces' | 'allowEmpty' | 'tandem'>;
+  // Entry options for the field when textEditable. Accessible content is set on this Node as and forwarded to
+  // the field, with createAriaValueText as its spoken value. The step size is deltaValue, the decimal places come from
+  // numberDisplayOptions, and the field cannot be empty, since the arrows need a value to step from.
+  numberFieldOptions?: StrictOmit<NumberFieldOptions, 'accessibleName' | 'accessibleHelpText' | 'keyboardStep' | 'decimalPlaces' | 'allowEmpty' | 'tandem'>;
 
   // ArrowButton options
   arrowButtonOptions?: ArrowButtonOptions;
@@ -102,11 +97,11 @@ export type NumberSpinnerOptions = SelfOptions &
 // handler owns the tag name, so that key is left out to keep the intersection assignable from NumberDisplayOptions.
 type AccessibleNumberDisplayOptions = StrictOmit<AccessibleNumberSpinnerOptions, 'tagName'> & NumberDisplayOptions;
 
+// A NumberDisplay with the spinner's accessibility mixed in. An editable spinner uses a NumberField instead.
 class AccessibleNumberDisplay extends AccessibleNumberSpinner( NumberDisplay, 2 ) {}
 
-// Options of this Node that are the display's to apply. These are the value handler and spinner behavior, voicing,
-// and the role description, which is a default of the spinner mixin. Accessible name and help text are forwarded
-// instead, so that setting them on this Node later still reaches the display.
+// Clients set accessibility options on the spinner, but its display is the accessible element, so they are forwarded
+// there. These are handed to the display when it is built and kept off this Node.
 const DISPLAY_ACCESSIBLE_OPTION_KEYS = [
   ...ACCESSIBLE_VALUE_HANDLER_OPTIONS,
   ...ACCESSIBLE_NUMBER_SPINNER_OPTIONS,
@@ -197,6 +192,11 @@ export default class NumberSpinner extends Node {
     assert && assert( !textEditable || !options.numberDisplayOptions.numberFormatter, 'numberFormatter is not supported with textEditable, use valuePattern' );
     assert && assert( !textEditable || typeof options.numberDisplayOptions.decimalPlaces === 'number', 'textEditable requires numberDisplayOptions.decimalPlaces' );
 
+    // TODO: The two modes speak their value through different options. Can be simplified when there is only one
+    //  option for it, see https://github.com/phetsims/sun/issues/929
+    assert && assert( !textEditable || !options.createAriaValueText,
+      'createAriaValueText is not supported with textEditable, use numberFieldOptions.accessibleObjectResponse' );
+
     // Defaults for incrementFunction and decrementFunction
     const incrementFunction = options.incrementFunction || ( ( value: number ) => value + options.deltaValue );
     const decrementFunction = options.decrementFunction || ( ( value: number ) => value - options.deltaValue );
@@ -227,16 +227,18 @@ export default class NumberSpinner extends Node {
     const displayAccessibleOptions = _.pick( options, DISPLAY_ACCESSIBLE_OPTION_KEYS ) as Partial<AccessibleNumberDisplayOptions>;
     const displayTandem = options.tandem.createTandem( 'numberDisplay' );
 
-    const numberField = textEditable ? new NumberField( numberProperty, rangeProperty, combineOptions<NumberFieldOptions>( {
+    const fieldAccessibleOptions = _.pick( options, FIELD_ACCESSIBLE_OPTION_KEYS ) as Partial<NumberFieldOptions>;
+
+    // The display options are asserted above to hold nothing the field cannot take, which the cast cannot express.
+    const numberFieldOptions = combineOptions<NumberFieldOptions>( {
       keyboardStep: options.deltaValue,
-      accessibleObjectResponse: NumberSpinner.toAccessibleObjectResponse( options.createAriaValueText, numberProperty ),
       tandem: displayTandem,
 
       // The spinner's own enabledProperty drives the field, so the field does not offer a second one.
       phetioEnabledPropertyInstrumented: false
-    }, _.pick( options, FIELD_ACCESSIBLE_OPTION_KEYS ) as Partial<NumberFieldOptions>, options.numberDisplayOptions as NumberFieldOptions, options.numberFieldOptions ) ) : null;
+    }, fieldAccessibleOptions, options.numberDisplayOptions as NumberFieldOptions, options.numberFieldOptions );
 
-    const accessibleNumberDisplay = numberField ? null : new AccessibleNumberDisplay( numberProperty, rangeProperty.value, combineOptions<AccessibleNumberDisplayOptions>( {
+    const accessibleNumberDisplayOptions = combineOptions<AccessibleNumberDisplayOptions>( {
       valueProperty: numberProperty,
       enabledRangeProperty: rangeProperty,
       onInput: onInput,
@@ -245,12 +247,18 @@ export default class NumberSpinner extends Node {
       // surround the arrow buttons.
       interactiveHighlight: 'invisible',
       tandem: displayTandem
-    }, displayAccessibleOptions, options.numberDisplayOptions ) );
+    }, displayAccessibleOptions, options.numberDisplayOptions );
 
-    const numberDisplay: NumberDisplay = numberField || accessibleNumberDisplay!;
+    const numberDisplay: NumberDisplay = textEditable ?
+                                         new NumberField( numberProperty, rangeProperty, numberFieldOptions ) :
+                                         new AccessibleNumberDisplay( numberProperty, rangeProperty.value, accessibleNumberDisplayOptions );
 
-    // An editable spinner steps through its field so that buttons and arrow keys share one rounding and clamping
-    // path, and one sound per changed value comes from the field's step emitter.
+    // The same display, typed by mode, for the code below that applies to only one of them.
+    const numberField = numberDisplay instanceof NumberField ? numberDisplay : null;
+    const accessibleNumberDisplay = numberDisplay instanceof AccessibleNumberDisplay ? numberDisplay : null;
+
+    // An editable spinner steps through its field so that buttons and arrow keys share the same rounding and clamping
+    // behavior, and one sound per changed value comes from the field's step emitter.
     const stepListener = () => options.arrowsSoundPlayer.play();
     numberField && numberField.stepEmitter.addListener( stepListener );
     const increment = numberField ? () => numberField.stepValue( options.deltaValue ) : () => {
@@ -399,12 +407,12 @@ export default class NumberSpinner extends Node {
       accessibleNumberDisplay.pageKeyboardStep = 0;
     }
 
-    // enable/disable arrow buttons. An editable spinner steps by clamping, so its ends are always reachable and a
-    // button stays enabled until the value is at that end. Otherwise a button is enabled while a full step fits.
+    // enable/disable arrow buttons. NumberField steps with clamping, so its ends are always reachable. NumberSpinner
+    // only keeps a button enabled while a full step fits in the range.
     const updateEnabled = () => {
       if ( numberField ) {
-        incrementButton.enabled = this.enabledProperty.value && numberProperty.value < rangeProperty.value.max;
-        decrementButton.enabled = this.enabledProperty.value && numberProperty.value > rangeProperty.value.min;
+        incrementButton.enabled = numberProperty.value < rangeProperty.value.max;
+        decrementButton.enabled = numberProperty.value > rangeProperty.value.min;
       }
       else {
         incrementButton.enabled = ( incrementFunction( numberProperty.value ) <= rangeProperty.value.max );
@@ -439,10 +447,9 @@ export default class NumberSpinner extends Node {
       accessibleNumberDisplay.pdomDecrementDownEmitter.addListener( decreasedListener );
     }
 
-    // The display follows this Node's enabled state, and the buttons re-evaluate since they also depend on it.
+    // The display follows this Node's enabled state.
     const enabledListener = ( enabled: boolean ) => {
       numberDisplay.enabledProperty.value = enabled;
-      updateEnabled();
     };
     this.enabledProperty.link( enabledListener );
 
@@ -482,47 +489,24 @@ export default class NumberSpinner extends Node {
   }
 
   /**
-   * Focuses the spinner, that is, its display.
+   * Forward focus to the accessible component.
    */
   public override focus(): void {
     this.numberDisplay.focus();
   }
 
   /**
-   * Blurs the spinner, that is, its display.
+   * Forward the blur to the accessible component.
    */
   public override blur(): void {
     this.numberDisplay.blur();
   }
 
   /**
-   * Whether the spinner is focused, that is, its display. The display is not yet assigned while the superclass
-   * constructor runs, so this falls back to this Node's own Property until then.
+   * Get the Property indicating whether this component has focus.
    */
   public override get focusedProperty(): BooleanProperty {
     return this.numberDisplay ? this.numberDisplay.focusedProperty : super.focusedProperty;
-  }
-
-  /**
-   * Adapts an AccessibleNumberSpinner value text function to the field's object response, so an editable spinner's
-   * createAriaValueText keeps working. The field speaks on commits rather than on every change, so there is no
-   * value-on-start to report and the committed value stands in for it.
-   *
-   * @param createAriaValueText - the spinner option, or undefined for the field's default response
-   * @param numberProperty - the committed value the response describes
-   */
-  private static toAccessibleObjectResponse( createAriaValueText: NumberSpinnerOptions[ 'createAriaValueText' ],
-                                             numberProperty: TReadOnlyProperty<number> ): TAlertable {
-    if ( !createAriaValueText ) {
-      return null;
-    }
-    return () => {
-      const value = numberProperty.value;
-      const text = createAriaValueText( value, value, null );
-      return text === null ? `${value}` :
-             typeof text === 'string' ? text :
-             text.value;
-    };
   }
 
   public override dispose(): void {
