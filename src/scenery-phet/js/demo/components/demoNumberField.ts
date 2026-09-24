@@ -1,10 +1,10 @@
 // Copyright 2026, University of Colorado Boulder
 
 /**
- * Demo for NumberField and an editable NumberSpinner. The grid view has one column
- * per out-of-range behavior, with an info button explaining it and the range the column uses, and one row per
- * component. Every cell has its own value and a readout of committed values and submits. The keypad view has two
- * fields edited by an on-screen keypad, the way a touch screen would enter a value.
+ * Demo for NumberField and an editable NumberSpinner. The grid view has one column per out-of-range behavior, with an
+ * info button explaining it and the range the column uses, and one row per component. Every cell has its own value
+ * and a readout of committed values and submits. The keypad view has two fields edited by an on-screen keypad, the
+ * way a touch screen would enter a value.
  *
  * @author Jesse Greenberg (PhET Interactive Simulations)
  */
