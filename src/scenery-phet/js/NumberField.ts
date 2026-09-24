@@ -1110,7 +1110,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
    */
   private renderEntry(): void {
     this.editText.string = this.entryPrefix + StringUtils.wrapLTR( this.displayedText ) + this.entrySuffix;
-    this.alignInBackground( this.editText );
+    this.alignInBackground( this.editText, this.backgroundNode, this.align );
   }
 
   /**
@@ -1262,7 +1262,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       return this.editText.left;
     }
 
-    this.alignInBackground( this.emptyTextAnchor );
+    this.alignInBackground( this.emptyTextAnchor, this.backgroundNode, this.align );
     return this.emptyTextAnchor.left;
   }
 

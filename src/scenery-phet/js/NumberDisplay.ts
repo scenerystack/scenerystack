@@ -20,6 +20,7 @@ import IntentionalAny from '../../phet-core/js/types/IntentionalAny.js';
 import StrictOmit from '../../phet-core/js/types/StrictOmit.js';
 import StringUtils from '../../phetcommon/js/util/StringUtils.js';
 import ManualConstraint from '../../scenery/js/layout/constraints/ManualConstraint.js';
+import type LayoutProxy from '../../scenery/js/layout/LayoutProxy.js';
 import Node, { NodeOptions } from '../../scenery/js/nodes/Node.js';
 import Rectangle from '../../scenery/js/nodes/Rectangle.js';
 import RichText, { RichTextOptions } from '../../scenery/js/nodes/RichText.js';
@@ -110,8 +111,8 @@ export default class NumberDisplay extends Node {
   protected readonly backgroundNode: Rectangle;
 
   // Horizontal alignment and margin of the value within the background, retained so a subclass can position its
-  // own content the same way, see alignInBackground.
-  private readonly align: NumberDisplayAlign;
+  // own content the same way.
+  protected readonly align: NumberDisplayAlign;
   private readonly xMargin: number;
 
   // The visual pattern the formatted number is placed into (the value pattern, or a unit's symbol pattern), or null
@@ -184,10 +185,8 @@ export default class NumberDisplay extends Node {
 
     // Set default alignments and validate
     assert && assert( _.includes( ALIGN_VALUES, options.align ), `invalid align: ${options.align}` );
-    if ( !options.noValueAlign ) {
-      options.noValueAlign = options.align;
-    }
-    assert && assert( _.includes( ALIGN_VALUES, options.noValueAlign ), `invalid noValueAlign: ${options.noValueAlign}` );
+    const noValueAlign = options.noValueAlign ?? options.align;
+    assert && assert( _.includes( ALIGN_VALUES, noValueAlign ), `invalid noValueAlign: ${noValueAlign}` );
     assert && assert( options.textOptions, 'did you accidentally set textOptions to null?' );
 
     const numberFormatterDependencies = options.numberFormatterDependencies.slice();
@@ -196,7 +195,6 @@ export default class NumberDisplay extends Node {
       decimalPlaces: options.decimalPlaces
     }, options.numberFormatOptions );
 
-    // The pattern the number is placed into, when one is known. Assigned below once the value pattern exists.
     let visualValuePatternProperty: TReadOnlyProperty<string> | null = null;
 
     let numberFormatter: NumberFormatter;
@@ -215,7 +213,7 @@ export default class NumberDisplay extends Node {
       numberFormatter = ( value: number ) => unit.getDualString( value, numberFormatOptions );
 
       numberFormatterDependencies.push( ...unit.getDependentProperties() );
-      visualValuePatternProperty = unit.visualSymbolPatternStringProperty || null;
+      visualValuePatternProperty = unit.visualSymbolPatternStringProperty ?? null;
     }
     else {
       numberFormatter = ( value: number ) => {
@@ -371,21 +369,8 @@ export default class NumberDisplay extends Node {
     ManualConstraint.create( this, [ valueTextContainer, backgroundNode ], ( valueTextContainerProxy, backgroundNodeProxy ) => {
 
       // Alignment depends on whether we have a non-null value.
-      const align = ( numberProperty.value === null ) ? options.noValueAlign : options.align;
-
-      // vertical alignment
-      const centerY = backgroundNodeProxy.centerY;
-
-      // horizontal alignment
-      if ( align === 'center' ) {
-        valueTextContainerProxy.center = new Vector2( backgroundNodeProxy.centerX, centerY );
-      }
-      else if ( align === 'left' ) {
-        valueTextContainerProxy.leftCenter = new Vector2( backgroundNodeProxy.left + options.xMargin, centerY );
-      }
-      else { // right
-        valueTextContainerProxy.rightCenter = new Vector2( backgroundNodeProxy.right - options.xMargin, centerY );
-      }
+      const align = ( numberProperty.value === null ) ? noValueAlign : options.align;
+      this.alignInBackground( valueTextContainerProxy, backgroundNodeProxy, align );
     } );
 
     this.mutate( options );
@@ -428,27 +413,26 @@ export default class NumberDisplay extends Node {
   }
 
   /**
-   * Positions a Node within the background. Vertically centered and horizontally placed according to the align
-   * option and margin. For subclasses that draw their own content in place of the value text. Call again
-   * whenever the Node's bounds change, since this is a one-time placement rather than a constraint.
+   * Places content within the background, vertically centered and horizontally at the left margin, the center, or
+   * the right margin. Used by the value text's layout constraint, and by subclasses that draw their own content in
+   * place of the value text. For those it is a one-time placement rather than a constraint, so call it again whenever
+   * the content's bounds change. Content without finite bounds is left where it is.
    *
-   * @param node - a child of this display, in this display's local coordinate frame
+   * @param content - a child of this display, or its layout proxy, in this display's local coordinate frame
+   * @param background - the background rectangle, or its layout proxy
+   * @param align - horizontal alignment
    */
-  protected alignInBackground( node: Node ): void {
-    if ( !node.bounds.isFinite() ) {
-      return;
-    }
+  protected alignInBackground( content: Node | LayoutProxy, background: Node | LayoutProxy, align: NumberDisplayAlign ): void {
+    const centerY = background.centerY;
 
-    const centerY = this.backgroundNode.centerY;
-
-    if ( this.align === 'center' ) {
-      node.center = new Vector2( this.backgroundNode.centerX, centerY );
+    if ( align === 'center' ) {
+      content.center = new Vector2( background.centerX, centerY );
     }
-    else if ( this.align === 'left' ) {
-      node.leftCenter = new Vector2( this.backgroundNode.left + this.xMargin, centerY );
+    else if ( align === 'left' ) {
+      content.leftCenter = new Vector2( background.left + this.xMargin, centerY );
     }
     else {
-      node.rightCenter = new Vector2( this.backgroundNode.right - this.xMargin, centerY );
+      content.rightCenter = new Vector2( background.right - this.xMargin, centerY );
     }
   }
 
