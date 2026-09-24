@@ -41,8 +41,8 @@ export default class EventContext<out DOMEvent extends Event = Event> {
   /**
    * Whether the given event target (or document.activeElement, etc.) sits inside an element that has opted into
    * direct DOM input via dataset.sceneryAllowInput, searching up the ancestor tree for the flag. Static so that
-   * window-level listeners (hotkeys) can make the same determination for targets that never enter Scenery's event
-   * dispatch.
+   * window-level listeners (hotkeys, selectstart) can make the same determination for targets that never enter
+   * Scenery's event dispatch.
    *
    * @param target - the DOM event target (or other element) to check, tolerating null for convenience at call sites
    */
@@ -61,19 +61,6 @@ export default class EventContext<out DOMEvent extends Event = Event> {
     }
 
     return false;
-  }
-
-  /**
-   * Whether a text-editable element that has opted into direct DOM input currently has browser focus. Used to
-   * suppress behaviors that would conflict with typing (e.g. global hotkeys) while the user is editing text. Scoped
-   * to elements flagged with dataset.sceneryAllowInput so that focus in unrelated page content is unaffected.
-   */
-  public static isDOMInputActive(): boolean {
-    const activeElement = document.activeElement;
-
-    // Only text-editable elements conflict with typing. Radio buttons, checkboxes, etc. (including Scenery's own
-    // PDOM inputs) are excluded because their keyboard interaction is already routed through Scenery.
-    return PDOMUtils.isTextEditable( activeElement ) && EventContext.allowsDOMInputForTarget( activeElement );
   }
 }
 

@@ -231,8 +231,8 @@ const INPUT_TYPES_WITHOUT_TEXT = [ 'button', 'checkbox', 'radio', 'range', 'rese
 
 /**
  * Returns whether the element takes typed text from the browser, so that editing it depends on native behavior that
- * Scenery would otherwise take over. Such an element must keep its selection, must not have its events' defaults
- * prevented, and must suppress global hotkeys while it has focus.
+ * Scenery would otherwise take over. Such an element must keep its selection and must not have its events' defaults
+ * prevented.
  */
 function isTextEditable( element: Element | null ): boolean {
   return element instanceof HTMLInputElement ? !INPUT_TYPES_WITHOUT_TEXT.includes( element.type ) :
