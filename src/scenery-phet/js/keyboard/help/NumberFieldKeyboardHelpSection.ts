@@ -9,17 +9,16 @@
 
 import StringProperty from '../../../../axon/js/StringProperty.js';
 import HotkeyData from '../../../../scenery/js/input/HotkeyData.js';
+import Spacer from '../../../../scenery/js/nodes/Spacer.js';
 import NumberField from '../../NumberField.js';
 import sceneryPhet from '../../sceneryPhet.js';
-import NumberKeyNode from '../NumberKeyNode.js';
-import KeyboardHelpIconFactory from './KeyboardHelpIconFactory.js';
 import KeyboardHelpSection, { type KeyboardHelpSectionOptions } from './KeyboardHelpSection.js';
 import KeyboardHelpSectionRow from './KeyboardHelpSectionRow.js';
 
 // TODO: Move to the strings file once the keyboard help content is signed off, see https://github.com/phetsims/scenery-phet/issues/982
 const HEADING_STRING_PROPERTY = new StringProperty( 'Editable Number Field' );
-const ENTER_NUMBER_STRING_PROPERTY = new StringProperty( 'Enter number' );
-const ENTER_NUMBER_DESCRIPTION_STRING_PROPERTY = new StringProperty( 'Enter number using number keys 0-9.' );
+const ENTER_NUMBER_STRING_PROPERTY = new StringProperty( 'Enter number directly' );
+const ENTER_NUMBER_DESCRIPTION_STRING_PROPERTY = new StringProperty( 'Enter number directly.' );
 const JUMP_TO_START_OR_END_STRING_PROPERTY = new StringProperty( 'Jump to start or end of number' );
 
 export type NumberFieldKeyboardHelpSectionOptions = KeyboardHelpSectionOptions;
@@ -36,10 +35,12 @@ export default class NumberFieldKeyboardHelpSection extends KeyboardHelpSection 
 
   public constructor( providedOptions?: NumberFieldKeyboardHelpSectionOptions ) {
 
-    // The digit keys are shown as a range, which has no HotkeyData form, so the row and its description are custom.
+    // This row has no icon. An empty Node has no bounds and would be skipped in layout, so a zero size Spacer keeps
+    // the row aligned. This is the first time we needed a row with no icon. This component is unusual so I decided
+    // not to add support to KeyboardHelpSectionRow. If it comes up again, we should add support there.
     const enterNumberRow = KeyboardHelpSectionRow.labelWithIcon(
       ENTER_NUMBER_STRING_PROPERTY,
-      KeyboardHelpIconFactory.iconToIcon( new NumberKeyNode( 0 ), new NumberKeyNode( 9 ) ), {
+      new Spacer( 0, 0 ), {
         accessibleRowDescriptionProperty: ENTER_NUMBER_DESCRIPTION_STRING_PROPERTY
       } );
 

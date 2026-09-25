@@ -214,7 +214,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     repoName: sceneryPhet.name,
 
     // TODO: Move to the strings file once the keyboard help content is signed off, see https://github.com/phetsims/scenery-phet/issues/982
-    keyboardHelpDialogLabelStringProperty: new StringProperty( 'Adjust value' )
+    keyboardHelpDialogLabelStringProperty: new StringProperty( 'Adjust displayed number' )
   } );
 
   // The number synchronized with the field, updated on commit. Null shows an empty box.
