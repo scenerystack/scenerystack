@@ -30,6 +30,10 @@ const TOP_LEVEL_IGNORES = {
     '*_a11y_view.html',
     '.scenerystack/',
 
+    // Declarations generated for an executable reference that a design-lab sandbox withholds (see
+    // design-lab/spec/frozenReference.ts).
+    'specs/*.d.ts',
+
     // For Playwright, these are the default directories that it creates for reports and test results.
     'playwright-report/',
     'test-results/'
