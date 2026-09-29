@@ -1,4 +1,4 @@
-// Copyright 2015-2021, University of Colorado Boulder
+// Copyright 2015-2026, University of Colorado Boulder
 
 import stylisticEslintPlugin from '@stylistic/eslint-plugin';
 import typescriptEslintPlugin from '@typescript-eslint/eslint-plugin';
