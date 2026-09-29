@@ -212,20 +212,24 @@ export default class AttachmentKeyboardListener<T> extends KeyboardListener<OneK
         comboBox.showListBox();
         comboBox.focusListItemNode( items[ 0 ].value );
 
-        comboBox.cancelEmitter.addListener( () => {
+        // Cancels the selection and tears down the ComboBox. Focus goes back to the trigger node only if the
+        // user didn't move it somewhere else.
+        const cancel = ( shouldRestoreFocus: boolean ) => {
           targetDropPosition = options.getHighlightPosition( null );
 
           options.applySelection( null, targetDropPosition );
           cancelled = true;
           options.hideHighlight();
           options.onCancel?.();
+          comboBox.hideListBox();
 
           animationFrameTimer.runOnNextTick( () => {
             cleanComboBoxDispose();
-            restoreFocus();
+            shouldRestoreFocus && restoreFocus();
           } );
+        };
 
-        } );
+        comboBox.cancelEmitter.addListener( () => cancel( true ) );
 
         if ( options.cancelEmitter ) {
           const cancelListener = () => {
@@ -255,6 +259,13 @@ export default class AttachmentKeyboardListener<T> extends KeyboardListener<OneK
             if ( index >= 0 ) {
               options.onItemFocused?.( value, index );
             }
+          }
+          else if ( focus && !cancelled && comboBox.listBox.visible && !focus.trail.containsNode( comboBox.listBox ) ) {
+
+            // Focus moved somewhere else without the ComboBox closing, which can happen when the browser
+            // loses focus without saying where it went. The user chose the new focus target, so leave it there.
+            // See https://github.com/phetsims/energy-skate-park/issues/615
+            cancel( false );
           }
         }, {
           disposer: comboBox
