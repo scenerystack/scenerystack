@@ -32,7 +32,7 @@
  * with the unit as its description and the committed value spoken on Enter.
  *
  * PhET-iO sees a NumberDisplay whose value can also be typed. The committed value is the record, typed text is not
- * state, and nothing about the entry is instrumented.
+ * included in state, and nothing about the entry is instrumented.
  *
  * Entry is ASCII digits, a period, and a minus sign in every locale. A decimal comma, native digits, or other
  * grouping separators are not accepted. In a right-to-left locale the unit sits to the left of the digits, as it does
