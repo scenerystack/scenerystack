@@ -203,9 +203,11 @@ const DOUBLE_PRESS_INTERVAL = 400; // ms
 // The right-to-left embedding mark that begins every translated string in a right-to-left locale.
 const RTL_EMBEDDING = '\u202b';
 
-// Characters of the right-to-left scripts, Hebrew through Arabic and their presentation forms. A unit containing
-// one is laid out to the left of the digits inside a right-to-left embedding.
-const RTL_CHARACTERS = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
+// Whether text contains a strong right-to-left letter, which makes the browser lay it out as a right-to-left run.
+// Hebrew and Arabic letters are strong right-to-left, Latin letters are strong left-to-right, and symbols like "°"
+// take the direction of their neighbors. These two scripts cover PhET's right-to-left locales, since Persian and
+// Urdu are written in Arabic script.
+const RTL_CHARACTERS = /[\p{Script=Hebrew}\p{Script=Arabic}]/u;
 
 export default class NumberField extends Voicing( NumberDisplay ) {
 
