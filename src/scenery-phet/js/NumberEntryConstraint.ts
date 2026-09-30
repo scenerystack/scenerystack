@@ -4,14 +4,14 @@
  * The entry rules for a numeric text field. They decide which in-progress text may appear while the user types, and
  * what value a finished entry commits to. The rules derive from a range and a decimal-place count.
  *
- * Entry text is classification is based on Qt's validators. Text that could never become a valid number (a
- * second decimal point, a sign in the middle, too many decimal digits) is invalid and should be refused as it is
- * typed. Text that is not yet a number but could become one (empty, a lone sign, a lone decimal point, a value below
- * the range minimum) is intermediate and should be allowed but not committed as-is. Everything else is acceptable.
- * Structural rules are enforced on every keystroke. Range is applied at commit, because a minimum cannot be checked
- * per keystroke, since "5" is a valid prefix of "50". Toolkits differ on what happens to an out-of-range value, Qt
- * refuses it and Swing reverts it, and PhET's designers wanted a choice per sim, so it is an option rather than a
- * fixed rule.
+ * Entry text classification is based on the validators of the Qt UI framework. Text that could never become a valid
+ * number (a second decimal point, a sign in the middle, too many decimal digits) is invalid and should be refused as
+ * it is typed. Text that is not yet a number but could become one (empty, a lone sign, a lone decimal point, a value
+ * below the range minimum) is intermediate and should be allowed but not committed as-is. Everything else is
+ * acceptable. Structural rules are enforced on every keystroke. Range is applied at commit, because a minimum cannot
+ * be checked per keystroke, since "5" is a valid prefix of "50". Toolkits differ on what happens to an out-of-range
+ * value, Qt refuses it and Swing reverts it, and PhET's designers wanted a choice per sim, so it is an option rather
+ * than a fixed rule.
  *
  * @author Jesse Greenberg (PhET Interactive Simulations)
  */
