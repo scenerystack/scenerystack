@@ -13,10 +13,10 @@
  *   editing, leaving the field commits and ends the edit. A value outside the range is clamped, refused, or flagged as
  *   an error according to outOfRangeBehavior. Text that is not a number reverts to the current value. An empty entry
  *   commits null when the field allows empty, and otherwise reverts.
- * - A "submit" is the onSubmit callback, called with the committed value when a typed entry commits.
+ * - A "submit" is the submitEmitter firing with the committed value when a typed entry commits.
  * - A "step" changes the value by a keyboard step and commits at once, from the arrow keys or from a host calling
- *   stepValue. Steps are rounded and clamped, never flagged. A step commits but does not submit, so onSubmit is
- *   only called for typed entries.
+ *   stepValue. Steps are rounded and clamped, never flagged. A step commits but does not submit, so submitEmitter
+ *   only fires for typed entries.
  *
  * What may be typed, and the number a finished entry commits to, is decided by a NumberEntryConstraint built from
  * the range and the decimal places. The same constraint chooses which keys an on-screen keypad offers, so typing and
@@ -119,10 +119,6 @@ type SelfOptions = {
   // reverts to the current value. Requires a Property that allows null, which is asserted. A null Property value
   // shows an empty box either way.
   allowEmpty?: boolean;
-
-  // Called with the committed value when a typed entry commits, on Enter or blur. Not called when the entry was not a
-  // number and the field reverted, or for keyboard steps, which are not submits.
-  onSubmit?: ( ( value: number | null ) => void ) | null;
 
   // How far Up/Down arrows move the value. Required, since no default suits every range and precision, and a step
   // that is not a deliberate choice is how a field ends up stepping by nothing or by too much. Named to match the
@@ -227,6 +223,10 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   // The allowed range, see the constructor.
   private readonly rangeProperty: TReadOnlyProperty<Range>;
 
+  // Fires with the committed value when a typed entry commits, on Enter or blur. Not fired when the entry was not a
+  // number and the field reverted, or for keyboard steps, which are not submits.
+  public readonly submitEmitter: TEmitter<[ number | null ]>;
+
   // Fires after a step (arrow key, or a host calling stepValue) changes the value. Lets a host play a sound or give
   // other feedback for stepping without routing the step through a button, so steps are not limited to what a button
   // press can do. Not fired for typed commits or for steps that leave the value unchanged at a range end.
@@ -243,9 +243,6 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   private readonly keyboardStep: number;
   private readonly shiftKeyboardStep: number;
   private readonly pageKeyboardStep: number;
-
-  // The client's commit callback, see options.onSubmit.
-  private readonly onSubmitCallback: ( ( value: number | null ) => void ) | null;
 
   // Whether an empty entry commits as null, see options.allowEmpty.
   private readonly allowEmpty: boolean;
@@ -353,7 +350,6 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       errorBorderColor: 'rgb(206,55,47)',
       selectionFill: 'rgb(179,215,255)',
       allowEmpty: false,
-      onSubmit: null,
       keypadOverlay: null,
       keypadPlacement: {},
       positionKeypad: null,
@@ -404,6 +400,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
 
     this.numberProperty = numberProperty;
     this.rangeProperty = rangeProperty;
+    this.submitEmitter = new Emitter( { parameters: [ { valueType: [ 'number', null ] } ] } );
     this.stepEmitter = new Emitter();
 
     // Focus arriving on this field folds the keypad edit into a focused edit instead, see the focus listener.
@@ -419,7 +416,6 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       outOfRangeBehavior: options.outOfRangeBehavior,
       constrainValue: options.constrainValue
     } );
-    this.onSubmitCallback = options.onSubmit;
     this.allowEmpty = options.allowEmpty;
 
     // The type cannot say whether the Property allows null, so ask its validators. A NumberProperty refuses null and
@@ -805,6 +801,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     // Ending the edit first lets a keypad host see it end and release its keypad.
     this.keypadEditActive && this.closeKeypadEdit();
     this.disposeNumberField();
+    this.submitEmitter.dispose();
     this.stepEmitter.dispose();
     this._keypadEditActiveProperty.dispose();
     super.dispose();
@@ -1346,7 +1343,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       this.voicingSpeakObjectResponse( { objectResponse: Utterance.alertableToText( this.accessibleObjectResponse ) } );
     }
 
-    commits && this.onSubmitCallback && this.onSubmitCallback( this.numberProperty.value );
+    commits && this.submitEmitter.emit( this.numberProperty.value );
     return true;
   }
 

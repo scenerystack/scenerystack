@@ -157,9 +157,10 @@ const COLUMNS: BehaviorColumn[] = [
 // the field options.
 type ComponentOptions = PickRequired<NumberFieldOptions, 'accessibleName' | 'accessibleHelpText' | 'enabledProperty'>;
 
-// Creates a component for one grid cell.
+// Creates a component for one grid cell, and hands back the field inside it so the cell can watch its submits.
 type ComponentFactory = ( numberProperty: NumberProperty, rangeProperty: TReadOnlyProperty<Range>,
-                          fieldOptions: NumberFieldOptions, componentOptions: ComponentOptions, tandem: Tandem ) => Node;
+                          fieldOptions: NumberFieldOptions, componentOptions: ComponentOptions, tandem: Tandem ) =>
+  { component: Node; numberField: NumberField };
 
 // One row of the grid, a component and how to build it for a column.
 type ComponentRow = {
@@ -440,11 +441,7 @@ function createCell( row: ComponentRow, column: BehaviorColumn, gridColumn: numb
     textOptions: { font: FONT },
     backgroundStroke: 'rgb( 120, 120, 120 )',
     cornerRadius: 4,
-    minBackgroundWidth: 150,
-    onSubmit: () => {
-      submitCount++;
-      updateReadout();
-    }
+    minBackgroundWidth: 150
   };
 
   const componentOptions: ComponentOptions = {
@@ -453,8 +450,12 @@ function createCell( row: ComponentRow, column: BehaviorColumn, gridColumn: numb
     enabledProperty: enabledProperty
   };
 
-  const component = row.createComponent( numberProperty, new Property( column.range ), fieldOptions, componentOptions,
-    tandem.createTandem( tandemName ) );
+  const { component, numberField } = row.createComponent( numberProperty, new Property( column.range ), fieldOptions,
+    componentOptions, tandem.createTandem( tandemName ) );
+  numberField.submitEmitter.addListener( () => {
+    submitCount++;
+    updateReadout();
+  } );
 
   return new VBox( {
     spacing: 8,
@@ -468,10 +469,11 @@ function createCell( row: ComponentRow, column: BehaviorColumn, gridColumn: numb
  * Creates a NumberField for a grid cell.
  */
 function createNumberField( numberProperty: NumberProperty, rangeProperty: TReadOnlyProperty<Range>,
-                            fieldOptions: NumberFieldOptions, componentOptions: ComponentOptions, tandem: Tandem ): Node {
-  return new NumberField( numberProperty, rangeProperty, combineOptions<NumberFieldOptions>( {
+                            fieldOptions: NumberFieldOptions, componentOptions: ComponentOptions, tandem: Tandem ): ReturnType<ComponentFactory> {
+  const numberField = new NumberField( numberProperty, rangeProperty, combineOptions<NumberFieldOptions>( {
     tandem: tandem
   }, fieldOptions, componentOptions ) );
+  return { component: numberField, numberField: numberField };
 }
 
 /**
@@ -479,14 +481,17 @@ function createNumberField( numberProperty: NumberProperty, rangeProperty: TRead
  * its display options, and the rest of the field options as its field options.
  */
 function createEditableNumberSpinner( numberProperty: NumberProperty, rangeProperty: TReadOnlyProperty<Range>,
-                                      fieldOptions: NumberFieldOptions, componentOptions: ComponentOptions, tandem: Tandem ): Node {
-  return new NumberSpinner( numberProperty, rangeProperty, combineOptions<NumberSpinnerOptions>( {
+                                      fieldOptions: NumberFieldOptions, componentOptions: ComponentOptions, tandem: Tandem ): ReturnType<ComponentFactory> {
+  const numberSpinner = new NumberSpinner( numberProperty, rangeProperty, combineOptions<NumberSpinnerOptions>( {
     textEditable: true,
     deltaValue: fieldOptions.keyboardStep,
     numberDisplayOptions: { decimalPlaces: fieldOptions.decimalPlaces },
     numberFieldOptions: _.omit( fieldOptions, 'keyboardStep', 'decimalPlaces' ),
     tandem: tandem
   }, componentOptions ) );
+  const numberField = numberSpinner.numberDisplay;
+  affirm( numberField instanceof NumberField, 'an editable spinner displays a NumberField' );
+  return { component: numberSpinner, numberField: numberField };
 }
 
 /**
