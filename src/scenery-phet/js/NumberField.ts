@@ -131,7 +131,8 @@ type SelfOptions = {
   keyboardStep: number;
 
   // How far Shift plus Up/Down and Page Up/Down move the value. Default to keyboardStep, so a field steps by one
-  // amount unless a finer or coarser step is asked for. Shift may not exceed keyboardStep, Page may not be below it.
+  // amount unless a finer or coarser step is asked for. shiftKeyboardStep must be <= keyboardStep, and
+  // pageKeyboardStep must be >= keyboardStep.
   shiftKeyboardStep?: number | null;
   pageKeyboardStep?: number | null;
 
