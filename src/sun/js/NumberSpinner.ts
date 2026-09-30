@@ -16,6 +16,7 @@ import optionize, { combineOptions } from '../../phet-core/js/optionize.js';
 import type StrictOmit from '../../phet-core/js/types/StrictOmit.js';
 import NumberDisplay, { type NumberDisplayOptions } from '../../scenery-phet/js/NumberDisplay.js';
 import NumberField, { type NumberFieldOptions } from '../../scenery-phet/js/NumberField.js';
+import type { TAlertable } from '../../utterance-queue/js/Utterance.js';
 import HighlightFromNode from '../../scenery/js/accessibility/HighlightFromNode.js';
 import KeyboardUtils from '../../scenery/js/accessibility/KeyboardUtils.js';
 import ParallelDOM from '../../scenery/js/accessibility/pdom/ParallelDOM.js';
@@ -68,10 +69,14 @@ type SelfOptions = {
   // are only allowed when not textEditable.
   numberDisplayOptions?: NumberDisplayOptions;
 
-  // Entry options for the field when textEditable. Accessible content is set on this Node as and forwarded to
-  // the field, with createAriaValueText as its spoken value. The step size is deltaValue, the decimal places come from
+  // The value spoken when a typed entry commits, forwarded to the field when textEditable, see NumberField. The
+  // stepped display speaks through createAriaValueText instead, so this is not supported without textEditable.
+  accessibleObjectResponse?: TAlertable;
+
+  // Entry options for the field when textEditable. Accessible name, help text and the object response are set on
+  // this Node and forwarded to the field. The step size is deltaValue, the decimal places come from
   // numberDisplayOptions, and the field cannot be empty, since the arrows need a value to step from.
-  numberFieldOptions?: StrictOmit<NumberFieldOptions, 'accessibleName' | 'accessibleHelpText' | 'keyboardStep' | 'decimalPlaces' | 'allowEmpty' | 'tandem'>;
+  numberFieldOptions?: StrictOmit<NumberFieldOptions, 'accessibleName' | 'accessibleHelpText' | 'accessibleObjectResponse' | 'keyboardStep' | 'decimalPlaces' | 'allowEmpty' | 'tandem'>;
 
   // ArrowButton options
   arrowButtonOptions?: ArrowButtonOptions;
@@ -113,8 +118,9 @@ const DISPLAY_ACCESSIBLE_OPTION_KEYS = [
 ];
 const FORWARDED_OPTION_KEYS = [ 'accessibleName', 'accessibleHelpText' ] as const;
 
-// The subset an editable display takes. The value handler options have no meaning for a text input.
-const FIELD_ACCESSIBLE_OPTION_KEYS = [ ...VOICING_OPTION_KEYS, 'accessibleRoleDescription' ];
+// The subset an editable display takes, plus the spoken value for a commit. The value handler options have no meaning
+// for a text input.
+const FIELD_ACCESSIBLE_OPTION_KEYS = [ ...VOICING_OPTION_KEYS, 'accessibleRoleDescription', 'accessibleObjectResponse' ];
 
 export default class NumberSpinner extends Node {
 
@@ -151,6 +157,7 @@ export default class NumberSpinner extends Node {
         cornerRadius: 5,
         backgroundStroke: 'black'
       },
+      accessibleObjectResponse: null,
       numberFieldOptions: {},
       arrowButtonOptions: {
         baseColor: 'white',
@@ -198,7 +205,9 @@ export default class NumberSpinner extends Node {
     // TODO: The two modes speak their value through different options. Can be simplified when there is only one
     //  option for it, see https://github.com/phetsims/sun/issues/929
     assert && assert( !textEditable || !options.createAriaValueText,
-      'createAriaValueText is not supported with textEditable, use numberFieldOptions.accessibleObjectResponse' );
+      'createAriaValueText is not supported with textEditable, use accessibleObjectResponse' );
+    assert && assert( textEditable || options.accessibleObjectResponse === null,
+      'accessibleObjectResponse is only supported with textEditable, use createAriaValueText' );
 
     // Defaults for incrementFunction and decrementFunction
     const incrementFunction = options.incrementFunction || ( ( value: number ) => value + options.deltaValue );
