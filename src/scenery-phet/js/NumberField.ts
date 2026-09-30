@@ -15,7 +15,8 @@
  *   commits null when the field allows empty, and otherwise reverts.
  * - A "submit" is the onSubmit callback, called with the committed value when a typed entry commits.
  * - A "step" changes the value by a keyboard step and commits at once, from the arrow keys or from a host calling
- *   stepValue. Steps are rounded and clamped, never flagged, and are not submits.
+ *   stepValue. Steps are rounded and clamped, never flagged. A step commits but does not submit, so onSubmit is
+ *   only called for typed entries.
  *
  * What may be typed, and the number a finished entry commits to, is decided by a NumberEntryConstraint built from
  * the range and the decimal places. The same constraint chooses which keys an on-screen keypad offers, so typing and
