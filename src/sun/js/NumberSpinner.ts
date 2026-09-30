@@ -97,7 +97,10 @@ export type NumberSpinnerOptions = SelfOptions &
 // handler owns the tag name, so that key is left out to keep the intersection assignable from NumberDisplayOptions.
 type AccessibleNumberDisplayOptions = StrictOmit<AccessibleNumberSpinnerOptions, 'tagName'> & NumberDisplayOptions;
 
-// A NumberDisplay with the spinner's accessibility mixed in. An editable spinner uses a NumberField instead.
+// A NumberDisplay with the spinner's accessibility mixed in. The display is what mixes in AccessibleNumberSpinner,
+// not the spinner itself. That way the spinner can use this accessible NumberDisplay or a NumberField, which brings
+// its own accessibility. It is unfortunate that the spinner has to forward accessibility options and setters down to
+// the display, but it allows typing in any NumberSpinner with a single option, textEditable: true.
 class AccessibleNumberDisplay extends AccessibleNumberSpinner( NumberDisplay, 2 ) {}
 
 // Clients set accessibility options on the spinner, but its display is the accessible element, so they are forwarded
