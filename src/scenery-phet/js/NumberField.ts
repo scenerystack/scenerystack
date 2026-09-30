@@ -29,7 +29,7 @@
  * begins a keypad edit, in which an on-screen keypad edits the field through NumberField methods like insertText.
  * Or a host such as NumberSpinner adds arrow buttons that step through stepValue, which is enough when a design does
  * not need typed entry on touch. Screen readers find a native text input whose role description says it also steps,
- * with the unit as its description and the committed value spoken on Enter.
+ * with the unit as its description and the committed value spoken on Enter as an object response.
  *
  * PhET-iO sees a NumberDisplay whose value can also be typed. The committed value is the record, typed text is not
  * included in state, and nothing about the entry is instrumented.
@@ -60,11 +60,11 @@ import type StrictOmit from '../../phet-core/js/types/StrictOmit.js';
 import StringUtils from '../../phetcommon/js/util/StringUtils.js';
 import type Focus from '../../scenery/js/accessibility/Focus.js';
 import KeyboardUtils from '../../scenery/js/accessibility/KeyboardUtils.js';
-import HotkeyData from '../../scenery/js/input/HotkeyData.js';
 import type { PDOMValueType } from '../../scenery/js/accessibility/pdom/ParallelDOM.js';
 import PDOMPeer from '../../scenery/js/accessibility/pdom/PDOMPeer.js';
 import { pdomFocusProperty } from '../../scenery/js/accessibility/pdomFocusProperty.js';
 import Voicing, { type VoicingOptions } from '../../scenery/js/accessibility/voicing/Voicing.js';
+import HotkeyData from '../../scenery/js/input/HotkeyData.js';
 import DragListener from '../../scenery/js/listeners/DragListener.js';
 import Rectangle from '../../scenery/js/nodes/Rectangle.js';
 import RichText from '../../scenery/js/nodes/RichText.js';
@@ -76,8 +76,7 @@ import Tandem from '../../tandem/js/Tandem.js';
 import Utterance, { type TAlertable } from '../../utterance-queue/js/Utterance.js';
 import type Key from './keypad/Key.js';
 import Keypad from './keypad/Keypad.js';
-import type KeypadOverlay from './keypad/KeypadOverlay.js';
-import type { KeypadPlacement, PositionKeypadFunction } from './keypad/KeypadOverlay.js';
+import type KeypadOverlay, { KeypadPlacement, PositionKeypadFunction } from './keypad/KeypadOverlay.js';
 import NumberDisplay, { type NumberDisplayOptions } from './NumberDisplay.js';
 import NumberEntryConstraint, { type OutOfRangeBehavior } from './NumberEntryConstraint.js';
 import sceneryPhet from './sceneryPhet.js';
@@ -133,8 +132,9 @@ type SelfOptions = {
   pageKeyboardStep?: number | null;
 
   // The object response spoken when Enter commits a value, confirming what was committed after any rounding or
-  // clamping. A function or Property here reads the committed value from the number Property. Defaults to the
-  // display's accessible value string, which is the accessible pattern with units when there is one.
+  // clamping, and after a step made while the field is not focused. A function or Property here reads the committed
+  // value from the number Property. Defaults to the display's accessible value string, which is the accessible
+  // pattern with units when there is one.
   accessibleObjectResponse?: TAlertable;
 
   // The context response spoken when a committed value is refused as out of range under the 'flag' behavior.
@@ -425,8 +425,8 @@ export default class NumberField extends Voicing( NumberDisplay ) {
 
     // An empty field says so, since the display's own string for no value is a dash.
     this.accessibleObjectResponse = options.accessibleObjectResponse ?? ( () => this.numberProperty.value === null ?
-                                                                              SceneryPhetFluent.a11y.numberField.emptyObjectResponseStringProperty :
-                                                                              this.accessibleValueStringProperty );
+                                                                                SceneryPhetFluent.a11y.numberField.emptyObjectResponseStringProperty :
+                                                                                this.accessibleValueStringProperty );
 
     // The range is read when spoken, so the message follows a changing range.
     this.outOfRangeContextResponse = options.outOfRangeContextResponse ?? ( () => SceneryPhetFluent.a11y.numberField.outOfRangeContextResponse.format( {
@@ -790,6 +790,10 @@ export default class NumberField extends Voicing( NumberDisplay ) {
 
     if ( this.numberProperty.value !== previousValue ) {
       this.stepEmitter.emit();
+
+      // A step from outside the field, such as a pointer press on a host's arrow button, is spoken here. A keyboard
+      // step is not, since the field is focused and the screen reader reads the changed text on its own.
+      !this.isFocused() && this.speakValue();
     }
   }
 
@@ -1336,15 +1340,20 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     this.showCommittedValue();
 
     // Confirm what was committed while the user is still in the field, since rounding or clamping may have changed
-    // what they typed. A commit that ends the edit (blur) stays quiet, as focus has moved elsewhere. Successive
-    // description responses share a group, so repeated commits replace each other rather than queueing up.
-    if ( !editEnding ) {
-      this.addAccessibleObjectResponse( this.accessibleObjectResponse, { responseGroup: 'numberField-value' } );
-      this.voicingSpeakObjectResponse( { objectResponse: Utterance.alertableToText( this.accessibleObjectResponse ) } );
-    }
+    // what they typed. A commit that ends the edit (blur) stays quiet, as focus has moved elsewhere.
+    !editEnding && this.speakValue();
 
     commits && this.submitEmitter.emit( this.numberProperty.value );
     return true;
+  }
+
+  /**
+   * Speaks the object response for the committed value, through description and voicing. Successive description
+   * responses share a group, so repeated values replace each other rather than queueing up.
+   */
+  private speakValue(): void {
+    this.addAccessibleObjectResponse( this.accessibleObjectResponse, { responseGroup: 'numberField-value' } );
+    this.voicingSpeakObjectResponse( { objectResponse: Utterance.alertableToText( this.accessibleObjectResponse ) } );
   }
 
   /**
