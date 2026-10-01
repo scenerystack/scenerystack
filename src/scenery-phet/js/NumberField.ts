@@ -179,16 +179,6 @@ type ParentOptions = VoicingOptions &
 
 export type NumberFieldOptions = SelfOptions & ParentOptions;
 
-// The entry options on their own, for a host that offers them in one bag with the display options it also takes, see
-// NumberSpinner. The key list holds the entry options that NumberDisplay does not have, so a host can check at runtime
-// that they are only given when the field is in use. Keep it in sync with the type.
-export type NumberFieldEntryOptions = SelfOptions;
-export const NUMBER_FIELD_ENTRY_OPTION_KEYS: ( keyof NumberFieldEntryOptions )[] = [
-  'outOfRangeBehavior', 'constrainValue', 'errorTextColor', 'errorBackgroundColor', 'errorBorderColor', 'selectionFill',
-  'allowEmpty', 'keyboardStep', 'shiftKeyboardStep', 'pageKeyboardStep', 'accessibleObjectResponse',
-  'outOfRangeContextResponse', 'accessibleUnits', 'keypadOverlay', 'keypadPlacement', 'positionKeypad'
-];
-
 type RangeTextSelfOptions = {
 
   // Formats each end of the range for the label. Default to the field's plain entry formatting (decimalPlaces
