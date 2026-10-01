@@ -28,8 +28,14 @@
  * the mobile soft keyboard is suppressed, so touch needs one of two things. With a keypadOverlay, a touch press
  * begins a keypad edit, in which an on-screen keypad edits the field through NumberField methods like insertText.
  * Or a host such as NumberSpinner adds arrow buttons that step through stepValue, which is enough when a design does
- * not need typed entry on touch. Screen readers find a native text input whose role description says it also steps,
- * with the unit as its description and the committed value spoken on Enter as an object response.
+ * not need typed entry on touch.
+ *
+ * For a screen reader, focus, typing echo, and caret movement are read by the screen reader natively and do not show
+ * in the A11y View. The field speaks through the UtteranceQueue only for what the screen reader does not read on its
+ * own. The committed value with units is an object response on Enter and after a step while the field is not
+ * focused, and an out-of-range entry under 'flag' is a context response. Keyboard steps do not trigger a response,
+ * since NVDA reads the changed text natively and a custom response doubled it. A spinbutton role was tried and
+ * dropped, since Safari re-reads aria-valuetext on every keystroke and NVDA ignores it on a text input.
  *
  * PhET-iO sees a NumberDisplay whose value can also be typed. The committed value is the record, typed text is not
  * included in state, and nothing about the entry is instrumented.
@@ -76,7 +82,8 @@ import Tandem from '../../tandem/js/Tandem.js';
 import Utterance, { type TAlertable } from '../../utterance-queue/js/Utterance.js';
 import type Key from './keypad/Key.js';
 import Keypad from './keypad/Keypad.js';
-import type KeypadOverlay, { KeypadPlacement, PositionKeypadFunction } from './keypad/KeypadOverlay.js';
+import type KeypadOverlay from './keypad/KeypadOverlay.js';
+import type { KeypadPlacement, PositionKeypadFunction } from './keypad/KeypadOverlay.js';
 import NumberDisplay, { type NumberDisplayOptions } from './NumberDisplay.js';
 import NumberEntryConstraint, { type OutOfRangeBehavior } from './NumberEntryConstraint.js';
 import sceneryPhet from './sceneryPhet.js';
