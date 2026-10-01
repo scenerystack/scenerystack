@@ -15,7 +15,7 @@ import InstanceRegistry from '../../phet-core/js/documentation/InstanceRegistry.
 import optionize, { combineOptions } from '../../phet-core/js/optionize.js';
 import type StrictOmit from '../../phet-core/js/types/StrictOmit.js';
 import NumberDisplay, { type NumberDisplayOptions } from '../../scenery-phet/js/NumberDisplay.js';
-import NumberField, { type NumberFieldOptions } from '../../scenery-phet/js/NumberField.js';
+import NumberField, { NUMBER_FIELD_ENTRY_OPTION_KEYS, type NumberFieldEntryOptions, type NumberFieldOptions } from '../../scenery-phet/js/NumberField.js';
 import type { TAlertable } from '../../utterance-queue/js/Utterance.js';
 import HighlightFromNode from '../../scenery/js/accessibility/HighlightFromNode.js';
 import KeyboardUtils from '../../scenery/js/accessibility/KeyboardUtils.js';
@@ -39,6 +39,12 @@ type NumberSpinnerArrowsPosition =
   'topBottom' | // arrow buttons on top and bottom of value
   'bothRight' | // both arrow buttons to the right of the value
   'bothBottom'; // both arrow buttons below the value
+
+// The NumberDisplay options plus the NumberField options, without those that the spinner decides for itself. The step
+// size is deltaValue. The field cannot be empty because the arrows need a value to step from. And the spoken value is
+// the spinner's accessibleObjectResponse.
+type SpinnerDisplayOptions = NumberDisplayOptions &
+  Partial<StrictOmit<NumberFieldEntryOptions, 'keyboardStep' | 'allowEmpty' | 'accessibleObjectResponse'>>;
 
 type SelfOptions = {
 
@@ -65,18 +71,14 @@ type SelfOptions = {
   // Whether the value can be typed as well as stepped. When true the display is a NumberField.
   textEditable?: boolean;
 
-  // NumberDisplay options, applied to the display in both modes. Formatting options that NumberField does not support
-  // are only allowed when not textEditable.
-  numberDisplayOptions?: NumberDisplayOptions;
+  // Options for the display in either mode. NumberDisplay options apply to both. NumberField's entry options apply
+  // only when textEditable, and a numberFormatter only when not, both asserted. Accessible name, help text and the
+  // object response are set on this Node and forwarded to the display.
+  numberDisplayOptions?: SpinnerDisplayOptions;
 
   // The value spoken when a typed entry commits, forwarded to the field when textEditable, see NumberField. The
   // stepped display speaks through createAriaValueText instead, so this is not supported without textEditable.
   accessibleObjectResponse?: TAlertable;
-
-  // Entry options for the field when textEditable. Accessible name, help text and the object response are set on
-  // this Node and forwarded to the field. The step size is deltaValue, the decimal places come from
-  // numberDisplayOptions, and the field cannot be empty, since the arrows need a value to step from.
-  numberFieldOptions?: StrictOmit<NumberFieldOptions, 'accessibleName' | 'accessibleHelpText' | 'accessibleObjectResponse' | 'keyboardStep' | 'decimalPlaces' | 'allowEmpty' | 'tandem'>;
 
   // ArrowButton options
   arrowButtonOptions?: ArrowButtonOptions;
@@ -158,7 +160,6 @@ export default class NumberSpinner extends Node {
         backgroundStroke: 'black'
       },
       accessibleObjectResponse: null,
-      numberFieldOptions: {},
       arrowButtonOptions: {
         baseColor: 'white',
         stroke: 'black',
@@ -198,7 +199,8 @@ export default class NumberSpinner extends Node {
     const textEditable = options.textEditable;
     assert && assert( !textEditable || ( !options.incrementFunction && !options.decrementFunction ),
       'incrementFunction and decrementFunction are not supported with textEditable, every step goes through the field' );
-    assert && assert( textEditable || _.isEmpty( options.numberFieldOptions ), 'numberFieldOptions apply only with textEditable' );
+    assert && assert( textEditable || _.isEmpty( _.pick( options.numberDisplayOptions, NUMBER_FIELD_ENTRY_OPTION_KEYS ) ),
+      'NumberField entry options apply only with textEditable' );
     assert && assert( !textEditable || !options.numberDisplayOptions.numberFormatter, 'numberFormatter is not supported with textEditable, use valuePattern' );
     assert && assert( !textEditable || typeof options.numberDisplayOptions.decimalPlaces === 'number', 'textEditable requires numberDisplayOptions.decimalPlaces' );
 
@@ -241,14 +243,15 @@ export default class NumberSpinner extends Node {
 
     const fieldAccessibleOptions = _.pick( options, FIELD_ACCESSIBLE_OPTION_KEYS ) as Partial<NumberFieldOptions>;
 
-    // The display options are asserted above to hold nothing the field cannot take, which the cast cannot express.
+    // The display options are asserted above to hold no formatter and a decimal place count, which the cast cannot
+    // express.
     const numberFieldOptions = combineOptions<NumberFieldOptions>( {
       keyboardStep: options.deltaValue,
       tandem: displayTandem,
 
       // The spinner's own enabledProperty drives the field, so the field does not offer a second one.
       phetioEnabledPropertyInstrumented: false
-    }, fieldAccessibleOptions, options.numberDisplayOptions as NumberFieldOptions, options.numberFieldOptions );
+    }, fieldAccessibleOptions, options.numberDisplayOptions as NumberFieldOptions );
 
     const accessibleNumberDisplayOptions = combineOptions<AccessibleNumberDisplayOptions>( {
       valueProperty: numberProperty,
