@@ -764,6 +764,15 @@ const AccessibleValueHandler = <SuperType extends Constructor<Node>>( Type: Supe
       }
 
       /**
+       * Applies a pending aria-valuetext now. A scripted change of the value updates the PDOM after a short delay, so
+       * that a screen reader announces only the final value, and until then the PDOM still holds the previous value
+       * text. Call this before reading the PDOM, as a test tool does, when the reading must reflect the current value.
+       */
+      public flushAriaValueText(): void {
+        this._debouncedSetAriaValueText.flush && this._debouncedSetAriaValueText.flush();
+      }
+
+      /**
        * If generating an alert when the user changes the slider value, create the alert content and send it
        * to the utteranceQueue. For VoiceOver, it is important that if the value is changed multiple times before
        * the alert can be spoken, we provide more time for the AT to finish speaking aria-valuetext. Otherwise, the
