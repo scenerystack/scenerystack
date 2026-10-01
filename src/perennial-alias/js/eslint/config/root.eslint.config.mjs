@@ -1,4 +1,4 @@
-// Copyright 2015-2021, University of Colorado Boulder
+// Copyright 2015-2026, University of Colorado Boulder
 
 import stylisticEslintPlugin from '@stylistic/eslint-plugin';
 import typescriptEslintPlugin from '@typescript-eslint/eslint-plugin';
@@ -29,6 +29,10 @@ const TOP_LEVEL_IGNORES = {
     '*-tests.html',
     '*_a11y_view.html',
     '.scenerystack/',
+
+    // Declarations generated for an executable reference that a design-lab sandbox withholds (see
+    // design-lab/spec/frozenReference.ts).
+    'specs/*.d.ts',
 
     // For Playwright, these are the default directories that it creates for reports and test results.
     'playwright-report/',
