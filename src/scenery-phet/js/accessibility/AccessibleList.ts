@@ -128,7 +128,7 @@ export default class AccessibleList {
     addDependency( options.leadingParagraphVisibleProperty );
     addDependency( options.visibleProperty );
 
-    const templateProperty = DerivedProperty.deriveAny( Array.from( dependencySet ), () => {
+    const templateProperty = DerivedProperty.deriveAny<AccessibleTemplateValue>( Array.from( dependencySet ), () => {
       if ( options.visibleProperty && !options.visibleProperty.value ) {
         return null;
       }
