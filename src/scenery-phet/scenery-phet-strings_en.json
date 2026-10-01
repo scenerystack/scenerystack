@@ -402,6 +402,20 @@
       "pauseOrPlayAction": {
         "value": "Pause or play action"
       }
+    },
+    "numberField": {
+      "editableNumberField": {
+        "value": "Editable Number Field"
+      },
+      "enterNumberDirectly": {
+        "value": "Enter number directly"
+      },
+      "adjustDisplayedNumber": {
+        "value": "Adjust displayed number"
+      },
+      "jumpToStartOrEndOfNumber": {
+        "value": "Jump to start or end of number"
+      }
     }
   },
   "speed": {
@@ -1225,6 +1239,11 @@
         },
         "closeWithoutChanging": {
           "value": "Close without changing"
+        }
+      },
+      "numberField": {
+        "enterNumberDirectly": {
+          "value": "Enter number directly."
         }
       }
     },

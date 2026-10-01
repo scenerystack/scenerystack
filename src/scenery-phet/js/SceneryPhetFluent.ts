@@ -143,6 +143,10 @@ addToMapIfDefined( 'keyboardHelpDialog_faucetControls_openFaucetFully', 'keyboar
 addToMapIfDefined( 'keyboardHelpDialog_faucetControls_openFaucetBriefly', 'keyboardHelpDialog.faucetControls.openFaucetBrieflyStringProperty' );
 addToMapIfDefined( 'keyboardHelpDialog_timingControls_timingControls', 'keyboardHelpDialog.timingControls.timingControlsStringProperty' );
 addToMapIfDefined( 'keyboardHelpDialog_timingControls_pauseOrPlayAction', 'keyboardHelpDialog.timingControls.pauseOrPlayActionStringProperty' );
+addToMapIfDefined( 'keyboardHelpDialog_numberField_editableNumberField', 'keyboardHelpDialog.numberField.editableNumberFieldStringProperty' );
+addToMapIfDefined( 'keyboardHelpDialog_numberField_enterNumberDirectly', 'keyboardHelpDialog.numberField.enterNumberDirectlyStringProperty' );
+addToMapIfDefined( 'keyboardHelpDialog_numberField_adjustDisplayedNumber', 'keyboardHelpDialog.numberField.adjustDisplayedNumberStringProperty' );
+addToMapIfDefined( 'keyboardHelpDialog_numberField_jumpToStartOrEndOfNumber', 'keyboardHelpDialog.numberField.jumpToStartOrEndOfNumberStringProperty' );
 addToMapIfDefined( 'speed_normal', 'speed.normalStringProperty' );
 addToMapIfDefined( 'speed_slow', 'speed.slowStringProperty' );
 addToMapIfDefined( 'speed_fast', 'speed.fastStringProperty' );
@@ -265,6 +269,7 @@ addToMapIfDefined( 'a11y_soundToggle_alert_simSoundOn', 'a11y.soundToggle.alert.
 addToMapIfDefined( 'a11y_soundToggle_alert_simSoundOff', 'a11y.soundToggle.alert.simSoundOffStringProperty' );
 addToMapIfDefined( 'a11y_keyboardHelpDialog_general_setValuesInKeypadDescription', 'a11y.keyboardHelpDialog.general.setValuesInKeypadDescriptionStringProperty' );
 addToMapIfDefined( 'a11y_keyboardHelpDialog_comboBox_closeWithoutChanging', 'a11y.keyboardHelpDialog.comboBox.closeWithoutChangingStringProperty' );
+addToMapIfDefined( 'a11y_keyboardHelpDialog_numberField_enterNumberDirectly', 'a11y.keyboardHelpDialog.numberField.enterNumberDirectlyStringProperty' );
 addToMapIfDefined( 'a11y_keyboard_helpPatterns_actionStatement', 'a11y.keyboard.helpPatterns.actionStatementStringProperty' );
 addToMapIfDefined( 'a11y_keyboard_helpPatterns_actionWithKeys', 'a11y.keyboard.helpPatterns.actionWithKeysStringProperty' );
 addToMapIfDefined( 'a11y_keyboard_helpPatterns_modifiersPlusKeys', 'a11y.keyboard.helpPatterns.modifiersPlusKeysStringProperty' );
@@ -685,6 +690,15 @@ const SceneryPhetFluent = {
     timingControls: {
       timingControlsStringProperty: _.get( SceneryPhetStrings, 'keyboardHelpDialog.timingControls.timingControlsStringProperty' ),
       pauseOrPlayActionStringProperty: _.get( SceneryPhetStrings, 'keyboardHelpDialog.timingControls.pauseOrPlayActionStringProperty' )
+    },
+    _comment_0: new FluentComment( {"comment":"NumberField's role description replaces the screen reader's \"edit text\", so it must still say typing works","associatedKey":"numberField"} ),
+    _comment_1: new FluentComment( {"comment":"while hinting that arrow keys step. The response is spoken when a typed value is refused as out of range.","associatedKey":"numberField"} ),
+    numberField: {
+      editableNumberFieldStringProperty: _.get( SceneryPhetStrings, 'keyboardHelpDialog.numberField.editableNumberFieldStringProperty' ),
+      _comment_0: new FluentComment( {"comment":"The digit keys have no icon or generated key description, so the row carries its own description.","associatedKey":"enterNumberDirectly"} ),
+      enterNumberDirectlyStringProperty: _.get( SceneryPhetStrings, 'keyboardHelpDialog.numberField.enterNumberDirectlyStringProperty' ),
+      adjustDisplayedNumberStringProperty: _.get( SceneryPhetStrings, 'keyboardHelpDialog.numberField.adjustDisplayedNumberStringProperty' ),
+      jumpToStartOrEndOfNumberStringProperty: _.get( SceneryPhetStrings, 'keyboardHelpDialog.numberField.jumpToStartOrEndOfNumberStringProperty' )
     }
   },
   speed: {
@@ -1109,6 +1123,12 @@ const SceneryPhetFluent = {
         moveThroughPatternStringProperty: _.get( SceneryPhetStrings, 'a11y.keyboardHelpDialog.comboBox.moveThroughPatternStringProperty' ),
         chooseNewPatternStringProperty: _.get( SceneryPhetStrings, 'a11y.keyboardHelpDialog.comboBox.chooseNewPatternStringProperty' ),
         closeWithoutChangingStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_keyboardHelpDialog_comboBox_closeWithoutChanging', _.get( SceneryPhetStrings, 'a11y.keyboardHelpDialog.comboBox.closeWithoutChangingStringProperty' ) )
+      },
+      _comment_0: new FluentComment( {"comment":"NumberField's role description replaces the screen reader's \"edit text\", so it must still say typing works","associatedKey":"numberField"} ),
+      _comment_1: new FluentComment( {"comment":"while hinting that arrow keys step. The response is spoken when a typed value is refused as out of range.","associatedKey":"numberField"} ),
+      numberField: {
+        _comment_0: new FluentComment( {"comment":"The digit keys have no icon or generated key description, so the row carries its own description.","associatedKey":"enterNumberDirectly"} ),
+        enterNumberDirectlyStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_keyboardHelpDialog_numberField_enterNumberDirectly', _.get( SceneryPhetStrings, 'a11y.keyboardHelpDialog.numberField.enterNumberDirectlyStringProperty' ) )
       }
     },
     keyboard: {

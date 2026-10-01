@@ -7,19 +7,13 @@
  * @author Jesse Greenberg (PhET Interactive Simulations)
  */
 
-import StringProperty from '../../../../axon/js/StringProperty.js';
 import HotkeyData from '../../../../scenery/js/input/HotkeyData.js';
 import Spacer from '../../../../scenery/js/nodes/Spacer.js';
 import NumberField from '../../NumberField.js';
 import sceneryPhet from '../../sceneryPhet.js';
+import SceneryPhetFluent from '../../SceneryPhetFluent.js';
 import KeyboardHelpSection, { type KeyboardHelpSectionOptions } from './KeyboardHelpSection.js';
 import KeyboardHelpSectionRow from './KeyboardHelpSectionRow.js';
-
-// TODO: Move to the strings file once the keyboard help content is signed off, see https://github.com/phetsims/scenery-phet/issues/982
-const HEADING_STRING_PROPERTY = new StringProperty( 'Editable Number Field' );
-const ENTER_NUMBER_STRING_PROPERTY = new StringProperty( 'Enter number directly' );
-const ENTER_NUMBER_DESCRIPTION_STRING_PROPERTY = new StringProperty( 'Enter number directly.' );
-const JUMP_TO_START_OR_END_STRING_PROPERTY = new StringProperty( 'Jump to start or end of number' );
 
 export type NumberFieldKeyboardHelpSectionOptions = KeyboardHelpSectionOptions;
 
@@ -30,7 +24,7 @@ export default class NumberFieldKeyboardHelpSection extends KeyboardHelpSection 
   private static readonly JUMP_TO_START_OR_END_HOTKEY_DATA = new HotkeyData( {
     keys: [ 'home', 'end' ],
     repoName: sceneryPhet.name,
-    keyboardHelpDialogLabelStringProperty: JUMP_TO_START_OR_END_STRING_PROPERTY
+    keyboardHelpDialogLabelStringProperty: SceneryPhetFluent.keyboardHelpDialog.numberField.jumpToStartOrEndOfNumberStringProperty
   } );
 
   public constructor( providedOptions?: NumberFieldKeyboardHelpSectionOptions ) {
@@ -39,16 +33,16 @@ export default class NumberFieldKeyboardHelpSection extends KeyboardHelpSection 
     // the row aligned. This is the first time we needed a row with no icon. This component is unusual so I decided
     // not to add support to KeyboardHelpSectionRow. If it comes up again, we should add support there.
     const enterNumberRow = KeyboardHelpSectionRow.labelWithIcon(
-      ENTER_NUMBER_STRING_PROPERTY,
+      SceneryPhetFluent.keyboardHelpDialog.numberField.enterNumberDirectlyStringProperty,
       new Spacer( 0, 0 ), {
-        accessibleRowDescriptionProperty: ENTER_NUMBER_DESCRIPTION_STRING_PROPERTY
+        accessibleRowDescriptionProperty: SceneryPhetFluent.a11y.keyboardHelpDialog.numberField.enterNumberDirectlyStringProperty
       } );
 
     const adjustValueRow = KeyboardHelpSectionRow.fromHotkeyData( NumberField.ADJUST_VALUE_HOTKEY_DATA );
 
     const jumpToStartOrEndRow = KeyboardHelpSectionRow.fromHotkeyData( NumberFieldKeyboardHelpSection.JUMP_TO_START_OR_END_HOTKEY_DATA );
 
-    super( HEADING_STRING_PROPERTY,
+    super( SceneryPhetFluent.keyboardHelpDialog.numberField.editableNumberFieldStringProperty,
       [ enterNumberRow, adjustValueRow, jumpToStartOrEndRow ], providedOptions );
   }
 }

@@ -155,6 +155,12 @@ type StringsType = {
     'timingControls': {
       'timingControlsStringProperty': LocalizedStringProperty;
       'pauseOrPlayActionStringProperty': LocalizedStringProperty;
+    };
+    'numberField': {
+      'editableNumberFieldStringProperty': LocalizedStringProperty;
+      'enterNumberDirectlyStringProperty': LocalizedStringProperty;
+      'adjustDisplayedNumberStringProperty': LocalizedStringProperty;
+      'jumpToStartOrEndOfNumberStringProperty': LocalizedStringProperty;
     }
   };
   'speed': {
@@ -555,6 +561,9 @@ type StringsType = {
         'moveThroughPatternStringProperty': LocalizedStringProperty;
         'chooseNewPatternStringProperty': LocalizedStringProperty;
         'closeWithoutChangingStringProperty': LocalizedStringProperty;
+      };
+      'numberField': {
+        'enterNumberDirectlyStringProperty': LocalizedStringProperty;
       }
     };
     'keyboard': {

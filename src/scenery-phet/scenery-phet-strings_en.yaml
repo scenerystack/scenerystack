@@ -136,6 +136,11 @@ keyboardHelpDialog:
   timingControls:
     timingControls:    Time Controls
     pauseOrPlayAction: Pause or play action
+  numberField:
+    editableNumberField:      Editable Number Field
+    enterNumberDirectly:      Enter number directly
+    adjustDisplayedNumber:    Adjust displayed number
+    jumpToStartOrEndOfNumber: Jump to start or end of number
 speed:
   normal: Normal
   slow:   Slow
@@ -491,6 +496,10 @@ a11y:
       moveThroughPattern:   Move through {{thingPlural}}
       chooseNewPattern:     Change {{thingSingular}}
       closeWithoutChanging: Close without changing
+    numberField:
+
+      # The digit keys have no icon or generated key description, so the row carries its own description.
+      enterNumberDirectly: Enter number directly.
   keyboard:
     helpPatterns:
 
