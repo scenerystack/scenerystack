@@ -14,7 +14,8 @@ import ReadOnlyProperty from '../../../axon/js/ReadOnlyProperty.js';
 export const kilogramsPerLiterUnit = new PhetUnit<ReadOnlyProperty<string>>( 'kg/L', {
   visualSymbolStringProperty: SceneryPhetFluent.units.kilogramsPerLiter.symbolStringProperty,
   visualSymbolPatternStringProperty: SceneryPhetFluent.units.kilogramsPerLiter.symbolPatternStringProperty,
-  accessiblePattern: SceneryPhetFluent.a11y.units.kilogramsPerLiter.pattern
+  accessiblePattern: SceneryPhetFluent.a11y.units.kilogramsPerLiter.pattern,
+  accessibleSymbolStringProperty: SceneryPhetFluent.a11y.units.kilogramsPerLiter.symbolStringProperty
 } );
 
 sceneryPhet.register( 'kilogramsPerLiterUnit', kilogramsPerLiterUnit );

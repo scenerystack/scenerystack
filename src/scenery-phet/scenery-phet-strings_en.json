@@ -402,6 +402,20 @@
       "pauseOrPlayAction": {
         "value": "Pause or play action"
       }
+    },
+    "numberField": {
+      "editableNumberField": {
+        "value": "Editable Number Field"
+      },
+      "enterNumberDirectly": {
+        "value": "Enter number directly"
+      },
+      "adjustDisplayedNumber": {
+        "value": "Adjust displayed number"
+      },
+      "jumpToStartOrEndOfNumber": {
+        "value": "Jump to start or end of number"
+      }
     }
   },
   "speed": {
@@ -1132,6 +1146,16 @@
       }
     }
   },
+  "numberField": {
+    "rangePattern": {
+      "value": "{{min}}–{{max}}"
+    },
+    "keypad": {
+      "enter": {
+        "value": "Enter"
+      }
+    }
+  },
   "a11y": {
     "simSection": {
       "screenSummary": {
@@ -1215,6 +1239,11 @@
         },
         "closeWithoutChanging": {
           "value": "Close without changing"
+        }
+      },
+      "numberField": {
+        "enterNumberDirectly": {
+          "value": "Enter number directly."
         }
       }
     },
@@ -1598,399 +1627,647 @@
     },
     "units": {
       "centimeters": {
+        "symbol": {
+          "value": "centimeters"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } centimeter\n  *[other] { $value } centimeters\n}"
         }
       },
       "centimetersSquared": {
+        "symbol": {
+          "value": "square centimeters"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } square centimeter\n  *[other] { $value } square centimeters\n}"
         }
       },
       "hertz": {
+        "symbol": {
+          "value": "hertz"
+        },
         "pattern": {
           "value": "{ $value } hertz"
         }
       },
       "percent": {
+        "symbol": {
+          "value": "percent"
+        },
         "pattern": {
           "value": "{ $value } percent"
         }
       },
       "seconds": {
+        "symbol": {
+          "value": "seconds"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } second\n  *[other] { $value } seconds\n}"
         }
       },
       "milliseconds": {
+        "symbol": {
+          "value": "milliseconds"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } millisecond\n  *[other] { $value } milliseconds\n}"
         }
       },
       "microseconds": {
+        "symbol": {
+          "value": "microseconds"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } microsecond\n  *[other] { $value } microseconds\n}"
         }
       },
       "femtoseconds": {
+        "symbol": {
+          "value": "femtoseconds"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } femtosecond\n  *[other] { $value } femtoseconds\n}"
         }
       },
       "kilopascals": {
+        "symbol": {
+          "value": "kilopascals"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } kilopascal\n  *[other] { $value } kilopascals\n}"
         }
       },
       "amperes": {
+        "symbol": {
+          "value": "amperes"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } ampere\n  *[other] { $value } amperes\n}"
         }
       },
       "volts": {
+        "symbol": {
+          "value": "volts"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } volt\n  *[other] { $value } volts\n}"
         }
       },
       "newtons": {
+        "symbol": {
+          "value": "newtons"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } newton\n  *[other] { $value } newtons\n}"
         }
       },
       "watts": {
+        "symbol": {
+          "value": "watts"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } watt\n  *[other] { $value } watts\n}"
         }
       },
       "joules": {
+        "symbol": {
+          "value": "joules"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } joule\n  *[other] { $value } joules\n}"
         }
       },
       "kelvin": {
+        "symbol": {
+          "value": "kelvins"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } kelvin\n  *[other] { $value } kelvins\n}"
         }
       },
       "degrees": {
+        "symbol": {
+          "value": "degrees"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } degree\n  *[other] { $value } degrees\n}"
         }
       },
       "degreesCelsius": {
+        "symbol": {
+          "value": "degrees Celsius"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } degree Celsius\n  *[other] { $value } degrees Celsius\n}"
         }
       },
       "degreesFahrenheit": {
+        "symbol": {
+          "value": "degrees Fahrenheit"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } degree Fahrenheit\n  *[other] { $value } degrees Fahrenheit\n}"
         }
       },
       "liters": {
+        "symbol": {
+          "value": "liters"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } liter\n  *[other] { $value } liters\n}"
         }
       },
       "litersPerSecond": {
+        "symbol": {
+          "value": "liters per second"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } liter per second\n  *[other] { $value } liters per second\n}"
         }
       },
       "meters": {
+        "symbol": {
+          "value": "meters"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } meter\n  *[other] { $value } meters\n}"
         }
       },
       "metersPerSecond": {
+        "symbol": {
+          "value": "meters per second"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } meter per second\n  *[other] { $value } meters per second\n}"
         }
       },
       "metersPerSecondSquared": {
+        "symbol": {
+          "value": "meters per second squared"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } meter per second squared\n  *[other] { $value } meters per second squared\n}"
         }
       },
       "metersPerSecondPerSecond": {
+        "symbol": {
+          "value": "meters per second per second"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } meter per second per second\n  *[other] { $value } meters per second per second\n}"
         }
       },
       "grams": {
+        "symbol": {
+          "value": "grams"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } gram\n  *[other] { $value } grams\n}"
         }
       },
       "kilograms": {
+        "symbol": {
+          "value": "kilograms"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } kilogram\n  *[other] { $value } kilograms\n}"
         }
       },
       "kilogramsPerLiter": {
+        "symbol": {
+          "value": "kilograms per liter"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } kilogram per liter\n  *[other] { $value } kilograms per liter\n}"
         }
       },
       "kilogramsPerCubicMeter": {
+        "symbol": {
+          "value": "kilograms per cubic meter"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } kilogram per cubic meter\n  *[other] { $value } kilograms per cubic meter\n}"
         }
       },
       "nanometers": {
+        "symbol": {
+          "value": "nanometers"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } nanometer\n  *[other] { $value } nanometers\n}"
         }
       },
       "nanometersPerPicosecond": {
+        "symbol": {
+          "value": "nanometers per picosecond"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } nanometer per picosecond\n  *[other] { $value } nanometers per picosecond\n}"
         }
       },
       "kilometersPerSecond": {
+        "symbol": {
+          "value": "kilometers per second"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } kilometer per second\n  *[other] { $value } kilometers per second\n}"
         }
       },
       "picometers": {
+        "symbol": {
+          "value": "picometers"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } picometer\n  *[other] { $value } picometers\n}"
         }
       },
       "picometersPerSecond": {
+        "symbol": {
+          "value": "picometers per second"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } picometer per second\n  *[other] { $value } picometers per second\n}"
         }
       },
       "picometersPerSecondSquared": {
+        "symbol": {
+          "value": "picometers per second squared"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } picometer per second squared\n  *[other] { $value } picometers per second squared\n}"
         }
       },
       "nanoseconds": {
+        "symbol": {
+          "value": "nanoseconds"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } nanosecond\n  *[other] { $value } nanoseconds\n}"
         }
       },
       "picoseconds": {
+        "symbol": {
+          "value": "picoseconds"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } picosecond\n  *[other] { $value } picoseconds\n}"
         }
       },
       "molarAbsorptivity": {
+        "symbol": {
+          "value": "per centimeter per molar"
+        },
         "pattern": {
           "value": "{ $value } per centimeter per molar"
         }
       },
       "ohms": {
+        "symbol": {
+          "value": "ohms"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } ohm\n  *[other] { $value } ohms\n}"
         }
       },
       "ohmCentimeters": {
+        "symbol": {
+          "value": "ohm-centimeters"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } ohm-centimeter\n  *[other] { $value } ohm-centimeters\n}"
         }
       },
       "millivolts": {
+        "symbol": {
+          "value": "millivolts"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } millivolt\n  *[other] { $value } millivolts\n}"
         }
       },
       "milliamperes": {
+        "symbol": {
+          "value": "milliamperes"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } milliampere\n  *[other] { $value } milliamperes\n}"
         }
       },
       "microamperes": {
+        "symbol": {
+          "value": "microamperes"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } microampere\n  *[other] { $value } microamperes\n}"
         }
       },
       "farads": {
+        "symbol": {
+          "value": "farads"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } farad\n  *[other] { $value } farads\n}"
         }
       },
       "webers": {
+        "symbol": {
+          "value": "webers"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } weber\n  *[other] { $value } webers\n}"
         }
       },
       "gauss": {
+        "symbol": {
+          "value": "gauss"
+        },
         "pattern": {
           "value": "{ $value } gauss"
         }
       },
       "pascalSeconds": {
+        "symbol": {
+          "value": "pascal seconds"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } pascal second\n  *[other] { $value } pascal seconds\n}"
         }
       },
       "newtonsPerMeter": {
+        "symbol": {
+          "value": "newtons per meter"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } newton per meter\n  *[other] { $value } newtons per meter\n}"
         }
       },
       "newtonSecondsPerMeter": {
+        "symbol": {
+          "value": "newton-seconds per meter"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } newton-second per meter\n  *[other] { $value } newton-seconds per meter\n}"
         }
       },
       "moles": {
+        "symbol": {
+          "value": "moles"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } mole\n  *[other] { $value } moles\n}"
         }
       },
       "molesPerSecond": {
+        "symbol": {
+          "value": "moles per second"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } mole per second\n  *[other] { $value } moles per second\n}"
         }
       },
       "molar": {
+        "symbol": {
+          "value": "molar"
+        },
         "pattern": {
           "value": "{ $value } molar"
         }
       },
       "molesPerLiter": {
+        "symbol": {
+          "value": "moles per liter"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } mole per liter\n  *[other] { $value } moles per liter\n}"
         }
       },
       "radians": {
+        "symbol": {
+          "value": "radians"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } radian\n  *[other] { $value } radians\n}"
         }
       },
       "radiansPerSecond": {
+        "symbol": {
+          "value": "radians per second"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } radian per second\n  *[other] { $value } radians per second\n}"
         }
       },
       "radiansPerSecondSquared": {
+        "symbol": {
+          "value": "radians per second squared"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } radian per second squared\n  *[other] { $value } radians per second squared\n}"
         }
       },
       "years": {
+        "symbol": {
+          "value": "years"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } year\n  *[other] { $value } years\n}"
         }
       },
       "astronomicalUnits": {
+        "symbol": {
+          "value": "astronomical units"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } astronomical unit\n  *[other] { $value } astronomical units\n}"
         }
       },
       "astronomicalUnitsSquared": {
+        "symbol": {
+          "value": "square astronomical units"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } square astronomical unit\n  *[other] { $value } square astronomical units\n}"
         }
       },
       "viewCoordinatesPerSecond": {
+        "symbol": {
+          "value": "view-coordinates per second"
+        },
         "pattern": {
           "value": "{ $value } view-coordinates per second"
         }
       },
       "atomicMassUnits": {
+        "symbol": {
+          "value": "atomic mass units"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } atomic mass unit\n  *[other] { $value } atomic mass units\n}"
         }
       },
       "coulombs": {
+        "symbol": {
+          "value": "coulombs"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } coulomb\n  *[other] { $value } coulombs\n}"
         }
       },
       "cubicMeters": {
+        "symbol": {
+          "value": "cubic meters"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } cubic meter\n  *[other] { $value } cubic meters\n}"
         }
       },
       "cubicPicometers": {
+        "symbol": {
+          "value": "cubic picometers"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } cubic picometer\n  *[other] { $value } cubic picometers\n}"
         }
       },
       "electronVolt": {
+        "symbol": {
+          "value": "electron volts"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } electron volt\n  *[other] { $value } electron volts\n}"
         }
       },
       "millimeters": {
+        "symbol": {
+          "value": "millimeters"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } millimeter\n  *[other] { $value } millimeters\n}"
         }
       },
       "micrometers": {
+        "symbol": {
+          "value": "micrometers"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } micrometer\n  *[other] { $value } micrometers\n}"
         }
       },
       "particlesPerPicosecond": {
+        "symbol": {
+          "value": "particles per picosecond"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } particle per picosecond\n  *[other] { $value } particles per picosecond\n}"
         }
       },
       "photonsPerSecond": {
+        "symbol": {
+          "value": "photons per second"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } photon per second\n  *[other] { $value } photons per second\n}"
         }
       },
       "revolutionsPerMinute": {
+        "symbol": {
+          "value": "revolutions per minute"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } revolution per minute\n  *[other] { $value } revolutions per minute\n}"
         }
       },
       "atmospheres": {
+        "symbol": {
+          "value": "atmospheres"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } atmosphere\n  *[other] { $value } atmospheres\n}"
         }
       },
       "kilogramMetersPerSecond": {
+        "symbol": {
+          "value": "kilogram-meters per second"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } kilogram-meter per second\n  *[other] { $value } kilogram-meters per second\n}"
         }
       },
       "picometersPerPicosecond": {
+        "symbol": {
+          "value": "picometers per picosecond"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } picometer per picosecond\n  *[other] { $value } picometers per picosecond\n}"
         }
       },
       "electronMasses": {
+        "symbol": {
+          "value": "electron masses"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } electron mass\n  *[other] { $value } electron masses\n}"
         }
       },
       "electronVolts": {
+        "symbol": {
+          "value": "electron volts"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } electron volt\n  *[other] { $value } electron volts\n}"
         }
       },
       "electronVoltsPerNanometerSquared": {
+        "symbol": {
+          "value": "electron volts per nanometer squared"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } electron volt per nanometer squared\n  *[other] { $value } electron volts per nanometer squared\n}"
         }
       },
       "inverseFemtoseconds": {
+        "symbol": {
+          "value": "inverse femtoseconds"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } inverse femtosecond\n  *[other] { $value } inverse femtoseconds\n}"
         }
       },
       "inverseNanometers": {
+        "symbol": {
+          "value": "inverse nanometers"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } inverse nanometer\n  *[other] { $value } inverse nanometers\n}"
         }
       },
       "inverseSquareRootNanometers": {
+        "symbol": {
+          "value": "inverse square root nanometers"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } inverse square root nanometer\n  *[other] { $value } inverse square root nanometers\n}"
         }
       },
       "voltsPerNanometer": {
+        "symbol": {
+          "value": "volts per nanometer"
+        },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } volt per nanometer\n  *[other] { $value } volts per nanometer\n}"
         }
+      }
+    },
+    "numberField": {
+      "accessibleRoleDescription": {
+        "value": "editable number field"
+      },
+      "outOfRangeContextResponse": {
+        "value": "Out of range. Enter a number between { $min } and { $max }."
+      },
+      "emptyObjectResponse": {
+        "value": "empty"
       }
     }
   }

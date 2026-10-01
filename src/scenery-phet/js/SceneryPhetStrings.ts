@@ -155,6 +155,12 @@ type StringsType = {
     'timingControls': {
       'timingControlsStringProperty': LocalizedStringProperty;
       'pauseOrPlayActionStringProperty': LocalizedStringProperty;
+    };
+    'numberField': {
+      'editableNumberFieldStringProperty': LocalizedStringProperty;
+      'enterNumberDirectlyStringProperty': LocalizedStringProperty;
+      'adjustDisplayedNumberStringProperty': LocalizedStringProperty;
+      'jumpToStartOrEndOfNumberStringProperty': LocalizedStringProperty;
     }
   };
   'speed': {
@@ -507,6 +513,12 @@ type StringsType = {
       'symbolPatternStringProperty': LocalizedStringProperty;
     }
   };
+  'numberField': {
+    'rangePatternStringProperty': LocalizedStringProperty;
+    'keypad': {
+      'enterStringProperty': LocalizedStringProperty;
+    }
+  };
   'a11y': {
     'simSection': {
       'screenSummary': {
@@ -549,6 +561,9 @@ type StringsType = {
         'moveThroughPatternStringProperty': LocalizedStringProperty;
         'chooseNewPatternStringProperty': LocalizedStringProperty;
         'closeWithoutChangingStringProperty': LocalizedStringProperty;
+      };
+      'numberField': {
+        'enterNumberDirectlyStringProperty': LocalizedStringProperty;
       }
     };
     'keyboard': {
@@ -723,242 +738,326 @@ type StringsType = {
     'scientificNotationStringProperty': LocalizedStringProperty;
     'units': {
       'centimeters': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'centimetersSquared': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'hertz': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'percent': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'seconds': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'milliseconds': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'microseconds': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'femtoseconds': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'kilopascals': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'amperes': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'volts': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'newtons': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'watts': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'joules': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'kelvin': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'degrees': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'degreesCelsius': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'degreesFahrenheit': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'liters': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'litersPerSecond': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'meters': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'metersPerSecond': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'metersPerSecondSquared': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'metersPerSecondPerSecond': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'grams': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'kilograms': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'kilogramsPerLiter': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'kilogramsPerCubicMeter': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'nanometers': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'nanometersPerPicosecond': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'kilometersPerSecond': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'picometers': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'picometersPerSecond': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'picometersPerSecondSquared': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'nanoseconds': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'picoseconds': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'molarAbsorptivity': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'ohms': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'ohmCentimeters': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'millivolts': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'milliamperes': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'microamperes': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'farads': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'webers': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'gauss': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'pascalSeconds': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'newtonsPerMeter': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'newtonSecondsPerMeter': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'moles': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'molesPerSecond': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'molar': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'molesPerLiter': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'radians': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'radiansPerSecond': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'radiansPerSecondSquared': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'years': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'astronomicalUnits': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'astronomicalUnitsSquared': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'viewCoordinatesPerSecond': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'atomicMassUnits': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'coulombs': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'cubicMeters': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'cubicPicometers': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'electronVolt': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'millimeters': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'micrometers': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'particlesPerPicosecond': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'photonsPerSecond': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'revolutionsPerMinute': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'atmospheres': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'kilogramMetersPerSecond': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'picometersPerPicosecond': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'electronMasses': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'electronVolts': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'electronVoltsPerNanometerSquared': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'inverseFemtoseconds': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'inverseNanometers': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'inverseSquareRootNanometers': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
       'voltsPerNanometer': {
+        'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       }
+    };
+    'numberField': {
+      'accessibleRoleDescriptionStringProperty': LocalizedStringProperty;
+      'outOfRangeContextResponseStringProperty': LocalizedStringProperty;
+      'emptyObjectResponseStringProperty': LocalizedStringProperty;
     }
   }
 };

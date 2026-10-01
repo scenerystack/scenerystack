@@ -14,7 +14,8 @@ import ReadOnlyProperty from '../../../axon/js/ReadOnlyProperty.js';
 export const kelvinUnit = new PhetUnit<ReadOnlyProperty<string>>( 'K', {
   visualSymbolStringProperty: SceneryPhetFluent.units.kelvin.symbolStringProperty,
   visualSymbolPatternStringProperty: SceneryPhetFluent.units.kelvin.symbolPatternStringProperty,
-  accessiblePattern: SceneryPhetFluent.a11y.units.kelvin.pattern
+  accessiblePattern: SceneryPhetFluent.a11y.units.kelvin.pattern,
+  accessibleSymbolStringProperty: SceneryPhetFluent.a11y.units.kelvin.symbolStringProperty
 } );
 
 sceneryPhet.register( 'kelvinUnit', kelvinUnit );

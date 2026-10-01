@@ -8,6 +8,7 @@
 
 import Bounds2 from '../../../dot/js/Bounds2.js';
 import extendDefined from '../../../phet-core/js/extendDefined.js';
+import PDOMUtils from '../accessibility/pdom/PDOMUtils.js';
 import DOMDrawable from '../display/drawables/DOMDrawable.js';
 import DOMSelfDrawable from '../display/DOMSelfDrawable.js';
 import Instance from '../display/Instance.js';
@@ -242,7 +243,7 @@ export default class DOM extends Node {
   public isInputAllowed(): boolean { return this._allowInput; }
 
   private invalidateAllowInput( allowInput: boolean ): void {
-    this._container.dataset.sceneryAllowInput = allowInput ? 'true' : 'false';
+    this._container.dataset[ PDOMUtils.DATASET_ALLOW_INPUT ] = allowInput ? 'true' : 'false';
     this._container.style.pointerEvents = allowInput ? 'auto' : 'none';
   }
 

@@ -14,7 +14,8 @@ import ReadOnlyProperty from '../../../axon/js/ReadOnlyProperty.js';
 export const faradUnit = new PhetUnit<ReadOnlyProperty<string>>( 'F', {
   visualSymbolStringProperty: SceneryPhetFluent.units.farads.symbolStringProperty,
   visualSymbolPatternStringProperty: SceneryPhetFluent.units.farads.symbolPatternStringProperty,
-  accessiblePattern: SceneryPhetFluent.a11y.units.farads.pattern
+  accessiblePattern: SceneryPhetFluent.a11y.units.farads.pattern,
+  accessibleSymbolStringProperty: SceneryPhetFluent.a11y.units.farads.symbolStringProperty
 } );
 
 sceneryPhet.register( 'faradUnit', faradUnit );

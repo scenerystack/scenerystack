@@ -14,7 +14,8 @@ import ReadOnlyProperty from '../../../axon/js/ReadOnlyProperty.js';
 export const astronomicalUnitsUnit = new PhetUnit<ReadOnlyProperty<string>>( 'AU', {
   visualSymbolStringProperty: SceneryPhetFluent.units.astronomicalUnits.symbolStringProperty,
   visualSymbolPatternStringProperty: SceneryPhetFluent.units.astronomicalUnits.symbolPatternStringProperty,
-  accessiblePattern: SceneryPhetFluent.a11y.units.astronomicalUnits.pattern
+  accessiblePattern: SceneryPhetFluent.a11y.units.astronomicalUnits.pattern,
+  accessibleSymbolStringProperty: SceneryPhetFluent.a11y.units.astronomicalUnits.symbolStringProperty
 } );
 
 sceneryPhet.register( 'astronomicalUnitsUnit', astronomicalUnitsUnit );

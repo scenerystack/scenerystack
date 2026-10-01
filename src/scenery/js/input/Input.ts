@@ -278,6 +278,7 @@ export default class Input extends PhetioObject {
   private readonly focusinAction: PhetioAction<[ EventContext<FocusEvent> ]>;
   private readonly focusoutAction: PhetioAction<[ EventContext<FocusEvent> ]>;
   private readonly clickAction: PhetioAction<[ EventContext<MouseEvent> ]>;
+  private readonly beforeinputAction: PhetioAction<[ EventContext<InputEvent> ]>;
   private readonly inputAction: PhetioAction<[ EventContext<Event | InputEvent> ]>;
   private readonly changeAction: PhetioAction<[ EventContext ]>;
   private readonly keydownAction: PhetioAction<[ EventContext<KeyboardEvent> ]>;
@@ -720,6 +721,28 @@ export default class Input extends PhetioObject {
       ],
       phetioEventType: EventType.USER,
       phetioDocumentation: 'Emits when the PDOM root gets the click DOM event.'
+    } );
+
+    this.beforeinputAction = new PhetioAction( ( context: EventContext<InputEvent> ) => {
+      const trail = this.getPDOMEventTrail( context.domEvent, 'beforeinput' );
+      if ( !trail ) {
+        return;
+      }
+
+      sceneryLog && sceneryLog.Input && sceneryLog.Input( `beforeinput(${Input.debugText( null, context.domEvent )});` );
+      sceneryLog && sceneryLog.Input && sceneryLog.push();
+
+      this.dispatchPDOMEvent<InputEvent>( trail, 'beforeinput', context, true );
+
+      sceneryLog && sceneryLog.Input && sceneryLog.pop();
+    }, {
+      phetioPlayback: true,
+      tandem: options.tandem?.createTandem( 'beforeinputAction' ),
+      parameters: [
+        { name: 'context', phetioType: EventContextIO }
+      ],
+      phetioEventType: EventType.USER,
+      phetioDocumentation: 'Emits when the PDOM root gets the beforeinput DOM event, before an editable element changes.'
     } );
 
     this.inputAction = new PhetioAction( ( context: EventContext<Event | InputEvent> ) => {
@@ -1533,6 +1556,19 @@ export default class Input extends PhetioObject {
   }
 
   /**
+   * Handles a beforeinput event, forwarding it to the proper logical event. Fires before an editable element applies
+   * a change, so a listener can cancel the change with preventDefault. (scenery-internal)
+   */
+  public beforeinput( context: EventContext<InputEvent> ): void {
+    sceneryLog && sceneryLog.Input && sceneryLog.Input( `beforeinput('${Input.debugText( null, context.domEvent )});` );
+    sceneryLog && sceneryLog.Input && sceneryLog.push();
+
+    this.beforeinputAction.execute( context );
+
+    sceneryLog && sceneryLog.Input && sceneryLog.pop();
+  }
+
+  /**
    * Handles an input event, forwarding it to the proper logical event. (scenery-internal)
    */
   public input( context: EventContext<Event | InputEvent> ): void {
@@ -1834,6 +1870,14 @@ export default class Input extends PhetioObject {
 
     this.currentSceneryEvent = inputEvent;
 
+    // A press or release from a mouse, touch, or pen means the user is acting inside this Display, which matters for
+    // whether focus may move into its window, see FocusManager. Hover, wheel, and cancel events do not count, since
+    // they can happen without the user choosing this Display.
+    const isPointerInteraction = pointer.type !== 'pdom' && ( type === 'down' || type === 'up' );
+    if ( isPointerInteraction ) {
+      this.display.focusManager.pointerInteractionInProgress = true;
+    }
+
     // first run through the pointer's listeners to see if one of them will handle the event
     this.dispatchToListeners<DOMEvent>( pointer, pointer.getListeners(), type, inputEvent );
 
@@ -1850,6 +1894,9 @@ export default class Input extends PhetioObject {
     }
 
     this.currentSceneryEvent = null;
+    if ( isPointerInteraction ) {
+      this.display.focusManager.pointerInteractionInProgress = false;
+    }
 
     sceneryLog && sceneryLog.EventDispatch && sceneryLog.pop();
   }

@@ -14,7 +14,8 @@ import ReadOnlyProperty from '../../../axon/js/ReadOnlyProperty.js';
 export const radiansUnit = new PhetUnit<ReadOnlyProperty<string>>( 'radians', {
   visualSymbolStringProperty: SceneryPhetFluent.units.radians.symbolStringProperty,
   visualSymbolPatternStringProperty: SceneryPhetFluent.units.radians.symbolPatternStringProperty,
-  accessiblePattern: SceneryPhetFluent.a11y.units.radians.pattern
+  accessiblePattern: SceneryPhetFluent.a11y.units.radians.pattern,
+  accessibleSymbolStringProperty: SceneryPhetFluent.a11y.units.radians.symbolStringProperty
 } );
 
 sceneryPhet.register( 'radiansUnit', radiansUnit );

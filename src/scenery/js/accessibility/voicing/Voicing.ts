@@ -63,7 +63,9 @@ class OwnedVoicingUtterance extends Utterance {
 }
 
 // options that are supported by Voicing.js. Added to mutator keys so that Voicing properties can be set with mutate.
-const VOICING_OPTION_KEYS = [
+// Exported so that a composite whose accessible element is a descendant can pick these out of its own options and
+// pass them on.
+export const VOICING_OPTION_KEYS = [
   'voicingNameResponse',
   'voicingObjectResponse',
   'voicingContextResponse',

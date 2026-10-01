@@ -14,7 +14,8 @@ import ReadOnlyProperty from '../../../axon/js/ReadOnlyProperty.js';
 export const millimetersUnit = new PhetUnit<ReadOnlyProperty<string>>( 'mm', {
   visualSymbolStringProperty: SceneryPhetFluent.units.millimeters.symbolStringProperty,
   visualSymbolPatternStringProperty: SceneryPhetFluent.units.millimeters.symbolPatternStringProperty,
-  accessiblePattern: SceneryPhetFluent.a11y.units.millimeters.pattern
+  accessiblePattern: SceneryPhetFluent.a11y.units.millimeters.pattern,
+  accessibleSymbolStringProperty: SceneryPhetFluent.a11y.units.millimeters.symbolStringProperty
 } );
 
 sceneryPhet.register( 'millimetersUnit', millimetersUnit );

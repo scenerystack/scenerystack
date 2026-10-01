@@ -8,6 +8,7 @@
 
 import IntentionalAny from '../../../phet-core/js/types/IntentionalAny.js';
 import IOType from '../../../tandem/js/types/IOType.js';
+import PDOMUtils from '../accessibility/pdom/PDOMUtils.js';
 import EventIO from '../input/EventIO.js';
 import scenery from '../scenery.js';
 import { deserializeDomEvent, serializeDomEvent } from './eventSerialization.js';
@@ -34,15 +35,24 @@ export default class EventContext<out DOMEvent extends Event = Event> {
    * or other effects that block input (e.g. setPointerCapture). We search up the tree to detect this.
    */
   public allowsDOMInput(): boolean {
-    const target = this.domEvent?.target;
+    return EventContext.allowsDOMInputForTarget( this.domEvent?.target ?? null );
+  }
 
-
+  /**
+   * Whether the given event target (or document.activeElement, etc.) sits inside an element that has opted into
+   * direct DOM input via dataset.sceneryAllowInput, searching up the ancestor tree for the flag. Static so that
+   * window-level listeners (hotkeys, selectstart) can make the same determination for targets that never enter
+   * Scenery's event dispatch.
+   *
+   * @param target - the DOM event target (or other element) to check, tolerating null for convenience at call sites
+   */
+  public static allowsDOMInputForTarget( target: EventTarget | null ): boolean {
     if ( target instanceof Element ) {
       let element: Node | null = target;
 
       while ( element ) {
         // For DOM nodes, we can check for a data attribute
-        if ( element instanceof HTMLElement && element.dataset?.sceneryAllowInput === 'true' ) {
+        if ( element instanceof HTMLElement && element.dataset?.[ PDOMUtils.DATASET_ALLOW_INPUT ] === 'true' ) {
           return true;
         }
 

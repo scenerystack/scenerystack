@@ -46,7 +46,8 @@ import DelayedMutate from '../../../scenery/js/util/DelayedMutate.js';
 import SunStrings from '../SunStrings.js';
 import AccessibleValueHandler, { type AccessibleValueHandlerOptions, type TAccessibleValueHandler } from './AccessibleValueHandler.js';
 
-const ACCESSIBLE_NUMBER_SPINNER_OPTIONS = [
+// Exported for the same reason as the AccessibleValueHandler option keys.
+export const ACCESSIBLE_NUMBER_SPINNER_OPTIONS = [
   'pdomTimerDelay',
   'pdomTimerInterval'
 ];

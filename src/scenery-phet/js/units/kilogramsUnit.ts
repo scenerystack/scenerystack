@@ -14,7 +14,8 @@ import ReadOnlyProperty from '../../../axon/js/ReadOnlyProperty.js';
 export const kilogramsUnit = new PhetUnit<ReadOnlyProperty<string>>( 'kg', {
   visualSymbolStringProperty: SceneryPhetFluent.units.kilograms.symbolStringProperty,
   visualSymbolPatternStringProperty: SceneryPhetFluent.units.kilograms.symbolPatternStringProperty,
-  accessiblePattern: SceneryPhetFluent.a11y.units.kilograms.pattern
+  accessiblePattern: SceneryPhetFluent.a11y.units.kilograms.pattern,
+  accessibleSymbolStringProperty: SceneryPhetFluent.a11y.units.kilograms.symbolStringProperty
 } );
 
 sceneryPhet.register( 'kilogramsUnit', kilogramsUnit );

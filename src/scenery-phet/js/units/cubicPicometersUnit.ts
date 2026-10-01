@@ -14,7 +14,8 @@ import ReadOnlyProperty from '../../../axon/js/ReadOnlyProperty.js';
 export const cubicPicometersUnit = new PhetUnit<ReadOnlyProperty<string>>( 'pm^3', {
   visualSymbolStringProperty: SceneryPhetFluent.units.cubicPicometers.symbolStringProperty,
   visualSymbolPatternStringProperty: SceneryPhetFluent.units.cubicPicometers.symbolPatternStringProperty,
-  accessiblePattern: SceneryPhetFluent.a11y.units.cubicPicometers.pattern
+  accessiblePattern: SceneryPhetFluent.a11y.units.cubicPicometers.pattern,
+  accessibleSymbolStringProperty: SceneryPhetFluent.a11y.units.cubicPicometers.symbolStringProperty
 } );
 
 sceneryPhet.register( 'cubicPicometersUnit', cubicPicometersUnit );

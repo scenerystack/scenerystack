@@ -1,4 +1,4 @@
-// Copyright 2018-2024, University of Colorado Boulder
+// Copyright 2018-2026, University of Colorado Boulder
 
 /**
  * Unit tests for scenery-phet. Please run once in phet brand and once in brand=phet-io to cover all functionality.
@@ -10,6 +10,7 @@
 
 import qunitStart from '../../chipper/js/browser/sim-tests/qunitStart.js';
 import './accessibility/grab-drag/GrabDragInteractionTests.js';
+import './NumberEntryConstraintTests.js';
 import './ScientificNotationNodeTests.js';
 import './StopwatchNodeTests.js';
 

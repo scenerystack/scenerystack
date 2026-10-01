@@ -14,7 +14,8 @@ import sceneryPhet from '../sceneryPhet.js';
 export const millisecondsUnit = new PhetUnit<ReadOnlyProperty<string>>( 'ms', {
   visualSymbolStringProperty: SceneryPhetFluent.units.milliseconds.symbolStringProperty,
   visualSymbolPatternStringProperty: SceneryPhetFluent.units.milliseconds.symbolPatternStringProperty,
-  accessiblePattern: SceneryPhetFluent.a11y.units.milliseconds.pattern
+  accessiblePattern: SceneryPhetFluent.a11y.units.milliseconds.pattern,
+  accessibleSymbolStringProperty: SceneryPhetFluent.a11y.units.milliseconds.symbolStringProperty
 } );
 
 sceneryPhet.register( 'millisecondsUnit', millisecondsUnit );

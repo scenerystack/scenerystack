@@ -14,7 +14,8 @@ import ReadOnlyProperty from '../../../axon/js/ReadOnlyProperty.js';
 export const radiansPerSecondSquaredUnit = new PhetUnit<ReadOnlyProperty<string>>( 'radians/s^2', {
   visualSymbolStringProperty: SceneryPhetFluent.units.radiansPerSecondSquared.symbolStringProperty,
   visualSymbolPatternStringProperty: SceneryPhetFluent.units.radiansPerSecondSquared.symbolPatternStringProperty,
-  accessiblePattern: SceneryPhetFluent.a11y.units.radiansPerSecondSquared.pattern
+  accessiblePattern: SceneryPhetFluent.a11y.units.radiansPerSecondSquared.pattern,
+  accessibleSymbolStringProperty: SceneryPhetFluent.a11y.units.radiansPerSecondSquared.symbolStringProperty
 } );
 
 sceneryPhet.register( 'radiansPerSecondSquaredUnit', radiansPerSecondSquaredUnit );

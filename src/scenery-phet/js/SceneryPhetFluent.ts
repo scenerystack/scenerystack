@@ -143,6 +143,10 @@ addToMapIfDefined( 'keyboardHelpDialog_faucetControls_openFaucetFully', 'keyboar
 addToMapIfDefined( 'keyboardHelpDialog_faucetControls_openFaucetBriefly', 'keyboardHelpDialog.faucetControls.openFaucetBrieflyStringProperty' );
 addToMapIfDefined( 'keyboardHelpDialog_timingControls_timingControls', 'keyboardHelpDialog.timingControls.timingControlsStringProperty' );
 addToMapIfDefined( 'keyboardHelpDialog_timingControls_pauseOrPlayAction', 'keyboardHelpDialog.timingControls.pauseOrPlayActionStringProperty' );
+addToMapIfDefined( 'keyboardHelpDialog_numberField_editableNumberField', 'keyboardHelpDialog.numberField.editableNumberFieldStringProperty' );
+addToMapIfDefined( 'keyboardHelpDialog_numberField_enterNumberDirectly', 'keyboardHelpDialog.numberField.enterNumberDirectlyStringProperty' );
+addToMapIfDefined( 'keyboardHelpDialog_numberField_adjustDisplayedNumber', 'keyboardHelpDialog.numberField.adjustDisplayedNumberStringProperty' );
+addToMapIfDefined( 'keyboardHelpDialog_numberField_jumpToStartOrEndOfNumber', 'keyboardHelpDialog.numberField.jumpToStartOrEndOfNumberStringProperty' );
 addToMapIfDefined( 'speed_normal', 'speed.normalStringProperty' );
 addToMapIfDefined( 'speed_slow', 'speed.slowStringProperty' );
 addToMapIfDefined( 'speed_fast', 'speed.fastStringProperty' );
@@ -248,6 +252,7 @@ addToMapIfDefined( 'units_inverseFemtoseconds_symbol', 'units.inverseFemtosecond
 addToMapIfDefined( 'units_inverseNanometers_symbol', 'units.inverseNanometers.symbolStringProperty' );
 addToMapIfDefined( 'units_inverseSquareRootNanometers_symbol', 'units.inverseSquareRootNanometers.symbolStringProperty' );
 addToMapIfDefined( 'units_voltsPerNanometer_symbol', 'units.voltsPerNanometer.symbolStringProperty' );
+addToMapIfDefined( 'numberField_keypad_enter', 'numberField.keypad.enterStringProperty' );
 addToMapIfDefined( 'a11y_simSection_screenSummary_keyboardShortcutsHint', 'a11y.simSection.screenSummary.keyboardShortcutsHintStringProperty' );
 addToMapIfDefined( 'a11y_simSection_playArea', 'a11y.simSection.playAreaStringProperty' );
 addToMapIfDefined( 'a11y_simSection_controlArea', 'a11y.simSection.controlAreaStringProperty' );
@@ -264,6 +269,7 @@ addToMapIfDefined( 'a11y_soundToggle_alert_simSoundOn', 'a11y.soundToggle.alert.
 addToMapIfDefined( 'a11y_soundToggle_alert_simSoundOff', 'a11y.soundToggle.alert.simSoundOffStringProperty' );
 addToMapIfDefined( 'a11y_keyboardHelpDialog_general_setValuesInKeypadDescription', 'a11y.keyboardHelpDialog.general.setValuesInKeypadDescriptionStringProperty' );
 addToMapIfDefined( 'a11y_keyboardHelpDialog_comboBox_closeWithoutChanging', 'a11y.keyboardHelpDialog.comboBox.closeWithoutChangingStringProperty' );
+addToMapIfDefined( 'a11y_keyboardHelpDialog_numberField_enterNumberDirectly', 'a11y.keyboardHelpDialog.numberField.enterNumberDirectlyStringProperty' );
 addToMapIfDefined( 'a11y_keyboard_helpPatterns_actionStatement', 'a11y.keyboard.helpPatterns.actionStatementStringProperty' );
 addToMapIfDefined( 'a11y_keyboard_helpPatterns_actionWithKeys', 'a11y.keyboard.helpPatterns.actionWithKeysStringProperty' );
 addToMapIfDefined( 'a11y_keyboard_helpPatterns_modifiersPlusKeys', 'a11y.keyboard.helpPatterns.modifiersPlusKeysStringProperty' );
@@ -361,85 +367,167 @@ addToMapIfDefined( 'a11y_stopwatch_playButton_accessibleName', 'a11y.stopwatch.p
 addToMapIfDefined( 'a11y_stopwatch_pauseButton_accessibleName', 'a11y.stopwatch.pauseButton.accessibleNameStringProperty' );
 addToMapIfDefined( 'a11y_negativeNumber', 'a11y.negativeNumberStringProperty' );
 addToMapIfDefined( 'a11y_scientificNotation', 'a11y.scientificNotationStringProperty' );
+addToMapIfDefined( 'a11y_units_centimeters_symbol', 'a11y.units.centimeters.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_centimeters_pattern', 'a11y.units.centimeters.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_centimetersSquared_symbol', 'a11y.units.centimetersSquared.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_centimetersSquared_pattern', 'a11y.units.centimetersSquared.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_hertz_symbol', 'a11y.units.hertz.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_hertz_pattern', 'a11y.units.hertz.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_percent_symbol', 'a11y.units.percent.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_percent_pattern', 'a11y.units.percent.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_seconds_symbol', 'a11y.units.seconds.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_seconds_pattern', 'a11y.units.seconds.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_milliseconds_symbol', 'a11y.units.milliseconds.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_milliseconds_pattern', 'a11y.units.milliseconds.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_microseconds_symbol', 'a11y.units.microseconds.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_microseconds_pattern', 'a11y.units.microseconds.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_femtoseconds_symbol', 'a11y.units.femtoseconds.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_femtoseconds_pattern', 'a11y.units.femtoseconds.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_kilopascals_symbol', 'a11y.units.kilopascals.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_kilopascals_pattern', 'a11y.units.kilopascals.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_amperes_symbol', 'a11y.units.amperes.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_amperes_pattern', 'a11y.units.amperes.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_volts_symbol', 'a11y.units.volts.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_volts_pattern', 'a11y.units.volts.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_newtons_symbol', 'a11y.units.newtons.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_newtons_pattern', 'a11y.units.newtons.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_watts_symbol', 'a11y.units.watts.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_watts_pattern', 'a11y.units.watts.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_joules_symbol', 'a11y.units.joules.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_joules_pattern', 'a11y.units.joules.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_kelvin_symbol', 'a11y.units.kelvin.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_kelvin_pattern', 'a11y.units.kelvin.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_degrees_symbol', 'a11y.units.degrees.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_degrees_pattern', 'a11y.units.degrees.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_degreesCelsius_symbol', 'a11y.units.degreesCelsius.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_degreesCelsius_pattern', 'a11y.units.degreesCelsius.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_degreesFahrenheit_symbol', 'a11y.units.degreesFahrenheit.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_degreesFahrenheit_pattern', 'a11y.units.degreesFahrenheit.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_liters_symbol', 'a11y.units.liters.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_liters_pattern', 'a11y.units.liters.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_litersPerSecond_symbol', 'a11y.units.litersPerSecond.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_litersPerSecond_pattern', 'a11y.units.litersPerSecond.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_meters_symbol', 'a11y.units.meters.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_meters_pattern', 'a11y.units.meters.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_metersPerSecond_symbol', 'a11y.units.metersPerSecond.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_metersPerSecond_pattern', 'a11y.units.metersPerSecond.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_metersPerSecondSquared_symbol', 'a11y.units.metersPerSecondSquared.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_metersPerSecondSquared_pattern', 'a11y.units.metersPerSecondSquared.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_metersPerSecondPerSecond_symbol', 'a11y.units.metersPerSecondPerSecond.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_metersPerSecondPerSecond_pattern', 'a11y.units.metersPerSecondPerSecond.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_grams_symbol', 'a11y.units.grams.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_grams_pattern', 'a11y.units.grams.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_kilograms_symbol', 'a11y.units.kilograms.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_kilograms_pattern', 'a11y.units.kilograms.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_kilogramsPerLiter_symbol', 'a11y.units.kilogramsPerLiter.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_kilogramsPerLiter_pattern', 'a11y.units.kilogramsPerLiter.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_kilogramsPerCubicMeter_symbol', 'a11y.units.kilogramsPerCubicMeter.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_kilogramsPerCubicMeter_pattern', 'a11y.units.kilogramsPerCubicMeter.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_nanometers_symbol', 'a11y.units.nanometers.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_nanometers_pattern', 'a11y.units.nanometers.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_nanometersPerPicosecond_symbol', 'a11y.units.nanometersPerPicosecond.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_nanometersPerPicosecond_pattern', 'a11y.units.nanometersPerPicosecond.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_kilometersPerSecond_symbol', 'a11y.units.kilometersPerSecond.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_kilometersPerSecond_pattern', 'a11y.units.kilometersPerSecond.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_picometers_symbol', 'a11y.units.picometers.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_picometers_pattern', 'a11y.units.picometers.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_picometersPerSecond_symbol', 'a11y.units.picometersPerSecond.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_picometersPerSecond_pattern', 'a11y.units.picometersPerSecond.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_picometersPerSecondSquared_symbol', 'a11y.units.picometersPerSecondSquared.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_picometersPerSecondSquared_pattern', 'a11y.units.picometersPerSecondSquared.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_nanoseconds_symbol', 'a11y.units.nanoseconds.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_nanoseconds_pattern', 'a11y.units.nanoseconds.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_picoseconds_symbol', 'a11y.units.picoseconds.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_picoseconds_pattern', 'a11y.units.picoseconds.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_molarAbsorptivity_symbol', 'a11y.units.molarAbsorptivity.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_molarAbsorptivity_pattern', 'a11y.units.molarAbsorptivity.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_ohms_symbol', 'a11y.units.ohms.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_ohms_pattern', 'a11y.units.ohms.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_ohmCentimeters_symbol', 'a11y.units.ohmCentimeters.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_ohmCentimeters_pattern', 'a11y.units.ohmCentimeters.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_millivolts_symbol', 'a11y.units.millivolts.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_millivolts_pattern', 'a11y.units.millivolts.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_milliamperes_symbol', 'a11y.units.milliamperes.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_milliamperes_pattern', 'a11y.units.milliamperes.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_microamperes_symbol', 'a11y.units.microamperes.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_microamperes_pattern', 'a11y.units.microamperes.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_farads_symbol', 'a11y.units.farads.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_farads_pattern', 'a11y.units.farads.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_webers_symbol', 'a11y.units.webers.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_webers_pattern', 'a11y.units.webers.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_gauss_symbol', 'a11y.units.gauss.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_gauss_pattern', 'a11y.units.gauss.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_pascalSeconds_symbol', 'a11y.units.pascalSeconds.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_pascalSeconds_pattern', 'a11y.units.pascalSeconds.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_newtonsPerMeter_symbol', 'a11y.units.newtonsPerMeter.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_newtonsPerMeter_pattern', 'a11y.units.newtonsPerMeter.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_newtonSecondsPerMeter_symbol', 'a11y.units.newtonSecondsPerMeter.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_newtonSecondsPerMeter_pattern', 'a11y.units.newtonSecondsPerMeter.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_moles_symbol', 'a11y.units.moles.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_moles_pattern', 'a11y.units.moles.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_molesPerSecond_symbol', 'a11y.units.molesPerSecond.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_molesPerSecond_pattern', 'a11y.units.molesPerSecond.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_molar_symbol', 'a11y.units.molar.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_molar_pattern', 'a11y.units.molar.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_molesPerLiter_symbol', 'a11y.units.molesPerLiter.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_molesPerLiter_pattern', 'a11y.units.molesPerLiter.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_radians_symbol', 'a11y.units.radians.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_radians_pattern', 'a11y.units.radians.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_radiansPerSecond_symbol', 'a11y.units.radiansPerSecond.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_radiansPerSecond_pattern', 'a11y.units.radiansPerSecond.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_radiansPerSecondSquared_symbol', 'a11y.units.radiansPerSecondSquared.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_radiansPerSecondSquared_pattern', 'a11y.units.radiansPerSecondSquared.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_years_symbol', 'a11y.units.years.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_years_pattern', 'a11y.units.years.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_astronomicalUnits_symbol', 'a11y.units.astronomicalUnits.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_astronomicalUnits_pattern', 'a11y.units.astronomicalUnits.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_astronomicalUnitsSquared_symbol', 'a11y.units.astronomicalUnitsSquared.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_astronomicalUnitsSquared_pattern', 'a11y.units.astronomicalUnitsSquared.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_viewCoordinatesPerSecond_symbol', 'a11y.units.viewCoordinatesPerSecond.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_viewCoordinatesPerSecond_pattern', 'a11y.units.viewCoordinatesPerSecond.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_atomicMassUnits_symbol', 'a11y.units.atomicMassUnits.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_atomicMassUnits_pattern', 'a11y.units.atomicMassUnits.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_coulombs_symbol', 'a11y.units.coulombs.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_coulombs_pattern', 'a11y.units.coulombs.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_cubicMeters_symbol', 'a11y.units.cubicMeters.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_cubicMeters_pattern', 'a11y.units.cubicMeters.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_cubicPicometers_symbol', 'a11y.units.cubicPicometers.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_cubicPicometers_pattern', 'a11y.units.cubicPicometers.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_electronVolt_symbol', 'a11y.units.electronVolt.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_electronVolt_pattern', 'a11y.units.electronVolt.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_millimeters_symbol', 'a11y.units.millimeters.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_millimeters_pattern', 'a11y.units.millimeters.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_micrometers_symbol', 'a11y.units.micrometers.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_micrometers_pattern', 'a11y.units.micrometers.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_particlesPerPicosecond_symbol', 'a11y.units.particlesPerPicosecond.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_particlesPerPicosecond_pattern', 'a11y.units.particlesPerPicosecond.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_photonsPerSecond_symbol', 'a11y.units.photonsPerSecond.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_photonsPerSecond_pattern', 'a11y.units.photonsPerSecond.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_revolutionsPerMinute_symbol', 'a11y.units.revolutionsPerMinute.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_revolutionsPerMinute_pattern', 'a11y.units.revolutionsPerMinute.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_atmospheres_symbol', 'a11y.units.atmospheres.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_atmospheres_pattern', 'a11y.units.atmospheres.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_kilogramMetersPerSecond_symbol', 'a11y.units.kilogramMetersPerSecond.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_kilogramMetersPerSecond_pattern', 'a11y.units.kilogramMetersPerSecond.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_picometersPerPicosecond_symbol', 'a11y.units.picometersPerPicosecond.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_picometersPerPicosecond_pattern', 'a11y.units.picometersPerPicosecond.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_electronMasses_symbol', 'a11y.units.electronMasses.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_electronMasses_pattern', 'a11y.units.electronMasses.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_electronVolts_symbol', 'a11y.units.electronVolts.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_electronVolts_pattern', 'a11y.units.electronVolts.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_electronVoltsPerNanometerSquared_symbol', 'a11y.units.electronVoltsPerNanometerSquared.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_electronVoltsPerNanometerSquared_pattern', 'a11y.units.electronVoltsPerNanometerSquared.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_inverseFemtoseconds_symbol', 'a11y.units.inverseFemtoseconds.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_inverseFemtoseconds_pattern', 'a11y.units.inverseFemtoseconds.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_inverseNanometers_symbol', 'a11y.units.inverseNanometers.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_inverseNanometers_pattern', 'a11y.units.inverseNanometers.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_inverseSquareRootNanometers_symbol', 'a11y.units.inverseSquareRootNanometers.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_inverseSquareRootNanometers_pattern', 'a11y.units.inverseSquareRootNanometers.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_voltsPerNanometer_symbol', 'a11y.units.voltsPerNanometer.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_voltsPerNanometer_pattern', 'a11y.units.voltsPerNanometer.patternStringProperty' );
+addToMapIfDefined( 'a11y_numberField_accessibleRoleDescription', 'a11y.numberField.accessibleRoleDescriptionStringProperty' );
+addToMapIfDefined( 'a11y_numberField_outOfRangeContextResponse', 'a11y.numberField.outOfRangeContextResponseStringProperty' );
+addToMapIfDefined( 'a11y_numberField_emptyObjectResponse', 'a11y.numberField.emptyObjectResponseStringProperty' );
 
 // A function that creates contents for a new Fluent file, which will be needed if any string changes.
 const createFluentFile = (): string => {
@@ -602,6 +690,15 @@ const SceneryPhetFluent = {
     timingControls: {
       timingControlsStringProperty: _.get( SceneryPhetStrings, 'keyboardHelpDialog.timingControls.timingControlsStringProperty' ),
       pauseOrPlayActionStringProperty: _.get( SceneryPhetStrings, 'keyboardHelpDialog.timingControls.pauseOrPlayActionStringProperty' )
+    },
+    _comment_0: new FluentComment( {"comment":"NumberField's role description replaces the screen reader's \"edit text\", so it must still say typing works","associatedKey":"numberField"} ),
+    _comment_1: new FluentComment( {"comment":"while hinting that arrow keys step. The response is spoken when a typed value is refused as out of range.","associatedKey":"numberField"} ),
+    numberField: {
+      editableNumberFieldStringProperty: _.get( SceneryPhetStrings, 'keyboardHelpDialog.numberField.editableNumberFieldStringProperty' ),
+      _comment_0: new FluentComment( {"comment":"The digit keys have no icon or generated key description, so the row carries its own description.","associatedKey":"enterNumberDirectly"} ),
+      enterNumberDirectlyStringProperty: _.get( SceneryPhetStrings, 'keyboardHelpDialog.numberField.enterNumberDirectlyStringProperty' ),
+      adjustDisplayedNumberStringProperty: _.get( SceneryPhetStrings, 'keyboardHelpDialog.numberField.adjustDisplayedNumberStringProperty' ),
+      jumpToStartOrEndOfNumberStringProperty: _.get( SceneryPhetStrings, 'keyboardHelpDialog.numberField.jumpToStartOrEndOfNumberStringProperty' )
     }
   },
   speed: {
@@ -964,6 +1061,16 @@ const SceneryPhetFluent = {
       symbolPatternStringProperty: _.get( SceneryPhetStrings, 'units.voltsPerNanometer.symbolPatternStringProperty' )
     }
   },
+  _comment_0: new FluentComment( {"comment":"NumberField's role description replaces the screen reader's \"edit text\", so it must still say typing works","associatedKey":"numberField"} ),
+  _comment_1: new FluentComment( {"comment":"while hinting that arrow keys step. The response is spoken when a typed value is refused as out of range.","associatedKey":"numberField"} ),
+  numberField: {
+    _comment_0: new FluentComment( {"comment":"The label NumberField.createRangeText produces. min and max are the ends of the allowed range, already formatted.","associatedKey":"rangePattern"} ),
+    rangePatternStringProperty: _.get( SceneryPhetStrings, 'numberField.rangePatternStringProperty' ),
+    _comment_1: new FluentComment( {"comment":"The button below the on-screen keypad that submits the typed value. A touch screen action, not a keyboard key.","associatedKey":"keypad"} ),
+    keypad: {
+      enterStringProperty: _.get( SceneryPhetStrings, 'numberField.keypad.enterStringProperty' )
+    }
+  },
   a11y: {
     simSection: {
       screenSummary: {
@@ -1016,6 +1123,12 @@ const SceneryPhetFluent = {
         moveThroughPatternStringProperty: _.get( SceneryPhetStrings, 'a11y.keyboardHelpDialog.comboBox.moveThroughPatternStringProperty' ),
         chooseNewPatternStringProperty: _.get( SceneryPhetStrings, 'a11y.keyboardHelpDialog.comboBox.chooseNewPatternStringProperty' ),
         closeWithoutChangingStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_keyboardHelpDialog_comboBox_closeWithoutChanging', _.get( SceneryPhetStrings, 'a11y.keyboardHelpDialog.comboBox.closeWithoutChangingStringProperty' ) )
+      },
+      _comment_0: new FluentComment( {"comment":"NumberField's role description replaces the screen reader's \"edit text\", so it must still say typing works","associatedKey":"numberField"} ),
+      _comment_1: new FluentComment( {"comment":"while hinting that arrow keys step. The response is spoken when a typed value is refused as out of range.","associatedKey":"numberField"} ),
+      numberField: {
+        _comment_0: new FluentComment( {"comment":"The digit keys have no icon or generated key description, so the row carries its own description.","associatedKey":"enterNumberDirectly"} ),
+        enterNumberDirectlyStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_keyboardHelpDialog_numberField_enterNumberDirectly', _.get( SceneryPhetStrings, 'a11y.keyboardHelpDialog.numberField.enterNumberDirectlyStringProperty' ) )
       }
     },
     keyboard: {
@@ -1199,242 +1312,329 @@ const SceneryPhetFluent = {
     scientificNotation: new FluentPattern<{ base: FluentVariable, exponent: FluentVariable, value: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_scientificNotation', _.get( SceneryPhetStrings, 'a11y.scientificNotationStringProperty' ), [{"name":"base"},{"name":"exponent"},{"name":"value"}] ),
     units: {
       centimeters: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_centimeters_symbol', _.get( SceneryPhetStrings, 'a11y.units.centimeters.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_centimeters_pattern', _.get( SceneryPhetStrings, 'a11y.units.centimeters.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       centimetersSquared: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_centimetersSquared_symbol', _.get( SceneryPhetStrings, 'a11y.units.centimetersSquared.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_centimetersSquared_pattern', _.get( SceneryPhetStrings, 'a11y.units.centimetersSquared.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       hertz: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_hertz_symbol', _.get( SceneryPhetStrings, 'a11y.units.hertz.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_units_hertz_pattern', _.get( SceneryPhetStrings, 'a11y.units.hertz.patternStringProperty' ), [{"name":"value"}] )
       },
       percent: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_percent_symbol', _.get( SceneryPhetStrings, 'a11y.units.percent.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_units_percent_pattern', _.get( SceneryPhetStrings, 'a11y.units.percent.patternStringProperty' ), [{"name":"value"}] )
       },
       seconds: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_seconds_symbol', _.get( SceneryPhetStrings, 'a11y.units.seconds.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_seconds_pattern', _.get( SceneryPhetStrings, 'a11y.units.seconds.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       milliseconds: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_milliseconds_symbol', _.get( SceneryPhetStrings, 'a11y.units.milliseconds.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_milliseconds_pattern', _.get( SceneryPhetStrings, 'a11y.units.milliseconds.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       microseconds: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_microseconds_symbol', _.get( SceneryPhetStrings, 'a11y.units.microseconds.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_microseconds_pattern', _.get( SceneryPhetStrings, 'a11y.units.microseconds.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       femtoseconds: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_femtoseconds_symbol', _.get( SceneryPhetStrings, 'a11y.units.femtoseconds.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_femtoseconds_pattern', _.get( SceneryPhetStrings, 'a11y.units.femtoseconds.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       kilopascals: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_kilopascals_symbol', _.get( SceneryPhetStrings, 'a11y.units.kilopascals.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_kilopascals_pattern', _.get( SceneryPhetStrings, 'a11y.units.kilopascals.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       amperes: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_amperes_symbol', _.get( SceneryPhetStrings, 'a11y.units.amperes.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_amperes_pattern', _.get( SceneryPhetStrings, 'a11y.units.amperes.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       volts: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_volts_symbol', _.get( SceneryPhetStrings, 'a11y.units.volts.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_volts_pattern', _.get( SceneryPhetStrings, 'a11y.units.volts.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       newtons: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_newtons_symbol', _.get( SceneryPhetStrings, 'a11y.units.newtons.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_newtons_pattern', _.get( SceneryPhetStrings, 'a11y.units.newtons.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       watts: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_watts_symbol', _.get( SceneryPhetStrings, 'a11y.units.watts.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_watts_pattern', _.get( SceneryPhetStrings, 'a11y.units.watts.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       joules: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_joules_symbol', _.get( SceneryPhetStrings, 'a11y.units.joules.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_joules_pattern', _.get( SceneryPhetStrings, 'a11y.units.joules.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       kelvin: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_kelvin_symbol', _.get( SceneryPhetStrings, 'a11y.units.kelvin.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_kelvin_pattern', _.get( SceneryPhetStrings, 'a11y.units.kelvin.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       degrees: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_degrees_symbol', _.get( SceneryPhetStrings, 'a11y.units.degrees.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_degrees_pattern', _.get( SceneryPhetStrings, 'a11y.units.degrees.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       degreesCelsius: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_degreesCelsius_symbol', _.get( SceneryPhetStrings, 'a11y.units.degreesCelsius.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_degreesCelsius_pattern', _.get( SceneryPhetStrings, 'a11y.units.degreesCelsius.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       degreesFahrenheit: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_degreesFahrenheit_symbol', _.get( SceneryPhetStrings, 'a11y.units.degreesFahrenheit.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_degreesFahrenheit_pattern', _.get( SceneryPhetStrings, 'a11y.units.degreesFahrenheit.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       liters: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_liters_symbol', _.get( SceneryPhetStrings, 'a11y.units.liters.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_liters_pattern', _.get( SceneryPhetStrings, 'a11y.units.liters.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       litersPerSecond: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_litersPerSecond_symbol', _.get( SceneryPhetStrings, 'a11y.units.litersPerSecond.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_litersPerSecond_pattern', _.get( SceneryPhetStrings, 'a11y.units.litersPerSecond.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       meters: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_meters_symbol', _.get( SceneryPhetStrings, 'a11y.units.meters.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_meters_pattern', _.get( SceneryPhetStrings, 'a11y.units.meters.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       metersPerSecond: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_metersPerSecond_symbol', _.get( SceneryPhetStrings, 'a11y.units.metersPerSecond.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_metersPerSecond_pattern', _.get( SceneryPhetStrings, 'a11y.units.metersPerSecond.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       metersPerSecondSquared: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_metersPerSecondSquared_symbol', _.get( SceneryPhetStrings, 'a11y.units.metersPerSecondSquared.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_metersPerSecondSquared_pattern', _.get( SceneryPhetStrings, 'a11y.units.metersPerSecondSquared.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       metersPerSecondPerSecond: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_metersPerSecondPerSecond_symbol', _.get( SceneryPhetStrings, 'a11y.units.metersPerSecondPerSecond.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_metersPerSecondPerSecond_pattern', _.get( SceneryPhetStrings, 'a11y.units.metersPerSecondPerSecond.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       grams: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_grams_symbol', _.get( SceneryPhetStrings, 'a11y.units.grams.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_grams_pattern', _.get( SceneryPhetStrings, 'a11y.units.grams.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       kilograms: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_kilograms_symbol', _.get( SceneryPhetStrings, 'a11y.units.kilograms.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_kilograms_pattern', _.get( SceneryPhetStrings, 'a11y.units.kilograms.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       kilogramsPerLiter: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_kilogramsPerLiter_symbol', _.get( SceneryPhetStrings, 'a11y.units.kilogramsPerLiter.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_kilogramsPerLiter_pattern', _.get( SceneryPhetStrings, 'a11y.units.kilogramsPerLiter.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       kilogramsPerCubicMeter: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_kilogramsPerCubicMeter_symbol', _.get( SceneryPhetStrings, 'a11y.units.kilogramsPerCubicMeter.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_kilogramsPerCubicMeter_pattern', _.get( SceneryPhetStrings, 'a11y.units.kilogramsPerCubicMeter.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       nanometers: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_nanometers_symbol', _.get( SceneryPhetStrings, 'a11y.units.nanometers.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_nanometers_pattern', _.get( SceneryPhetStrings, 'a11y.units.nanometers.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       nanometersPerPicosecond: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_nanometersPerPicosecond_symbol', _.get( SceneryPhetStrings, 'a11y.units.nanometersPerPicosecond.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_nanometersPerPicosecond_pattern', _.get( SceneryPhetStrings, 'a11y.units.nanometersPerPicosecond.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       kilometersPerSecond: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_kilometersPerSecond_symbol', _.get( SceneryPhetStrings, 'a11y.units.kilometersPerSecond.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_kilometersPerSecond_pattern', _.get( SceneryPhetStrings, 'a11y.units.kilometersPerSecond.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       picometers: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_picometers_symbol', _.get( SceneryPhetStrings, 'a11y.units.picometers.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_picometers_pattern', _.get( SceneryPhetStrings, 'a11y.units.picometers.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       picometersPerSecond: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_picometersPerSecond_symbol', _.get( SceneryPhetStrings, 'a11y.units.picometersPerSecond.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_picometersPerSecond_pattern', _.get( SceneryPhetStrings, 'a11y.units.picometersPerSecond.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       picometersPerSecondSquared: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_picometersPerSecondSquared_symbol', _.get( SceneryPhetStrings, 'a11y.units.picometersPerSecondSquared.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_picometersPerSecondSquared_pattern', _.get( SceneryPhetStrings, 'a11y.units.picometersPerSecondSquared.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       nanoseconds: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_nanoseconds_symbol', _.get( SceneryPhetStrings, 'a11y.units.nanoseconds.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_nanoseconds_pattern', _.get( SceneryPhetStrings, 'a11y.units.nanoseconds.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       picoseconds: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_picoseconds_symbol', _.get( SceneryPhetStrings, 'a11y.units.picoseconds.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_picoseconds_pattern', _.get( SceneryPhetStrings, 'a11y.units.picoseconds.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       molarAbsorptivity: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_molarAbsorptivity_symbol', _.get( SceneryPhetStrings, 'a11y.units.molarAbsorptivity.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_units_molarAbsorptivity_pattern', _.get( SceneryPhetStrings, 'a11y.units.molarAbsorptivity.patternStringProperty' ), [{"name":"value"}] )
       },
       ohms: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_ohms_symbol', _.get( SceneryPhetStrings, 'a11y.units.ohms.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_ohms_pattern', _.get( SceneryPhetStrings, 'a11y.units.ohms.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       ohmCentimeters: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_ohmCentimeters_symbol', _.get( SceneryPhetStrings, 'a11y.units.ohmCentimeters.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_ohmCentimeters_pattern', _.get( SceneryPhetStrings, 'a11y.units.ohmCentimeters.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       millivolts: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_millivolts_symbol', _.get( SceneryPhetStrings, 'a11y.units.millivolts.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_millivolts_pattern', _.get( SceneryPhetStrings, 'a11y.units.millivolts.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       milliamperes: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_milliamperes_symbol', _.get( SceneryPhetStrings, 'a11y.units.milliamperes.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_milliamperes_pattern', _.get( SceneryPhetStrings, 'a11y.units.milliamperes.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       microamperes: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_microamperes_symbol', _.get( SceneryPhetStrings, 'a11y.units.microamperes.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_microamperes_pattern', _.get( SceneryPhetStrings, 'a11y.units.microamperes.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       farads: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_farads_symbol', _.get( SceneryPhetStrings, 'a11y.units.farads.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_farads_pattern', _.get( SceneryPhetStrings, 'a11y.units.farads.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       webers: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_webers_symbol', _.get( SceneryPhetStrings, 'a11y.units.webers.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_webers_pattern', _.get( SceneryPhetStrings, 'a11y.units.webers.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       gauss: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_gauss_symbol', _.get( SceneryPhetStrings, 'a11y.units.gauss.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_units_gauss_pattern', _.get( SceneryPhetStrings, 'a11y.units.gauss.patternStringProperty' ), [{"name":"value"}] )
       },
       pascalSeconds: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_pascalSeconds_symbol', _.get( SceneryPhetStrings, 'a11y.units.pascalSeconds.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_pascalSeconds_pattern', _.get( SceneryPhetStrings, 'a11y.units.pascalSeconds.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       newtonsPerMeter: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_newtonsPerMeter_symbol', _.get( SceneryPhetStrings, 'a11y.units.newtonsPerMeter.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_newtonsPerMeter_pattern', _.get( SceneryPhetStrings, 'a11y.units.newtonsPerMeter.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       newtonSecondsPerMeter: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_newtonSecondsPerMeter_symbol', _.get( SceneryPhetStrings, 'a11y.units.newtonSecondsPerMeter.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_newtonSecondsPerMeter_pattern', _.get( SceneryPhetStrings, 'a11y.units.newtonSecondsPerMeter.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       moles: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_moles_symbol', _.get( SceneryPhetStrings, 'a11y.units.moles.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_moles_pattern', _.get( SceneryPhetStrings, 'a11y.units.moles.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       molesPerSecond: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_molesPerSecond_symbol', _.get( SceneryPhetStrings, 'a11y.units.molesPerSecond.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_molesPerSecond_pattern', _.get( SceneryPhetStrings, 'a11y.units.molesPerSecond.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       molar: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_molar_symbol', _.get( SceneryPhetStrings, 'a11y.units.molar.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_units_molar_pattern', _.get( SceneryPhetStrings, 'a11y.units.molar.patternStringProperty' ), [{"name":"value"}] )
       },
       molesPerLiter: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_molesPerLiter_symbol', _.get( SceneryPhetStrings, 'a11y.units.molesPerLiter.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_molesPerLiter_pattern', _.get( SceneryPhetStrings, 'a11y.units.molesPerLiter.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       radians: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_radians_symbol', _.get( SceneryPhetStrings, 'a11y.units.radians.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_radians_pattern', _.get( SceneryPhetStrings, 'a11y.units.radians.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       radiansPerSecond: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_radiansPerSecond_symbol', _.get( SceneryPhetStrings, 'a11y.units.radiansPerSecond.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_radiansPerSecond_pattern', _.get( SceneryPhetStrings, 'a11y.units.radiansPerSecond.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       radiansPerSecondSquared: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_radiansPerSecondSquared_symbol', _.get( SceneryPhetStrings, 'a11y.units.radiansPerSecondSquared.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_radiansPerSecondSquared_pattern', _.get( SceneryPhetStrings, 'a11y.units.radiansPerSecondSquared.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       years: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_years_symbol', _.get( SceneryPhetStrings, 'a11y.units.years.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_years_pattern', _.get( SceneryPhetStrings, 'a11y.units.years.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       astronomicalUnits: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_astronomicalUnits_symbol', _.get( SceneryPhetStrings, 'a11y.units.astronomicalUnits.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_astronomicalUnits_pattern', _.get( SceneryPhetStrings, 'a11y.units.astronomicalUnits.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       astronomicalUnitsSquared: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_astronomicalUnitsSquared_symbol', _.get( SceneryPhetStrings, 'a11y.units.astronomicalUnitsSquared.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_astronomicalUnitsSquared_pattern', _.get( SceneryPhetStrings, 'a11y.units.astronomicalUnitsSquared.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       viewCoordinatesPerSecond: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_viewCoordinatesPerSecond_symbol', _.get( SceneryPhetStrings, 'a11y.units.viewCoordinatesPerSecond.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_units_viewCoordinatesPerSecond_pattern', _.get( SceneryPhetStrings, 'a11y.units.viewCoordinatesPerSecond.patternStringProperty' ), [{"name":"value"}] )
       },
       atomicMassUnits: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_atomicMassUnits_symbol', _.get( SceneryPhetStrings, 'a11y.units.atomicMassUnits.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_atomicMassUnits_pattern', _.get( SceneryPhetStrings, 'a11y.units.atomicMassUnits.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       coulombs: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_coulombs_symbol', _.get( SceneryPhetStrings, 'a11y.units.coulombs.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_coulombs_pattern', _.get( SceneryPhetStrings, 'a11y.units.coulombs.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       cubicMeters: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_cubicMeters_symbol', _.get( SceneryPhetStrings, 'a11y.units.cubicMeters.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_cubicMeters_pattern', _.get( SceneryPhetStrings, 'a11y.units.cubicMeters.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       cubicPicometers: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_cubicPicometers_symbol', _.get( SceneryPhetStrings, 'a11y.units.cubicPicometers.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_cubicPicometers_pattern', _.get( SceneryPhetStrings, 'a11y.units.cubicPicometers.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       electronVolt: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_electronVolt_symbol', _.get( SceneryPhetStrings, 'a11y.units.electronVolt.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_electronVolt_pattern', _.get( SceneryPhetStrings, 'a11y.units.electronVolt.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       millimeters: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_millimeters_symbol', _.get( SceneryPhetStrings, 'a11y.units.millimeters.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_millimeters_pattern', _.get( SceneryPhetStrings, 'a11y.units.millimeters.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       micrometers: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_micrometers_symbol', _.get( SceneryPhetStrings, 'a11y.units.micrometers.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_micrometers_pattern', _.get( SceneryPhetStrings, 'a11y.units.micrometers.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       particlesPerPicosecond: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_particlesPerPicosecond_symbol', _.get( SceneryPhetStrings, 'a11y.units.particlesPerPicosecond.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_particlesPerPicosecond_pattern', _.get( SceneryPhetStrings, 'a11y.units.particlesPerPicosecond.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       photonsPerSecond: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_photonsPerSecond_symbol', _.get( SceneryPhetStrings, 'a11y.units.photonsPerSecond.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_photonsPerSecond_pattern', _.get( SceneryPhetStrings, 'a11y.units.photonsPerSecond.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       revolutionsPerMinute: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_revolutionsPerMinute_symbol', _.get( SceneryPhetStrings, 'a11y.units.revolutionsPerMinute.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_revolutionsPerMinute_pattern', _.get( SceneryPhetStrings, 'a11y.units.revolutionsPerMinute.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       atmospheres: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_atmospheres_symbol', _.get( SceneryPhetStrings, 'a11y.units.atmospheres.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_atmospheres_pattern', _.get( SceneryPhetStrings, 'a11y.units.atmospheres.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       kilogramMetersPerSecond: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_kilogramMetersPerSecond_symbol', _.get( SceneryPhetStrings, 'a11y.units.kilogramMetersPerSecond.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_kilogramMetersPerSecond_pattern', _.get( SceneryPhetStrings, 'a11y.units.kilogramMetersPerSecond.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       picometersPerPicosecond: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_picometersPerPicosecond_symbol', _.get( SceneryPhetStrings, 'a11y.units.picometersPerPicosecond.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_picometersPerPicosecond_pattern', _.get( SceneryPhetStrings, 'a11y.units.picometersPerPicosecond.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       electronMasses: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_electronMasses_symbol', _.get( SceneryPhetStrings, 'a11y.units.electronMasses.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_electronMasses_pattern', _.get( SceneryPhetStrings, 'a11y.units.electronMasses.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       electronVolts: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_electronVolts_symbol', _.get( SceneryPhetStrings, 'a11y.units.electronVolts.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_electronVolts_pattern', _.get( SceneryPhetStrings, 'a11y.units.electronVolts.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       electronVoltsPerNanometerSquared: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_electronVoltsPerNanometerSquared_symbol', _.get( SceneryPhetStrings, 'a11y.units.electronVoltsPerNanometerSquared.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_electronVoltsPerNanometerSquared_pattern', _.get( SceneryPhetStrings, 'a11y.units.electronVoltsPerNanometerSquared.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       inverseFemtoseconds: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_inverseFemtoseconds_symbol', _.get( SceneryPhetStrings, 'a11y.units.inverseFemtoseconds.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_inverseFemtoseconds_pattern', _.get( SceneryPhetStrings, 'a11y.units.inverseFemtoseconds.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       inverseNanometers: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_inverseNanometers_symbol', _.get( SceneryPhetStrings, 'a11y.units.inverseNanometers.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_inverseNanometers_pattern', _.get( SceneryPhetStrings, 'a11y.units.inverseNanometers.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       inverseSquareRootNanometers: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_inverseSquareRootNanometers_symbol', _.get( SceneryPhetStrings, 'a11y.units.inverseSquareRootNanometers.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_inverseSquareRootNanometers_pattern', _.get( SceneryPhetStrings, 'a11y.units.inverseSquareRootNanometers.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       voltsPerNanometer: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_voltsPerNanometer_symbol', _.get( SceneryPhetStrings, 'a11y.units.voltsPerNanometer.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_voltsPerNanometer_pattern', _.get( SceneryPhetStrings, 'a11y.units.voltsPerNanometer.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       }
+    },
+    _comment_0: new FluentComment( {"comment":"NumberField's role description replaces the screen reader's \"edit text\", so it must still say typing works","associatedKey":"numberField"} ),
+    _comment_1: new FluentComment( {"comment":"while hinting that arrow keys step. The response is spoken when a typed value is refused as out of range.","associatedKey":"numberField"} ),
+    numberField: {
+      accessibleRoleDescriptionStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_numberField_accessibleRoleDescription', _.get( SceneryPhetStrings, 'a11y.numberField.accessibleRoleDescriptionStringProperty' ) ),
+      outOfRangeContextResponse: new FluentPattern<{ max: FluentVariable, min: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_numberField_outOfRangeContextResponse', _.get( SceneryPhetStrings, 'a11y.numberField.outOfRangeContextResponseStringProperty' ), [{"name":"max"},{"name":"min"}] ),
+      _comment_0: new FluentComment( {"comment":"Spoken in place of the value when a field commits with nothing entered.","associatedKey":"emptyObjectResponse"} ),
+      emptyObjectResponseStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_numberField_emptyObjectResponse', _.get( SceneryPhetStrings, 'a11y.numberField.emptyObjectResponseStringProperty' ) )
     }
   }
 };

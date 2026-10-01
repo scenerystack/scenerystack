@@ -14,7 +14,8 @@ import ReadOnlyProperty from '../../../axon/js/ReadOnlyProperty.js';
 export const kilometersPerSecondUnit = new PhetUnit<ReadOnlyProperty<string>>( 'km/s', {
   visualSymbolStringProperty: SceneryPhetFluent.units.kilometersPerSecond.symbolStringProperty,
   visualSymbolPatternStringProperty: SceneryPhetFluent.units.kilometersPerSecond.symbolPatternStringProperty,
-  accessiblePattern: SceneryPhetFluent.a11y.units.kilometersPerSecond.pattern
+  accessiblePattern: SceneryPhetFluent.a11y.units.kilometersPerSecond.pattern,
+  accessibleSymbolStringProperty: SceneryPhetFluent.a11y.units.kilometersPerSecond.symbolStringProperty
 } );
 
 sceneryPhet.register( 'kilometersPerSecondUnit', kilometersPerSecondUnit );

@@ -14,7 +14,8 @@ import ReadOnlyProperty from '../../../axon/js/ReadOnlyProperty.js';
 export const atomicMassUnitsUnit = new PhetUnit<ReadOnlyProperty<string>>( 'AMU', {
   visualSymbolStringProperty: SceneryPhetFluent.units.atomicMassUnits.symbolStringProperty,
   visualSymbolPatternStringProperty: SceneryPhetFluent.units.atomicMassUnits.symbolPatternStringProperty,
-  accessiblePattern: SceneryPhetFluent.a11y.units.atomicMassUnits.pattern
+  accessiblePattern: SceneryPhetFluent.a11y.units.atomicMassUnits.pattern,
+  accessibleSymbolStringProperty: SceneryPhetFluent.a11y.units.atomicMassUnits.symbolStringProperty
 } );
 
 sceneryPhet.register( 'atomicMassUnitsUnit', atomicMassUnitsUnit );

@@ -121,7 +121,9 @@ export type VoicingOnEndResponseOptions = {
 // Function signature for voicingOnEndResponse.
 export type VoicingOnEndResponse = ( valueOnStart: number, providedOptions?: VoicingOnEndResponseOptions ) => void;
 
-const ACCESSIBLE_VALUE_HANDLER_OPTIONS: string[] = [
+// Exported so that a composite whose accessible element is a descendant can pick these out of its own options and
+// pass them on, see NumberSpinner.
+export const ACCESSIBLE_VALUE_HANDLER_OPTIONS: string[] = [
   'startInput',
   'endInput',
   'onInput',

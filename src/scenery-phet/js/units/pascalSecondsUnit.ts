@@ -14,7 +14,8 @@ import ReadOnlyProperty from '../../../axon/js/ReadOnlyProperty.js';
 export const pascalSecondsUnit = new PhetUnit<ReadOnlyProperty<string>>( 'Pa·s', {
   visualSymbolStringProperty: SceneryPhetFluent.units.pascalSeconds.symbolStringProperty,
   visualSymbolPatternStringProperty: SceneryPhetFluent.units.pascalSeconds.symbolPatternStringProperty,
-  accessiblePattern: SceneryPhetFluent.a11y.units.pascalSeconds.pattern
+  accessiblePattern: SceneryPhetFluent.a11y.units.pascalSeconds.pattern,
+  accessibleSymbolStringProperty: SceneryPhetFluent.a11y.units.pascalSeconds.symbolStringProperty
 } );
 
 sceneryPhet.register( 'pascalSecondsUnit', pascalSecondsUnit );

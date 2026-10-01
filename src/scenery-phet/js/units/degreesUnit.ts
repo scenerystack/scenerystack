@@ -14,7 +14,8 @@ import ReadOnlyProperty from '../../../axon/js/ReadOnlyProperty.js';
 export const degreesUnit = new PhetUnit<ReadOnlyProperty<string>>( '°', {
   visualSymbolStringProperty: SceneryPhetFluent.units.degrees.symbolStringProperty,
   visualSymbolPatternStringProperty: SceneryPhetFluent.units.degrees.symbolPatternStringProperty,
-  accessiblePattern: SceneryPhetFluent.a11y.units.degrees.pattern
+  accessiblePattern: SceneryPhetFluent.a11y.units.degrees.pattern,
+  accessibleSymbolStringProperty: SceneryPhetFluent.a11y.units.degrees.symbolStringProperty
 } );
 
 sceneryPhet.register( 'degreesUnit', degreesUnit );

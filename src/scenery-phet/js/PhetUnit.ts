@@ -21,6 +21,7 @@ export type PhetUnitOptions<InputPropertyType extends TReadOnlyProperty<string>>
   visualSymbolStringProperty: InputPropertyType;
   visualSymbolPatternStringProperty: InputPropertyType;
   accessiblePattern: AccessibleValuePattern;
+  accessibleSymbolStringProperty: InputPropertyType;
 };
 
 // Parameterized so that we can get more specific methods on the input Properties.
@@ -35,6 +36,9 @@ export default class PhetUnit<InputPropertyType extends TReadOnlyProperty<string
   // Pattern for the accessible "value + units" combination
   public readonly accessiblePattern?: AccessibleValuePattern;
 
+  // String Property for the accessible "standalone" string (the spoken unit with no value), e.g. "centimeters"
+  public readonly accessibleSymbolStringProperty?: InputPropertyType;
+
   public constructor(
     public readonly name: string, // Basic "backwards-compatible" name, e.g. "m" or "m/s^2" (strings in axon/units.ts)
     options?: PhetUnitOptions<InputPropertyType>
@@ -44,6 +48,7 @@ export default class PhetUnit<InputPropertyType extends TReadOnlyProperty<string
     this.visualSymbolStringProperty = options?.visualSymbolStringProperty;
     this.visualSymbolPatternStringProperty = options?.visualSymbolPatternStringProperty;
     this.accessiblePattern = options?.accessiblePattern;
+    this.accessibleSymbolStringProperty = options?.accessibleSymbolStringProperty;
   }
 
   /******************************************
@@ -161,7 +166,8 @@ export default class PhetUnit<InputPropertyType extends TReadOnlyProperty<string
       // Spreads for TS to typecheck a bit safer than a filter could
       ...( this.visualSymbolStringProperty ? [ this.visualSymbolStringProperty ] : [] ),
       ...( this.visualSymbolPatternStringProperty ? [ this.visualSymbolPatternStringProperty ] : [] ),
-      ...( this.accessiblePattern ? this.accessiblePattern.getDependentProperties() : [] )
+      ...( this.accessiblePattern ? this.accessiblePattern.getDependentProperties() : [] ),
+      ...( this.accessibleSymbolStringProperty ? [ this.accessibleSymbolStringProperty ] : [] )
     ];
   }
 }

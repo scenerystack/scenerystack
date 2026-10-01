@@ -13,5 +13,6 @@ import SceneryPhetFluent from '../SceneryPhetFluent.js';
 export const inverseFemtosecondsUnit = new PhetUnit<ReadOnlyProperty<string>>( 'fs^-1', {
   visualSymbolStringProperty: SceneryPhetFluent.units.inverseFemtoseconds.symbolStringProperty,
   visualSymbolPatternStringProperty: SceneryPhetFluent.units.inverseFemtoseconds.symbolPatternStringProperty,
-  accessiblePattern: SceneryPhetFluent.a11y.units.inverseFemtoseconds.pattern
+  accessiblePattern: SceneryPhetFluent.a11y.units.inverseFemtoseconds.pattern,
+  accessibleSymbolStringProperty: SceneryPhetFluent.a11y.units.inverseFemtoseconds.symbolStringProperty
 } );

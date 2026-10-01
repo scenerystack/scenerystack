@@ -13,5 +13,6 @@ import SceneryPhetFluent from '../SceneryPhetFluent.js';
 export const electronVoltsPerNanometerSquaredUnit = new PhetUnit<ReadOnlyProperty<string>>( 'eV/nm^2', {
   visualSymbolStringProperty: SceneryPhetFluent.units.electronVoltsPerNanometerSquared.symbolStringProperty,
   visualSymbolPatternStringProperty: SceneryPhetFluent.units.electronVoltsPerNanometerSquared.symbolPatternStringProperty,
-  accessiblePattern: SceneryPhetFluent.a11y.units.electronVoltsPerNanometerSquared.pattern
+  accessiblePattern: SceneryPhetFluent.a11y.units.electronVoltsPerNanometerSquared.pattern,
+  accessibleSymbolStringProperty: SceneryPhetFluent.a11y.units.electronVoltsPerNanometerSquared.symbolStringProperty
 } );

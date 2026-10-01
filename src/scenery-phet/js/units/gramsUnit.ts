@@ -14,7 +14,8 @@ import ReadOnlyProperty from '../../../axon/js/ReadOnlyProperty.js';
 export const gramsUnit = new PhetUnit<ReadOnlyProperty<string>>( 'g', {
   visualSymbolStringProperty: SceneryPhetFluent.units.grams.symbolStringProperty,
   visualSymbolPatternStringProperty: SceneryPhetFluent.units.grams.symbolPatternStringProperty,
-  accessiblePattern: SceneryPhetFluent.a11y.units.grams.pattern
+  accessiblePattern: SceneryPhetFluent.a11y.units.grams.pattern,
+  accessibleSymbolStringProperty: SceneryPhetFluent.a11y.units.grams.symbolStringProperty
 } );
 
 sceneryPhet.register( 'gramsUnit', gramsUnit );

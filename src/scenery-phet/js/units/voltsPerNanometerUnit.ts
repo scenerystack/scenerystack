@@ -13,5 +13,6 @@ import SceneryPhetFluent from '../SceneryPhetFluent.js';
 export const voltsPerNanometerUnit = new PhetUnit<ReadOnlyProperty<string>>( 'V/nm', {
   visualSymbolStringProperty: SceneryPhetFluent.units.voltsPerNanometer.symbolStringProperty,
   visualSymbolPatternStringProperty: SceneryPhetFluent.units.voltsPerNanometer.symbolPatternStringProperty,
-  accessiblePattern: SceneryPhetFluent.a11y.units.voltsPerNanometer.pattern
+  accessiblePattern: SceneryPhetFluent.a11y.units.voltsPerNanometer.pattern,
+  accessibleSymbolStringProperty: SceneryPhetFluent.a11y.units.voltsPerNanometer.symbolStringProperty
 } );

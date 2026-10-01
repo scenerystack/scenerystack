@@ -1,4 +1,4 @@
-// Copyright 2015-2025, University of Colorado Boulder
+// Copyright 2015-2026, University of Colorado Boulder
 
 /**
  * Displays a Property of type {number} in a background rectangle.
@@ -20,6 +20,7 @@ import IntentionalAny from '../../phet-core/js/types/IntentionalAny.js';
 import StrictOmit from '../../phet-core/js/types/StrictOmit.js';
 import StringUtils from '../../phetcommon/js/util/StringUtils.js';
 import ManualConstraint from '../../scenery/js/layout/constraints/ManualConstraint.js';
+import type LayoutProxy from '../../scenery/js/layout/LayoutProxy.js';
 import Node, { NodeOptions } from '../../scenery/js/nodes/Node.js';
 import Rectangle from '../../scenery/js/nodes/Rectangle.js';
 import RichText, { RichTextOptions } from '../../scenery/js/nodes/RichText.js';
@@ -104,8 +105,21 @@ export type NumberDisplayOptions = SelfOptions & StrictOmit<NodeOptions, 'childr
 
 export default class NumberDisplay extends Node {
 
-  private readonly valueText: RichText | Text;
-  private readonly backgroundNode: Rectangle;
+  // The formatted value and its background. Protected so that a subclass can draw over the display, for example
+  // an editable field that hides the formatted value while the user types and shows the entry text in its place.
+  protected readonly valueText: RichText | Text;
+  protected readonly backgroundNode: Rectangle;
+
+  // Horizontal alignment and margin of the value within the background, retained so a subclass can position its
+  // own content the same way.
+  protected readonly align: NumberDisplayAlign;
+  private readonly xMargin: number;
+
+  // The visual pattern the formatted number is placed into (the value pattern, or a unit's symbol pattern), or null
+  // when a custom formatter produces the whole string and there is no pattern to know. For subclasses that show
+  // the units around their own content.
+  protected readonly visualValuePatternProperty: TReadOnlyProperty<string> | null;
+
   public readonly valueStringProperty: TReadOnlyProperty<string>;
 
   // A read-only Property filled in with the 'accessibleValueString' from the numberFormatter (if available), falling
@@ -171,10 +185,8 @@ export default class NumberDisplay extends Node {
 
     // Set default alignments and validate
     assert && assert( _.includes( ALIGN_VALUES, options.align ), `invalid align: ${options.align}` );
-    if ( !options.noValueAlign ) {
-      options.noValueAlign = options.align;
-    }
-    assert && assert( _.includes( ALIGN_VALUES, options.noValueAlign ), `invalid noValueAlign: ${options.noValueAlign}` );
+    const noValueAlign = options.noValueAlign ?? options.align;
+    assert && assert( _.includes( ALIGN_VALUES, noValueAlign ), `invalid noValueAlign: ${noValueAlign}` );
     assert && assert( options.textOptions, 'did you accidentally set textOptions to null?' );
 
     const numberFormatterDependencies = options.numberFormatterDependencies.slice();
@@ -182,6 +194,8 @@ export default class NumberDisplay extends Node {
     const numberFormatOptions = combineOptions<NumberFormatOptions>( {
       decimalPlaces: options.decimalPlaces
     }, options.numberFormatOptions );
+
+    let visualValuePatternProperty: TReadOnlyProperty<string> | null = null;
 
     let numberFormatter: NumberFormatter;
     if ( options.numberFormatter ) {
@@ -199,6 +213,7 @@ export default class NumberDisplay extends Node {
       numberFormatter = ( value: number ) => unit.getDualString( value, numberFormatOptions );
 
       numberFormatterDependencies.push( ...unit.getDependentProperties() );
+      visualValuePatternProperty = unit.visualSymbolPatternStringProperty ?? null;
     }
     else {
       numberFormatter = ( value: number ) => {
@@ -211,6 +226,10 @@ export default class NumberDisplay extends Node {
 
     const valuePropertyPattern = dualValuePatternFromValuePattern( options.valuePattern );
     const noValuePropertyPattern = dualValuePatternFromValuePattern( options.noValuePattern ?? options.valuePattern );
+
+    if ( !options.numberFormatter && visualValuePatternProperty === null ) {
+      visualValuePatternProperty = valuePropertyPattern.visualPatternProperty;
+    }
 
     // determine the widest value
     const minStringProperty = DerivedProperty.deriveAny( [ ...numberFormatterDependencies ], () => {
@@ -340,6 +359,9 @@ export default class NumberDisplay extends Node {
 
     this.valueText = valueText;
     this.backgroundNode = backgroundNode;
+    this.align = options.align;
+    this.xMargin = options.xMargin;
+    this.visualValuePatternProperty = visualValuePatternProperty;
     this.valueStringProperty = valueStringProperty;
     this.accessibleValueStringProperty = accessibleValueStringProperty;
 
@@ -347,21 +369,8 @@ export default class NumberDisplay extends Node {
     ManualConstraint.create( this, [ valueTextContainer, backgroundNode ], ( valueTextContainerProxy, backgroundNodeProxy ) => {
 
       // Alignment depends on whether we have a non-null value.
-      const align = ( numberProperty.value === null ) ? options.noValueAlign : options.align;
-
-      // vertical alignment
-      const centerY = backgroundNodeProxy.centerY;
-
-      // horizontal alignment
-      if ( align === 'center' ) {
-        valueTextContainerProxy.center = new Vector2( backgroundNodeProxy.centerX, centerY );
-      }
-      else if ( align === 'left' ) {
-        valueTextContainerProxy.leftCenter = new Vector2( backgroundNodeProxy.left + options.xMargin, centerY );
-      }
-      else { // right
-        valueTextContainerProxy.rightCenter = new Vector2( backgroundNodeProxy.right - options.xMargin, centerY );
-      }
+      const align = ( numberProperty.value === null ) ? noValueAlign : options.align;
+      this.alignInBackground( valueTextContainerProxy, backgroundNodeProxy, align );
     } );
 
     this.mutate( options );
@@ -392,6 +401,39 @@ export default class NumberDisplay extends Node {
   public override dispose(): void {
     this.disposeNumberDisplay();
     super.dispose();
+  }
+
+  /**
+   * The width available for content inside the background, between the horizontal margins. The formatted value is
+   * limited to the width of the longest value in the display range, which can be narrower than this when a minimum
+   * background width is set. A subclass drawing its own content may use the full inner width instead.
+   */
+  protected getInnerWidth(): number {
+    return this.backgroundNode.getRectWidth() - 2 * this.xMargin;
+  }
+
+  /**
+   * Places content within the background, vertically centered and horizontally at the left margin, the center, or
+   * the right margin. Used by the value text's layout constraint, and by subclasses that draw their own content in
+   * place of the value text. For those it is a one-time placement rather than a constraint, so call it again whenever
+   * the content's bounds change. Content without finite bounds is left where it is.
+   *
+   * @param content - a child of this display, or its layout proxy, in this display's local coordinate frame
+   * @param background - the background rectangle, or its layout proxy
+   * @param align - horizontal alignment
+   */
+  protected alignInBackground( content: Node | LayoutProxy, background: Node | LayoutProxy, align: NumberDisplayAlign ): void {
+    const centerY = background.centerY;
+
+    if ( align === 'center' ) {
+      content.center = new Vector2( background.centerX, centerY );
+    }
+    else if ( align === 'left' ) {
+      content.leftCenter = new Vector2( background.left + this.xMargin, centerY );
+    }
+    else {
+      content.rightCenter = new Vector2( background.right - this.xMargin, centerY );
+    }
   }
 
   /**

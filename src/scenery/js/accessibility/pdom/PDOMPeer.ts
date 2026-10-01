@@ -354,6 +354,7 @@ class PDOMPeer {
       if ( options.tagName!.toUpperCase() === INPUT_TAG && options.inputType ) {
         this.setAttributeToElement( 'type', options.inputType );
       }
+      this.updateAllowInput();
 
       // if the label element happens to be a 'label', associate with 'for' attribute (must be done after updating IDs)
       if ( options.labelTagName && options.labelTagName.toUpperCase() === LABEL_TAG ) {
@@ -442,6 +443,22 @@ class PDOMPeer {
     assert && assert( placeable, 'No placeable sibling found!' );
 
     return placeable;
+  }
+
+  /**
+   * Marks the primary sibling for native browser handling when it takes typed text, see PDOMUtils.isTextEditable, so
+   * that a text input works without its Node opting in. Called when the element is created and when its input type
+   * changes, since the type decides whether it takes text.
+   */
+  public updateAllowInput(): void {
+    if ( this._primarySibling ) {
+      if ( PDOMUtils.isTextEditable( this._primarySibling ) ) {
+        this._primarySibling.dataset[ PDOMUtils.DATASET_ALLOW_INPUT ] = 'true';
+      }
+      else {
+        delete this._primarySibling.dataset[ PDOMUtils.DATASET_ALLOW_INPUT ];
+      }
+    }
   }
 
   /**
@@ -603,7 +620,14 @@ class PDOMPeer {
 
       // type conversion for DOM spec
       const valueString = `${this.node!.inputValue}`;
-      this.setAttributeToElement( 'value', valueString, { type: 'property' } );
+
+      // Skip the write when the element already holds this value. Assigning input.value (even the same string)
+      // can collapse the caret/selection, which matters when the user's own typing is echoed back through
+      // inputValue mid-edit. The cast is safe because inputValue is asserted to require an input tagName, and a
+      // non-input element would read undefined and simply take the write.
+      if ( !this._primarySibling || ( this._primarySibling as HTMLInputElement ).value !== valueString ) {
+        this.setAttributeToElement( 'value', valueString, { type: 'property' } );
+      }
     }
   }
 
@@ -915,8 +939,13 @@ class PDOMPeer {
     assert && assert( this._primarySibling, 'must have a primary sibling to focus' );
 
     // We do not want to steal focus from any parent application. For example, if this element is in an iframe.
-    // See https://github.com/phetsims/joist/issues/897.
-    if ( FocusManager.windowHasFocusProperty.value ) {
+    // See https://github.com/phetsims/joist/issues/897. A pointer press inside the sim is the exception: the user has
+    // chosen this frame by clicking in it, but the press does not activate the frame because its default is prevented,
+    // so a component that focuses itself from a press would otherwise be refused until something else activated the
+    // frame. Focus is only allowed while the press is being dispatched, so the request has to be synchronous.
+    // TODO: The fuller fix is to activate the frame on any press in the Display, so that Tab after a click enters the
+    //  sim and no component needs this exception, see https://github.com/phetsims/scenery/issues/1771
+    if ( FocusManager.windowHasFocusProperty.value || this.display.focusManager.pointerInteractionInProgress ) {
       this._primarySibling!.focus();
     }
   }

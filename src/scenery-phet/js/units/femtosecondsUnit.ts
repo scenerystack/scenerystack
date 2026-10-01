@@ -14,7 +14,8 @@ import sceneryPhet from '../sceneryPhet.js';
 export const femtosecondsUnit = new PhetUnit<ReadOnlyProperty<string>>( 'fs', {
   visualSymbolStringProperty: SceneryPhetFluent.units.femtoseconds.symbolStringProperty,
   visualSymbolPatternStringProperty: SceneryPhetFluent.units.femtoseconds.symbolPatternStringProperty,
-  accessiblePattern: SceneryPhetFluent.a11y.units.femtoseconds.pattern
+  accessiblePattern: SceneryPhetFluent.a11y.units.femtoseconds.pattern,
+  accessibleSymbolStringProperty: SceneryPhetFluent.a11y.units.femtoseconds.symbolStringProperty
 } );
 
 sceneryPhet.register( 'femtosecondsUnit', femtosecondsUnit );
