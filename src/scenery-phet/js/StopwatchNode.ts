@@ -430,12 +430,11 @@ export default class StopwatchNode extends InteractiveHighlighting( Node ) {
       // The group focus highlight makes it clear the stopwatch is highlighted even if the children are focused
       this.groupFocusHighlight = true;
 
-      // Move to front on pointer down, anywhere on this Node, including interactive subcomponents.
+      // Move to front on pointer down or keyboard focus, anywhere on this Node, including interactive subcomponents.
+      // Focus events do not bubble, so listen for the bubbling variant to also catch focus on the buttons.
       this.addInputListener( {
-        down: () => this.moveToFront()
-      } );
-      backgroundNode.addInputListener( {
-        focus: () => this.moveToFront()
+        down: () => this.moveToFront(),
+        focusin: () => this.moveToFront()
       } );
     }
 
