@@ -71,7 +71,9 @@ import PDOMPeer from '../../scenery/js/accessibility/pdom/PDOMPeer.js';
 import { pdomFocusProperty } from '../../scenery/js/accessibility/pdomFocusProperty.js';
 import Voicing, { type VoicingOptions } from '../../scenery/js/accessibility/voicing/Voicing.js';
 import HotkeyData from '../../scenery/js/input/HotkeyData.js';
+import type SceneryEvent from '../../scenery/js/input/SceneryEvent.js';
 import DragListener from '../../scenery/js/listeners/DragListener.js';
+import type { PressListenerEvent } from '../../scenery/js/listeners/PressListener.js';
 import Rectangle from '../../scenery/js/nodes/Rectangle.js';
 import RichText from '../../scenery/js/nodes/RichText.js';
 import Text, { type TextOptions } from '../../scenery/js/nodes/Text.js';
@@ -337,6 +339,11 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   // When the previous pointer press happened, from the DOM event, to detect a double press.
   private lastPressTime = Number.NEGATIVE_INFINITY;
 
+  // The keypad for touch entry, and where it puts the keypad, see the matching options.
+  private readonly keypadOverlay: KeypadOverlay | null;
+  private readonly keypadPlacement: Required<KeypadPlacement>;
+  private readonly positionKeypad: PositionKeypadFunction | null;
+
   private readonly disposeNumberField: () => void;
 
   /**
@@ -543,71 +550,23 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     // Property.
     maxCharactersProperty.link( maxCharacters => this.setPDOMAttribute( 'maxlength', maxCharacters ) );
 
-    const keypadPlacement = combineOptions<Required<KeypadPlacement>>( {
+    this.keypadOverlay = options.keypadOverlay;
+    this.keypadPlacement = combineOptions<Required<KeypadPlacement>>( {
       side: 'above',
       align: 'center',
       spacing: 10,
       offset: Vector2.ZERO
     }, options.keypadPlacement );
+    this.positionKeypad = options.positionKeypad;
 
-    // A pointer press focuses the element and places the caret at the pressed character. Dragging extends a selection
-    // from the pressed character, and a second press in quick succession selects everything. The hidden element
-    // never sees the pointer, so its selection is set here from the Scenery-side text measurements.
+    // The hidden element never sees the pointer, so presses and drags are handled here and set its selection from
+    // the Scenery-side text measurements. Not instrumented. The press only places the caret or selects text, and the
+    // committed value is the record.
     const pressListener = new DragListener( {
       pressCursor: 'text',
-
-      // Not instrumented. The press only places the caret or selects text, and the committed value is the record.
       tandem: Tandem.OPT_OUT,
-      press: event => {
-        if ( !this.focusable ) {
-          return;
-        }
-
-        const index = this.getCharacterIndexForX( this.globalToLocalPoint( event.pointer.point ).x );
-        const pressTime = event.domEvent ? event.domEvent.timeStamp : Number.NEGATIVE_INFINITY;
-        const isDoublePress = pressTime - this.lastPressTime < DOUBLE_PRESS_INTERVAL;
-        this.lastPressTime = pressTime;
-        this.pressIndex = index;
-        const selection = isDoublePress ? 'all' : index;
-
-        // A touch never focuses the field, see the header. With an overlay, the tap that begins a keypad edit shows the
-        // keypad and leaves the whole entry selected so the first key replaces it, and later taps during the edit
-        // place the caret. A tap on an already focused field keeps the focused edit. Without an overlay a touch has
-        // nothing to type with, so it does nothing.
-        if ( event.pointer.isTouchLike() ) {
-          const wasKeypadEditing = this.keypadEditActive;
-          if ( options.keypadOverlay && !wasKeypadEditing && !this.focused ) {
-            this.beginKeypadEdit();
-            options.keypadOverlay.showForField( this, keypadPlacement, options.positionKeypad );
-          }
-          else if ( wasKeypadEditing ) {
-            this.applySelection( selection );
-          }
-          return;
-        }
-
-        // A focused field applies the selection now. Otherwise the focus handler applies it when focus lands, and a
-        // keypad edit in progress continues as a focused edit, since the mouse user now means to type.
-        if ( this.focused ) {
-          this.applySelection( selection );
-        }
-        else {
-          this.pendingPointerSelection = selection;
-          this.focus();
-        }
-      },
-      drag: event => {
-        const element = this.inputElement;
-        if ( element && this.focused ) {
-          const index = this.getCharacterIndexForX( this.globalToLocalPoint( event.pointer.point ).x );
-
-          // The direction records which end is the active one, so keyboard extension continues from where the
-          // pointer left off, as in a native input.
-          element.setSelectionRange( Math.min( this.pressIndex, index ), Math.max( this.pressIndex, index ),
-            index < this.pressIndex ? 'backward' : 'forward' );
-          this.syncCaretFromElement();
-        }
-      }
+      press: event => this.onPress( event ),
+      drag: event => this.onDrag( event )
     } );
     this.addInputListener( pressListener );
 
@@ -616,126 +575,12 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     // input and keyup events also need handling for every key, to keep the mirror in sync, which a key list cannot
     // express. Revisit if KeyboardListener narrows its default prevention to the keys it handles.
     this.addInputListener( {
-
-      focus: () => {
-        const element = this.inputElement;
-
-        // A keypad edit already in progress continues as a focused edit, keeping its Escape baseline and carrying its
-        // selection into the element now that focusing is no longer a concern.
-        const continuingKeypadEdit = this.keypadEditActive;
-        if ( continuingKeypadEdit ) {
-          if ( element && this.keypadSelection ) {
-            element.setSelectionRange( this.keypadSelection.start, this.keypadSelection.end );
-          }
-          this._keypadEditActiveProperty.value = false;
-          pdomFocusProperty.unlink( this.keypadFocusListener );
-        }
-        else {
-          this.lastCommittedValue = this.displayedText;
-        }
-        this.keypadSelection = null;
-        this.setEditing( true );
-
-        // A pointer press decides the selection when it caused the focus. Keyboard focus selects the whole entry, the
-        // convention for a field whose value is usually replaced rather than edited.
-        if ( this.pendingPointerSelection !== null ) {
-          this.applySelection( this.pendingPointerSelection );
-          this.pendingPointerSelection = null;
-        }
-        else if ( element && !continuingKeypadEdit ) {
-          element.select();
-        }
-
-        this.startCaretBlink();
-        this.syncFromElement();
-      },
-
-      blur: () => {
-        this.pendingPointerSelection = null;
-        this.commitText( this.displayedText, true );
-        this.setEditing( false );
-      },
-
-      // The element accumulated a user edit (typing, paste, cut, undo), so mirror it. Any edit is a step toward
-      // correcting a flagged entry, so the error colors clear.
-      input: () => {
-        this.setErrorShown( false );
-        this.syncFromElement();
-      },
-
-      keydown: event => {
-        const domEvent = event.domEvent;
-        affirm( domEvent, 'keydown is only dispatched for a DOM event' );
-        const key = domEvent.key;
-
-        if ( key === 'Enter' ) {
-          this.commitText( this.displayedText, false );
-        }
-        else if ( key === 'Escape' ) {
-
-          // Revert to the value from when editing began. The browser only restores the previous value for Escape
-          // in some contexts (e.g. inside a <form>), so handle it explicitly.
-          this.setErrorShown( false );
-          this.setElementText( this.lastCommittedValue );
-          this.syncCaretFromElement();
-        }
-        else if ( key === 'ArrowUp' || key === 'ArrowDown' || key === 'PageUp' || key === 'PageDown' ) {
-
-          // Stepping replaces the browser's default for these keys (moving the caret to the ends of the text, or
-          // scrolling the page), and must not pan the zoomed-in sim.
-          domEvent.preventDefault();
-          event.pointer.reserveForKeyboardDrag();
-
-          const step = ( key === 'PageUp' || key === 'PageDown' ) ? this.pageKeyboardStep :
-                       domEvent.shiftKey ? this.shiftKeyboardStep :
-                       this.keyboardStep;
-          const direction = ( key === 'ArrowUp' || key === 'PageUp' ) ? 1 : -1;
-          this.stepValue( direction * step );
-        }
-        else if ( KeyboardUtils.isArrowKey( domEvent ) ) {
-
-          // Left/Right move the caret and must not pan the zoomed-in sim. This is the same intent mechanism
-          // KeyboardListener uses to reserve keys for keyboard dragging.
-          event.pointer.reserveForKeyboardDrag();
-        }
-
-        // The caret moves as the browser's default action after this dispatch, and a held key repeats keydowns
-        // without keyups. So sync on the next tick to track a held arrow key.
-        stepTimer.runOnNextTick( () => {
-          !this.isDisposed && this.syncCaretFromElement();
-        } );
-      },
-
+      focus: () => this.onFocus(),
+      blur: () => this.onBlur(),
+      input: () => this.onInput(),
+      keydown: event => this.onKeydown( event ),
       keyup: () => this.syncCaretFromElement(),
-
-      // Refuse edits that would make the text structurally invalid (a second decimal point, a misplaced sign, too
-      // many decimal digits), so such text never appears in the field. The whole proposed text is classified, not
-      // just the inserted characters, which is what catches "1.1.1". beforeinput (rather than keydown) also covers
-      // paste and drag-drop, and fires before the element changes so its selection still describes where the
-      // insertion lands.
-      beforeinput: event => {
-        const domEvent = event.domEvent;
-        affirm( domEvent, 'beforeinput is only dispatched for a DOM event' );
-        const element = this.inputElement;
-        if ( !element ) {
-          return;
-        }
-
-        // Pasted text arrives through dataTransfer in some browsers. Deletions, undo, and redo carry no text and are
-        // always allowed, since removing characters cannot make the grammar fail.
-        const insertedText = domEvent.data ?? domEvent.dataTransfer?.getData( 'text/plain' ) ?? null;
-        if ( insertedText === null ) {
-          return;
-        }
-
-        const selectionStart = element.selectionStart ?? element.value.length;
-        const selectionEnd = element.selectionEnd ?? selectionStart;
-        const proposedText = element.value.slice( 0, selectionStart ) + insertedText + element.value.slice( selectionEnd );
-
-        if ( this.constraint.classify( proposedText ) === 'invalid' ) {
-          domEvent.preventDefault();
-        }
-      }
+      beforeinput: event => this.onBeforeinput( event )
     } );
 
     // External changes to the number Property update the entry text, unless the user is mid-edit. Their in-progress
@@ -767,6 +612,200 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       maxCharactersProperty.dispose();
       this.stopCaretBlink();
     };
+  }
+
+  /**
+   * A pointer press focuses the element and places the caret at the pressed character, or selects everything for a
+   * second press in quick succession. A touch never focuses the field, see the header. With an overlay, the tap that
+   * begins a keypad edit shows the keypad and leaves the whole entry selected so the first key replaces it, and later
+   * taps during the edit place the caret. A tap on an already focused field keeps the focused edit. Without an
+   * overlay a touch has nothing to type with, so it does nothing.
+   *
+   * @param event - the press
+   */
+  private onPress( event: PressListenerEvent ): void {
+    if ( !this.focusable ) {
+      return;
+    }
+
+    const index = this.getCharacterIndexForX( this.globalToLocalPoint( event.pointer.point ).x );
+    const pressTime = event.domEvent ? event.domEvent.timeStamp : Number.NEGATIVE_INFINITY;
+    const isDoublePress = pressTime - this.lastPressTime < DOUBLE_PRESS_INTERVAL;
+    this.lastPressTime = pressTime;
+    this.pressIndex = index;
+    const selection = isDoublePress ? 'all' : index;
+
+    if ( event.pointer.isTouchLike() ) {
+      const wasKeypadEditing = this.keypadEditActive;
+      if ( this.keypadOverlay && !wasKeypadEditing && !this.focused ) {
+        this.beginKeypadEdit();
+        this.keypadOverlay.showForField( this, this.keypadPlacement, this.positionKeypad );
+      }
+      else if ( wasKeypadEditing ) {
+        this.applySelection( selection );
+      }
+      return;
+    }
+
+    // A focused field applies the selection now. Otherwise the focus handler applies it when focus lands, and a
+    // keypad edit in progress continues as a focused edit, since the mouse user now means to type.
+    if ( this.focused ) {
+      this.applySelection( selection );
+    }
+    else {
+      this.pendingPointerSelection = selection;
+      this.focus();
+    }
+  }
+
+  /**
+   * A pointer drag extends the selection from the pressed character to the character under the pointer. The
+   * direction records which end is the active one, so keyboard extension continues from where the pointer left off,
+   * as in a native input.
+   *
+   * @param event - the drag
+   */
+  private onDrag( event: PressListenerEvent ): void {
+    const element = this.inputElement;
+    if ( element && this.focused ) {
+      const index = this.getCharacterIndexForX( this.globalToLocalPoint( event.pointer.point ).x );
+      element.setSelectionRange( Math.min( this.pressIndex, index ), Math.max( this.pressIndex, index ),
+        index < this.pressIndex ? 'backward' : 'forward' );
+      this.syncCaretFromElement();
+    }
+  }
+
+  /**
+   * Focus begins an edit. A keypad edit already in progress continues as a focused edit, keeping its Escape baseline
+   * and carrying its selection into the element now that focusing is no longer a concern. A pointer press decides
+   * the selection when it caused the focus. Keyboard focus selects the whole entry, the convention for a field whose
+   * value is usually replaced rather than edited.
+   */
+  private onFocus(): void {
+    const element = this.inputElement;
+
+    const continuingKeypadEdit = this.keypadEditActive;
+    if ( continuingKeypadEdit ) {
+      if ( element && this.keypadSelection ) {
+        element.setSelectionRange( this.keypadSelection.start, this.keypadSelection.end );
+      }
+      this._keypadEditActiveProperty.value = false;
+      pdomFocusProperty.unlink( this.keypadFocusListener );
+    }
+    else {
+      this.lastCommittedValue = this.displayedText;
+    }
+    this.keypadSelection = null;
+    this.setEditing( true );
+
+    if ( this.pendingPointerSelection !== null ) {
+      this.applySelection( this.pendingPointerSelection );
+      this.pendingPointerSelection = null;
+    }
+    else if ( element && !continuingKeypadEdit ) {
+      element.select();
+    }
+
+    this.startCaretBlink();
+    this.syncFromElement();
+  }
+
+  /**
+   * Blur commits the entry and ends the edit.
+   */
+  private onBlur(): void {
+    this.pendingPointerSelection = null;
+    this.commitText( this.displayedText, true );
+    this.setEditing( false );
+  }
+
+  /**
+   * The element accumulated a user edit (typing, paste, cut, undo), so mirror it. Any edit is a step toward
+   * correcting a flagged entry, so the error colors clear.
+   */
+  private onInput(): void {
+    this.setErrorShown( false );
+    this.syncFromElement();
+  }
+
+  /**
+   * Enter commits, Escape reverts, Up and Down and Page Up and Page Down step, and the other arrow keys are left to
+   * the browser to move the caret. The caret moves as the browser's default action after this dispatch, and a held
+   * key repeats keydowns without keyups, so the caret is synced on the next tick to track a held arrow key.
+   *
+   * @param event - the key press
+   */
+  private onKeydown( event: SceneryEvent<KeyboardEvent> ): void {
+    const domEvent = event.domEvent;
+    affirm( domEvent, 'keydown is only dispatched for a DOM event' );
+    const key = domEvent.key;
+
+    if ( key === 'Enter' ) {
+      this.commitText( this.displayedText, false );
+    }
+    else if ( key === 'Escape' ) {
+
+      // Revert to the value from when editing began. The browser only restores the previous value for Escape
+      // in some contexts (e.g. inside a <form>), so handle it explicitly.
+      this.setErrorShown( false );
+      this.setElementText( this.lastCommittedValue );
+      this.syncCaretFromElement();
+    }
+    else if ( key === 'ArrowUp' || key === 'ArrowDown' || key === 'PageUp' || key === 'PageDown' ) {
+
+      // Stepping replaces the browser's default for these keys (moving the caret to the ends of the text, or
+      // scrolling the page), and must not pan the zoomed-in sim.
+      domEvent.preventDefault();
+      event.pointer.reserveForKeyboardDrag();
+
+      const step = ( key === 'PageUp' || key === 'PageDown' ) ? this.pageKeyboardStep :
+                   domEvent.shiftKey ? this.shiftKeyboardStep :
+                   this.keyboardStep;
+      const direction = ( key === 'ArrowUp' || key === 'PageUp' ) ? 1 : -1;
+      this.stepValue( direction * step );
+    }
+    else if ( KeyboardUtils.isArrowKey( domEvent ) ) {
+
+      // Left/Right move the caret and must not pan the zoomed-in sim. This is the same intent mechanism
+      // KeyboardListener uses to reserve keys for keyboard dragging.
+      event.pointer.reserveForKeyboardDrag();
+    }
+
+    stepTimer.runOnNextTick( () => {
+      !this.isDisposed && this.syncCaretFromElement();
+    } );
+  }
+
+  /**
+   * Refuses edits that would make the text structurally invalid (a second decimal point, a misplaced sign, too many
+   * decimal digits), so such text never appears in the field. The whole proposed text is classified, not just the
+   * inserted characters, which is what catches "1.1.1". beforeinput (rather than keydown) also covers paste and
+   * drag-drop, and fires before the element changes so its selection still describes where the insertion lands.
+   *
+   * @param event - the pending edit
+   */
+  private onBeforeinput( event: SceneryEvent<InputEvent> ): void {
+    const domEvent = event.domEvent;
+    affirm( domEvent, 'beforeinput is only dispatched for a DOM event' );
+    const element = this.inputElement;
+    if ( !element ) {
+      return;
+    }
+
+    // Pasted text arrives through dataTransfer in some browsers. Deletions, undo, and redo carry no text and are
+    // always allowed, since removing characters cannot make the grammar fail.
+    const insertedText = domEvent.data ?? domEvent.dataTransfer?.getData( 'text/plain' ) ?? null;
+    if ( insertedText === null ) {
+      return;
+    }
+
+    const selectionStart = element.selectionStart ?? element.value.length;
+    const selectionEnd = element.selectionEnd ?? selectionStart;
+    const proposedText = element.value.slice( 0, selectionStart ) + insertedText + element.value.slice( selectionEnd );
+
+    if ( this.constraint.classify( proposedText ) === 'invalid' ) {
+      domEvent.preventDefault();
+    }
   }
 
   /**
