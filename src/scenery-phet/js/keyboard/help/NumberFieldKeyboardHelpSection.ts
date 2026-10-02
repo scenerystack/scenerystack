@@ -12,6 +12,7 @@ import Spacer from '../../../../scenery/js/nodes/Spacer.js';
 import NumberField from '../../NumberField.js';
 import sceneryPhet from '../../sceneryPhet.js';
 import SceneryPhetFluent from '../../SceneryPhetFluent.js';
+import LetterKeyNode from '../LetterKeyNode.js';
 import KeyboardHelpSection, { type KeyboardHelpSectionOptions } from './KeyboardHelpSection.js';
 import KeyboardHelpSectionRow from './KeyboardHelpSectionRow.js';
 
@@ -32,9 +33,15 @@ export default class NumberFieldKeyboardHelpSection extends KeyboardHelpSection 
     // This row has no icon. An empty Node has no bounds and would be skipped in layout, so a zero size Spacer keeps
     // the row aligned. This is the first time we needed a row with no icon. This component is unusual so I decided
     // not to add support to KeyboardHelpSectionRow. If it comes up again, we should add support there.
+    // The Spacer is as tall as a key icon so that this row is spaced like the rows with keys. A real key is measured
+    // because its shadow adds to the height.
+    const measuringKeyNode = new LetterKeyNode( 'A' );
+    const keyIconHeight = measuringKeyNode.height;
+    measuringKeyNode.dispose();
+
     const enterNumberRow = KeyboardHelpSectionRow.labelWithIcon(
       SceneryPhetFluent.keyboardHelpDialog.numberField.enterNumberDirectlyStringProperty,
-      new Spacer( 0, 0 ), {
+      new Spacer( 0, keyIconHeight ), {
         accessibleRowDescriptionProperty: SceneryPhetFluent.a11y.keyboardHelpDialog.numberField.enterNumberDirectlyStringProperty
       } );
 
