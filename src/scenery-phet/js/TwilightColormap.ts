@@ -2,10 +2,11 @@
 
 /**
  * TwilightColormap is a perceptually uniform cyclic colormap specifically designed for wrapping or periodic data.
- * It is included with matplotlib. Because its colors smoothly cycle and start/end at the exact same shade,
- * it is ideal for continuous 360-degree data like phase angles, wind direction, compass headings, time of day, etc.
- * Perceptual lightness contrast and color contrast are uniform over the whole value range, so it prints nicely in
- * white-black-white and works well for color blindness.
+ * It is included with matplotlib, an open-source data visualization library for Python.
+ *
+ * Because its colors smoothly cycle and start/end at the exact same shade, twilight is ideal for continuous 360-degree
+ * data like phase angles, wind direction, compass headings, time of day, etc. Contrast is uniform over the entire value
+ * range, so it works well for color blindness and prints nicely in black-&-white.
  *
  * More at https://matplotlib.org/stable/gallery/color/colormap_reference.html.
  *
