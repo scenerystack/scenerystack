@@ -24,3 +24,14 @@ QUnit.test( 'Decimal Formatting', assert => {
   assert.equal( StopwatchNode.getDecimalPlaces( 10.6347712011732, 3 ), '.635' );
   assert.equal( StopwatchNode.getDecimalPlaces( 6.805918741130546, 4 ), '.8059' );
 } );
+
+QUnit.test( 'Rounding carries into whole seconds and minutes', assert => {
+  assert.equal( StopwatchNode.PLAIN_TEXT_MINUTES_AND_SECONDS( 59.999 ), '01:00.00' );
+  assert.equal( StopwatchNode.PLAIN_TEXT_MINUTES_AND_SECONDS( 12.996 ), '00:13.00' );
+
+  const decimalFormatter = StopwatchNode.createRichTextNumberFormatter( { showAsMinutesAndSeconds: false } );
+  assert.equal( decimalFormatter( 123.9999 ).accessibleString, '124.00' );
+
+  const threePlaceFormatter = StopwatchNode.createRichTextNumberFormatter( { numberOfDecimalPlaces: 3 } );
+  assert.ok( threePlaceFormatter( 59.996 ).visualString.includes( '00:59</span>' ) );
+} );

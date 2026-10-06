@@ -131,6 +131,7 @@ export default class StopwatchNode extends InteractiveHighlighting( Node ) {
    * digits will be the same size, and the client is responsible for setting the font size.
    */
   public static readonly PLAIN_TEXT_MINUTES_AND_SECONDS = ( time: number ): string => {
+    time = roundToDecimalPlaces( time, 2 );
     const minutesAndSeconds = toMinutesAndSeconds( time );
     const centiseconds = StopwatchNode.getDecimalPlaces( time, 2 );
     return minutesAndSeconds + centiseconds;
@@ -488,9 +489,7 @@ export default class StopwatchNode extends InteractiveHighlighting( Node ) {
   public static getDecimalPlaces( time: number, numberDecimalPlaces: number ): string {
 
     const max = Math.pow( 10, numberDecimalPlaces );
-
-    // Round to the nearest centisecond, see https://github.com/phetsims/masses-and-springs/issues/156
-    time = roundSymmetric( time * max ) / max;
+    time = roundToDecimalPlaces( time, numberDecimalPlaces );
 
     // Rounding after mod, in case there is floating-point error
     let decimalValue = `${roundSymmetric( time % 1 * max )}`;
@@ -534,6 +533,9 @@ export default class StopwatchNode extends InteractiveHighlighting( Node ) {
 
     return ( time: number ) => {
       const units = ( typeof options.units === 'string' ) ? options.units : options.units.value;
+
+      // Round once up front so that a carry (e.g. 123.999 to 124.00) reaches the whole-number part too.
+      time = roundToDecimalPlaces( time, options.numberOfDecimalPlaces );
 
       const minutesAndSecondsString = options.showAsMinutesAndSeconds ? toMinutesAndSeconds( time ) : '' + Math.floor( time );
       const centisecondsString = StopwatchNode.getDecimalPlaces( time, options.numberOfDecimalPlaces ); // includes a leading decimal point
@@ -597,10 +599,18 @@ export default class StopwatchNode extends InteractiveHighlighting( Node ) {
   }
 }
 
+/**
+ * Rounds a time to the displayed number of decimal places, see https://github.com/phetsims/masses-and-springs/issues/156
+ */
+const roundToDecimalPlaces = ( time: number, numberOfDecimalPlaces: number ): number => {
+  const max = Math.pow( 10, numberOfDecimalPlaces );
+  return roundSymmetric( time * max ) / max;
+};
+
+/**
+ * Splits a time into whole minutes and seconds. The time must already be rounded to the displayed decimal places.
+ */
 const extractMinutesAndSeconds = ( time: number ): { minutes: number; seconds: number } => {
-  // Round to the nearest centi-part (if time is in seconds, this would be centiseconds)
-  // see https://github.com/phetsims/masses-and-springs/issues/156
-  time = roundSymmetric( time * 100 ) / 100;
 
   // When showing units, don't show the "00:" prefix, see https://github.com/phetsims/scenery-phet/issues/378
   const timeInSeconds = time;
