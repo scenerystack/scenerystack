@@ -947,6 +947,10 @@ export default {
   // Use DerivedStringProperty for its PhET-iO benefits and consistency, see https://github.com/phetsims/phet-io/issues/1943
   'phet/prefer-derived-string-property': 'error',
 
+  // The build includes only the strings it finds as whole string-module chains, so an alias of a group of strings
+  // fails only once the sim is built. See no-partial-string-path.js.
+  'phet/no-partial-string-path': 'error',
+
   // A variable or attribute name should generally match the tandem name.
   'phet/tandem-name-should-match': 'error',
 

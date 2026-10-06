@@ -27,6 +27,7 @@ import noInstanceofArray from '../../phet-rules/no-instanceof-array.js';
 import noObjectSpreadOnNonLiterals from '../../phet-rules/no-object-spread-on-non-literals.js';
 import noPropertyInRequireStatement from '../../phet-rules/no-property-in-require-statement.js';
 import noSimpleTypeCheckingAssertions from '../../phet-rules/no-simple-type-checking-assertions.js';
+import noPartialStringPath from '../../phet-rules/no-partial-string-path.js';
 import noViewImportedFromModel from '../../phet-rules/no-view-imported-from-model.js';
 import phetIoObjectOptionsShouldNotPickFromPhetIoObject from '../../phet-rules/phet-io-object-options-should-not-pick-from-phet-io-object.js';
 import phetObjectShorthand from '../../phet-rules/phet-object-shorthand.js';
@@ -127,6 +128,9 @@ export default {
     // A repo's specs/ tree holds specifications and design mockups; production code must never import from one.
     'no-import-from-specs': noImportFromSpecs,
     'no-implementation-import-in-specs': noImplementationImportInSpecs,
+
+    // The build finds a sim's strings by reading whole string-module chains as text.
+    'no-partial-string-path': noPartialStringPath,
 
     // Used for kebab-case convention for grunt tasks
     'grunt-task-kebab-case': gruntTaskKebabCase,
