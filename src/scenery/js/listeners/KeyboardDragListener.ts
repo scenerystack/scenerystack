@@ -558,6 +558,12 @@ class KeyboardDragListener extends KeyboardListener<KeyboardDragListenerKeyStrok
   private stepForSpeed( dt: number ): void {
     assert && assert( this.useDragSpeed, 'This method should only be called when using dragSpeed' );
 
+    // An earlier step listener in the same frame may have ended the drag or disposed this listener. The step timer
+    // still calls listeners removed during its notification, so do not move after the drag is over.
+    if ( !stepTimer.hasListener( this.boundStepListener ) ) {
+      return;
+    }
+
     const shiftKeyDown = globalKeyStateTracker.shiftKeyDown;
     const delta = dt * ( shiftKeyDown ? this.shiftDragSpeed : this.dragSpeed );
     this.moveFromDelta( delta );
