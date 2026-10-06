@@ -17,9 +17,10 @@
  * transparent, or cut away entirely by an ancestor `clipArea`; and a leaf contributes nothing when it renders
  * nothing (an empty Text, a Path with neither fill nor stroke). A leaf shown at less than full opacity, whether its
  * own or inherited from an ancestor, records the opacity it is actually drawn at, so a design's dimmed elements are
- * a recorded fact rather than an invisible one. Paints, fonts and image sources are normalized to comparable
- * values, and bounds are rounded to a tenth of a unit. What comes back is small enough to read, diff and check into
- * a corpus.
+ * a recorded fact rather than an invisible one. A dashed stroke records its dash pattern, so a dashed line and a
+ * solid one in the same place are different leaves rather than the same one. Paints, fonts and image sources are
+ * normalized to comparable values, and bounds are rounded to a tenth of a unit. What comes back is small enough to
+ * read, diff and check into a corpus.
  *
  * COORDINATE FRAME. Every `bounds` is in `rootNode`'s LOCAL frame: the walk starts at identity and accumulates
  * each child's `matrix` on the way down, so `rootNode`'s own transform is deliberately not applied. Passing a
@@ -106,6 +107,10 @@ export type VisualLeafElement = {
   fill?: VisualLeafPaint;
   stroke?: VisualLeafPaint;
   lineWidth?: number | null;
+
+  // Present for a 'shape' whose stroke is dashed: the dash pattern in the node's own units, as the line width is,
+  // rounded to a tenth. Omitted for a solid stroke, so a solid leaf's record is unchanged by this key existing.
+  lineDash?: number[];
   cornerRadius?: number;
 
   // Present for 'image' only.
@@ -142,6 +147,7 @@ type EmittedFields = {
   fill?: VisualLeafPaint;
   stroke?: VisualLeafPaint;
   lineWidth?: number | null;
+  lineDash?: number[];
   cornerRadius?: number;
   naturalWidth?: number;
   naturalHeight?: number;
@@ -479,6 +485,7 @@ const extractVisualLeaves = ( rootNode: Node, options: ExtractVisualLeavesOption
       if ( fields.fill !== undefined ) { element.fill = fields.fill; }
       if ( fields.stroke !== undefined ) { element.stroke = fields.stroke; }
       if ( fields.lineWidth !== undefined ) { element.lineWidth = fields.lineWidth; }
+      if ( fields.lineDash !== undefined ) { element.lineDash = fields.lineDash; }
       if ( fields.cornerRadius !== undefined ) { element.cornerRadius = fields.cornerRadius; }
       if ( fields.naturalWidth !== undefined ) { element.naturalWidth = fields.naturalWidth; }
       if ( fields.naturalHeight !== undefined ) { element.naturalHeight = fields.naturalHeight; }
@@ -529,12 +536,16 @@ const extractVisualLeaves = ( rootNode: Node, options: ExtractVisualLeavesOption
       // A Path with neither fill nor stroke is a spacer or a container in Path's clothing: it renders nothing.
       if ( bounds && ( fill !== null || stroke !== null ) ) {
         const cornerRadius = node instanceof Rectangle && node.cornerXRadius > 0 ? round( node.cornerXRadius ) : undefined;
+
+        // A dash pattern is only drawn on a stroke, so a fill-only Path that happens to carry one is solid.
+        const lineDash = stroke !== null && node.lineDash.length > 0 ? node.lineDash.map( round ) : undefined;
         emit( {
           type: 'shape',
           kind: shapeKind( node ),
           fill: fill,
           stroke: stroke,
           lineWidth: node.lineWidth,
+          lineDash: lineDash,
           cornerRadius: cornerRadius
         } );
       }
