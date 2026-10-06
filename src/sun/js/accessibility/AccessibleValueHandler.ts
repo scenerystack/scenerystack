@@ -97,7 +97,7 @@ export type CreateTextFunction<M extends ( number | null ) | ( number )> = {
    *                          usually the value you want to include in the text.
    * @param newValue - the new (unmapped) value of the valueProperty
    * @param valueOnStart - the value at the start of the interaction, the value on keydown for press and hold
-   * @returns - text/response/string to be set to the primarySibling, null means nothing will happen
+   * @returns - text/response/string to be set to the primarySibling, null means nothing will be spoken
    * */
   ( pdomMappedValue: number, newValue: number, valueOnStart: M ): PDOMValueType | null;
 
