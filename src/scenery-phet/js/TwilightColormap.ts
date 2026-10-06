@@ -25,16 +25,23 @@ export default class TwilightColormap {
   }
 
   /**
-   * toTwilight maps any cyclic value to a color in the twilight colormap.
-   * @param min - The minimum value of the range.
-   * @param max - The maximum value of the range.
-   * @param value - The value to map to a color.
+   * Maps any cyclic value in the range [min,max) to a twilight color.
    */
-  public static toTwilight( min: number, max: number, value: number ): Color {
-    affirm( value >= min && value <= max, `value is out of range: ${value}` );
-    const index = Math.floor( linear( min, max, 0, 360, value ) );
+  public static toColor( min: number, max: number, value: number ): Color {
+    affirm( value >= min && value < max, `value is out of range: ${value}` );
+    const index = Math.floor( linear( min, max, 0, 359, value ) );
     affirm( index >= 0 && index < TWILIGHT_COLORS_360.length, `index is out of range: ${index}` );
     return TWILIGHT_COLORS_360[ index ];
+  }
+
+  /**
+   * Maps radians to a twilight color.
+   * @param radians - The radians to map to a color. This value will be normalized to the range [0, 2π).
+   */
+  public static radiansToColor( radians: number ): Color {
+    const twoPi = 2 * Math.PI;
+    const normalizedRadians = ( ( radians % twoPi ) + twoPi ) % twoPi;
+    return TwilightColormap.toColor( 0, twoPi, normalizedRadians );
   }
 }
 
@@ -62,14 +69,14 @@ const TWILIGHT_PALETTE: RGB[] = [
   [ 0.885750, 0.850009, 0.887973 ]
 ];
 
-// Precompute a 360-entry lookup table of CSS color strings by interpolating through TWILIGHT_PALETTE.
-// The table can be indexed by integer degrees in the range [0,359].
+// Precompute a 360-entry lookup table of Colors by interpolating through TWILIGHT_PALETTE.
+// The table can be indexed by integers in the range [0,360) degrees.
 const TWILIGHT_COLORS_360: Color[] = Array.from( { length: 360 }, ( _, degrees ) => {
   return sampleTwilightColor( degrees );
 } );
 
 /**
- * Converts a value in the range [0,360] degrees to a Color derived from the twilight colormap.
+ * Converts a value in the range [0,360) degrees to a Color derived from TWILIGHT_PALETTE.
  */
 function sampleTwilightColor( degrees: number ): Color {
   affirm( degrees >= 0 && degrees < 360, `invalid degrees: ${degrees}` );
