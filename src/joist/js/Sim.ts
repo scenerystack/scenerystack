@@ -809,27 +809,29 @@ export default class Sim extends PhetioObject {
     }
 
     this.selectedScreenProperty.link( currentScreen => {
+
+      // Hide the other screens before showing the selected one, so that two screens are never visible at once. While
+      // both were visible, global hotkeys that every screen registers were enabled twice and could conflict.
+      // See https://github.com/phetsims/joist/issues/1048.
+      //
+      // screen.activeProperty should change only while the screen is invisible, https://github.com/phetsims/joist/issues/418
       screens.forEach( screen => {
-        const visible = screen === currentScreen;
-
-        // Make the selected screen visible and active, other screens invisible and inactive.
-        // screen.isActiveProperty should change only while the screen is invisible, https://github.com/phetsims/joist/issues/418
-        if ( visible ) {
-          screen.activeProperty.set( visible );
-
-          if ( this.detachInactiveScreenViews && !this.display.simulationRoot.hasChild( screen.view ) ) {
-            this.display.simulationRoot.insertChild( 0, screen.view );
-          }
-        }
-        screen.view.setVisible( visible );
-        if ( !visible ) {
+        if ( screen !== currentScreen ) {
+          screen.view.setVisible( false );
           if ( this.detachInactiveScreenViews && this.display.simulationRoot.hasChild( screen.view ) ) {
             this.display.simulationRoot.removeChild( screen.view );
           }
 
-          screen.activeProperty.set( visible );
+          screen.activeProperty.set( false );
         }
       } );
+
+      currentScreen.activeProperty.set( true );
+      if ( this.detachInactiveScreenViews && !this.display.simulationRoot.hasChild( currentScreen.view ) ) {
+        this.display.simulationRoot.insertChild( 0, currentScreen.view );
+      }
+      currentScreen.view.setVisible( true );
+
       this.updateBackground();
 
       if ( !isSettingPhetioStateProperty.value ) {
