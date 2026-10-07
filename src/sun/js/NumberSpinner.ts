@@ -416,6 +416,16 @@ export default class NumberSpinner extends Node {
     const focusHighlight = new HighlightFromNode( this );
     numberDisplay.focusHighlight = focusHighlight;
 
+    // An editable display takes presses too, so hovering it or either button highlights the whole spinner, matching the
+    // focus highlight. When only stepped, the buttons are the only targets and keep their own highlights.
+    let interactiveHighlight: HighlightFromNode | null = null;
+    if ( numberField ) {
+      interactiveHighlight = new HighlightFromNode( this );
+      numberField.interactiveHighlight = interactiveHighlight;
+      incrementButton.interactiveHighlight = interactiveHighlight;
+      decrementButton.interactiveHighlight = interactiveHighlight;
+    }
+
     // When only stepped, the display responds to keyboard interaction through synthetic button clicks.
     if ( accessibleNumberDisplay ) {
       accessibleNumberDisplay.keyboardStep = 0;
@@ -478,6 +488,7 @@ export default class NumberSpinner extends Node {
         accessibleNumberDisplay.pdomDecrementDownEmitter.removeListener( decreasedListener );
       }
       focusHighlight.dispose();
+      interactiveHighlight && interactiveHighlight.dispose();
       numberDisplay.dispose();
       incrementButton.dispose();
       decrementButton.dispose();
