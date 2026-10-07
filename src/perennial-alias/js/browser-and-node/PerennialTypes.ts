@@ -176,7 +176,6 @@ export type BuildLocalJSON = {
   // The HTTP basic authentication login of the machine user that end-to-end tests sign in as on the Design Lab
   // website, see design-lab/test/e2e.
   // TO GET CREDENTIALS, see the credential Google doc
-  designLabMachineUser?: string;
   designLabMachinePassword?: string;
 };
 
