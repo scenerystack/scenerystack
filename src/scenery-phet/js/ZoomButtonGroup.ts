@@ -21,10 +21,6 @@ import Tandem from '../../tandem/js/Tandem.js';
 import sceneryPhet from './sceneryPhet.js';
 import SceneryPhetFluent from './SceneryPhetFluent.js';
 
-// Far more zoom levels than any control offers. Counting stops here, so a step function that never leaves the range
-// cannot hang the sim.
-const MAX_ZOOM_STEPS = 1000;
-
 type ZoomButtonOptions = PickOptional<RectangularPushButtonOptions, 'accessibleName' | 'accessibleHelpText' | 'accessibleContextResponse'>;
 
 type SelfOptions = {
@@ -38,8 +34,7 @@ type SelfOptions = {
   // propagated to the '+' and '-' push buttons
   buttonOptions?: RemoveParallelDOMOptions<StrictOmit<RectangularPushButtonOptions, 'content' | 'listener' | 'tandem'>>;
 
-  // These are applied after buttonOptions. Each button reports the resulting zoom level by default. Provide an
-  // accessibleContextResponse to replace that response, or null to remove it.
+  // These are applied after buttonOptions.
   zoomInButtonOptions?: ZoomButtonOptions;
   zoomOutButtonOptions?: ZoomButtonOptions;
 
@@ -197,11 +192,16 @@ export default class ZoomButtonGroup extends FlowBox {
    * @returns the number of steps that stay within the range
    */
   private static countZoomSteps( range: Range, zoomValue: number, applyZoom: ( currentZoom: number ) => number ): number {
+
+    // Far more zoom levels than any control offers. Counting stops here, so a step function that never leaves the range
+    // cannot hang the sim.
+    const maxSteps = 1000;
+
     let count = 0;
-    for ( let nextZoom = applyZoom( zoomValue ); range.contains( nextZoom ) && count < MAX_ZOOM_STEPS; nextZoom = applyZoom( nextZoom ) ) {
+    for ( let nextZoom = applyZoom( zoomValue ); range.contains( nextZoom ) && count < maxSteps; nextZoom = applyZoom( nextZoom ) ) {
       count++;
     }
-    affirm( count < MAX_ZOOM_STEPS, 'The zoom step function never leaves the range.' );
+    affirm( count < maxSteps, 'The zoom step function never leaves the range.' );
     return count;
   }
 }
