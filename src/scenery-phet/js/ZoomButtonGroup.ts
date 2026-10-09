@@ -6,7 +6,10 @@
  * @author Chris Malley (PixelZoom, Inc.)
  */
 
+import DerivedProperty from '../../axon/js/DerivedProperty.js';
 import TRangedProperty from '../../axon/js/TRangedProperty.js';
+import Range from '../../dot/js/Range.js';
+import affirm from '../../perennial-alias/js/browser-and-node/affirm.js';
 import optionize, { combineOptions } from '../../phet-core/js/optionize.js';
 import PickOptional from '../../phet-core/js/types/PickOptional.js';
 import StrictOmit from '../../phet-core/js/types/StrictOmit.js';
@@ -16,6 +19,11 @@ import Node from '../../scenery/js/nodes/Node.js';
 import RectangularPushButton, { RectangularPushButtonOptions } from '../../sun/js/buttons/RectangularPushButton.js';
 import Tandem from '../../tandem/js/Tandem.js';
 import sceneryPhet from './sceneryPhet.js';
+import SceneryPhetFluent from './SceneryPhetFluent.js';
+
+// Far more zoom levels than any control offers. Counting stops here, so a step function that never leaves the range
+// cannot hang the sim.
+const MAX_ZOOM_STEPS = 1000;
 
 type ZoomButtonOptions = PickOptional<RectangularPushButtonOptions, 'accessibleName' | 'accessibleHelpText' | 'accessibleContextResponse'>;
 
@@ -30,7 +38,8 @@ type SelfOptions = {
   // propagated to the '+' and '-' push buttons
   buttonOptions?: RemoveParallelDOMOptions<StrictOmit<RectangularPushButtonOptions, 'content' | 'listener' | 'tandem'>>;
 
-  // These are applied after buttonOptions.
+  // These are applied after buttonOptions. Each button reports the resulting zoom level by default. Provide an
+  // accessibleContextResponse to replace that response, or null to remove it.
   zoomInButtonOptions?: ZoomButtonOptions;
   zoomOutButtonOptions?: ZoomButtonOptions;
 
@@ -93,9 +102,25 @@ export default class ZoomButtonGroup extends FlowBox {
     const mouseYShift = Math.max( 0, options.orientation === 'vertical' ? options.mouseAreaYDilation - halfSpacing : 0 );
     const touchYShift = Math.max( 0, options.orientation === 'vertical' ? options.touchAreaYDilation - halfSpacing : 0 );
 
+    // Levels are counted in button presses from the most zoomed-out value, so the response reads correctly for any
+    // step function. Avoid allocating the default response when clients supply their own for both buttons.
+    const needsZoomLevelResponse = options.zoomInButtonOptions?.accessibleContextResponse === undefined ||
+                                   options.zoomOutButtonOptions?.accessibleContextResponse === undefined;
+    const zoomLevelNumberProperty = needsZoomLevelResponse ?
+                                    new DerivedProperty( [ zoomLevelProperty ],
+                                      zoomLevel => ZoomButtonGroup.countZoomSteps( zoomLevelRange, zoomLevel, options.applyZoomOut ) + 1 ) :
+                                    null;
+    const zoomLevelResponseProperty = zoomLevelNumberProperty ?
+                                      SceneryPhetFluent.a11y.zoomButtonGroup.zoomLevelResponse.createProperty( {
+                                        level: zoomLevelNumberProperty,
+                                        max: ZoomButtonGroup.countZoomSteps( zoomLevelRange, zoomLevelRange.min, options.applyZoomIn ) + 1
+                                      } ) :
+                                      null;
+
     // zoom in
     const zoomInButton = new RectangularPushButton( combineOptions<RectangularPushButtonOptions>( {
       content: zoomInIcon,
+      accessibleContextResponse: zoomLevelResponseProperty,
       listener: () => {
         zoomLevelProperty.value = options.applyZoomIn( zoomLevelProperty.value );
       },
@@ -113,6 +138,7 @@ export default class ZoomButtonGroup extends FlowBox {
     // zoom out
     const zoomOutButton = new RectangularPushButton( combineOptions<RectangularPushButtonOptions>( {
       content: zoomOutIcon,
+      accessibleContextResponse: zoomLevelResponseProperty,
       listener: () => {
         zoomLevelProperty.value = options.applyZoomOut( zoomLevelProperty.value );
       },
@@ -150,12 +176,33 @@ export default class ZoomButtonGroup extends FlowBox {
       zoomInButton.dispose();
       zoomOutButton.dispose();
       zoomLevelProperty.unlink( zoomLevelListener );
+      zoomLevelResponseProperty?.dispose();
+      zoomLevelNumberProperty?.dispose();
     };
   }
 
   public override dispose(): void {
     this.disposeZoomButtonGroup();
     super.dispose();
+  }
+
+  /**
+   * Counts how many times a zoom step can be applied, starting from a zoom value, before the result leaves the range.
+   * Counting steps rather than doing arithmetic on the value gives a 1-based level for any step function, whether it
+   * adds one or doubles.
+   *
+   * @param range - the range of valid zoom values
+   * @param zoomValue - the value to start counting from
+   * @param applyZoom - the step function of one of the buttons
+   * @returns the number of steps that stay within the range
+   */
+  private static countZoomSteps( range: Range, zoomValue: number, applyZoom: ( currentZoom: number ) => number ): number {
+    let count = 0;
+    for ( let nextZoom = applyZoom( zoomValue ); range.contains( nextZoom ) && count < MAX_ZOOM_STEPS; nextZoom = applyZoom( nextZoom ) ) {
+      count++;
+    }
+    affirm( count < MAX_ZOOM_STEPS, 'The zoom step function never leaves the range.' );
+    return count;
   }
 }
 

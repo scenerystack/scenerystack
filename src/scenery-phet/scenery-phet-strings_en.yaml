@@ -580,6 +580,9 @@ a11y:
     pausedHelpText:  Step through little by little.
   restartButton:
     accessibleName: Restart
+  zoomButtonGroup:
+    # Default context response for both zoom buttons. Level 1 is the most zoomed-out.
+    zoomLevelResponse: 'Zoom level { $level } of { $max }.'
   movementAlerter:
     down:              down
     left:              left

@@ -643,6 +643,9 @@ type StringsType = {
     'restartButton': {
       'accessibleNameStringProperty': LocalizedStringProperty;
     };
+    'zoomButtonGroup': {
+      'zoomLevelResponseStringProperty': LocalizedStringProperty;
+    };
     'movementAlerter': {
       'downStringProperty': LocalizedStringProperty;
       'leftStringProperty': LocalizedStringProperty;

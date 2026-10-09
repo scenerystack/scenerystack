@@ -1422,6 +1422,11 @@
         "value": "Restart"
       }
     },
+    "zoomButtonGroup": {
+      "zoomLevelResponse": {
+        "value": "Zoom level { $level } of { $max }."
+      }
+    },
     "movementAlerter": {
       "down": {
         "value": "down"
