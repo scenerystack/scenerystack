@@ -66,12 +66,12 @@ export default class GaugeNode extends Node {
   private readonly disposeGaugeNode: () => void;
 
   /**
-   * @param valueProperty
+   * @param valueProperty - the needle is hidden when the value is not a number
    * @param labelProperty - label to display, scaled to fit if necessary
    * @param range - range of the needle. If valueProperty exceeds this range, the needle will stop at min or max.
    * @param providedOptions
    */
-  public constructor( valueProperty: TReadOnlyProperty<number>, labelProperty: TReadOnlyProperty<string>, range: Range, providedOptions?: GaugeNodeOptions ) {
+  public constructor( valueProperty: TReadOnlyProperty<number | null>, labelProperty: TReadOnlyProperty<string>, range: Range, providedOptions?: GaugeNodeOptions ) {
 
     const options = optionize<GaugeNodeOptions, SelfOptions, NodeOptions>()( {
 
@@ -147,10 +147,11 @@ export default class GaugeNode extends Node {
 
     const updateNeedle = () => {
       if ( this.visibleProperty.value || options.updateWhenInvisible ) {
-        if ( typeof ( valueProperty.get() ) === 'number' ) {
+        const value = valueProperty.get();
+        if ( typeof value === 'number' ) {
 
           // clamp value to valid range and map it to an angle
-          const clampedValue = clamp( valueProperty.get(), range.min, range.max );
+          const clampedValue = clamp( value, range.min, range.max );
           const needleAngle = linear( range.min, range.max, startAngle, endAngle, clampedValue );
 
           // 2d rotation, but reusing our matrix above
