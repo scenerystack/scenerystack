@@ -54,7 +54,8 @@ const REPOS_EXCLUDED_FROM_LISTENER_ORDER_RANDOM = [
   'band-structure', // see https://github.com/phetsims/quantum-bound-states/issues/19
   'bound-state-superposition', // see https://github.com/phetsims/quantum-bound-states/issues/19
   'double-wells-and-covalent-bonds', // see https://github.com/phetsims/quantum-bound-states/issues/19
-  'particle-in-a-box' // see https://github.com/phetsims/quantum-bound-states/issues/19
+  'particle-in-a-box', // see https://github.com/phetsims/quantum-bound-states/issues/19
+  'quantum-wave-interference'
 ];
 
 const REPOS_EXCLUDED_FROM_MIGRATION = [
