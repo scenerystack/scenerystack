@@ -161,10 +161,6 @@ class UIComponentsScreenView extends DemosScreenView {
         )
       },
       {
-        label: 'ResetAllButton',
-        createNode: ( layoutBounds: Bounds2 ) => new ResetAllButton( { center: layoutBounds.center } )
-      },
-      {
         label: 'ComboBox',
         createNode: ( layoutBounds: Bounds2 ) => new ComboBox( new NumberProperty( 0 ), [
           { value: 0, createNode: () => new Text( 'Rainbows', { font: LABEL_FONT } ) },
