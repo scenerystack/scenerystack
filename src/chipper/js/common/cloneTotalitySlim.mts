@@ -305,6 +305,10 @@ function getPatterns( repos: string[], whole: string[], sherpaReferences: string
     '!/sherpa/*/',
     '/sherpa/js/',
     '/sherpa/licenses/',
+
+    // The blank module jsondiffpatch requires beside itself. Only code outside sherpa is searched for references, so
+    // a library's own requires are not found, and without it anything that loads jsondiffpatch in Node fails.
+    '/sherpa/lib/empty.js',
     ...sherpaReferences.flatMap( toSherpaPatterns ),
 
     // What no tool reads.
