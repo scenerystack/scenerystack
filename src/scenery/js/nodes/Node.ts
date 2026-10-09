@@ -3886,11 +3886,6 @@ class Node extends ParallelDOM {
    */
   private onVisiblePropertyChange( visible: boolean ): void {
 
-    // Interrupt the subtree when made invisible by default, see https://github.com/phetsims/scenery/issues/1645
-    if ( !visible && this._interruptSubtreeOnInvisible ) {
-      this.interruptSubtreeInput();
-    }
-
     // changing visibility can affect pickability pruning, which affects mouse/touch bounds
     this._picker.onVisibilityChange();
 
@@ -3904,6 +3899,13 @@ class Node extends ParallelDOM {
       if ( parent._excludeInvisibleChildrenFromBounds ) {
         parent.invalidateChildBounds();
       }
+    }
+
+    // Interrupt the subtree when made invisible by default, see https://github.com/phetsims/scenery/issues/1645.
+    // This comes after the bookkeeping above, because the listeners that are interrupted may add or remove input
+    // listeners or change the PDOM, which relies on that bookkeeping already reflecting the new visibility.
+    if ( !visible && this._interruptSubtreeOnInvisible ) {
+      this.interruptSubtreeInput();
     }
   }
 
