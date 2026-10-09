@@ -215,10 +215,18 @@ export default class AttachmentKeyboardListener<T> extends KeyboardListener<OneK
         // Cancels the selection and tears down the ComboBox. Focus goes back to the trigger node only if the
         // user didn't move it somewhere else.
         const cancel = ( shouldRestoreFocus: boolean ) => {
+
+          // Once cancelled, here or because the target was disposed, the ComboBox stays open until the next frame. A
+          // click away or a focus change can arrive in that window, including a focus change caused by this cancel.
+          // Applying the cancel again would act on a target that may no longer exist.
+          if ( cancelled ) {
+            return;
+          }
+          cancelled = true;
+
           targetDropPosition = options.getHighlightPosition( null );
 
           options.applySelection( null, targetDropPosition );
-          cancelled = true;
           options.hideHighlight();
           options.onCancel?.();
           comboBox.hideListBox();
