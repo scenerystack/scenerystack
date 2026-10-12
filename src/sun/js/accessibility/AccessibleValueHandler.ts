@@ -909,12 +909,18 @@ const AccessibleValueHandler = <SuperType extends Constructor<Node>>( Type: Supe
               event.pointer.reserveForKeyboardDrag();
 
               // if this is the first keydown this is the start of the drag interaction
-              if ( !this._anyKeysDown() ) {
-                this._onInteractionStart( event );
-              }
+              const isFirstKeyDown = !this._anyKeysDown();
 
-              // track that a new key is being held down
               this._rangeKeysDown[ key ] = true;
+
+              if ( isFirstKeyDown ) {
+                this._onInteractionStart( event );
+
+                // The start may have interrupted the interaction. If so, do not change the value.
+                if ( !this._pdomPointer ) {
+                  return;
+                }
+              }
 
               let newValue = this._valueProperty.get();
               if ( HotkeyData.anyHaveKeyStroke( [ AccessibleValueHandlerHotkeyDataCollection.HOME_HOTKEY_DATA, AccessibleValueHandlerHotkeyDataCollection.END_HOTKEY_DATA ], englishKeyString ) ) {
@@ -1093,10 +1099,8 @@ const AccessibleValueHandler = <SuperType extends Constructor<Node>>( Type: Supe
        */
       private _interruptAccessibleValueHandler( event: SceneryEvent | null ): void {
 
-        // if any range keys are currently down, call end drag because user has stopped dragging to do something else
-        if ( this._anyKeysDown() ) {
-          this._onInteractionEnd( event );
-        }
+        // End any interaction in progress, however it started, because the user has stopped to do something else.
+        this._onInteractionEnd( event );
 
         assert && assert( this._pdomPointer === null, 'Pointer should have been cleared and detached on end or interrupt.' );
 
