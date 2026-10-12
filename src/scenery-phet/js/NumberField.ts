@@ -490,7 +490,10 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       font: this.valueText.font,
       fill: this.valueText.fill,
       maxWidth: this.getInnerWidth(),
-      visible: false
+
+      // Hidden with opacity, see note in setEditing.
+      // TODO: Part of a workaround for https://github.com/phetsims/scenery-phet/issues/995
+      opacity: 0
     } );
 
     // Layered behind so text stays readable.
@@ -1138,8 +1141,11 @@ export default class NumberField extends Voicing( NumberDisplay ) {
    * @param editing - whether the raw entry text is shown
    */
   private setEditing( editing: boolean ): void {
-    this.valueText.visible = !editing;
-    this.editText.visible = editing;
+
+    // TODO: Temporary workaround, hide with opacity instead of visibility. Firefox does not repaint SVG text whose fill
+    //  changed while it was hidden. See https://github.com/phetsims/scenery-phet/issues/995
+    this.valueText.opacity = editing ? 0 : 1;
+    this.editText.opacity = editing ? 1 : 0;
 
     if ( editing ) {
       this.editText.maxWidth = this.getInnerWidth();
