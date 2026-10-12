@@ -17,7 +17,7 @@ import Circle from '../../nodes/Circle.js';
 import Node from '../../nodes/Node.js';
 import Rectangle from '../../nodes/Rectangle.js';
 import globalDescriptionQueue from './globalDescriptionQueue.js';
-import { AccessibleNameBehaviorFunction, ParallelDOMOptions } from './ParallelDOM.js';
+import ParallelDOM, { AccessibleNameBehaviorFunction, AccessibleParagraphBehaviorFunction, ParallelDOMOptions } from './ParallelDOM.js';
 import PDOMFuzzer from './PDOMFuzzer.js';
 import PDOMPeer from './PDOMPeer.js';
 import PDOMUtils from './PDOMUtils.js';
@@ -2952,6 +2952,78 @@ QUnit.test( 'accessibleParagraph fast path', assert => {
   const updatedParagraphSibling = getPDOMPeerByNode( paragraphNode ).getPlaceableSibling();
   assert.ok( updatedParagraphSibling === initialParagraphSibling, 'accessibleParagraph fast path updates paragraph content without recreating sibling element' );
   assert.ok( updatedParagraphSibling.textContent === 'Updated paragraph', 'accessibleParagraph fast path updates paragraph text content' );
+
+  display.dispose();
+  document.body.removeChild( display.domElement );
+} );
+
+// See https://github.com/phetsims/scenery/issues/1800
+QUnit.test( 'accessibleParagraphBehavior set after accessibleParagraph', assert => {
+  const rootNode = new Node( { tagName: 'div' } );
+  const display = new Display( rootNode );
+  document.body.appendChild( display.domElement );
+
+  const getParagraphText = ( node: Node ) => getDOMElementByName( node, PDOMPeer.PARAGRAPH_SIBLING ).textContent;
+
+  //--------------------------------------------------------------------------
+  // Forwarding installed after a Property accessibleParagraph is set, like Dialog does after its super call
+  //--------------------------------------------------------------------------
+  const forwardedProperty = new StringProperty( 'first' );
+  const forwardTarget = new Node( { accessibleParagraph: '' } );
+
+  // Forwarding leaves the source without a paragraph element of its own, so it needs a tagName to have any element.
+  const forwardSource = new Node( { tagName: 'div', children: [ forwardTarget ] } );
+  rootNode.addChild( forwardSource );
+
+  forwardSource.accessibleParagraph = forwardedProperty;
+  ParallelDOM.forwardAccessibleParagraph( forwardSource, forwardTarget );
+  assert.ok( getParagraphText( forwardTarget ) === 'first', 'paragraph is forwarded when the behavior is set after it' );
+
+  forwardedProperty.value = 'second';
+  assert.ok( getParagraphText( forwardTarget ) === 'second', 'Property changes are forwarded when the behavior is set after it' );
+
+  //--------------------------------------------------------------------------
+  // Switching back to the basic behavior renders the paragraph on the Node again
+  //--------------------------------------------------------------------------
+  forwardSource.accessibleParagraphBehavior = ParallelDOM.BASIC_ACCESSIBLE_PARAGRAPH_BEHAVIOR;
+  forwardedProperty.value = 'third';
+  assert.ok( getParagraphText( forwardSource ) === 'third', 'basic behavior renders Property changes on the Node itself' );
+  assert.ok( getParagraphText( forwardTarget ) === 'second', 'Property changes stop reaching the previous forwarding target' );
+
+  //--------------------------------------------------------------------------
+  // Options set accessibleParagraph before accessibleParagraphBehavior
+  //--------------------------------------------------------------------------
+  const optionsProperty = new StringProperty( 'first' );
+  const optionsTarget = new Node( { accessibleParagraph: '' } );
+  const forwardingBehavior: AccessibleParagraphBehaviorFunction = ( node, options, accessibleParagraph, callbacksForOtherNodes ) => {
+    options.accessibleParagraph = null;
+    options.accessibleParagraphContent = null;
+    callbacksForOtherNodes.push( () => {
+      optionsTarget.accessibleParagraph = accessibleParagraph;
+    } );
+    return options;
+  };
+  rootNode.addChild( new Node( {
+    tagName: 'div',
+    accessibleParagraph: optionsProperty,
+    accessibleParagraphBehavior: forwardingBehavior,
+    children: [ optionsTarget ]
+  } ) );
+  assert.ok( getParagraphText( optionsTarget ) === 'first', 'paragraph is forwarded when both are provided in options' );
+
+  optionsProperty.value = 'second';
+  assert.ok( getParagraphText( optionsTarget ) === 'second', 'Property changes are forwarded when both are provided in options' );
+
+  //--------------------------------------------------------------------------
+  // Setting a behavior without an accessibleParagraph keeps accessibleParagraphContent that was set directly
+  //--------------------------------------------------------------------------
+  const contentNode = new Node( { tagName: 'div', accessibleParagraphContent: 'direct content' } );
+  rootNode.addChild( contentNode );
+  contentNode.accessibleParagraphBehavior = ( node, options, accessibleParagraph ) => {
+    options.accessibleParagraphContent = accessibleParagraph;
+    return options;
+  };
+  assert.ok( getParagraphText( contentNode ) === 'direct content', 'setting a behavior does not clear accessibleParagraphContent' );
 
   display.dispose();
   document.body.removeChild( display.domElement );

@@ -1168,34 +1168,50 @@ export default class ParallelDOM extends PhetioObject {
       ParallelDOM.unlinkPDOMValueTypeListeners( this._accessibleParagraph, [ this._onPDOMContentChangeListener ] );
 
       this._accessibleParagraph = accessibleParagraph;
-      evaluateBehaviorOptions( this as unknown as Node, this._accessibleParagraphBehavior, accessibleParagraph, ( behaviorOptions, hasOtherNodeCallbacks ) => {
-        const requireRender = behaviorOptionsRequireRender(
-          behaviorOptions,
-          ACCESSIBLE_PARAGRAPH_FAST_PATH_KEYS,
-          hasOtherNodeCallbacks,
-          false,
-          true
-        );
-
-        if ( requireRender ) {
-
-          // Full render may be necessary. Make sure that any future changes to the Property trigger a full
-          // re-render and then update content immediately.
-          if ( isTReadOnlyProperty( accessibleParagraph ) && !accessibleParagraph.hasListener( this._onPDOMContentChangeListener ) ) {
-            accessibleParagraph.lazyLink( this._onPDOMContentChangeListener );
-          }
-          this._accessibleParagraphDirty = true;
-          this.onPDOMContentChange();
-        }
-        else {
-
-          // Only the accessibleParagraphContent is changing and that can be updated efficiently. This function
-          // will also link to the StringProperty if necessary.
-          this._accessibleParagraphDirty = false;
-          this.setAccessibleParagraphContent( behaviorOptions.accessibleParagraphContent ?? null );
-        }
-      } );
+      this.evaluateAccessibleParagraphBehavior();
     }
+  }
+
+  /**
+   * Evaluates the accessibleParagraphBehavior with the current accessibleParagraph, then chooses between:
+   * - full PDOM re-render, with future Property changes also triggering a full re-render, or
+   * - fast updates of the accessibleParagraphContent.
+   *
+   * The choice depends on both the value and the behavior, so this runs when either one changes.
+   */
+  private evaluateAccessibleParagraphBehavior(): void {
+    const accessibleParagraph = this._accessibleParagraph;
+
+    evaluateBehaviorOptions( this as unknown as Node, this._accessibleParagraphBehavior, accessibleParagraph, ( behaviorOptions, hasOtherNodeCallbacks ) => {
+      const requireRender = behaviorOptionsRequireRender(
+        behaviorOptions,
+        ACCESSIBLE_PARAGRAPH_FAST_PATH_KEYS,
+        hasOtherNodeCallbacks,
+        false,
+        true
+      );
+
+      if ( requireRender ) {
+
+        // Full render may be necessary. Make sure that any future changes to the Property trigger a full
+        // re-render and then update content immediately.
+        if ( isTReadOnlyProperty( accessibleParagraph ) && !accessibleParagraph.hasListener( this._onPDOMContentChangeListener ) ) {
+          accessibleParagraph.lazyLink( this._onPDOMContentChangeListener );
+        }
+        this._accessibleParagraphDirty = true;
+        this.onPDOMContentChange();
+      }
+      else {
+
+        // A previous behavior may have required a full re-render on every change. That is no longer necessary.
+        ParallelDOM.unlinkPDOMValueTypeListeners( accessibleParagraph, [ this._onPDOMContentChangeListener ] );
+
+        // Only the accessibleParagraphContent is changing and that can be updated efficiently. This function
+        // will also link to the StringProperty if necessary.
+        this._accessibleParagraphDirty = false;
+        this.setAccessibleParagraphContent( behaviorOptions.accessibleParagraphContent ?? null );
+      }
+    } );
   }
 
   public set accessibleParagraph( accessibleParagraph: PDOMValueType ) { this.setAccessibleParagraph( accessibleParagraph ); }
@@ -2067,6 +2083,13 @@ export default class ParallelDOM extends PhetioObject {
     if ( this._accessibleParagraphBehavior !== accessibleParagraphBehavior ) {
 
       this._accessibleParagraphBehavior = accessibleParagraphBehavior;
+
+      // An accessibleParagraph set before this behavior was evaluated with the previous one. Evaluate it again so
+      // that later changes to a Property reach the PDOM through this behavior. Without an accessibleParagraph there is
+      // nothing to evaluate, and evaluating would clear any accessibleParagraphContent that was set directly.
+      if ( this._accessibleParagraph !== null ) {
+        this.evaluateAccessibleParagraphBehavior();
+      }
 
       this.onPDOMContentChange();
     }
