@@ -305,7 +305,8 @@ export default class Input extends PhetioObject {
    *                                     fills the entire window.
    * @param passiveEvents - See Display's documentation (controls the presence of the passive flag for
    *                                       events, which has some advanced considerations).
-   *
+   * @param preventMultitouch - ignores input while input is in progress
+   * @param interruptMultitouch - interrupts the current input when another input begins
    * @param [providedOptions]
    */
   public constructor(
