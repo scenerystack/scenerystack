@@ -12,7 +12,6 @@
 
 import EnumerationProperty from '../../axon/js/EnumerationProperty.js';
 import Property from '../../axon/js/Property.js';
-import { roundToInterval } from '../../dot/js/util/roundToInterval.js';
 import InstanceRegistry from '../../phet-core/js/documentation/InstanceRegistry.js';
 import optionize, { combineOptions } from '../../phet-core/js/optionize.js';
 import StrictOmit from '../../phet-core/js/types/StrictOmit.js';
@@ -142,8 +141,11 @@ export default class TimeControlNode extends Node {
       const x = localBounds.centerX;
       const y = localBounds.centerY;
 
-      // Round to prevent hysteresis on roundoff error
-      flowBoxProxy.translation = flowBoxProxy.translation.plusXY( -roundToInterval( x, 1E-6 ), -roundToInterval( y, 1E-6 ) );
+      // Ignore offsets within roundoff error. Rounding the offset instead does not settle when it is near half the
+      // rounding interval, and the constraint then loops forever.
+      if ( Math.abs( x ) > 1E-6 || Math.abs( y ) > 1E-6 ) {
+        flowBoxProxy.translation = flowBoxProxy.translation.plusXY( -x, -y );
+      }
     } );
 
     this.addDisposable( this.pushButtonGroup );
