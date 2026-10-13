@@ -71,3 +71,20 @@ QUnit.test( 'Scale', assert => {
   root.validateBounds();
   assert.equal( b.x, 400, 'x after 100' );
 } );
+
+QUnit.test( 'Layout that never settles is detected', assert => {
+  const a = new Rectangle( 0, 0, 100, 50, { fill: 'red' } );
+  const root = new Node( { children: [ a ] } );
+
+  // Every pass moves the node to a different position, so each layout requests another one.
+  if ( window.assert ) {
+    assert.throws( () => {
+      ManualConstraint.create( root, [ a ], aProxy => {
+        aProxy.left = aProxy.left === 0 ? 1 : 0;
+      } );
+    }, /Likely infinite loop detected/, 'layout that never settles should assert instead of hanging' );
+  }
+  else {
+    assert.ok( true, 'detection requires assertions' );
+  }
+} );

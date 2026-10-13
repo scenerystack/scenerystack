@@ -185,21 +185,20 @@ export default abstract class LayoutConstraint {
    * resize is true), or when client wants to call this public method for any reason.
    */
   public updateLayout(): void {
-    let count = 0;
 
     // If we're locked AND someone tries to do layout, record this so we can attempt layout once we are not locked
-    // anymore. We have some infinite-loop detection here for common development errors.
+    // anymore.
     if ( this.isLocked ) {
-      assert && count++;
-      assert && assert( ++count < 500, 'Likely infinite loop detected, are we triggering layout within the layout?' );
       this._layoutAttemptDuringLock = true;
     }
     else {
       this.lock();
 
       // Run layout until we didn't get a layout attempt during our last attempt. This component's layout should now
-      // be correct and stable.
+      // be correct and stable. Count the passes to detect layout that never settles, which would otherwise hang.
+      let count = 0;
       do {
+        assert && assert( ++count < 500, 'Likely infinite loop detected, are we triggering layout within the layout?' );
         this._layoutAttemptDuringLock = false;
         this.layout();
       }
