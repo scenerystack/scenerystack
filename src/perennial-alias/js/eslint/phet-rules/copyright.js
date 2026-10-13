@@ -41,7 +41,6 @@ const nonPhetioLicensedFiles = [
 const phetioLicenseRepos = [
   'phet-io',
   'phet-io-sim-specific',
-  'phet-io-website',
   'phet-io-wrapper-classroom-activity',
   'phet-io-wrapper-haptics',
   'phet-io-wrapper-lab-book',

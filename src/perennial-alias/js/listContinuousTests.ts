@@ -591,25 +591,6 @@ unitTestRepos.forEach( repo => {
   urls: [
     'tests/FAMB-2.2-phetio-wrapper-test.html'
   ]
-}, {
-  repo: 'phet-io-website',
-  urls: [
-    'root/devguide/',
-    'root/devguide/api_overview.html',
-    'root/io-solutions/',
-    'root/io-features/',
-    'root/io-solutions/virtual-lab/saturation.html',
-    'root/io-solutions/online-homework/',
-    'root/io-solutions/e-textbook/',
-    'root/io-features/customize.html',
-    'root/io-features/integrate.html',
-    'root/io-features/assess.html',
-    'root/contact/',
-    'root/about/',
-    'root/about/team/',
-    'root/partnerships/',
-    'root/'
-  ]
 } ].forEach( ( { repo, urls } ) => {
   urls.forEach( pageloadRelativeURL => {
     tests.push( {
