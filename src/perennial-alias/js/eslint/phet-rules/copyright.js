@@ -1,4 +1,4 @@
-// Copyright 2002-2015, University of Colorado Boulder
+// Copyright 2002-2026, University of Colorado Boulder
 /**
  * @fileoverview Rule to check that the PhET copyright statement is present and correct.
  *
