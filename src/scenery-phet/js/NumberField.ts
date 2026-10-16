@@ -30,6 +30,11 @@
  * Or a host such as NumberSpinner adds arrow buttons that step through stepValue, which is enough when a design does
  * not need typed entry on touch.
  *
+ * Typing goes into a hidden native text input, and the field draws a mirror of its text, caret, and selection. With
+ * a PDOM, that input is the field's primary sibling. Without one, as in a sim that does not support interactive
+ * description, the field creates a hidden input of its own the first time it is used, see StandaloneInputElement.
+ * Mouse, keyboard, and keypad entry behave the same either way, but Tab only reaches the field with a PDOM.
+ *
  * For a screen reader, focus, typing echo, and caret movement are read by the screen reader natively and do not show
  * in the A11y View. The field speaks through the UtteranceQueue only for what the screen reader does not read on its
  * own. The committed value with units is an object response on Enter and after a step while the field is not
@@ -70,7 +75,7 @@ import PDOMPeer from '../../scenery/js/accessibility/pdom/PDOMPeer.js';
 import { pdomFocusProperty } from '../../scenery/js/accessibility/pdomFocusProperty.js';
 import Voicing, { type VoicingOptions } from '../../scenery/js/accessibility/voicing/Voicing.js';
 import HotkeyData from '../../scenery/js/input/HotkeyData.js';
-import type SceneryEvent from '../../scenery/js/input/SceneryEvent.js';
+import type Pointer from '../../scenery/js/input/Pointer.js';
 import DragListener from '../../scenery/js/listeners/DragListener.js';
 import type { PressListenerEvent } from '../../scenery/js/listeners/PressListener.js';
 import Rectangle from '../../scenery/js/nodes/Rectangle.js';
@@ -89,6 +94,7 @@ import NumberDisplay, { type NumberDisplayOptions } from './NumberDisplay.js';
 import NumberEntryConstraint, { type OutOfRangeBehavior } from './NumberEntryConstraint.js';
 import sceneryPhet from './sceneryPhet.js';
 import SceneryPhetFluent from './SceneryPhetFluent.js';
+import StandaloneInputElement from './StandaloneInputElement.js';
 
 type SelfOptions = {
 
@@ -351,6 +357,10 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   private readonly keypadPlacement: Required<KeypadPlacement>;
   private readonly positionKeypad: PositionKeypadFunction | null;
 
+  // The hidden input typed into when the field's Display has no PDOM, see the header. Created the first time the field
+  // is used, since the field may not be on a Display when it is constructed. Null with a PDOM, and until first use.
+  private standaloneInput: StandaloneInputElement | null = null;
+
   private readonly disposeNumberField: () => void;
 
   /**
@@ -558,7 +568,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
 
     // The browser enforces the entry limit natively for typing, paste, and drag-drop. Unlinked by disposing the
     // Property.
-    maxCharactersProperty.link( maxCharacters => this.setPDOMAttribute( 'maxlength', maxCharacters ) );
+    maxCharactersProperty.link( maxCharacters => this.setInputAttribute( 'maxlength', maxCharacters, 'attribute' ) );
 
     this.keypadOverlay = options.keypadOverlay;
     this.keypadPlacement = combineOptions<Required<KeypadPlacement>>( {
@@ -588,9 +598,9 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       focus: () => this.onFocus(),
       blur: () => this.onBlur(),
       input: () => this.onInput(),
-      keydown: event => this.onKeydown( event ),
+      keydown: event => this.onKeydown( event.domEvent!, event.pointer ),
       keyup: () => this.syncCaretFromElement(),
-      beforeinput: event => this.onBeforeinput( event )
+      beforeinput: event => this.onBeforeinput( event.domEvent! )
     } );
 
     // External changes to the number Property update the entry text, unless the user is mid-edit. Their in-progress
@@ -609,7 +619,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     // already conveys the state with aria-disabled, see https://github.com/phetsims/sun/issues/519). A keypad edit in
     // progress ends, as a press elsewhere would end it, since its keys would no longer do anything.
     const enabledListener = ( enabled: boolean ) => {
-      this.setPDOMAttribute( 'readOnly', !enabled, { type: 'property' } );
+      this.setInputAttribute( 'readOnly', !enabled, 'property' );
       !enabled && this.dismissKeypadEdit();
     };
     this.enabledProperty.link( enabledListener );
@@ -621,6 +631,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       this.enabledProperty.unlink( enabledListener );
       maxCharactersProperty.dispose();
       this.stopCaretBlink();
+      this.standaloneInput?.dispose();
     };
   }
 
@@ -743,11 +754,12 @@ export default class NumberField extends Voicing( NumberDisplay ) {
    * the browser to move the caret. The caret moves as the browser's default action after this dispatch, and a held
    * key repeats keydowns without keyups, so the caret is synced on the next tick to track a held arrow key.
    *
-   * @param event - the key press
+   * @param domEvent - the key press
+   * @param pointer - the Scenery pointer for a key press dispatched through the PDOM, null for one from the hidden
+   *                  input used without a PDOM. A pointer reserves the arrow keys so they do not pan the zoomed-in sim.
+   *                  Without a PDOM, the pan and zoom listener ignores keys typed into a text input on its own.
    */
-  private onKeydown( event: SceneryEvent<KeyboardEvent> ): void {
-    const domEvent = event.domEvent;
-    affirm( domEvent, 'keydown is only dispatched for a DOM event' );
+  private onKeydown( domEvent: KeyboardEvent, pointer: Pointer | null ): void {
     const key = domEvent.key;
 
     if ( key === 'Enter' ) {
@@ -766,7 +778,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       // Stepping replaces the browser's default for these keys (moving the caret to the ends of the text, or
       // scrolling the page), and must not pan the zoomed-in sim.
       domEvent.preventDefault();
-      event.pointer.reserveForKeyboardDrag();
+      pointer?.reserveForKeyboardDrag();
 
       const step = ( key === 'PageUp' || key === 'PageDown' ) ? this.pageKeyboardStep :
                    domEvent.shiftKey ? this.shiftKeyboardStep :
@@ -778,7 +790,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
 
       // Left/Right move the caret and must not pan the zoomed-in sim. This is the same intent mechanism
       // KeyboardListener uses to reserve keys for keyboard dragging.
-      event.pointer.reserveForKeyboardDrag();
+      pointer?.reserveForKeyboardDrag();
     }
 
     stepTimer.runOnNextTick( () => {
@@ -792,11 +804,9 @@ export default class NumberField extends Voicing( NumberDisplay ) {
    * inserted characters, which is what catches "1.1.1". beforeinput (rather than keydown) also covers paste and
    * drag-drop, and fires before the element changes so its selection still describes where the insertion lands.
    *
-   * @param event - the pending edit
+   * @param domEvent - the pending edit
    */
-  private onBeforeinput( event: SceneryEvent<InputEvent> ): void {
-    const domEvent = event.domEvent;
-    affirm( domEvent, 'beforeinput is only dispatched for a DOM event' );
+  private onBeforeinput( domEvent: InputEvent ): void {
     const element = this.inputElement;
     if ( !element ) {
       return;
@@ -868,6 +878,35 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   }
 
   /**
+   * Focuses the field, beginning an edit. Without a PDOM this focuses the field's own hidden input, so the field can
+   * be focused whether or not the sim supports interactive description.
+   */
+  public override focus(): void {
+    const standaloneInput = this.ensureStandaloneInput();
+    if ( standaloneInput ) {
+      affirm( this.focusable, 'trying to set focus on a NumberField that is not focusable' );
+      standaloneInput.focus();
+    }
+    else {
+      super.focus();
+    }
+  }
+
+  /**
+   * Removes focus from the field, which commits the entry and ends the edit. Works with or without a PDOM, see focus.
+   */
+  public override blur(): void {
+    this.standaloneInput ? this.standaloneInput.blur() : super.blur();
+  }
+
+  /**
+   * Whether the field has focus, through its PDOM element or, without a PDOM, through its own hidden input.
+   */
+  public override isFocused(): boolean {
+    return super.isFocused() || !!this.standaloneInput?.focused;
+  }
+
+  /**
    * Begins a keypad edit without focusing the element, see the header. The whole entry is selected so the first key
    * replaces the value. Does nothing while already editing or disabled.
    */
@@ -875,6 +914,9 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     if ( this.isEditing || !this.enabledProperty.value ) {
       return;
     }
+
+    // The keypad edits the element's text, so without a PDOM the hidden input must exist first.
+    this.ensureStandaloneInput();
 
     this._keypadEditActiveProperty.value = true;
     this.lastCommittedValue = this.displayedText;
@@ -1124,12 +1166,54 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   }
 
   /**
-   * Returns the hidden native input element (the PDOM primary sibling), or null when this Node is not displayed.
-   * Must not be cached. Scenery recreates PDOM elements when accessible content changes, so look it up at each
-   * point of use.
+   * Returns the hidden native input element. This is the PDOM primary sibling when there is one, otherwise the
+   * field's own hidden input once it exists, otherwise null. The PDOM element must not be cached. Scenery recreates
+   * PDOM elements when accessible content changes, so look it up at each point of use.
    */
   private get inputElement(): HTMLInputElement | null {
-    return ( this.pdomInstances[ 0 ]?.peer?.primarySibling as HTMLInputElement | undefined ) || null;
+    return ( this.pdomInstances[ 0 ]?.peer?.primarySibling as HTMLInputElement | undefined ) ||
+           this.standaloneInput?.element ||
+           null;
+  }
+
+  /**
+   * Returns the field's own hidden input, creating it the first time it is needed. Returns null when the field has a
+   * PDOM element, or is not on any Display, or is on a Display that has a PDOM. Called when the field begins an edit,
+   * since a field may not be on a Display when it is constructed. A Display's PDOM support is fixed when it is
+   * created, so once the hidden input exists it stays.
+   */
+  private ensureStandaloneInput(): StandaloneInputElement | null {
+    if ( this.standaloneInput || this.pdomInstances.length > 0 ) {
+      return this.standaloneInput;
+    }
+
+    const displays = this.getConnectedDisplays();
+    if ( displays.length === 0 || displays.some( display => display.isAccessible() ) ) {
+      return null;
+    }
+
+    this.standaloneInput = new StandaloneInputElement( this, displays, {
+      focus: () => this.onFocus(),
+      blur: () => this.onBlur(),
+      input: () => this.onInput(),
+      keydown: event => this.onKeydown( event, null ),
+      keyup: () => this.syncCaretFromElement(),
+      beforeinput: event => this.onBeforeinput( event )
+    } );
+    return this.standaloneInput;
+  }
+
+  /**
+   * Sets an attribute or JavaScript property on the hidden input element, whether that is the PDOM element or the
+   * field's own hidden input.
+   *
+   * @param attribute - the attribute or property name
+   * @param value - the value to set
+   * @param type - whether to set an attribute or a JavaScript property
+   */
+  private setInputAttribute( attribute: string, value: string | boolean | number, type: 'attribute' | 'property' ): void {
+    this.setPDOMAttribute( attribute, value, { type: type } );
+    this.standaloneInput?.setAttribute( attribute, value, type );
   }
 
   /**

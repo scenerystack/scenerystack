@@ -573,8 +573,9 @@ class AnimatedPanZoomListener extends PanZoomListener {
          !simGlobal.display.pdomRootElement.contains( domEvent.target ) ) {
       this.handleZoomCommands( domEvent );
 
-      // handle translation without worry of the pointer being attached because there is no pointer at this level
-      if ( KeyboardUtils.isArrowKey( domEvent ) ) {
+      // Handle translation without worry of the pointer being attached because there is no pointer at this level.
+      // Arrow keys typed into a text input outside the PDOM move its caret instead.
+      if ( KeyboardUtils.isArrowKey( domEvent ) && !PDOMUtils.isTextEditable( domEvent.target as Element | null ) ) {
         const keyPress = new KeyPress( globalKeyStateTracker, this.getCurrentScale(), this._targetScale );
         this.repositionFromKeys( keyPress );
       }
