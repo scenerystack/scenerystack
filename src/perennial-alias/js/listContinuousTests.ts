@@ -268,7 +268,7 @@ runnableRepos.forEach( repo => {
   tests.push( {
     test: [ repo, 'fuzz', 'built', 'debug' ],
     type: 'sim-test',
-    url: `${repo}/build/phet/${repo}_en_phet_debug.html`,
+    url: `${repo}/build/phet/${repo}_all_phet_debug.html`,
     queryParameters: 'fuzz',
     testQueryParameters: 'duration=80000',
 
