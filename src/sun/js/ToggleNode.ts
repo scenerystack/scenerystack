@@ -67,17 +67,15 @@ export default class ToggleNode<T, N extends Node = Node> extends Node {
     } );
 
     const valueListener = ( value: T ) => {
-      const matches = nodes.filter( ( node, i ) => elements[ i ].value === value );
-
-      // Hide the unselected Nodes before showing the selected one, so that two children are never visible at once.
-      // While both were visible, a global hotkey that each child registers was enabled twice and could conflict.
-      // See https://github.com/phetsims/totality/issues/542
-      nodes.forEach( node => {
-        if ( !matches.includes( node ) ) {
-          node.visible = false;
+      const matches: Node[] = [];
+      for ( let i = 0; i < elements.length; i++ ) {
+        const element = elements[ i ];
+        const visible = element.value === value;
+        nodes[ i ].visible = visible;
+        if ( visible ) {
+          matches.push( nodes[ i ] );
         }
-      } );
-      matches.forEach( node => { node.visible = true; } );
+      }
 
       assert && assert( matches.length === 1, `Wrong number of matches: ${matches.length}` );
       if ( options.unselectedChildrenSceneGraphStrategy === 'excluded' ) {

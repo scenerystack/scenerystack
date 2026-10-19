@@ -810,9 +810,7 @@ export default class Sim extends PhetioObject {
 
     this.selectedScreenProperty.link( currentScreen => {
 
-      // Hide the other screens before showing the selected one, so that two screens are never visible at once. While
-      // both were visible, global hotkeys that every screen registers were enabled twice and could conflict.
-      // See https://github.com/phetsims/joist/issues/1048.
+      // Hide the other screens before showing the selected one, so that two screens are never visible at once.
       //
       // screen.activeProperty should change only while the screen is invisible, https://github.com/phetsims/joist/issues/418
       screens.forEach( screen => {
