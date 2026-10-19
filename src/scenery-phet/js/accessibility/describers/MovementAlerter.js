@@ -25,14 +25,14 @@ import BorderAlertsDescriber from './BorderAlertsDescriber.js';
 import DirectionEnum from './DirectionEnum.js';
 
 // constants
-const downString = SceneryPhetFluent.a11y.movementAlerter.down;
-const leftString = SceneryPhetFluent.a11y.movementAlerter.left;
-const rightString = SceneryPhetFluent.a11y.movementAlerter.right;
-const upString = SceneryPhetFluent.a11y.movementAlerter.up;
-const upAndToTheLeftString = SceneryPhetFluent.a11y.movementAlerter.upAndToTheLeft;
-const upAndToTheRightString = SceneryPhetFluent.a11y.movementAlerter.upAndToTheRight;
-const downAndToTheLeftString = SceneryPhetFluent.a11y.movementAlerter.downAndToTheLeft;
-const downAndToTheRightString = SceneryPhetFluent.a11y.movementAlerter.downAndToTheRight;
+const downString = SceneryPhetFluent.a11y.movementAlerter.downStringProperty.value;
+const leftString = SceneryPhetFluent.a11y.movementAlerter.leftStringProperty.value;
+const rightString = SceneryPhetFluent.a11y.movementAlerter.rightStringProperty.value;
+const upString = SceneryPhetFluent.a11y.movementAlerter.upStringProperty.value;
+const upAndToTheLeftString = SceneryPhetFluent.a11y.movementAlerter.upAndToTheLeftStringProperty.value;
+const upAndToTheRightString = SceneryPhetFluent.a11y.movementAlerter.upAndToTheRightStringProperty.value;
+const downAndToTheLeftString = SceneryPhetFluent.a11y.movementAlerter.downAndToTheLeftStringProperty.value;
+const downAndToTheRightString = SceneryPhetFluent.a11y.movementAlerter.downAndToTheRightStringProperty.value;
 
 // in radians - threshold for diagonal movement is +/- 15 degrees from diagonals
 const DIAGONAL_MOVEMENT_THRESHOLD = 15 * Math.PI / 180;

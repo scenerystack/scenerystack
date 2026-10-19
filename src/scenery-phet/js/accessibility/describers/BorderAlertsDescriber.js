@@ -18,10 +18,10 @@ import SceneryPhetFluent from '../../SceneryPhetFluent.js';
 import DirectionEnum from './DirectionEnum.js';
 
 // constants
-const leftBorderAlertString = SceneryPhetFluent.a11y.movementAlerter.leftBorderAlert;
-const rightBorderAlertString = SceneryPhetFluent.a11y.movementAlerter.rightBorderAlert;
-const topBorderAlertString = SceneryPhetFluent.a11y.movementAlerter.topBorderAlert;
-const bottomBorderAlertString = SceneryPhetFluent.a11y.movementAlerter.bottomBorderAlert;
+const leftBorderAlertString = SceneryPhetFluent.a11y.movementAlerter.leftBorderAlertStringProperty.value;
+const rightBorderAlertString = SceneryPhetFluent.a11y.movementAlerter.rightBorderAlertStringProperty.value;
+const topBorderAlertString = SceneryPhetFluent.a11y.movementAlerter.topBorderAlertStringProperty.value;
+const bottomBorderAlertString = SceneryPhetFluent.a11y.movementAlerter.bottomBorderAlertStringProperty.value;
 
 const DEFAULT_TOP_BORDER_ALERT = topBorderAlertString;
 
