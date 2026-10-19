@@ -19,6 +19,7 @@ type StringsType = {
     'aboutStringProperty': LocalizedStringProperty;
     'outputLogStringProperty': LocalizedStringProperty;
     'phetWebsiteStringProperty': LocalizedStringProperty;
+    'phetAccessibilityStringProperty': LocalizedStringProperty;
     'reportAProblemStringProperty': LocalizedStringProperty;
     'screenshotStringProperty': LocalizedStringProperty;
     'fullscreenStringProperty': LocalizedStringProperty;

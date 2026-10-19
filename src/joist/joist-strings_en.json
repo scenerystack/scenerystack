@@ -17,6 +17,9 @@
   "menuItem.phetWebsite": {
     "value": "PhET Website…"
   },
+  "menuItem.phetAccessibility": {
+    "value": "PhET Accessibility…"
+  },
   "menuItem.reportAProblem": {
     "value": "Report a Problem…"
   },

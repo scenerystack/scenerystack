@@ -30,6 +30,7 @@ addToMapIfDefined( 'menuItem_options', 'menuItem.optionsStringProperty' );
 addToMapIfDefined( 'menuItem_about', 'menuItem.aboutStringProperty' );
 addToMapIfDefined( 'menuItem_outputLog', 'menuItem.outputLogStringProperty' );
 addToMapIfDefined( 'menuItem_phetWebsite', 'menuItem.phetWebsiteStringProperty' );
+addToMapIfDefined( 'menuItem_phetAccessibility', 'menuItem.phetAccessibilityStringProperty' );
 addToMapIfDefined( 'menuItem_reportAProblem', 'menuItem.reportAProblemStringProperty' );
 addToMapIfDefined( 'menuItem_screenshot', 'menuItem.screenshotStringProperty' );
 addToMapIfDefined( 'menuItem_fullscreen', 'menuItem.fullscreenStringProperty' );
@@ -247,6 +248,7 @@ const JoistFluent = {
     aboutStringProperty: _.get( JoistStrings, 'menuItem.aboutStringProperty' ),
     outputLogStringProperty: _.get( JoistStrings, 'menuItem.outputLogStringProperty' ),
     phetWebsiteStringProperty: _.get( JoistStrings, 'menuItem.phetWebsiteStringProperty' ),
+    phetAccessibilityStringProperty: _.get( JoistStrings, 'menuItem.phetAccessibilityStringProperty' ),
     reportAProblemStringProperty: _.get( JoistStrings, 'menuItem.reportAProblemStringProperty' ),
     screenshotStringProperty: _.get( JoistStrings, 'menuItem.screenshotStringProperty' ),
     fullscreenStringProperty: _.get( JoistStrings, 'menuItem.fullscreenStringProperty' ),

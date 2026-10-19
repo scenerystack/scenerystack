@@ -63,6 +63,9 @@ class PhetMenu extends Popupable( Node, 0 ) {
 
     // Only show certain features for PhET Sims, such as links to our website
     const isPhETBrand = phet.chipper.brand === 'phet';
+
+    // The website links also appear in PhET-iO, but not in other brands
+    const isPhETOrPhETIOBrand = isPhETBrand || phet.chipper.brand === 'phet-io';
     const isApp = phet.chipper.isApp;
 
     const options = optionize<PhetMenuOptions, SelfOptions, ParentOptions>()( {
@@ -102,12 +105,32 @@ class PhetMenu extends Popupable( Node, 0 ) {
     const itemDescriptors: MenuItemDescriptor[] = [
       {
         textStringProperty: JoistFluent.menuItem.phetWebsiteStringProperty,
-        present: isPhETBrand,
+        present: isPhETOrPhETIOBrand,
         shouldBeHiddenWhenLinksAreNotAllowed: true,
         callback: () => {
 
           // Open locale-specific PhET home page. If there is no website translation for locale, fallback will be handled by server. See joist#97.
           openPopup( `https://phet.colorado.edu/${sim.locale}` );
+        },
+        options: {
+          tandem: options.tandem.createTandem( 'phetWebsiteMenuItem' ),
+          phetioDocumentation: 'This menu item opens the PhET website in a new tab.',
+          visiblePropertyOptions: { phetioFeatured: true }
+        }
+      },
+      {
+        textStringProperty: JoistFluent.menuItem.phetAccessibilityStringProperty,
+        present: isPhETOrPhETIOBrand,
+        shouldBeHiddenWhenLinksAreNotAllowed: true,
+        callback: () => {
+
+          // Open the locale-specific accessibility statement. If there is no website translation for locale, fallback will be handled by server.
+          openPopup( `https://phet.colorado.edu/${sim.locale}/inclusive-design/accessibility-statement` );
+        },
+        options: {
+          tandem: options.tandem.createTandem( 'phetAccessibilityMenuItem' ),
+          phetioDocumentation: 'This menu item opens the PhET accessibility statement in a new tab.',
+          visiblePropertyOptions: { phetioFeatured: true }
         }
       },
       {
@@ -219,7 +242,10 @@ class PhetMenu extends Popupable( Node, 0 ) {
         shouldBeHiddenWhenLinksAreNotAllowed: false,
         callback: () => aboutDialogCapsule.getElement().show(),
         options: {
-          separatorBefore: isPhETBrand,
+          // Request the separator in the brands that show the website links. The layout container shows it only while
+          // a visible item is above it and this item is visible, and it rechecks whenever any item's visibility changes
+          // (links disallowed, PhET-iO hiding). See Separator.
+          separatorBefore: isPhETOrPhETIOBrand,
 
           // phet-io
           tandem: options.tandem.createTandem( 'aboutMenuItem' ),
