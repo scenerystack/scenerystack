@@ -46,6 +46,11 @@ const setComparator = <Key>( a: Set<Key>, b: Set<Key> ) => {
   return a.size === b.size && [ ...a ].every( element => b.has( element ) );
 };
 
+// Hotkeys with handle or allow behavior do not count as conflicts.
+const getConflictingHotkeys = ( compatibleHotkeys: Hotkey[] ): Hotkey[] => {
+  return compatibleHotkeys.filter( hotkey => hotkey.overlapBehavior === 'prevent' );
+};
+
 class HotkeyManager {
 
   // All hotkeys that are either globally or under the current focus trail. They are ordered, so that the first
@@ -65,6 +70,9 @@ class HotkeyManager {
 
   // Hotkeys that are actively pressed
   private readonly activeHotkeys: Set<Hotkey> = new Set<Hotkey>();
+
+  // Whether a check for key conflicts is waiting to run. Only used when assertions are enabled.
+  private conflictCheckScheduled = false;
 
   public constructor() {
     this.availableHotkeysProperty = new DerivedProperty( [
@@ -288,15 +296,35 @@ class HotkeyManager {
       } );
     } );
 
-    if ( assert ) {
-
-      // Check for conflicts. Any hotkeys with handle or allow behavior do not count as conflicts.
-      const conflictingKeys = compatibleKeys.filter( hotkey => hotkey.overlapBehavior === 'prevent' );
-
-      assert && assert( conflictingKeys.length < 2, `Key conflict detected: ${conflictingKeys.map( hotkey => hotkey.keyDescriptorProperty.value.getHotkeyString() )}` );
+    if ( assert && !this.conflictCheckScheduled && getConflictingHotkeys( compatibleKeys ).length > 1 ) {
+      this.scheduleConflictCheck();
     }
 
     return compatibleKeys;
+  }
+
+  /**
+   * Asserts that no key conflict remains once the current synchronous work completes. A conflict can be momentary.
+   * For example, a container that swaps which child is visible shows both children until the swap finishes, so
+   * global hotkeys on each look like a conflict. Only call this when assertions are enabled.
+   */
+  private scheduleConflictCheck(): void {
+    this.conflictCheckScheduled = true;
+
+    queueMicrotask( () => {
+
+      // The flag stays set during the check so that it does not schedule another one. It clears even if the
+      // assertion throws, so later conflicts are still checked.
+      try {
+        for ( const key of this.englishKeysDown ) {
+          const conflictingKeys = getConflictingHotkeys( this.getHotkeysForMainKey( key ) );
+          assert && assert( conflictingKeys.length < 2, `Key conflict detected: ${conflictingKeys.map( hotkey => hotkey.keyDescriptorProperty.value.getHotkeyString() )}` );
+        }
+      }
+      finally {
+        this.conflictCheckScheduled = false;
+      }
+    } );
   }
 
   /**
