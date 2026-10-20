@@ -55,11 +55,12 @@ const REPOS_EXCLUDED_FROM_LISTENER_ORDER_RANDOM = [
   'bound-state-superposition', // see https://github.com/phetsims/quantum-bound-states/issues/19
   'double-wells-and-covalent-bonds', // see https://github.com/phetsims/quantum-bound-states/issues/19
   'particle-in-a-box', // see https://github.com/phetsims/quantum-bound-states/issues/19
-  'quantum-wave-interference'
+  'quantum-wave-interference',
+  'number-pairs' // see https://github.com/phetsims/totality/issues/567
 ];
 
 const REPOS_EXCLUDED_FROM_MIGRATION = [
-  'number-pairs'
+  'number-pairs' // see https://github.com/phetsims/totality/issues/567
 ];
 
 // XHTML list based on usage metrics: these are the sims with the most known XHTML usage in the wild.
