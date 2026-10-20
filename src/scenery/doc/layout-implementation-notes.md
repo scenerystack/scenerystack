@@ -77,7 +77,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    Node --- WidthSizable & HeightSizable --- Sizeable --- AlignBox
+    Node --- WidthSizable & HeightSizable --- Sizable --- AlignBox
     AlignGroup -.group*.-> AlignBox
     AlignBox -.alignBoxes*.->AlignGroup
 ```
