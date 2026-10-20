@@ -212,6 +212,11 @@ type SelfOptions = {
   // touch. See https://github.com/phetsims/scenery/issues/1684.
   interruptMultitouch?: boolean;
 
+  // If true, a press cannot start while another pointer has an attached listener, so that only one press or drag is
+  // active at a time. Unlike preventMultitouch and interruptMultitouch, every pointer stays active, so multitouch
+  // gestures such as pinch-to-zoom still work. See https://github.com/phetsims/scenery/issues/1801.
+  preventMultipress?: boolean;
+
   // An HTMLElement used to contain the contents of the Display
   container?: HTMLElement;
 };
@@ -266,6 +271,7 @@ export default class Display {
   public _forceSVGRefresh: boolean;
   public _preventMultitouch: boolean;
   public _interruptMultitouch: boolean;
+  public _preventMultipress: boolean;
 
   private readonly _allowWebGL: boolean;
   private readonly _allowCSSHacks: boolean;
@@ -471,7 +477,8 @@ export default class Display {
       allowBackingScaleAntialiasing: true,
 
       preventMultitouch: false,
-      interruptMultitouch: false
+      interruptMultitouch: false,
+      preventMultipress: false
     }, providedOptions );
 
     this.id = globalIdCounter++;
@@ -517,6 +524,7 @@ export default class Display {
     this._passiveEvents = options.passiveEvents;
     this._preventMultitouch = options.preventMultitouch;
     this._interruptMultitouch = options.interruptMultitouch;
+    this._preventMultipress = options.preventMultipress;
     this._aggressiveContextRecreation = options.aggressiveContextRecreation;
     this._allowBackingScaleAntialiasing = options.allowBackingScaleAntialiasing;
     this._allowLayerFitting = options.allowLayerFitting;
@@ -1465,6 +1473,7 @@ export default class Display {
       this._passiveEvents,
       this._preventMultitouch,
       this._interruptMultitouch,
+      this._preventMultipress,
       options
     );
     this._input = input;

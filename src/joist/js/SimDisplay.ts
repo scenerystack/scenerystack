@@ -86,6 +86,7 @@ export default class SimDisplay extends Display {
 
       preventMultitouch: phet.chipper.queryParameters.preventMultitouch,
       interruptMultitouch: phet.chipper.queryParameters.interruptMultitouch,
+      preventMultipress: phet.chipper.queryParameters.preventMultipress,
 
       // phet-io
       tandem: Tandem.REQUIRED

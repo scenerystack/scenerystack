@@ -122,6 +122,7 @@ export type PackageJSON = {
       defaultRegionAndCulture?: string;
       preventMultitouch?: boolean;
       interruptMultitouch?: boolean;
+      preventMultipress?: boolean;
 
       // Potentially older variants that we need to parse out
       supportsDescription?: boolean; // @deprecated

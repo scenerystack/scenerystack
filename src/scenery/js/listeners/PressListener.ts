@@ -454,8 +454,9 @@ export default class PressListener extends EnabledComponent implements TInputLis
            // Only let presses be started with the correct mouse button.
            // @ts-expect-error Typed SceneryEvent
            ( !( event.pointer instanceof Mouse ) || event.domEvent.button === this._mouseButton ) &&
-           // We can't attach to a pointer that is already attached.
-           ( !this._attach || !event.pointer.isAttached() );
+           // We can't attach to a pointer that is already attached, or (if multipress is prevented) while another
+           // pointer is attached.
+           ( !this._attach || event.pointer.canAttach() );
   }
 
   /**
@@ -675,9 +676,10 @@ export default class PressListener extends EnabledComponent implements TInputLis
     }
     else {
 
-      // a listener other than this one is attached to the pointer so it should not be considered over
+      // A pointer that cannot start a press here should not be considered over. Either a listener other than this one
+      // is attached to it, or multipress is prevented and another pointer is attached.
       for ( let i = 0; i < this.overPointers.length; i++ ) {
-        if ( this.overPointers.get( i ).isAttached() ) {
+        if ( !this.overPointers.get( i ).canAttach() ) {
           pointerAttachedToOther = true;
           break;
         }

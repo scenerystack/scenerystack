@@ -347,6 +347,18 @@
     },
 
     /**
+     * If true, a press cannot start while another pointer is already pressing or dragging something, so only one
+     * press is active at a time. Unlike preventMultitouch and interruptMultitouch, multitouch gestures such as
+     * pinch-to-zoom still work.
+     *
+     * See https://github.com/phetsims/scenery/issues/1801
+     */
+    preventMultipress: {
+      type: 'boolean',
+      defaultValue: packagePhet?.simFeatures?.preventMultipress ?? false
+    },
+
+    /**
      * Enables support for Legends of Learning platform, including broadcasting 'init' and responding to pause/resume.
      */
     legendsOfLearning: { type: 'flag' },
@@ -1379,7 +1391,8 @@
       supportedRegionsAndCultures: { type: 'array' },
       defaultRegionAndCulture: { type: 'string' },
       preventMultitouch: { type: 'boolean' },
-      interruptMultitouch: { type: 'boolean' }
+      interruptMultitouch: { type: 'boolean' },
+      preventMultipress: { type: 'boolean' }
     };
 
     Object.keys( simFeaturesSchema ).forEach( schemaKey => {

@@ -30,6 +30,7 @@ import EnumerationValue from '../../../phet-core/js/EnumerationValue.js';
 import IOType from '../../../tandem/js/types/IOType.js';
 import StringIO from '../../../tandem/js/types/StringIO.js';
 import EventContext from '../input/EventContext.js';
+import type Input from '../input/Input.js';
 import SceneryEvent from '../input/SceneryEvent.js';
 import type TAttachableInputListener from '../input/TAttachableInputListener.js';
 import type TInputListener from '../input/TInputListener.js';
@@ -59,6 +60,10 @@ export type ActivePointer = {
 } & Pointer;
 
 export default abstract class Pointer {
+
+  // The Input that created this pointer, whose settings decide whether a listener may attach. Null only for a pointer
+  // created outside of input handling, such as in unit tests.
+  public readonly input: Input | null;
 
   // The location of the pointer in the global coordinate system.
   public point: Vector2;
@@ -128,13 +133,15 @@ export default abstract class Pointer {
   } );
 
   /**
+   * @param input - the Input that created this pointer (null only outside of input handling, such as in unit tests)
    * @param initialPoint
    * @param type - the type of the pointer; can different for each subtype
    */
-  protected constructor( initialPoint: Vector2, type: PointerType ) {
+  protected constructor( input: Input | null, initialPoint: Vector2, type: PointerType ) {
     assert && assert( initialPoint === null || initialPoint instanceof Vector2 );
     assert && assert( Object.getPrototypeOf( this ) !== Pointer.prototype, 'Pointer is an abstract class' );
 
+    this.input = input;
     this.point = initialPoint;
     this.type = type;
     this.trail = null;
@@ -247,6 +254,18 @@ export default abstract class Pointer {
    */
   public isAttached(): boolean {
     return this.attachedProperty.value;
+  }
+
+  /**
+   * Returns whether a listener may attach to this pointer now. Listeners that attach when a press starts should check
+   * this before pressing.
+   *
+   * A pointer that already has an attached listener cannot take another. When its Input prevents multipress, no
+   * pointer can take one while any pointer of that Input has an attached listener, so only one press is active at a
+   * time. See https://github.com/phetsims/scenery/issues/1801.
+   */
+  public canAttach(): boolean {
+    return !this.isAttached() && !( this.input?.preventMultipress && this.input.hasAttachedPointerListener() );
   }
 
   /**

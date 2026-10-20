@@ -8,6 +8,7 @@
 
 import Vector2 from '../../../dot/js/Vector2.js';
 import Vector3 from '../../../dot/js/Vector3.js';
+import type Input from '../input/Input.js';
 import Pointer from '../input/Pointer.js';
 import scenery from '../scenery.js';
 
@@ -28,8 +29,8 @@ export default class Mouse extends Pointer {
   // https://developer.mozilla.org/en-US/docs/Web/Events/wheel
   public wheelDeltaMode: number;
 
-  public constructor( point: Vector2 ) {
-    super( point, 'mouse' );
+  public constructor( input: Input, point: Vector2 ) {
+    super( input, point, 'mouse' );
 
     this.id = null;
     this.leftDown = false;

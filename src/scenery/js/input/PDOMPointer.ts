@@ -11,6 +11,7 @@
 import Vector2 from '../../../dot/js/Vector2.js';
 import type Display from '../display/Display.js';
 import type Node from '../nodes/Node.js';
+import type Input from '../input/Input.js';
 import Pointer from '../input/Pointer.js';
 import scenery from '../scenery.js';
 import Trail from '../util/Trail.js';
@@ -31,11 +32,11 @@ export default class PDOMPointer extends Pointer {
   // for other single events like 'click', 'input' or 'change. See https://github.com/phetsims/scenery/issues/942
   private keydownTargetNode: Node | null;
 
-  public constructor( display: Display ) {
+  public constructor( input: Input ) {
     // We'll start with a defined Vector2, so that pointers always have points
-    super( Vector2.ZERO, 'pdom' );
+    super( input, Vector2.ZERO, 'pdom' );
 
-    this.display = display;
+    this.display = input.display;
 
     this.initializeListeners();
 

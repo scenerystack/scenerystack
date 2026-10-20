@@ -9,6 +9,7 @@
  */
 
 import Vector2 from '../../../dot/js/Vector2.js';
+import type Input from '../input/Input.js';
 import Pointer from '../input/Pointer.js';
 import scenery from '../scenery.js';
 
@@ -17,8 +18,8 @@ export default class Touch extends Pointer {
   // For tracking which touch is which
   public id: number;
 
-  public constructor( id: number, point: Vector2, event: Event ) {
-    super( point, 'touch' ); // true: touches always start in the down state
+  public constructor( input: Input | null, id: number, point: Vector2, event: Event ) {
+    super( input, point, 'touch' ); // true: touches always start in the down state
 
     this.id = id;
 

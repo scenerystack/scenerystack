@@ -33,7 +33,7 @@ QUnit.test( 'Stroked Rectangle preferred size', assert => {
 } );
 
 function fakeTouchPointer( vector: Vector2 ): Touch {
-  return new Touch( 0, vector, {} as Event );
+  return new Touch( null, 0, vector, {} as Event );
 }
 
 QUnit.test( 'Mouse and Touch areas', assert => {

@@ -227,6 +227,7 @@ export default class Input extends PhetioObject {
   public readonly passiveEvents: boolean | null;
   public readonly preventMultitouch: boolean;
   public readonly interruptMultitouch: boolean;
+  public readonly preventMultipress: boolean;
 
   // Pointer for accessibility, only created lazily on first pdom event.
   public pdomPointer: PDOMPointer | null;
@@ -307,6 +308,7 @@ export default class Input extends PhetioObject {
    *                                       events, which has some advanced considerations).
    * @param preventMultitouch - ignores input while input is in progress
    * @param interruptMultitouch - interrupts the current input when another input begins
+   * @param preventMultipress - prevents a press from starting while another pointer has an attached listener
    * @param [providedOptions]
    */
   public constructor(
@@ -317,6 +319,7 @@ export default class Input extends PhetioObject {
     passiveEvents: boolean | null,
     preventMultitouch: boolean,
     interruptMultitouch: boolean,
+    preventMultipress: boolean,
     providedOptions?: InputOptions
   ) {
 
@@ -327,6 +330,10 @@ export default class Input extends PhetioObject {
 
     super( options );
 
+    // Interrupting cancels the first touch when a second begins, which defeats the multitouch gestures that preventing
+    // multipress is meant to keep.
+    affirm( !( interruptMultitouch && preventMultipress ), 'interruptMultitouch and preventMultipress should not both be enabled' );
+
     this.display = display;
     this.rootNode = display.rootNode;
 
@@ -336,6 +343,7 @@ export default class Input extends PhetioObject {
     this.passiveEvents = passiveEvents;
     this.preventMultitouch = preventMultitouch;
     this.interruptMultitouch = interruptMultitouch;
+    this.preventMultipress = preventMultipress;
     this.batchedEvents = [];
     this.pdomPointer = null;
     this.mouse = null;
@@ -467,7 +475,7 @@ export default class Input extends PhetioObject {
     } );
 
     this.touchStartAction = new PhetioAction( ( id: number, point: Vector2, context: EventContext<TouchEvent | PointerEvent> ) => {
-      const touch = new Touch( id, point, context.domEvent );
+      const touch = new Touch( this, id, point, context.domEvent );
       this.addPointer( touch, point, context );
       this.downEvent<TouchEvent | PointerEvent>( touch, context, point );
     }, {
@@ -541,7 +549,7 @@ export default class Input extends PhetioObject {
     } );
 
     this.penStartAction = new PhetioAction( ( id: number, point: Vector2, context: EventContext<PointerEvent> ) => {
-      const pen = new Pen( id, point, context.domEvent );
+      const pen = new Pen( this, id, point, context.domEvent );
       this.addPointer( pen, point, context );
       this.downEvent<PointerEvent>( pen, context, point );
     }, {
@@ -1010,6 +1018,14 @@ export default class Input extends PhetioObject {
   }
 
   /**
+   * Returns whether any of this Input's pointers has an attached listener, meaning that some press or drag is in
+   * progress. Pointers check this when multipress is prevented. See https://github.com/phetsims/scenery/issues/1801.
+   */
+  public hasAttachedPointerListener(): boolean {
+    return this.pointers.some( pointer => pointer.isAttached() );
+  }
+
+  /**
    * Adds a pointer to our list.
    */
   private addPointer( pointer: Pointer, point: Vector2, context: EventContext ): void {
@@ -1098,7 +1114,7 @@ export default class Input extends PhetioObject {
     }
     else {
       // Initializes the Mouse object on the first mouse event (this may never happen on touch devices).
-      const mouse = new Mouse( point );
+      const mouse = new Mouse( this, point );
       this.mouse = mouse;
       this.addPointer( mouse, point, context );
       return mouse;
@@ -1112,7 +1128,7 @@ export default class Input extends PhetioObject {
     }
     else {
       // Initializes the accessible pointer object on the first pdom event.
-      const pdomPointer = new PDOMPointer( this.display );
+      const pdomPointer = new PDOMPointer( this );
       this.pdomPointer = pdomPointer;
 
       this.addPointer( pdomPointer, Vector2.ZERO, context );
