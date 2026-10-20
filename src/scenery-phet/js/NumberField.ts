@@ -13,6 +13,9 @@
  *   editing, leaving the field commits and ends the edit. A value outside the range is clamped, refused, or flagged as
  *   an error according to outOfRangeBehavior. Text that is not a number reverts to the current value. An empty entry
  *   commits null when the field allows empty, and otherwise reverts.
+ * - A "flag" is the error state for an out-of-range entry under the 'flag' behavior. The entry stays in the field in
+ *   the error colors until the user edits it or presses Escape. Leaving the field reverts a flagged entry, unless
+ *   keepFlagOnBlur keeps it, in which case the number Property holds null for as long as the flag stands.
  * - A "submit" is the submitEmitter firing with the committed value when a typed entry commits.
  * - A "step" changes the value by a keyboard step and commits at once, from the arrow keys or from a host calling
  *   stepValue. Steps are rounded and clamped, never flagged. A step commits but does not submit, so submitEmitter
@@ -84,6 +87,7 @@ import Text, { type TextOptions } from '../../scenery/js/nodes/Text.js';
 import SceneryConstants from '../../scenery/js/SceneryConstants.js';
 import type TPaint from '../../scenery/js/util/TPaint.js';
 import SunConstants from '../../sun/js/SunConstants.js';
+import phetioStateSetEmitter from '../../tandem/js/phetioStateSetEmitter.js';
 import Tandem from '../../tandem/js/Tandem.js';
 import Utterance, { type TAlertable } from '../../utterance-queue/js/Utterance.js';
 import type Key from './keypad/Key.js';
@@ -112,6 +116,14 @@ type SelfOptions = {
   // What happens when a committed value is outside the range, see NumberEntryConstraint. Under 'flag', the field
   // keeps the entry and shows the error colors below until the user corrects it, presses Escape, or leaves the field.
   outOfRangeBehavior?: OutOfRangeBehavior;
+
+  // Under 'flag', whether a flagged entry outlasts the edit. Leaving the field keeps the entry and its error colors
+  // instead of reverting, and speaks the out-of-range response if the user has not heard it yet. The flag clears on
+  // the next edit, on Escape, or when the number Property changes. While the flag stands the number Property is null,
+  // so a host can tell there is no acceptable value, and Escape restores the value it held before. Requires 'flag'
+  // and a Property that allows null, which is asserted. Useful where a value left behind must not look accepted, as in
+  // a game answer.
+  keepFlagOnBlur?: boolean;
 
   // Maps a committed or stepped number to an allowed one before rounding and the range behavior, see
   // NumberEntryConstraint.
@@ -189,7 +201,7 @@ export type NumberFieldOptions = SelfOptions & ParentOptions;
 // runtime. Keep them in sync with the type.
 export type NumberFieldEntryOptions = SelfOptions;
 export const NUMBER_FIELD_ENTRY_OPTION_KEYS: ( keyof NumberFieldEntryOptions )[] = [
-  'outOfRangeBehavior', 'constrainValue', 'errorTextColor', 'errorBackgroundColor', 'errorBorderColor', 'selectionFill',
+  'outOfRangeBehavior', 'keepFlagOnBlur', 'constrainValue', 'errorTextColor', 'errorBackgroundColor', 'errorBorderColor', 'selectionFill',
   'allowEmpty', 'keyboardStep', 'shiftKeyboardStep', 'pageKeyboardStep', 'accessibleObjectResponse',
   'outOfRangeContextResponse', 'accessibleUnits', 'keypadOverlay', 'keypadPlacement', 'positionKeypad'
 ];
@@ -285,6 +297,17 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   private readonly errorBackgroundColor: TPaint;
   private readonly errorBorderColor: TPaint;
 
+  // Whether a flagged entry outlasts the edit, see options.keepFlagOnBlur.
+  private readonly keepFlagOnBlur: boolean;
+
+  // Whether the field shows its out-of-range error colors.
+  private errorShown = false;
+
+  // Whether the number Property is null because of a flag, see options.keepFlagOnBlur. The value it held before is
+  // kept so that Escape, or a revert, can put it back.
+  private numberHeldForFlag = false;
+  private valueBeforeFlag: number | null = null;
+
   // The entry text inside its units pattern, shown in place of the display's formatted value while the field is
   // focused. Uses the same font, fill, and text type as the formatted value so the swap is seamless, but may fill
   // the whole inner width of the background. The formatted value is limited to the longest value in the range,
@@ -372,6 +395,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
 
     const options = optionize<NumberFieldOptions, StrictOmit<SelfOptions, 'keyboardStep' | 'decimalPlaces'>, ParentOptions>()( {
       outOfRangeBehavior: 'clamp',
+      keepFlagOnBlur: false,
       constrainValue: value => value,
 
       // A dark red for text keeps contrast high on the pale fill, and a medium red border reads as a warning
@@ -453,6 +477,11 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     // would fail on the first clear.
     affirm( !options.allowEmpty || !( numberProperty instanceof ReadOnlyProperty ) || numberProperty.isValueValid( null ),
       'allowEmpty requires a number Property that allows null' );
+
+    this.keepFlagOnBlur = options.keepFlagOnBlur;
+    affirm( !options.keepFlagOnBlur || options.outOfRangeBehavior === 'flag', 'keepFlagOnBlur requires the flag behavior' );
+    affirm( !options.keepFlagOnBlur || !( numberProperty instanceof ReadOnlyProperty ) || numberProperty.isValueValid( null ),
+      'keepFlagOnBlur requires a number Property that allows null' );
 
     // An empty field says so, since the display's own string for no value is a dash.
     this.accessibleObjectResponse = options.accessibleObjectResponse ?? ( () => this.numberProperty.value === null ?
@@ -604,14 +633,19 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     } );
 
     // External changes to the number Property update the entry text, unless the user is mid-edit. Their in-progress
-    // text would be destroyed, and their own commit will resynchronize when editing ends.
+    // text would be destroyed, and their own commit will resynchronize when editing ends. An external change also
+    // clears a flag kept after an edit. The null the field writes for that flag is its own, and the flag stays.
     const numberPropertyListener = ( value: number | null ) => {
-      if ( !this.isEditing ) {
-        this.setElementText( this.formatValue( value ) );
-        this.lastCommittedValue = this.displayedText;
+      if ( !this.isEditing && !( value === null && this.numberHeldForFlag ) ) {
+        this.showPropertyValue();
       }
     };
     numberProperty.link( numberPropertyListener );
+
+    // Setting PhET-iO state shows the Property's value. Typed text is not in state, and a Property that is already
+    // null does not notify, so a kept flag is cleared here.
+    const stateSetListener = () => this.clearFlag();
+    phetioStateSetEmitter.addListener( stateSetListener );
 
     // Disabling a Node stops Scenery from delivering input to it, but the browser still edits a focused native input
     // on every keystroke. readOnly is what stops the typing. The native disabled property is not used because it
@@ -628,6 +662,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       pressListener.dispose();
       this.entryPatternProperty.unlink( entryPatternListener );
       numberProperty.unlink( numberPropertyListener );
+      phetioStateSetEmitter.removeListener( stateSetListener );
       this.enabledProperty.unlink( enabledListener );
       maxCharactersProperty.dispose();
       this.stopCaretBlink();
@@ -713,7 +748,9 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       this._keypadEditActiveProperty.value = false;
       pdomFocusProperty.unlink( this.keypadFocusListener );
     }
-    else {
+    else if ( !this.errorShown ) {
+
+      // A flagged entry kept from the last edit is not a value to revert to, so the baseline stays where it was.
       this.lastCommittedValue = this.displayedText;
     }
     this.keypadSelection = null;
@@ -732,7 +769,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   }
 
   /**
-   * Blur commits the entry and ends the edit.
+   * Blur commits the entry and ends the edit. A flagged entry reverts, or stays flagged under keepFlagOnBlur.
    */
   private onBlur(): void {
     this.pendingPointerSelection = null;
@@ -769,6 +806,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
 
       // Revert to the value from when editing began. The browser only restores the previous value for Escape
       // in some contexts (e.g. inside a <form>), so handle it explicitly.
+      this.restoreValueBeforeFlag();
       this.setErrorShown( false );
       this.setElementText( this.lastCommittedValue );
       this.syncCaretFromElement();
@@ -919,7 +957,11 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     this.ensureStandaloneInput();
 
     this._keypadEditActiveProperty.value = true;
-    this.lastCommittedValue = this.displayedText;
+
+    // A flagged entry kept from the last edit is not a value to revert to, see the focus listener.
+    if ( !this.errorShown ) {
+      this.lastCommittedValue = this.displayedText;
+    }
     this.setEditing( true );
     pdomFocusProperty.lazyLink( this.keypadFocusListener );
 
@@ -940,7 +982,8 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   }
 
   /**
-   * Ends the keypad edit as leaving a focused field would, so under 'flag' an out-of-range entry reverts. For a press
+   * Ends the keypad edit as leaving a focused field would, so under 'flag' an out-of-range entry reverts, or stays
+   * flagged under keepFlagOnBlur. For a press
    * elsewhere, focus moving on, or a host closing its keypad. Does nothing unless a keypad edit is in progress.
    */
   public dismissKeypadEdit(): void {
@@ -1092,7 +1135,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     super.setNumberFill( fill );
     this.normalTextFill = fill;
     this.caretNode.fill = fill;
-    if ( this.editText.fill !== this.errorTextColor ) {
+    if ( !this.errorShown ) {
       this.editText.fill = fill;
     }
   }
@@ -1220,16 +1263,12 @@ export default class NumberField extends Voicing( NumberDisplay ) {
    * Swaps between the display's formatted value and the raw entry text. The formatted value stays in the scene graph
    * while hidden so the display's own layout is undisturbed. The entry text picks up the background's current inner
    * width on each swap, since the background resizes with the formatted strings. Leaving the edit also hides the
-   * caret and selection and stops the blink.
+   * caret and selection and stops the blink. A flag kept after the edit keeps the entry text shown.
    *
-   * @param editing - whether the raw entry text is shown
+   * @param editing - whether the field is being edited
    */
   private setEditing( editing: boolean ): void {
-
-    // Hide with opacity instead of visibility. Firefox does not repaint SVG text whose fill changed while it was hidden.
-    // See https://github.com/phetsims/scenery-phet/issues/995
-    this.valueText.opacity = editing ? 0 : 1;
-    this.editText.opacity = editing ? 1 : 0;
+    this.setEntryShown( editing || this.errorShown );
 
     if ( editing ) {
       this.editText.maxWidth = this.getInnerWidth();
@@ -1456,7 +1495,8 @@ export default class NumberField extends Voicing( NumberDisplay ) {
    *
    * An out-of-range value (only reported under the 'flag' behavior) is not committed. While the edit continues,
    * the entry is left in place with the error colors and a spoken explanation so the user can correct it. When the
-   * edit is ending there is no opportunity to correct it, so the field reverts instead.
+   * edit is ending there is no opportunity to correct it, so the field reverts instead, unless keepFlagOnBlur keeps
+   * the flag. Under keepFlagOnBlur the number Property is null while the flag stands.
    *
    * @param text - the raw entry at the time of the commit
    * @param editEnding - whether the edit session is ending with this commit (blur), as opposed to Enter pressed with
@@ -1466,10 +1506,18 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   private commitText( text: string, editEnding: boolean ): boolean {
     const resolution = this.constraint.resolveCommit( text );
 
-    if ( resolution.type === 'outOfRange' && !editEnding ) {
+    if ( resolution.type === 'outOfRange' && ( !editEnding || this.keepFlagOnBlur ) ) {
+
+      // Enter explains the refusal every time it is pressed. Leaving the field explains it only if the user has not
+      // heard it for this entry, since it is the last chance before focus moves on.
+      const speaks = !editEnding || !this.errorShown;
       this.setErrorShown( true );
-      this.addAccessibleContextResponse( this.outOfRangeContextResponse );
-      this.voicingSpeakContextResponse( { contextResponse: Utterance.alertableToText( this.outOfRangeContextResponse ) } );
+      this.holdValueForFlag();
+
+      if ( speaks ) {
+        this.addAccessibleContextResponse( this.outOfRangeContextResponse );
+        this.voicingSpeakContextResponse( { contextResponse: Utterance.alertableToText( this.outOfRangeContextResponse ) } );
+      }
       return false;
     }
 
@@ -1479,6 +1527,11 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     }
     else if ( commits ) {
       this.numberProperty.value = null;
+    }
+    else {
+
+      // A revert goes back to the value from before a flag, not to the null held for it.
+      this.restoreValueBeforeFlag();
     }
     this.showCommittedValue();
 
@@ -1503,6 +1556,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
    * Shows the committed value as the entry, clearing any error and making it the value Escape reverts to.
    */
   private showCommittedValue(): void {
+    this.numberHeldForFlag = false;
     this.setErrorShown( false );
     const formatted = this.formatValue( this.numberProperty.value );
     this.setElementText( formatted );
@@ -1511,14 +1565,77 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   }
 
   /**
-   * Switches the field between its normal and out-of-range error colors.
+   * Shows the number Property's value in place of any entry, clearing a flag. Unlike a commit, this does not move the
+   * Property, so it is for when the Property changed from outside the field.
+   */
+  private showPropertyValue(): void {
+    this.numberHeldForFlag = false;
+    this.setErrorShown( false );
+    this.setElementText( this.formatValue( this.numberProperty.value ) );
+    this.lastCommittedValue = this.displayedText;
+    this.isEditing && this.syncCaretFromElement();
+  }
+
+  /**
+   * Discards a flagged entry and shows the number Property's value. A change to the number Property clears a flag on
+   * its own, but setting a Property to the value it already has does not notify. Call this when resetting or starting
+   * over with a Property that may already be null, such as a game answer under keepFlagOnBlur. Does nothing when no
+   * flag is shown.
+   */
+  public clearFlag(): void {
+    this.errorShown && this.showPropertyValue();
+  }
+
+  /**
+   * Sets the number Property to null for a flag under keepFlagOnBlur, remembering the value it held so that Escape or
+   * a revert can put it back. Does nothing without keepFlagOnBlur, or when the Property is already held for a flag.
+   */
+  private holdValueForFlag(): void {
+    if ( this.keepFlagOnBlur && !this.numberHeldForFlag ) {
+      this.valueBeforeFlag = this.numberProperty.value;
+
+      // Marked held before the write, so the Property listener knows this null is the field's own.
+      this.numberHeldForFlag = true;
+      this.numberProperty.value = null;
+    }
+  }
+
+  /**
+   * Puts back the value the number Property held before a flag set it to null. Does nothing when the Property is not
+   * held for a flag.
+   */
+  private restoreValueBeforeFlag(): void {
+    if ( this.numberHeldForFlag ) {
+      this.numberHeldForFlag = false;
+      this.numberProperty.value = this.valueBeforeFlag;
+    }
+  }
+
+  /**
+   * Switches the field between its normal and out-of-range error colors. Outside an edit, the entry text shows while
+   * the error does, since the formatted value cannot show an entry that was not committed.
    *
    * @param shown - whether the error colors are shown
    */
   private setErrorShown( shown: boolean ): void {
+    this.errorShown = shown;
     this.editText.fill = shown ? this.errorTextColor : this.normalTextFill;
     this.setBackgroundFill( shown ? this.errorBackgroundColor : this.normalBackgroundFill );
     this.setBackgroundStroke( shown ? this.errorBorderColor : this.normalBackgroundStroke );
+    this.setEntryShown( this.isEditing || shown );
+  }
+
+  /**
+   * Swaps between the display's formatted value and the entry text.
+   *
+   * @param shown - whether the entry text is shown in place of the formatted value
+   */
+  private setEntryShown( shown: boolean ): void {
+
+    // Hide with opacity instead of visibility. Firefox does not repaint SVG text whose fill changed while it was hidden.
+    // See https://github.com/phetsims/scenery-phet/issues/995
+    this.valueText.opacity = shown ? 0 : 1;
+    this.editText.opacity = shown ? 1 : 0;
   }
 
   /**
