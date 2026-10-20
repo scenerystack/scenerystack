@@ -917,20 +917,30 @@ export default class Input extends PhetioObject {
 
       // needs to be done in order
       const batchedEvents = this.batchedEvents;
-      // IMPORTANT: We need to check the length of the array at every iteration, as it can change due to re-entrant
-      // event handling, see https://github.com/phetsims/balloons-and-static-electricity/issues/406.
-      // Events may be appended to this (synchronously) as part of firing initial events, so we want to FULLY run all
-      // events before clearing our array.
-      for ( let i = 0; i < batchedEvents.length; i++ ) {
-        const batchedEvent = batchedEvents[ i ];
-        batchedEvent.run( this );
-        batchedEvent.dispose();
+
+      // If a listener throws, the error still propagates, but the queue is cleared and the lock released anyway.
+      // Otherwise the queue would keep events that were already disposed, and every later batch would be refused
+      // while the lock stayed set. Errors thrown inside a DOM event handler do not reach its dispatcher, so this can
+      // happen without stopping the sim.
+      try {
+
+        // IMPORTANT: We need to check the length of the array at every iteration, as it can change due to re-entrant
+        // event handling, see https://github.com/phetsims/balloons-and-static-electricity/issues/406.
+        // Events may be appended to this (synchronously) as part of firing initial events, so we want to FULLY run all
+        // events before clearing our array.
+        for ( let i = 0; i < batchedEvents.length; i++ ) {
+          const batchedEvent = batchedEvents[ i ];
+          batchedEvent.run( this );
+          batchedEvent.dispose();
+        }
       }
-      cleanArray( batchedEvents );
+      finally {
+        cleanArray( batchedEvents );
 
-      this.currentlyFiringEvents = false;
+        this.currentlyFiringEvents = false;
 
-      sceneryLog && sceneryLog.InputEvent && sceneryLog.pop();
+        sceneryLog && sceneryLog.InputEvent && sceneryLog.pop();
+      }
     }
   }
 
