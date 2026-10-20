@@ -778,14 +778,14 @@ tests.push( {
   test: [ 'build-a-nucleus', 'fuzz', 'unbuilt', 'query-parameters' ],
   type: 'sim-test',
   url: 'build-a-nucleus/build-a-nucleus_en.html',
-  queryParameters: `brand=phet&ea&fuzz&decayScreenProtons=${decayProtons}&decayScreenNeutrons=${decayNeutrons}&chartIntoScreenProtons=${chartIntroProtons}&chartIntoScreenNeutrons=${chartIntroNeutrons}`
+  queryParameters: `brand=phet&ea&fuzz&decayScreenProtons=${decayProtons}&decayScreenNeutrons=${decayNeutrons}&chartIntroScreenProtons=${chartIntroProtons}&chartIntroScreenNeutrons=${chartIntroNeutrons}`
 } );
 
 tests.push( {
   test: [ 'build-a-nucleus', 'fuzz', 'unbuilt', 'query-parameters-wrong' ],
   type: 'sim-test',
   url: 'build-a-nucleus/build-a-nucleus_en.html',
-  queryParameters: 'brand=phet&ea&fuzz&decayScreenProtons=200&decayScreenNeutrons=200&chartIntoScreenProtons=200&chartIntoScreenNeutrons=200'
+  queryParameters: 'brand=phet&ea&fuzz&decayScreenProtons=200&decayScreenNeutrons=200&chartIntroScreenProtons=200&chartIntroScreenNeutrons=200'
 } );
 
 // my-solar-system
