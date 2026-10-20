@@ -15,11 +15,13 @@ import Shape from '../../kite/js/Shape.js';
 import InstanceRegistry from '../../phet-core/js/documentation/InstanceRegistry.js';
 import optionize from '../../phet-core/js/optionize.js';
 import StrictOmit from '../../phet-core/js/types/StrictOmit.js';
+import { PDOMValueType } from '../../scenery/js/accessibility/pdom/ParallelDOM.js';
 import PressListener from '../../scenery/js/listeners/PressListener.js';
 import Node, { NodeOptions } from '../../scenery/js/nodes/Node.js';
 import Path from '../../scenery/js/nodes/Path.js';
 import Rectangle from '../../scenery/js/nodes/Rectangle.js';
 import TColor from '../../scenery/js/util/TColor.js';
+import Tandem from '../../tandem/js/Tandem.js';
 import Animation from '../../twixt/js/Animation.js';
 import Easing from '../../twixt/js/Easing.js';
 import sceneryPhet from './sceneryPhet.js';
@@ -31,7 +33,11 @@ type SelfOptions = {
   cornerRadius?: number;
   xMargin?: number;
   yMargin?: number;
-  open?: boolean; // is the drawer initially open?
+  open?: boolean; // is the drawer initially open? Ignored when openProperty is provided.
+  backgroundFill?: TColor;
+
+  // !null: the drawer is open while this is true, and the client owns the Property. null: the drawer creates its own.
+  openProperty?: Property<boolean> | null;
 
   // handle
   handlePosition?: 'top' | 'bottom';
@@ -42,6 +48,9 @@ type SelfOptions = {
   handleTouchAreaYDilation?: number;
   handleMouseAreaXDilation?: number;
   handleMouseAreaYDilation?: number;
+
+  // !null: the handle is a button in the PDOM with this accessible name, so it can be pressed from the keyboard.
+  handleAccessibleName?: PDOMValueType;
 
   // grippy dots on handle
   grippyDotRadius?: number;
@@ -91,6 +100,8 @@ export default class Drawer extends Node {
       xMargin: 0,
       yMargin: 0,
       open: true,
+      backgroundFill: 'white',
+      openProperty: null,
       handlePosition: 'top',
       handleSize: new Dimension2( 70, 20 ),
       handleCornerRadius: 5,
@@ -99,6 +110,7 @@ export default class Drawer extends Node {
       handleTouchAreaYDilation: 0,
       handleMouseAreaXDilation: 0,
       handleMouseAreaYDilation: 0,
+      handleAccessibleName: null,
       grippyDotRadius: 1,
       grippyDotColor: 'black',
       grippyDotRows: 2,
@@ -122,7 +134,7 @@ export default class Drawer extends Node {
 
     // background
     const backgroundNode = new Rectangle( 0, 0, CONTAINER_WIDTH, CONTAINER_HEIGHT, {
-      fill: 'white',
+      fill: options.backgroundFill,
       cornerRadius: options.cornerRadius
     } );
 
@@ -150,7 +162,9 @@ export default class Drawer extends Node {
     const handleNode = new Path( handleShape, {
       cursor: 'pointer',
       fill: options.handleFill,
-      stroke: 'black'
+      stroke: 'black',
+      tagName: options.handleAccessibleName === null ? null : 'button',
+      accessibleName: options.handleAccessibleName
     } );
 
     // grippy dots on the handle
@@ -209,18 +223,26 @@ export default class Drawer extends Node {
     this.contentsNode = contentsNode;
     this._animationEnabled = options.animationEnabled;
 
+    this.openProperty = options.openProperty || new BooleanProperty( options.open );
+
+    // closed, the container slides all the way out of the clip area, its border included
     const yOpen = 0;
-    const yClosed = ( options.handlePosition === 'top' ) ? backgroundNode.height : -backgroundNode.height;
-    drawerNode.y = options.open ? yOpen : yClosed;
+    const closedDistance = backgroundNode.height + borderNode.lineWidth;
+    const yClosed = ( options.handlePosition === 'top' ) ? closedDistance : -closedDistance;
+    drawerNode.y = this.openProperty.value ? yOpen : yClosed;
+    !this.openProperty.value && options.afterClose && options.afterClose();
 
     let animation: Animation | null = null; // animation that opens/closes the drawer
 
-    this.openProperty = new BooleanProperty( options.open );
-
-    // click on the handle to toggle between open and closed
+    // click on the handle to toggle between open and closed. The open state is the client's to instrument.
     handleNode.addInputListener( new PressListener( {
-      press: ( event, trail ) => this.openProperty.set( !this.openProperty.get() )
+      press: ( event, trail ) => this.openProperty.set( !this.openProperty.get() ),
+      tandem: Tandem.OPT_OUT
     } ) );
+
+    // a handle in the PDOM says whether the drawer is open
+    const ariaExpandedListener = ( open: boolean ) => handleNode.setPDOMAttribute( 'aria-expanded', open );
+    options.handleAccessibleName !== null && this.openProperty.link( ariaExpandedListener );
 
     // open/close the drawer
     const openObserver = ( open: boolean ) => {
@@ -241,6 +263,7 @@ export default class Drawer extends Node {
           getValue: () => drawerNode.y,
           to: open ? yOpen : yClosed
         } );
+        !open && options.afterClose && animation.finishEmitter.addListener( options.afterClose );
         animation.start();
       }
       else {
@@ -254,7 +277,10 @@ export default class Drawer extends Node {
 
     this.disposeDrawer = () => {
       this.openProperty.unlink( openObserver );
-      this.openProperty.dispose(); // will fail if clients haven't removed observers
+      this.openProperty.hasListener( ariaExpandedListener ) && this.openProperty.unlink( ariaExpandedListener );
+
+      // will fail if clients haven't removed observers
+      !options.openProperty && this.openProperty.dispose();
     };
 
     // support for binder documentation, stripped out in builds and only runs when ?binder is specified
