@@ -502,6 +502,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       maxWidth: this.getInnerWidth(),
 
       // Hidden with opacity, see note in setEditing.
+      // Part of a workaround for https://github.com/phetsims/scenery-phet/issues/995
       opacity: 0
     } );
 
