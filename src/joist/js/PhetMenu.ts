@@ -125,7 +125,7 @@ class PhetMenu extends Popupable( Node, 0 ) {
         callback: () => {
 
           // Open the locale-specific accessibility statement. If there is no website translation for locale, fallback will be handled by server.
-          openPopup( `https://phet.colorado.edu/${sim.locale}/inclusive-design/accessibility-statement` );
+          openPopup( 'https://phet.colorado.edu/en/inclusive-design/accessibility-statement' );
         },
         options: {
           tandem: options.tandem.createTandem( 'phetAccessibilityMenuItem' ),
