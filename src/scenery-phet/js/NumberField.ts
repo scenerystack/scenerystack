@@ -326,7 +326,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   // the digits into one left-to-right run even in that embedding.
   private rtlLayout = false;
 
-  // Highlights the selected character range while the element has a non-empty selection (e.g. select-on-focus).
+  // Highlights the selected character range while the element has a non-empty selection (e.g. after Tab focus).
   private readonly selectionNode: Rectangle;
 
   // The blinking caret, visible while the element is focused with an empty selection.
@@ -367,7 +367,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   private pressIndex = 0;
 
   // The selection a pointer press asked for, waiting for the focus that the press triggers. Focus arrives through
-  // Scenery's batched input, possibly after the press handler has returned, and focusing would otherwise select all.
+  // Scenery's batched input, possibly after the press handler has returned, and would otherwise leave the browser's selection.
   // So the press records its intent here and the focus handler applies it. 'all' is a double press, a number is a
   // caret index, null is no pending pointer selection.
   private pendingPointerSelection: 'all' | number | null = null;
@@ -734,8 +734,8 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   /**
    * Focus begins an edit. A keypad edit already in progress continues as a focused edit, keeping its Escape baseline
    * and carrying its selection into the element now that focusing is no longer a concern. A pointer press decides
-   * the selection when it caused the focus. Keyboard focus selects the whole entry, the convention for a field whose
-   * value is usually replaced rather than edited.
+   * the selection when it caused the focus. Keyboard focus keeps the browser's own selection, which selects the whole
+   * entry. Selecting it again here made VoiceOver read the selection in place of the accessible name.
    */
   private onFocus(): void {
     const element = this.inputElement;
@@ -760,12 +760,14 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       this.applySelection( this.pendingPointerSelection );
       this.pendingPointerSelection = null;
     }
-    else if ( element && !continuingKeypadEdit ) {
-      element.select();
-    }
 
     this.startCaretBlink();
     this.syncFromElement();
+
+    // Some browsers apply their focus selection after the focus event, so mirror the selection again on the next tick.
+    stepTimer.runOnNextTick( () => {
+      !this.isDisposed && this.syncCaretFromElement();
+    } );
   }
 
   /**
@@ -1338,7 +1340,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   /**
    * Mirrors the element's caret and selection into the Scenery rendering. A selection highlight is shown while the
    * selection is non-empty, and a caret with its blink restarted while it is empty. Called at every point the caret
-   * can have moved, which is input, keyup, focus, and a tick after keydown.
+   * can have moved, which is input, keyup, focus, and a tick after focus and keydown.
    */
   private syncCaretFromElement(): void {
     const element = this.inputElement;
