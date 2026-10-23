@@ -468,9 +468,15 @@ class AnnouncingControlProperty extends DynamicProperty<boolean, boolean, TReadO
   }
 
   public override dispose(): void {
+
+    // The superclass unlinks from implementationProperty.value, so super.dispose must be called first.
+    // See https://github.com/phetsims/utterance-queue/issues/131.
+    super.dispose();
+
+    // See https://github.com/phetsims/utterance-queue/issues/131.
+    this.implementationProperty.value.dispose();
     this.implementationProperty.dispose();
     this._dependentProperties = [];
-    super.dispose();
   }
 }
 
