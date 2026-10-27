@@ -78,6 +78,11 @@ export const getFormattedNumber = (
     absoluteValueOutput = absoluteValue;
   }
 
+  // Accessible strings keep plain digits, since a screen reader may read each group as a separate number.
+  if ( options.groupDigits && !isAccessible ) {
+    absoluteValueOutput = groupDigits( `${absoluteValueOutput}` );
+  }
+
   // Handle potential "negative" string replacement
   if ( isNegative ) {
     if ( isAccessible && options.replaceMinusWithNegative ) {
@@ -113,6 +118,59 @@ export const getFormattedNumber = (
   }
 
   return absoluteValueOutput;
+};
+
+// The SI digit group separator, a thin space. It is the only character that grouping adds.
+const DIGIT_GROUP_SEPARATOR = '\u2009';
+
+// A side of the decimal point with more digits than this is grouped, by the SI convention.
+const MAX_UNGROUPED_DIGITS = 4;
+
+/**
+ * Groups the digits of a decimal number written in plain digits by the SI convention, see the groupDigits option.
+ * Also accepts a number that is still being typed, such as "-", "12345." or ".5", so that an editable field can group
+ * its entry as the user types.
+ *
+ * @param text - a number in plain digits with an optional leading minus sign, like "-15739.01253"
+ * @returns the grouped number, like "-15 739.012 53"
+ */
+export const groupDigits = ( text: string ): string => {
+
+  // The sign is not a digit, so it is set aside while counting.
+  const sign = text.startsWith( '-' ) ? '-' : '';
+  const [ integerPart, fractionalPart ] = text.slice( sign.length ).split( '.' );
+
+  // Integer groups count leftward from the decimal point, and fractional groups count rightward from it.
+  const groupedInteger = sign + ( integerPart.length > MAX_UNGROUPED_DIGITS ?
+                                  integerPart.replace( /\B(?=(\d{3})+$)/g, DIGIT_GROUP_SEPARATOR ) :
+                                  integerPart );
+  if ( fractionalPart === undefined ) {
+    return groupedInteger;
+  }
+
+  const groupedFraction = fractionalPart.length > MAX_UNGROUPED_DIGITS ?
+                          fractionalPart.replace( /(\d{3})(?=\d)/g, `$1${DIGIT_GROUP_SEPARATOR}` ) :
+                          fractionalPart;
+  return `${groupedInteger}.${groupedFraction}`;
+};
+
+/**
+ * Returns where a caret in a number written in plain digits falls once its digits are grouped, so that an editable
+ * field can draw its caret and selection in the grouped text. The caret follows the character before it, so at a
+ * group boundary it sits before the separator.
+ *
+ * @param groupedText - the number with its digits grouped, see groupDigits
+ * @param index - a caret index into the number in plain digits, 0 through its length
+ * @returns the caret index into the grouped text
+ */
+export const getGroupedIndex = ( groupedText: string, index: number ): number => {
+  let groupedIndex = 0;
+  for ( let plainIndex = 0; plainIndex < index && groupedIndex < groupedText.length; groupedIndex++ ) {
+    if ( groupedText[ groupedIndex ] !== DIGIT_GROUP_SEPARATOR ) {
+      plainIndex++;
+    }
+  }
+  return groupedIndex;
 };
 
 /**

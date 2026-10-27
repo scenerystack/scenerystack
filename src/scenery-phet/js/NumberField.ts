@@ -49,8 +49,9 @@
  * included in state, and nothing about the entry is instrumented.
  *
  * Entry is ASCII digits, a period, and a minus sign in every locale. A decimal comma, native digits, or other
- * grouping separators are not accepted. In a right-to-left locale the unit sits to the left of the digits, as it does
- * in the formatted display.
+ * grouping separators are not accepted. With the groupDigits number format option, the entry is drawn with its digits
+ * grouped as the user types, while the hidden input keeps plain digits. In a right-to-left locale the unit sits to the
+ * left of the digits, as it does in the formatted display.
  *
  * @author Jesse Greenberg (PhET Interactive Simulations)
  */
@@ -96,6 +97,7 @@ import type KeypadOverlay from './keypad/KeypadOverlay.js';
 import type { KeypadPlacement, PositionKeypadFunction } from './keypad/KeypadOverlay.js';
 import NumberDisplay, { type NumberDisplayOptions } from './NumberDisplay.js';
 import NumberEntryConstraint, { type OutOfRangeBehavior } from './NumberEntryConstraint.js';
+import { getGroupedIndex, groupDigits } from './NumberFormatting.js';
 import sceneryPhet from './sceneryPhet.js';
 import SceneryPhetFluent from './SceneryPhetFluent.js';
 import StandaloneInputElement from './StandaloneInputElement.js';
@@ -340,8 +342,13 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   private readonly emptyTextAnchor: Rectangle;
 
   // The text currently shown as the entry, and the single source for rendering and for commit when the element is
-  // unavailable.
+  // unavailable. It is always plain digits. Grouping, when on, is added only where the entry is drawn.
   private displayedText: string;
+
+  // Whether the entry is drawn with its digits grouped as the user types, matching the grouped formatted display. The
+  // element keeps plain digits, so the caret, selection, clipboard, and screen reader all work with plain digits, and
+  // only the drawing and the caret's position account for the separators.
+  private readonly groupEntryDigits: boolean;
 
   // Whether a keypad edit is in progress, in which the field shows its editing visuals and accepts keypad input while
   // the element is not focused. Ends on endKeypadEdit or dismissKeypadEdit, or folds into a focused edit if the element
@@ -447,6 +454,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     super( numberProperty, rangeProperty.value, displayOptions );
 
     this.decimalPlaces = options.decimalPlaces;
+    this.groupEntryDigits = options.numberFormatOptions?.groupDigits ?? false;
 
     // Entry may be as long as the longer end of the range written out in full, so a value can always be typed and a
     // default entry cannot outgrow the display. Follows the range. Programmatic values are not limited.
@@ -1158,6 +1166,13 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   }
 
   /**
+   * The entry as it is drawn, with its digits grouped when the field groups digits.
+   */
+  private get drawnEntryText(): string {
+    return this.groupEntryDigits ? groupDigits( this.displayedText ) : this.displayedText;
+  }
+
+  /**
    * Returns the current selection of the entry text. This is the element's selection while it is focused, otherwise
    * the selection kept for the keypad edit, otherwise a caret at the end.
    */
@@ -1312,7 +1327,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
    * move a separator that is not between two digits to the other side of the number.
    */
   private renderEntry(): void {
-    this.editText.string = this.entryPrefix + StringUtils.wrapLTR( this.displayedText ) + this.entrySuffix;
+    this.editText.string = this.entryPrefix + StringUtils.wrapLTR( this.drawnEntryText ) + this.entrySuffix;
     this.alignInBackground( this.editText, this.backgroundNode, this.align );
   }
 
@@ -1391,14 +1406,16 @@ export default class NumberField extends Voicing( NumberDisplay ) {
    * index. The digits are always a left-to-right run, so the caret is the width of the preceding digits from where
    * that run begins. In a left-to-right layout the run begins after the prefix. In a right-to-left layout the runs
    * are placed right to left, so the text after the digits in the string is drawn to their left and the run begins
-   * after it. The caret therefore always lands within the entry, never in the units. Accounts for the scale that
-   * maxWidth may have applied to the entry text.
+   * after it. The caret therefore always lands within the entry, never in the units. When the digits are grouped, the
+   * preceding digits are measured with their separators, and at a group boundary the caret sits before the separator.
+   * Accounts for the scale that maxWidth may have applied to the entry text.
    *
    * @param index - character index into the entry text, 0 through length
    */
   private getXForCharacterIndex( index: number ): number {
     const scale = this.editText.getScaleVector().x;
-    const digits = this.displayedText.substring( 0, index );
+    const drawnText = this.drawnEntryText;
+    const digits = drawnText.substring( 0, getGroupedIndex( drawnText, index ) );
 
     if ( this.rtlLayout ) {
 

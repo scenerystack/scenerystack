@@ -78,6 +78,16 @@ export type NumberFormatOptions = {
   // Whether to replace the minus sign with the word "negative" (e.g., -5 becomes "negative 5")
   replaceMinusWithNegative?: boolean;
 
+  // Whether to group long runs of digits by the SI convention, which is the same in every locale. When a side of the
+  // decimal point has more than four digits, that side is split into groups of three by a thin space, counting
+  // outward from the decimal point. So 1000 stays "1000", while 15739.01253 becomes "15 739.012 53". Applies to visual
+  // strings only. Accessible strings are never grouped, since a screen reader may read each group as a separate number.
+  // It is an option of both forms so that a component formatting one value both ways, like NumberDisplay, can pass one
+  // set of options.
+  // NOTE: Since this turns it into a string, it won't work for FluentPattern input where correct pluralization is needed.
+  // See https://github.com/phetsims/scenery-phet/issues/998
+  groupDigits?: boolean;
+
   // If true, it will wrap with Unicode embedding marks to ensure the number displays correctly visually when embedded
   // in RTL strings.
   // NOTE: Since this turns it into a string, it won't work for FluentPattern input where correct pluralization is needed.
@@ -97,6 +107,7 @@ export const DEFAULT_FORMATTED_NUMBER_VISUAL_OPTIONS: Required<NumberFormatOptio
   scientificBase: 10,
   fixedScientificExponent: null,
   replaceMinusWithNegative: false,
+  groupDigits: false,
   wrapLTR: true // helps with embedding in RTL strings
 };
 
@@ -109,5 +120,6 @@ export const DEFAULT_FORMATTED_NUMBER_ACCESSIBLE_OPTIONS: Required<NumberFormatO
   scientificBase: 10,
   fixedScientificExponent: null,
   replaceMinusWithNegative: false,
+  groupDigits: false,
   wrapLTR: false
 };
