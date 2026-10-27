@@ -342,12 +342,11 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   private readonly emptyTextAnchor: Rectangle;
 
   // The text currently shown as the entry, and the single source for rendering and for commit when the element is
-  // unavailable. It is always plain digits. Grouping, when on, is added only where the entry is drawn.
+  // unavailable.
   private displayedText: string;
 
-  // Whether the entry is drawn with its digits grouped as the user types, matching the grouped formatted display. The
-  // element keeps plain digits, so the caret, selection, clipboard, and screen reader all work with plain digits, and
-  // only the drawing and the caret's position account for the separators.
+  // Whether the entry is drawn with its digits grouped as the user types. The input element keeps plain digits so the
+  // caret, selection, clipboard, and screen reader all work.
   private readonly groupEntryDigits: boolean;
 
   // Whether a keypad edit is in progress, in which the field shows its editing visuals and accepts keypad input while
