@@ -102,13 +102,27 @@ export default function demoNumberControl( layoutBounds: Bounds2 ): Node {
       }
     }, numberControlOptions ) );
 
+  // NumberControls whose value can also be typed, with the slider or the number display first in the traversal order
+  const editableNumberControlOptions = combineOptions<NumberControlOptions>( {}, numberControlOptions, {
+    textEditable: true,
+    numberDisplayOptions: {
+      decimalPlaces: 0
+    },
+    accessibleHelpText: 'Drag the slider or type a weight.'
+  } );
+  const editableNumberControl = new NumberControl( 'Editable weight:', weightProperty, weightRange, editableNumberControlOptions );
+  const editableNumberControlDisplayFirst = new NumberControl( 'Editable weight, display first:', weightProperty, weightRange,
+    combineOptions<NumberControlOptions>( {}, editableNumberControlOptions, {
+      numberDisplayFirst: true
+    } ) );
+
   // Checkbox that will disable all NumberControls
   const enabledCheckbox = new Checkbox( enabledProperty, new Text( 'enabled', { font: new PhetFont( 20 ) } ) );
 
   const vBox = new VBox( {
     spacing: 30,
     resize: false, // prevent sliders from causing a resize when thumb is at min or max
-    children: [ numberControl1, numberControl2, numberControl3, numberControl4, enabledCheckbox ]
+    children: [ numberControl1, numberControl2, numberControl3, numberControl4, editableNumberControl, editableNumberControlDisplayFirst, enabledCheckbox ]
   } );
 
   return new HBox( {

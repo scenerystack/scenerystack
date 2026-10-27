@@ -45,6 +45,7 @@ import ValueChangeSoundPlayer, { ValueChangeSoundPlayerOptions } from '../../tam
 import Tandem from '../../tandem/js/Tandem.js';
 import IOType from '../../tandem/js/types/IOType.js';
 import NumberDisplay, { NumberDisplayOptions } from './NumberDisplay.js';
+import NumberField, { NUMBER_FIELD_ENTRY_OPTION_KEYS, type NumberFieldEntryOptions, type NumberFieldOptions } from './NumberField.js';
 import PhetFont from './PhetFont.js';
 import sceneryPhet from './sceneryPhet.js';
 
@@ -81,6 +82,12 @@ export type NumberControlSliderOptions = StrictOmit<RemoveParallelDOMOptions<Sli
   // zero indicates no minor ticks
   minorTickSpacing?: number;
 };
+
+// The NumberDisplay options plus the NumberField options, without those that the control decides for itself. The field
+// cannot be empty because the slider needs a value. Typed values are rounded and clamped like the slider's. The field's
+// decimalPlaces cannot be null, but it comes from NumberDisplay's option, so that is asserted at runtime instead.
+export type NumberControlDisplayOptions = NumberDisplayOptions &
+  Partial<StrictOmit<NumberFieldEntryOptions, 'decimalPlaces' | 'allowEmpty' | 'keepFlagOnBlur' | 'constrainValue'>>;
 
 type WithMinMaxSelfOptions = {
   tickLabelFont?: Font;
@@ -165,8 +172,16 @@ type SelfOptions = {
   // If set to true, then increment/decrement arrow buttons will be added to the NumberControl
   includeArrowButtons?: boolean;
 
-  // Subcomponent options objects
-  numberDisplayOptions?: NumberDisplayOptions;
+  // Whether the value can be typed as well as set with the slider. When true the number display is a NumberField and
+  // a second stop in the traversal order, and the control is a group in the PDOM.
+  textEditable?: boolean;
+
+  // When textEditable, whether the number display comes before the slider in the traversal order.
+  numberDisplayFirst?: boolean;
+
+  // Subcomponent options objects. NumberField's entry options apply only when textEditable, and a numberFormatter only
+  // when not, both asserted.
+  numberDisplayOptions?: NumberControlDisplayOptions;
   sliderOptions?: NumberControlSliderOptions;
 
   // fireOnDown is buggy, so omit it, see https://github.com/phetsims/scenery-phet/issues/825
@@ -253,6 +268,9 @@ export default class NumberControl extends WidthSizable( Node ) {
       // {boolean} If set to true, then increment/decrement arrow buttons will be added to the NumberControl
       includeArrowButtons: true,
 
+      textEditable: false,
+      numberDisplayFirst: false,
+
       soundGenerator: DEFAULT_SOUND,
       valueChangeSoundGeneratorOptions: {},
 
@@ -264,8 +282,9 @@ export default class NumberControl extends WidthSizable( Node ) {
       visiblePropertyOptions: { phetioFeatured: true }
     }, providedOptions );
 
-    // A groupFocusHighlight is only included if using arrowButtons. When there are arrowButtons it is important
-    // to indicate that the whole control is only one stop in the traversal order. This is set by NumberControl.
+    // A groupFocusHighlight is only included if using arrowButtons or an editable number display. With arrowButtons it
+    // is important to indicate that the whole control is only one stop in the traversal order. When editable, it shows
+    // that the slider and number display stops belong to one control. This is set by NumberControl.
     assert && assert( initialOptions.groupFocusHighlight === undefined, 'NumberControl sets groupFocusHighlight' );
 
     super();
@@ -394,6 +413,13 @@ export default class NumberControl extends WidthSizable( Node ) {
       options.sliderOptions.enabledRangeProperty = options.enabledRangeProperty;
     }
 
+    const textEditable = options.textEditable;
+    assert && assert( textEditable || !options.numberDisplayFirst, 'numberDisplayFirst requires textEditable' );
+    assert && assert( textEditable || _.isEmpty( _.pick( options.numberDisplayOptions, NUMBER_FIELD_ENTRY_OPTION_KEYS ) ),
+      'NumberField entry options apply only with textEditable' );
+    assert && assert( !textEditable || !options.numberDisplayOptions.numberFormatter, 'numberFormatter is not supported with textEditable, use valuePattern' );
+    assert && assert( !textEditable || typeof options.numberDisplayOptions.decimalPlaces === 'number', 'textEditable requires numberDisplayOptions.decimalPlaces' );
+
     // pdom - for alternative input, the number control is accessed entirely through slider interaction and these
     // arrow buttons are not tab navigable
     assert && assert( options.arrowButtonOptions.tagName === undefined,
@@ -406,7 +432,27 @@ export default class NumberControl extends WidthSizable( Node ) {
                       new RichText( title, options.titleNodeOptions ) :
                       new Text( title, options.titleNodeOptions );
 
-    const numberDisplay = new NumberDisplay( numberProperty, numberRange, options.numberDisplayOptions );
+    // An editable display takes the range as a Property. A constant one stands in when there is no enabled range.
+    const ownedRangeProperty = ( textEditable && !options.enabledRangeProperty ) ? new Property( numberRange ) : null;
+
+    // The display options are asserted above to hold no formatter and a decimal place count, which the cast cannot
+    // express.
+    const numberFieldOptions = combineOptions<NumberFieldOptions>( {
+
+      // Up and Down step by the arrow button delta, which is also the interval the control rounds to.
+      keyboardStep: options.delta,
+      constrainValue: constrainValue,
+
+      // This control's enabledProperty drives the field, so the field does not offer a second one.
+      phetioEnabledPropertyInstrumented: false
+    }, options.numberDisplayOptions as NumberFieldOptions );
+
+    const numberDisplay: NumberDisplay = textEditable ?
+                                         new NumberField( numberProperty, options.enabledRangeProperty || ownedRangeProperty!, numberFieldOptions ) :
+                                         new NumberDisplay( numberProperty, numberRange, options.numberDisplayOptions );
+
+    // The same display when editable, typed for the code below that applies only to the field.
+    const numberField = numberDisplay instanceof NumberField ? numberDisplay : null;
 
     // Slider options for track (if not specified as trackNode)
     if ( !options.sliderOptions.trackNode ) {
@@ -449,9 +495,27 @@ export default class NumberControl extends WidthSizable( Node ) {
 
     this.slider = new Slider( numberProperty, numberRange, options.sliderOptions );
 
-    // pdom - forward the accessibleName and help text set on this component to the slider
-    ParallelDOM.forwardAccessibleName( this, this.slider );
-    ParallelDOM.forwardHelpText( this, this.slider );
+    if ( numberField ) {
+
+      // pdom - an editable control is a group of two stops, the slider and the number display. The group keeps the
+      // help text, and the accessible name labels the group and both stops.
+      this.tagName = 'div';
+      this.ariaRole = 'group';
+      this.accessibleNameBehavior = ( node, nodeOptions, accessibleName, callbacksForOtherNodes ) => {
+        nodeOptions.ariaLabel = accessibleName;
+        callbacksForOtherNodes.push( () => {
+          this.slider.accessibleName = accessibleName;
+          numberField.accessibleName = accessibleName;
+        } );
+        return nodeOptions;
+      };
+    }
+    else {
+
+      // pdom - forward the accessibleName and help text set on this component to the slider
+      ParallelDOM.forwardAccessibleName( this, this.slider );
+      ParallelDOM.forwardHelpText( this, this.slider );
+    }
 
     // If no accessibleName is provided, try to find one from the provided title.
     if ( !options.accessibleName ) {
@@ -590,10 +654,29 @@ export default class NumberControl extends WidthSizable( Node ) {
 
     this.numberDisplay = numberDisplay;
 
-    // pdom - if we include arrow buttons, use a groupFocusHighlight to surround the NumberControl to make it clear
-    // that it is a composite component and there is only one stop in the traversal order.
+    // An editable display plays the slider's sound for a keyboard step and follows this control's enabled state. The
+    // value before a step is tracked here, since the step emitter does not provide it.
+    let valueBeforeChange = numberProperty.value;
+    const valueChangeListener = ( value: number, oldValue: number ) => {
+      valueBeforeChange = oldValue;
+    };
+    const stepListener = () => options.soundGenerator!.playSoundForValueChange( numberProperty.value, valueBeforeChange );
+    const enabledListener = ( enabled: boolean ) => {
+      numberField!.enabledProperty.value = enabled;
+    };
+    if ( numberField ) {
+      numberProperty.lazyLink( valueChangeListener );
+      numberField.stepEmitter.addListener( stepListener );
+      this.enabledProperty.link( enabledListener );
+
+      // pdom - the order of the two stops is a design choice, independent of the layout
+      this.pdomOrder = options.numberDisplayFirst ? [ numberField, this.slider ] : [ this.slider, numberField ];
+    }
+
+    // pdom - if we include arrow buttons or an editable display, use a groupFocusHighlight to surround the
+    // NumberControl to make it clear that it is a composite component.
     let highlightBoundsListener: ( ( bounds: Bounds2 ) => void ) | null = null;
-    if ( options.includeArrowButtons ) {
+    if ( options.includeArrowButtons || numberField ) {
 
       // A custom group focus highlight is used so that it doesn't resize as the thumb moves beyond the track. The
       // default highlight follows visible bounds, which exclude the slider's invisible thumb-overhang spacer, so it
@@ -616,8 +699,15 @@ export default class NumberControl extends WidthSizable( Node ) {
       // bounds, see https://github.com/phetsims/quantum-bound-states/issues/215
       highlightBoundsListener && child.boundsProperty.unlink( highlightBoundsListener );
 
+      if ( numberField ) {
+        numberProperty.unlink( valueChangeListener );
+        numberField.stepEmitter.removeListener( stepListener );
+        this.enabledProperty.unlink( enabledListener );
+      }
+
       titleNode.dispose(); // may be linked to a string Property
       numberDisplay.dispose();
+      ownedRangeProperty && ownedRangeProperty.dispose();
       this.slider.dispose();
 
       this.thumbFillProperty && this.thumbFillProperty.dispose();
