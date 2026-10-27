@@ -122,13 +122,21 @@ export default function demoNumberControl( layoutBounds: Bounds2 ): Node {
   const vBox = new VBox( {
     spacing: 30,
     resize: false, // prevent sliders from causing a resize when thumb is at min or max
-    children: [ numberControl1, numberControl2, numberControl3, numberControl4, editableNumberControl, editableNumberControlDisplayFirst, enabledCheckbox ]
+    children: [ numberControl1, numberControl2, numberControl3, numberControl4 ]
+  } );
+
+  // The editable NumberControls are in their own column so that the demo fits vertically
+  const editableVBox = new VBox( {
+    spacing: 30,
+    resize: false,
+    children: [ editableNumberControl, editableNumberControlDisplayFirst, enabledCheckbox ]
   } );
 
   return new HBox( {
     spacing: 30,
     resize: false,
-    children: [ verticalNumberControl, vBox ],
+    align: 'top',
+    children: [ verticalNumberControl, vBox, editableVBox ],
     center: layoutBounds.center
   } );
 }
