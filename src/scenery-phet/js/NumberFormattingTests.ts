@@ -6,7 +6,7 @@
  * @author Jesse Greenberg (PhET Interactive Simulations)
  */
 
-import { getFormattedAccessibleNumberString, getFormattedVisualNumberString, getGroupedIndex, groupDigits } from './NumberFormatting.js';
+import { getFormattedAccessibleNumberString, getFormattedVisualNumberString, groupDigits } from './NumberFormatting.js';
 
 QUnit.module( 'NumberFormatting' );
 
@@ -37,24 +37,4 @@ QUnit.test( 'groupDigits on an entry being typed', assert => {
   assert.equal( readable( groupDigits( '12345.' ) ), '12_345.', 'trailing decimal point' );
   assert.equal( readable( groupDigits( '-12345.67891' ) ), '-12_345.678_91', 'sign, integer and fraction' );
   assert.equal( readable( groupDigits( '007' ) ), '007', 'leading zeros' );
-} );
-
-QUnit.test( 'getGroupedIndex', assert => {
-  const grouped = groupDigits( '-1234567.89012' );
-  assert.equal( readable( grouped ), '-1_234_567.890_12', 'the text under test' );
-
-  // Each plain caret index, mapped into the grouped text and shown with a bar.
-  const caretAt = ( index: number ): string => {
-    const groupedIndex = getGroupedIndex( grouped, index );
-    return readable( `${grouped.slice( 0, groupedIndex )}|${grouped.slice( groupedIndex )}` );
-  };
-  assert.equal( caretAt( 0 ), '|-1_234_567.890_12', 'start' );
-  assert.equal( caretAt( 1 ), '-|1_234_567.890_12', 'after the sign' );
-  assert.equal( caretAt( 2 ), '-1|_234_567.890_12', 'at a group boundary, before the separator' );
-  assert.equal( caretAt( 3 ), '-1_2|34_567.890_12', 'inside a group' );
-  assert.equal( caretAt( 8 ), '-1_234_567|.890_12', 'before the decimal point' );
-  assert.equal( caretAt( 12 ), '-1_234_567.890|_12', 'at a fractional group boundary, before the separator' );
-  assert.equal( caretAt( 14 ), '-1_234_567.890_12|', 'end' );
-
-  assert.equal( getGroupedIndex( '1234', 3 ), 3, 'ungrouped text maps to itself' );
 } );

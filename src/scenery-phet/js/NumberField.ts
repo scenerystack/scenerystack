@@ -97,7 +97,7 @@ import type KeypadOverlay from './keypad/KeypadOverlay.js';
 import type { KeypadPlacement, PositionKeypadFunction } from './keypad/KeypadOverlay.js';
 import NumberDisplay, { type NumberDisplayOptions } from './NumberDisplay.js';
 import NumberEntryConstraint, { type OutOfRangeBehavior } from './NumberEntryConstraint.js';
-import { getGroupedIndex, groupDigits } from './NumberFormatting.js';
+import { DIGIT_GROUP_SEPARATOR, groupDigits } from './NumberFormatting.js';
 import sceneryPhet from './sceneryPhet.js';
 import SceneryPhetFluent from './SceneryPhetFluent.js';
 import StandaloneInputElement from './StandaloneInputElement.js';
@@ -1414,7 +1414,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   private getXForCharacterIndex( index: number ): number {
     const scale = this.editText.getScaleVector().x;
     const drawnText = this.drawnEntryText;
-    const digits = drawnText.substring( 0, getGroupedIndex( drawnText, index ) );
+    const digits = drawnText.substring( 0, NumberField.getGroupedIndex( drawnText, index ) );
 
     if ( this.rtlLayout ) {
 
@@ -1427,6 +1427,25 @@ export default class NumberField extends Voicing( NumberDisplay ) {
 
     this.scratchText.string = this.entryPrefix + digits;
     return this.getEditTextLeft() + this.scratchText.width * scale;
+  }
+
+  /**
+   * Returns where a caret in the entry's plain digits falls once its digits are grouped, so that the caret and selection
+   * can be drawn in the grouped text. The caret follows the character before it, so at a group boundary it sits before
+   * the separator.
+   *
+   * @param groupedText - the entry with its digits grouped
+   * @param index - a caret index into the entry's plain digits, 0 through its length
+   * @returns the caret index into the grouped text
+   */
+  private static getGroupedIndex( groupedText: string, index: number ): number {
+    let groupedIndex = 0;
+    for ( let plainIndex = 0; plainIndex < index && groupedIndex < groupedText.length; groupedIndex++ ) {
+      if ( groupedText[ groupedIndex ] !== DIGIT_GROUP_SEPARATOR ) {
+        plainIndex++;
+      }
+    }
+    return groupedIndex;
   }
 
   /**
