@@ -32,7 +32,7 @@ import Tandem from '../../tandem/js/Tandem.js';
 import IOType from '../../tandem/js/types/IOType.js';
 import StringIO from '../../tandem/js/types/StringIO.js';
 import MathSymbols from './MathSymbols.js';
-import { getFormattedAccessibleNumber, getFormattedVisualNumber } from './NumberFormatting.js';
+import { getFormattedAccessibleNumber, getFormattedNumberDependencies, getFormattedVisualNumber } from './NumberFormatting.js';
 import PhetFont from './PhetFont.js';
 import sceneryPhet from './sceneryPhet.js';
 
@@ -197,6 +197,16 @@ export default class NumberDisplay extends Node {
 
     let visualValuePatternProperty: TReadOnlyProperty<string> | null = null;
 
+    // The built-in formatting reads translated strings (scientific notation, the accessible "negative" wording), so
+    // they are dependencies too. A provided formatter lists its own. A unit or the caller may list some of the same
+    // strings, so every use of this list removes duplicates.
+    if ( !options.numberFormatter ) {
+      numberFormatterDependencies.push(
+        ...getFormattedNumberDependencies( false, numberFormatOptions ),
+        ...getFormattedNumberDependencies( true, numberFormatOptions )
+      );
+    }
+
     let numberFormatter: NumberFormatter;
     if ( options.numberFormatter ) {
       numberFormatter = options.numberFormatter;
@@ -232,13 +242,13 @@ export default class NumberDisplay extends Node {
     }
 
     // determine the widest value
-    const minStringProperty = DerivedProperty.deriveAny( [ ...numberFormatterDependencies ], () => {
+    const minStringProperty = DerivedProperty.deriveAny( _.uniq( numberFormatterDependencies ), () => {
       return valueToString( displayRange.min, options.noValueString, numberFormatter );
     } );
-    const maxStringProperty = DerivedProperty.deriveAny( [ ...numberFormatterDependencies ], () => {
+    const maxStringProperty = DerivedProperty.deriveAny( _.uniq( numberFormatterDependencies ), () => {
       return valueToString( displayRange.max, options.noValueString, numberFormatter );
     } );
-    const noValueStringProperty = DerivedProperty.deriveAny( [ ...numberFormatterDependencies ], () => {
+    const noValueStringProperty = DerivedProperty.deriveAny( _.uniq( numberFormatterDependencies ), () => {
       return valueToString( null, options.noValueString, numberFormatter );
     } );
 

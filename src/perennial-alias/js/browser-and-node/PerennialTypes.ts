@@ -19,9 +19,10 @@ export type Runnable = string;
 // Name of a "dependency" directory, e.g. "scenery" - Has code and a package.json. Every runnable is a dependency.
 export type Dependency = string;
 
-// Name of a "directory" at the top-level of totality, e.g. "qa". Every dependency is a directory, but others
-// (like "qa") will exist that aren't dependencies and don't have the traditional code or package.json
-export type Directory = string;
+// Name of a "project" (currently at the top-level of totality, but likely to be moved in the future),
+// e.g. "qa". Every dependency is a project, but others (like "qa") will exist that aren't dependencies and don't
+// have the traditional code or package.json
+export type Project = string;
 
 // Name of a true "repository" that is still maintained outside of the totality monorepo, e.g. "yotta"
 export type NonTotalityRepo = string;

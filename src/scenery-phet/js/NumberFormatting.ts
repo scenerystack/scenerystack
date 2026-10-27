@@ -17,6 +17,7 @@ import { TReadOnlyProperty } from '../../axon/js/TReadOnlyProperty.js';
 import { toFixed } from '../../dot/js/util/toFixed.js';
 import affirm from '../../perennial-alias/js/browser-and-node/affirm.js';
 import { optionize3 } from '../../phet-core/js/optionize.js';
+import stripEmbeddingMarks from '../../phet-core/js/stripEmbeddingMarks.js';
 import StringUtils from '../../phetcommon/js/util/StringUtils.js';
 import SceneryPhetFluent from './SceneryPhetFluent.js';
 
@@ -108,7 +109,14 @@ export const getFormattedNumber = (
       absoluteValueOutput = SceneryPhetFluent.a11y.scientificNotation.format( formatArgs );
     }
     else {
-      absoluteValueOutput = StringUtils.fillIn( SceneryPhetFluent.scientificNotationStringProperty.value, formatArgs );
+
+      // The translated pattern carries its locale's embedding marks. A number reads left-to-right in every locale, so
+      // they are removed and the wrap below makes the whole expression one left-to-right run. Otherwise RichText
+      // reverses the mantissa, base and exponent in RTL locales, see https://github.com/phetsims/phetcommon/issues/68
+      absoluteValueOutput = StringUtils.fillIn(
+        stripEmbeddingMarks( SceneryPhetFluent.scientificNotationStringProperty.value ),
+        formatArgs
+      );
     }
   }
 
@@ -181,6 +189,30 @@ const getDefaultOptions = ( isAccessible?: boolean ): Required<NumberFormatOptio
 };
 
 /**
+ * Returns the translated string Properties that getFormattedNumber reads for the given options. Anything that formats
+ * numbers reactively (a DerivedProperty, a Multilink) should list them as dependencies, so that its output updates
+ * when the locale changes. Only the strings the options actually use are returned, so that adding a dependency does
+ * not change the PhET-iO API of readouts that never use it.
+ *
+ * @param isAccessible - whether the number is formatted for the accessible (rather than visual) form
+ * @param providedOptions - the same options that will be passed to getFormattedNumber
+ * @returns the string Properties to add as dependencies, which may be empty
+ */
+export const getFormattedNumberDependencies = (
+  isAccessible?: boolean,
+  providedOptions?: NumberFormatOptions
+): TReadOnlyProperty<unknown>[] => {
+  const options = optionize3<NumberFormatOptions>()( {}, getDefaultOptions( isAccessible ), providedOptions );
+
+  return [
+    ...( options.replaceMinusWithNegative ? SceneryPhetFluent.a11y.negativeNumber.getDependentProperties() : [] ),
+    ...( !options.useScientificNotation ? [] :
+         isAccessible ? SceneryPhetFluent.a11y.scientificNotation.getDependentProperties() :
+         [ SceneryPhetFluent.scientificNotationStringProperty ] )
+  ];
+};
+
+/**
  * Convenience function for getFormattedNumber with isAccessible = false
  */
 export const getFormattedVisualNumber = ( value: number, providedOptions?: NumberFormatOptions ): string | number => {
@@ -223,12 +255,10 @@ export const getFormattedNumberProperty = (
   isAccessible?: boolean,
   providedOptions?: FormattedNumberPropertyOptions<string | number>
 ): ReadOnlyProperty<string | number> => {
-  const usesNegativeString = providedOptions?.numberFormatOptions?.replaceMinusWithNegative ?? getDefaultOptions( isAccessible ).replaceMinusWithNegative;
   return new DerivedProperty( [
     valueProperty,
-    // Only include negative string in dependencies if it will be included with our options
-    // Cast will remove it from the type (so it will type nicely)
-    ...( usesNegativeString ? SceneryPhetFluent.a11y.negativeNumber.getDependentProperties() : [] )
+    // Cast will remove the string dependencies from the type (so it will type nicely)
+    ...getFormattedNumberDependencies( isAccessible, providedOptions?.numberFormatOptions )
   ] as [ typeof valueProperty ], value => {
     return getFormattedNumber( value, isAccessible, providedOptions?.numberFormatOptions );
   }, providedOptions );
@@ -265,12 +295,10 @@ export const getFormattedNumberStringProperty = (
   // We could derive this from getAccessibleNumberProperty, but that would create another unnecessary Property that
   // would be hard to dispose of.
 
-  const usesNegativeString = providedOptions?.numberFormatOptions?.replaceMinusWithNegative ?? getDefaultOptions( isAccessible ).replaceMinusWithNegative;
   return new DerivedProperty( [
     valueProperty,
-    // Only include negative string in dependencies if it will be included with our options
-    // Cast will remove it from the type (so it will type nicely)
-    ...( usesNegativeString ? SceneryPhetFluent.a11y.negativeNumber.getDependentProperties() : [] )
+    // Cast will remove the string dependencies from the type (so it will type nicely)
+    ...getFormattedNumberDependencies( isAccessible, providedOptions?.numberFormatOptions )
   ] as [ typeof valueProperty ], value => {
     return getFormattedNumberString( value, isAccessible, providedOptions?.numberFormatOptions );
   }, providedOptions );
