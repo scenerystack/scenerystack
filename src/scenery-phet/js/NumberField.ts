@@ -41,8 +41,9 @@
  * For a screen reader, focus, typing echo, and caret movement are read by the screen reader natively and do not show
  * in the A11y View. The field speaks through the UtteranceQueue only for what the screen reader does not read on its
  * own. The committed value with units is an object response on Enter and after a step while the field is not
- * focused, and an out-of-range entry under 'flag' is a context response. Keyboard steps do not trigger a response,
- * since NVDA reads the changed text natively and a custom response doubled it. A spinbutton role was tried and
+ * focused, followed by an optional context response. An out-of-range entry under 'flag' is a context response.
+ * Keyboard steps do not trigger a response, since NVDA reads the changed text natively and a custom response doubled
+ * it. A spinbutton role was tried and
  * dropped, since Safari re-reads aria-valuetext on every keystroke and NVDA ignores it on a text input.
  *
  * PhET-iO sees a NumberDisplay whose value can also be typed. The committed value is the record, typed text is not
@@ -165,6 +166,11 @@ type SelfOptions = {
   // pattern with units when there is one.
   accessibleObjectResponse?: TAlertable;
 
+  // The context response spoken after the object response, when Enter commits a value and after a step made while the
+  // field is not focused. A function or Property here reads the committed value from the number Property. Null, the
+  // default, speaks no context response.
+  accessibleContextResponse?: TAlertable;
+
   // The context response spoken when a committed value is refused as out of range under the 'flag' behavior.
   // Defaults to a message naming the allowed range.
   outOfRangeContextResponse?: TAlertable;
@@ -205,7 +211,7 @@ export type NumberFieldEntryOptions = SelfOptions;
 export const NUMBER_FIELD_ENTRY_OPTION_KEYS: ( keyof NumberFieldEntryOptions )[] = [
   'outOfRangeBehavior', 'keepFlagOnBlur', 'constrainValue', 'errorTextColor', 'errorBackgroundColor', 'errorBorderColor', 'selectionFill',
   'allowEmpty', 'keyboardStep', 'shiftKeyboardStep', 'pageKeyboardStep', 'accessibleObjectResponse',
-  'outOfRangeContextResponse', 'accessibleUnits', 'keypadOverlay', 'keypadPlacement', 'positionKeypad'
+  'accessibleContextResponse', 'outOfRangeContextResponse', 'accessibleUnits', 'keypadOverlay', 'keypadPlacement', 'positionKeypad'
 ];
 
 type RangeTextSelfOptions = {
@@ -285,6 +291,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
 
   // The responses spoken on commit and on an out-of-range refusal, see the matching options.
   private readonly accessibleObjectResponse: TAlertable;
+  private readonly accessibleContextResponse: TAlertable;
   private readonly outOfRangeContextResponse: TAlertable;
 
   // The fills and stroke the display had before an error, so they can be put back when the error clears. The error
@@ -417,6 +424,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       shiftKeyboardStep: null,
       pageKeyboardStep: null,
       accessibleObjectResponse: null,
+      accessibleContextResponse: null,
       outOfRangeContextResponse: null,
       accessibleUnits: null,
 
@@ -494,6 +502,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     this.accessibleObjectResponse = options.accessibleObjectResponse ?? ( () => this.numberProperty.value === null ?
                                                                                 SceneryPhetFluent.a11y.numberField.emptyObjectResponseStringProperty :
                                                                                 this.accessibleValueStringProperty );
+    this.accessibleContextResponse = options.accessibleContextResponse;
 
     // The range is read when spoken, so the message follows a changing range.
     this.outOfRangeContextResponse = options.outOfRangeContextResponse ?? ( () => SceneryPhetFluent.a11y.numberField.outOfRangeContextResponse.format( {
@@ -1581,12 +1590,19 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   }
 
   /**
-   * Speaks the object response for the committed value, through description and voicing. Successive description
-   * responses share a group, so repeated values replace each other rather than queueing up.
+   * Speaks the object response for the committed value, and the context response when there is one, through
+   * description and voicing. Successive description responses of each kind share a group, so repeated values replace
+   * each other rather than queueing up.
    */
   private speakValue(): void {
     this.addAccessibleObjectResponse( this.accessibleObjectResponse, { responseGroup: 'numberField-value' } );
-    this.voicingSpeakObjectResponse( { objectResponse: Utterance.alertableToText( this.accessibleObjectResponse ) } );
+    if ( this.accessibleContextResponse !== null ) {
+      this.addAccessibleContextResponse( this.accessibleContextResponse, { responseGroup: 'numberField-context' } );
+    }
+    this.voicingSpeakObjectResponse( {
+      objectResponse: Utterance.alertableToText( this.accessibleObjectResponse ),
+      contextResponse: this.accessibleContextResponse === null ? null : Utterance.alertableToText( this.accessibleContextResponse )
+    } );
   }
 
   /**
