@@ -199,7 +199,7 @@ type SelfOptions = {
 // options are fixed.
 type ParentOptions = VoicingOptions &
   StrictOmit<NumberDisplayOptions, 'decimalPlaces' | 'numberFormatter' | 'numberFormatterDependencies' |
-    'accessibleParagraph' | 'accessibleParagraphContent' | 'accessibleParagraphBehavior' |
+    'accessibleParagraph' | 'accessibleParagraphContent' | 'accessibleParagraphBehavior' | 'appendAccessibleParagraph' |
     'tagName' | 'inputType' | 'focusable' | 'cursor'>;
 
 export type NumberFieldOptions = SelfOptions & ParentOptions;
@@ -454,7 +454,10 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       tagName: 'input',
       inputType: 'text',
       focusable: true,
-      cursor: 'text'
+      cursor: 'text',
+
+      // The unit follows the value, as the visual unit does.
+      appendAccessibleParagraph: true
     }, options );
 
     // The display sizes itself for the initial range. The entry rules follow the range as it changes.
