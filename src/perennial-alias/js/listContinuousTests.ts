@@ -4,7 +4,7 @@
  * This prints out (in JSON form) the tests and operations requested for continuous testing for whatever is in main
  * at this point.
  *
- * usage: sage run ../perennial/js/listContinuousTests.js
+ * usage: sage run ../perennial/js/listContinuousTests.js [--repos=repo1,repo2,...] [--reposPerTest=N]
  *
  * @author Jonathan Olson (PhET Interactive Simulations)
  * @author Michael Kauzmann (PhET Interactive Simulations)
@@ -805,4 +805,22 @@ tests.push( {
   url: 'phet-io-sim-specific/repos/buoyancy/wrappers/buoyancy-tests/?sim=buoyancy&phetioDebug=true&phetioWrapperDebug=true'
 } );
 
-console.log( JSON.stringify( tests, null, 2 ) );
+// --reposPerTest=N runs each test on at most N repos, for a quick run that still covers every test. A test is named by
+// its repo followed by what it does, such as chains fuzz unbuilt.
+const reposPerTestArg = process.argv.find( arg => arg.startsWith( '--reposPerTest=' ) );
+const reposPerTest = reposPerTestArg ? Number( reposPerTestArg.slice( '--reposPerTest='.length ) ) : null;
+
+let listedTests = tests;
+if ( reposPerTest !== null ) {
+
+  // How many repos each test has been listed for so far, keyed by the test without its repo
+  const repoCounts = new Map<string, number>();
+  listedTests = tests.filter( test => {
+    const testWithoutRepo = [ test.type, ...test.test.slice( 1 ) ].join( ' ' );
+    const repoCount = repoCounts.get( testWithoutRepo ) ?? 0;
+    repoCounts.set( testWithoutRepo, repoCount + 1 );
+    return repoCount < reposPerTest;
+  } );
+}
+
+console.log( JSON.stringify( listedTests, null, 2 ) );
