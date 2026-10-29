@@ -805,20 +805,28 @@ tests.push( {
   url: 'phet-io-sim-specific/repos/buoyancy/wrappers/buoyancy-tests/?sim=buoyancy&phetioDebug=true&phetioWrapperDebug=true'
 } );
 
-// --reposPerTest=N runs each test on at most N repos, for a quick run that still covers every test. A test is named by
-// its repo followed by what it does, such as chains fuzz unbuilt.
+// --reposPerTest=N runs each test on at most N repos, for a quick run that still covers every test. Tests that differ
+// only in the repos they name, the version they migrate from, or which page they load from a directory count as one
+// test, since they all find their files the same way.
 const reposPerTestArg = process.argv.find( arg => arg.startsWith( '--reposPerTest=' ) );
 const reposPerTest = reposPerTestArg ? Number( reposPerTestArg.slice( '--reposPerTest='.length ) ) : null;
 
 let listedTests = tests;
 if ( reposPerTest !== null ) {
+  const repoNames = new Set( getRepoList( 'active-repos' ) );
 
-  // How many repos each test has been listed for so far, keyed by the test without its repo
+  // How many repos each test has been listed for so far, keyed by the test without its repos
   const repoCounts = new Map<string, number>();
   listedTests = tests.filter( test => {
-    const testWithoutRepo = [ test.type, ...test.test.slice( 1 ) ].join( ' ' );
-    const repoCount = repoCounts.get( testWithoutRepo ) ?? 0;
-    repoCounts.set( testWithoutRepo, repoCount + 1 );
+    const parts = test.test.filter( ( part: string ) => !repoNames.has( part ) && !part.includes( '->' ) );
+
+    // A page load keeps only its page's top directory, such as /examples/
+    if ( test.type === 'pageload-test' ) {
+      parts[ parts.length - 1 ] = parts[ parts.length - 1 ].replace( /^(\/[^/]*\/?).*$/, '$1' );
+    }
+    const testWithoutRepos = [ test.type, ...parts ].join( ' ' );
+    const repoCount = repoCounts.get( testWithoutRepos ) ?? 0;
+    repoCounts.set( testWithoutRepos, repoCount + 1 );
     return repoCount < reposPerTest;
   } );
 }
