@@ -829,6 +829,11 @@ if ( reposPerTest !== null ) {
     repoCounts.set( testWithoutRepos, repoCount + 1 );
     return repoCount < reposPerTest;
   } );
+
+  // A test of a built sim waits for its sim's build, so also list the builds that the listed tests need
+  const neededBuilds = new Set( listedTests.flatMap( test => 'buildDependencies' in test ? test.buildDependencies : [] ) );
+  const sampledTests = new Set( listedTests );
+  listedTests = tests.filter( test => sampledTests.has( test ) || ( test.type === 'build' && neededBuilds.has( test.repo ) ) );
 }
 
 console.log( JSON.stringify( listedTests, null, 2 ) );
