@@ -12,6 +12,7 @@ import stepTimer from '../../axon/js/stepTimer.js';
 import { TReadOnlyEmitter } from '../../axon/js/TEmitter.js';
 import Dimension2 from '../../dot/js/Dimension2.js';
 import Shape from '../../kite/js/Shape.js';
+import affirm from '../../perennial-alias/js/browser-and-node/affirm.js';
 import InstanceRegistry from '../../phet-core/js/documentation/InstanceRegistry.js';
 import optionize from '../../phet-core/js/optionize.js';
 import StrictOmit from '../../phet-core/js/types/StrictOmit.js';
@@ -51,6 +52,9 @@ type SelfOptions = {
 
   // !null: the handle is a button in the PDOM with this accessible name, so it can be pressed from the keyboard.
   handleAccessibleName?: PDOMValueType;
+
+  // The handle's help text while the drawer is closed, saying what opening it shows. Requires handleAccessibleName.
+  handleAccessibleHelpTextClosed?: PDOMValueType;
 
   // grippy dots on handle
   grippyDotRadius?: number;
@@ -111,6 +115,7 @@ export default class Drawer extends Node {
       handleMouseAreaXDilation: 0,
       handleMouseAreaYDilation: 0,
       handleAccessibleName: null,
+      handleAccessibleHelpTextClosed: null,
       grippyDotRadius: 1,
       grippyDotColor: 'black',
       grippyDotRows: 2,
@@ -240,8 +245,13 @@ export default class Drawer extends Node {
       tandem: Tandem.OPT_OUT
     } ) );
 
-    // a handle in the PDOM says whether the drawer is open
-    const ariaExpandedListener = ( open: boolean ) => handleNode.setPDOMAttribute( 'aria-expanded', open );
+    // a handle in the PDOM says whether the drawer is open, and what opening it shows while it is closed
+    affirm( options.handleAccessibleHelpTextClosed === null || options.handleAccessibleName !== null,
+      'handleAccessibleHelpTextClosed requires handleAccessibleName' );
+    const ariaExpandedListener = ( open: boolean ) => {
+      handleNode.setPDOMAttribute( 'aria-expanded', open );
+      handleNode.accessibleHelpText = open ? null : options.handleAccessibleHelpTextClosed;
+    };
     options.handleAccessibleName !== null && this.openProperty.link( ariaExpandedListener );
 
     // open/close the drawer
