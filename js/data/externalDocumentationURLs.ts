@@ -1,4 +1,4 @@
-// Copyright 2025, University of Colorado Boulder
+// Copyright 2025-2026, University of Colorado Boulder
 
 /**
  * URLs that we can shortcut with .e.g [HTMLCanvasElement] that will have the links filled in automatically for documentation.

@@ -1,4 +1,4 @@
-// Copyright 2024, University of Colorado Boulder
+// Copyright 2024-2026, University of Colorado Boulder
 
 // Because it doesn't like scenerystack URLs
 /* eslint-disable phet/todo-should-have-issue */
