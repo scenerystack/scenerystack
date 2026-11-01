@@ -1,0 +1,9 @@
+{
+  "title": "Simulación de Demostración",
+  "screen": {
+    "magnets": "Imanes",
+    "particles": "Partículas"
+  },
+  "magnetControls": "Controles del Imán",
+  "flipPolarity": "Invertir Polaridad"
+}
