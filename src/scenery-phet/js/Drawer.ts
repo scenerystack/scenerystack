@@ -245,11 +245,11 @@ export default class Drawer extends Node {
     } ) );
 
     // a handle in the PDOM says whether the drawer is open, and what opening it shows while it is closed
-    const ariaExpandedListener = ( open: boolean ) => {
+    const handlePDOMListener = ( open: boolean ) => {
       handleNode.setPDOMAttribute( 'aria-expanded', open );
       handleNode.accessibleHelpText = open ? null : options.handleAccessibleHelpTextClosed;
     };
-    options.handleAccessibleName !== null && this.openProperty.link( ariaExpandedListener );
+    options.handleAccessibleName !== null && this.openProperty.link( handlePDOMListener );
 
     // open/close the drawer
     const openObserver = ( open: boolean ) => {
@@ -284,7 +284,7 @@ export default class Drawer extends Node {
 
     this.disposeDrawer = () => {
       this.openProperty.unlink( openObserver );
-      this.openProperty.hasListener( ariaExpandedListener ) && this.openProperty.unlink( ariaExpandedListener );
+      this.openProperty.hasListener( handlePDOMListener ) && this.openProperty.unlink( handlePDOMListener );
 
       // will fail if clients haven't removed observers
       !options.openProperty && this.openProperty.dispose();
