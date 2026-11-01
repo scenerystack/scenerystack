@@ -41,7 +41,8 @@
  * For a screen reader, focus, typing echo, and caret movement are read by the screen reader natively and do not show
  * in the A11y View. The field speaks through the UtteranceQueue only for what the screen reader does not read on its
  * own. The committed value with units is an object response on Enter and after a step while the field is not
- * focused, followed by an optional context response. An out-of-range entry under 'flag' is a context response.
+ * focused, followed by an optional context response. Leaving the field with a changed value speaks only the context
+ * response. An out-of-range entry under 'flag' is a context response.
  * Keyboard steps do not trigger a response, since NVDA reads the changed text natively and a custom response doubled
  * it. A spinbutton role was tried and
  * dropped, since Safari re-reads aria-valuetext on every keystroke and NVDA ignores it on a text input.
@@ -167,8 +168,8 @@ type SelfOptions = {
   accessibleObjectResponse?: TAlertable;
 
   // The context response spoken after the object response, when Enter commits a value and after a step made while the
-  // field is not focused. A function or Property here reads the committed value from the number Property. Null, the
-  // default, speaks no context response.
+  // field is not focused. It is also spoken alone when leaving the field commits a changed value. A function or
+  // Property here reads the committed value from the number Property. Null, the default, speaks no context response.
   accessibleContextResponse?: TAlertable;
 
   // The context response spoken when a committed value is refused as out of range under the 'flag' behavior.
@@ -1570,6 +1571,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       return false;
     }
 
+    const valueBeforeCommit = this.numberProperty.value;
     const commits = resolution.type === 'value' || ( resolution.type === 'empty' && this.allowEmpty );
     if ( resolution.type === 'value' ) {
       this.numberProperty.value = resolution.value;
@@ -1585,8 +1587,14 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     this.showCommittedValue();
 
     // Confirm what was committed while the user is still in the field, since rounding or clamping may have changed
-    // what they typed. A commit that ends the edit (blur) stays quiet, as focus has moved elsewhere.
-    !editEnding && this.speakValue();
+    // what they typed. Once focus has moved elsewhere, a changed value speaks only its context response.
+    if ( !editEnding ) {
+      this.speakValue();
+    }
+    else if ( this.accessibleContextResponse !== null && this.numberProperty.value !== valueBeforeCommit ) {
+      this.addAccessibleContextResponse( this.accessibleContextResponse, { responseGroup: 'numberField-context' } );
+      this.voicingSpeakContextResponse( { contextResponse: Utterance.alertableToText( this.accessibleContextResponse ) } );
+    }
 
     commits && this.submitEmitter.emit( this.numberProperty.value );
     return true;

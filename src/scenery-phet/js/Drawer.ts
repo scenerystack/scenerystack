@@ -52,6 +52,9 @@ type SelfOptions = {
   // !null: the handle is a button in the PDOM with this accessible name, so it can be pressed from the keyboard.
   handleAccessibleName?: PDOMValueType;
 
+  // The handle's help text while the drawer is closed, saying what opening it shows. Requires handleAccessibleName.
+  handleAccessibleHelpTextClosed?: PDOMValueType;
+
   // grippy dots on handle
   grippyDotRadius?: number;
   grippyDotColor?: TColor;
@@ -111,6 +114,7 @@ export default class Drawer extends Node {
       handleMouseAreaXDilation: 0,
       handleMouseAreaYDilation: 0,
       handleAccessibleName: null,
+      handleAccessibleHelpTextClosed: null,
       grippyDotRadius: 1,
       grippyDotColor: 'black',
       grippyDotRows: 2,
@@ -240,9 +244,12 @@ export default class Drawer extends Node {
       tandem: Tandem.OPT_OUT
     } ) );
 
-    // a handle in the PDOM says whether the drawer is open
-    const ariaExpandedListener = ( open: boolean ) => handleNode.setPDOMAttribute( 'aria-expanded', open );
-    options.handleAccessibleName !== null && this.openProperty.link( ariaExpandedListener );
+    // a handle in the PDOM says whether the drawer is open, and what opening it shows while it is closed
+    const handlePDOMListener = ( open: boolean ) => {
+      handleNode.setPDOMAttribute( 'aria-expanded', open );
+      handleNode.accessibleHelpText = open ? null : options.handleAccessibleHelpTextClosed;
+    };
+    options.handleAccessibleName !== null && this.openProperty.link( handlePDOMListener );
 
     // open/close the drawer
     const openObserver = ( open: boolean ) => {
@@ -277,7 +284,7 @@ export default class Drawer extends Node {
 
     this.disposeDrawer = () => {
       this.openProperty.unlink( openObserver );
-      this.openProperty.hasListener( ariaExpandedListener ) && this.openProperty.unlink( ariaExpandedListener );
+      this.openProperty.hasListener( handlePDOMListener ) && this.openProperty.unlink( handlePDOMListener );
 
       // will fail if clients haven't removed observers
       !options.openProperty && this.openProperty.dispose();
