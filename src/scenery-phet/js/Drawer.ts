@@ -12,7 +12,6 @@ import stepTimer from '../../axon/js/stepTimer.js';
 import { TReadOnlyEmitter } from '../../axon/js/TEmitter.js';
 import Dimension2 from '../../dot/js/Dimension2.js';
 import Shape from '../../kite/js/Shape.js';
-import affirm from '../../perennial-alias/js/browser-and-node/affirm.js';
 import InstanceRegistry from '../../phet-core/js/documentation/InstanceRegistry.js';
 import optionize from '../../phet-core/js/optionize.js';
 import StrictOmit from '../../phet-core/js/types/StrictOmit.js';
@@ -246,8 +245,6 @@ export default class Drawer extends Node {
     } ) );
 
     // a handle in the PDOM says whether the drawer is open, and what opening it shows while it is closed
-    affirm( options.handleAccessibleHelpTextClosed === null || options.handleAccessibleName !== null,
-      'handleAccessibleHelpTextClosed requires handleAccessibleName' );
     const ariaExpandedListener = ( open: boolean ) => {
       handleNode.setPDOMAttribute( 'aria-expanded', open );
       handleNode.accessibleHelpText = open ? null : options.handleAccessibleHelpTextClosed;
