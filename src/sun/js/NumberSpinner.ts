@@ -143,7 +143,7 @@ export default class NumberSpinner extends Node {
       `value ${numberProperty.get()} is out of range ${rangeProperty.value.toString()}` );
 
     const options = optionize<NumberSpinnerOptions,
-      StrictOmit<SelfOptions, 'incrementFunction' | 'decrementFunction'>,
+      StrictOmit<SelfOptions, 'incrementFunction' | 'decrementFunction' | 'accessibleObjectResponse'>,
       ParentOptions>()( {
 
       // SelfOptions
@@ -159,7 +159,6 @@ export default class NumberSpinner extends Node {
         cornerRadius: 5,
         backgroundStroke: 'black'
       },
-      accessibleObjectResponse: null,
       arrowButtonOptions: {
         baseColor: 'white',
         stroke: 'black',
@@ -208,7 +207,7 @@ export default class NumberSpinner extends Node {
     //  option for it, see https://github.com/phetsims/sun/issues/929
     assert && assert( !textEditable || !options.createAriaValueText,
       'createAriaValueText is not supported with textEditable, use accessibleObjectResponse' );
-    assert && assert( textEditable || options.accessibleObjectResponse === null,
+    assert && assert( textEditable || options.accessibleObjectResponse === undefined,
       'accessibleObjectResponse is only supported with textEditable, use createAriaValueText' );
 
     // Defaults for incrementFunction and decrementFunction

@@ -164,7 +164,8 @@ type SelfOptions = {
   // The object response spoken when Enter commits a value, confirming what was committed after any rounding or
   // clamping, and after a step made while the field is not focused. A function or Property here reads the committed
   // value from the number Property. Defaults to the display's accessible value string, which is the accessible
-  // pattern with units when there is one.
+  // pattern with units when there is one. Null speaks no object response, for a field whose context response already
+  // says the value.
   accessibleObjectResponse?: TAlertable;
 
   // The context response spoken after the object response, when Enter commits a value and after a step made while the
@@ -407,7 +408,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
    */
   public constructor( numberProperty: TProperty<number | null>, rangeProperty: TReadOnlyProperty<Range>, providedOptions?: NumberFieldOptions ) {
 
-    const options = optionize<NumberFieldOptions, StrictOmit<SelfOptions, 'keyboardStep' | 'decimalPlaces'>, ParentOptions>()( {
+    const options = optionize<NumberFieldOptions, StrictOmit<SelfOptions, 'keyboardStep' | 'decimalPlaces' | 'accessibleObjectResponse'>, ParentOptions>()( {
       outOfRangeBehavior: 'clamp',
       keepFlagOnBlur: false,
       constrainValue: value => value,
@@ -424,7 +425,6 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       positionKeypad: null,
       shiftKeyboardStep: null,
       pageKeyboardStep: null,
-      accessibleObjectResponse: null,
       accessibleContextResponse: null,
       outOfRangeContextResponse: null,
       accessibleUnits: null,
@@ -502,8 +502,9 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     affirm( !options.keepFlagOnBlur || !( numberProperty instanceof ReadOnlyProperty ) || numberProperty.isValueValid( null ),
       'keepFlagOnBlur requires a number Property that allows null' );
 
-    // An empty field says so, since the display's own string for no value is a dash.
-    this.accessibleObjectResponse = options.accessibleObjectResponse ?? ( () => this.numberProperty.value === null ?
+    // Null means no object response, so only a missing option gets the default. The default says when the field is
+    // empty, since the display's own string for no value is a dash.
+    this.accessibleObjectResponse = options.accessibleObjectResponse !== undefined ? options.accessibleObjectResponse : ( () => this.numberProperty.value === null ?
                                                                                 SceneryPhetFluent.a11y.numberField.emptyObjectResponseStringProperty :
                                                                                 this.accessibleValueStringProperty );
     this.accessibleContextResponse = options.accessibleContextResponse;
