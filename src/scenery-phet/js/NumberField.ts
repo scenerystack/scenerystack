@@ -502,7 +502,8 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     affirm( !options.keepFlagOnBlur || !( numberProperty instanceof ReadOnlyProperty ) || numberProperty.isValueValid( null ),
       'keepFlagOnBlur requires a number Property that allows null' );
 
-    // An empty field says so, since the display's own string for no value is a dash.
+    // Null means no object response, so only a missing option gets the default. The default says when the field is
+    // empty, since the display's own string for no value is a dash.
     this.accessibleObjectResponse = options.accessibleObjectResponse !== undefined ? options.accessibleObjectResponse : ( () => this.numberProperty.value === null ?
                                                                                 SceneryPhetFluent.a11y.numberField.emptyObjectResponseStringProperty :
                                                                                 this.accessibleValueStringProperty );
