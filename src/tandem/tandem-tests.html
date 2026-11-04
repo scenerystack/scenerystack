@@ -7,7 +7,7 @@
   <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1"/>
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="phet-sim-level" content="development">
-  <link rel="stylesheet" href="../sherpa/lib/qunit-2.20.0.css">
+  <link rel="stylesheet" href="../../../scenerystack/src/sherpa/lib/qunit-2.20.0.css">
   <title>tandem</title>
 </head>
 
@@ -47,22 +47,27 @@
     [
       {
         "repo": "joist",
+        "location": "scenerystack/src/joist",
         "requirejsNamespace": "JOIST"
       },
       {
         "repo": "scenery-phet",
+        "location": "scenerystack/src/scenery-phet",
         "requirejsNamespace": "SCENERY_PHET"
       },
       {
         "repo": "sun",
+        "location": "scenerystack/src/sun",
         "requirejsNamespace": "SUN"
       },
       {
         "repo": "tambo",
+        "location": "scenerystack/src/tambo",
         "requirejsNamespace": "TAMBO"
       },
       {
         "repo": "twixt",
+        "location": "scenerystack/src/twixt",
         "requirejsNamespace": "TWIXT"
       }
     ];
@@ -74,20 +79,20 @@
 
   // Preloads, with more included for phet-io brand
   let preloads = [
-    '../sherpa/lib/lodash-4.17.4.js',
-    '../sherpa/lib/FileSaver-b8054a2.js',
-    '../sherpa/lib/linebreak-1.1.0.js',
-    '../sherpa/lib/flatqueue-1.2.1.js',
-    '../sherpa/lib/paper-js-0.12.17.js',
-    '../sherpa/lib/he-1.1.1.js',
-    '../assert/js/assert.js',
-    '../query-string-machine/js/QueryStringMachine.js',
-    '../chipper/js/browser/initialize-globals.js',
-    '../sherpa/lib/seedrandom-2.4.2.js',
-    '../sherpa/lib/base64-js-1.2.0.js',
-    '../sherpa/lib/TextEncoderLite-3c9f6f0.js',
-    '../sherpa/lib/qunit-2.20.0.js',
-    '../chipper/js/browser/sim-tests/qunit-connector.js'
+    '../../../scenerystack/src/sherpa/lib/lodash-4.17.4.js',
+    '../../../scenerystack/src/sherpa/lib/FileSaver-b8054a2.js',
+    '../../../scenerystack/src/sherpa/lib/linebreak-1.1.0.js',
+    '../../../scenerystack/src/sherpa/lib/flatqueue-1.2.1.js',
+    '../../../scenerystack/src/sherpa/lib/paper-js-0.12.17.js',
+    '../../../scenerystack/src/sherpa/lib/he-1.1.1.js',
+    '../../../scenerystack/src/assert/js/assert.js',
+    '../../../scenerystack/src/query-string-machine/js/QueryStringMachine.js',
+    '../../../scenerystack/src/chipper/js/browser/initialize-globals.js',
+    '../../../scenerystack/src/sherpa/lib/seedrandom-2.4.2.js',
+    '../../../scenerystack/src/sherpa/lib/base64-js-1.2.0.js',
+    '../../../scenerystack/src/sherpa/lib/TextEncoderLite-3c9f6f0.js',
+    '../../../scenerystack/src/sherpa/lib/qunit-2.20.0.js',
+    '../../../scenerystack/src/chipper/js/browser/sim-tests/qunit-connector.js'
   ];
 
   const query = new URLSearchParams( window.location.search );
@@ -97,7 +102,7 @@
   // RichText imports himalaya but it is skipped by esbuild, so we add it as a preload here.
   // see https://github.com/phetsims/scenery/issues/1583 and https://github.com/phetsims/chipper/issues/1409 and https://github.com/phetsims/membrane-transport/issues/6#issuecomment-2631403462
   if ( esbuild ) {
-    preloads.push( '../sherpa/lib/himalaya-1.1.0.js' );
+    preloads.push( '../../../scenerystack/src/sherpa/lib/himalaya-1.1.0.js' );
   }
 
   if ( brand === 'phet-io' ) {
@@ -120,12 +125,12 @@
   };
 
   // Kick off string loading immediately
-  loadURL( '../chipper/js/browser/load-unbuilt-strings.js' );
+  loadURL( '../../../scenerystack/src/chipper/js/browser/load-unbuilt-strings.js' );
 
   // Queue all of the preloads to be loaded.
   preloads.forEach( preload => loadURL( preload ) );
 
-  const targetSource = esbuild ? '../chipper/dist/dev-server-runnable/tandem.js' : '../chipper/dist/js/scenerystack/src/tandem/js/tandem-tests.js';
+  const targetSource = esbuild ? '../../../scenerystack/src/chipper/dist/dev-server-runnable/tandem.js' : '../../../scenerystack/src/chipper/dist/js/scenerystack/src/tandem/js/tandem-tests.js';
 
   // Module loading in compilation-free (development) mode will be kicked off once strings are loaded.
   // This is done in load-unbuilt-strings.js

@@ -137,6 +137,7 @@ const repoLocations: Record<string, string> = {
   nitroglycerin: 'scenerystack/src/nitroglycerin',
   'normal-modes': 'sims/normal-modes',
   'nuclear-decay-common': 'sim-common/nuclear-decay-common',
+  'nuclear-fission': 'sims/nuclear-fission',
   'number-compare': 'sims/number-compare',
   'number-line-common': 'sim-common/number-line-common',
   'number-line-distance': 'sims/number-line-distance',
