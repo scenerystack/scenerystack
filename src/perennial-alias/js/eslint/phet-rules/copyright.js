@@ -37,7 +37,8 @@ const nonPhetioLicensedFiles = [
   '-phet-io-overrides.js'
 ];
 
-// Repos that get the extra check for PhET-iO licensing too.
+// Repos that get the extra check for PhET-iO licensing too. They are in the phet-io group, which also holds repos that
+// do not need the license, so each is matched by its location rather than by the group.
 const phetioLicenseRepos = [
   'phet-io',
   'phet-io-sim-specific',
@@ -46,14 +47,14 @@ const phetioLicenseRepos = [
   'phet-io-wrapper-lab-book',
   'phet-io-wrappers',
   'studio'
-].map( repo => repo + path.sep );
+].map( repo => `phet-io${path.sep}${repo}${path.sep}` );
 
 const gitRootPath = path.resolve( __dirname, '../../../../../../' ) + path.sep;
 
 // Match for a PhET-iO license if in a PhET-iO licensed repo, but not an opted out of file.
 const needsPhetioLicense = filePath => {
 
-  // Just use the path from git root, starting with something like 'chipper/'
+  // Just use the path from git root, starting with something like 'phet-io/studio/'
   const localFilePath = filePath.replace( gitRootPath, '' );
   return !_.some( nonPhetioLicensedFiles, optOutFile => localFilePath.endsWith( optOutFile ) ) &&
          _.some( phetioLicenseRepos, repo => localFilePath.startsWith( repo ) );
