@@ -34,14 +34,14 @@ export async function preCommitMain( repo: string, outputToConsole: boolean ): P
             const results = await execute(
               tsxCommand,
               [
-                '../chipper/js/common/pre-commit/pre-commit-task.ts',
+                '../../../scenerystack/src/chipper/js/common/pre-commit/pre-commit-task.ts',
                 `--command=${task}`,
                 `--repo=${repo}`,
                 outputToConsole ? '--console' : '',
                 absolute ? '--absolute' : '',
                 fix ? '--fix' : ''
               ],
-              '../chipper',
+              '../../../scenerystack/src/chipper',
               {
                 errors: 'resolve'
               }

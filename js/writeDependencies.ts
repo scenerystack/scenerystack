@@ -7,7 +7,7 @@
  */
 
 import fs from 'fs';
-import execute from '../../perennial-alias/js/common/execute.js';
+import execute from '../src/perennial-alias/js/common/execute.js';
 import { scenerystackRepos } from './data/scenerystackRepos.js';
 
 export const writeDependencies = async () => {

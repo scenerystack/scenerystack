@@ -225,7 +225,7 @@
   } );
 
   // TODO https://github.com/phetsims/phet-io/issues/1877 Uncomment this to load the used string list
-  // requestJSONFile( `../phet-io-sim-specific/repos/${ourRepo}/used-strings_en.json`, json => {
+  // requestJSONFile( `../../../phet-io/phet-io-sim-specific/repos/${ourRepo}/used-strings_en.json`, json => {
   //
   //   // Store for runtime usage
   //   phet.chipper.usedStringsEN = json;
@@ -233,7 +233,7 @@
 
   // Load locale data
   remainingFilesToProcess++;
-  requestJSONFile( withStringPath( '../babel/localeData.json' ), json => {
+  requestJSONFile( withStringPath( '../../../sim-tooling/babel/localeData.json' ), json => {
     phet.chipper.localeData = json;
 
     rtlLocales = Object.keys( phet.chipper.localeData ).filter( locale => {
@@ -241,12 +241,12 @@
     } );
 
     // Load the conglomerate files
-    requestJSONFile( withStringPath( `../babel/_generated_development_strings/${ourRepo}_all.json` ), json => {
+    requestJSONFile( withStringPath( `../../../sim-tooling/babel/_generated_development_strings/${ourRepo}_all.json` ), json => {
       processConglomerateStringFile( json, ourRequirejsNamespace );
       phet.chipper.stringRepos.forEach( stringRepoData => {
         const repo = stringRepoData.repo;
         if ( repo !== ourRepo ) {
-          requestJSONFile( withStringPath( `../babel/_generated_development_strings/${repo}_all.json` ), json => {
+          requestJSONFile( withStringPath( `../../../sim-tooling/babel/_generated_development_strings/${repo}_all.json` ), json => {
             processConglomerateStringFile( json, stringRepoData.requirejsNamespace );
           } );
         }

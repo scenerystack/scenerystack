@@ -136,7 +136,7 @@
 
   if ( brand === 'phet-io' ) {
     preloads = preloads.concat( [
-      '../phet-io/js/phet-io-initialize-globals.js'
+      '../../../phet-io/phet-io/js/phet-io-initialize-globals.js'
     ] );
   }
 
@@ -159,7 +159,7 @@
   // Queue all of the preloads to be loaded.
   preloads.forEach( preload => loadURL( preload ) );
 
-  const targetSource = esbuild ? '../chipper/dist/dev-server-runnable/chipper.js' : '../chipper/dist/js/chipper/js/browser/chipper-tests.js';
+  const targetSource = esbuild ? '../chipper/dist/dev-server-runnable/chipper.js' : '../chipper/dist/js/scenerystack/src/chipper/js/browser/chipper-tests.js';
 
   // Module loading in compilation-free (development) mode will be kicked off once strings are loaded.
   // This is done in load-unbuilt-strings.js

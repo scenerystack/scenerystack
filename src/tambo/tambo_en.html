@@ -111,7 +111,7 @@
 
   if ( brand === 'phet-io' ) {
     preloads = preloads.concat( [
-      '../phet-io/js/phet-io-initialize-globals.js',
+      '../../../phet-io/phet-io/js/phet-io-initialize-globals.js',
       '../tambo/js/tambo-phet-io-overrides.js'
     ] );
   }
@@ -135,7 +135,7 @@
   // Queue all of the preloads to be loaded.
   preloads.forEach( preload => loadURL( preload ) );
 
-  const targetSource = esbuild ? '../chipper/dist/dev-server-runnable/tambo.js' : '../chipper/dist/js/tambo/js/tambo-main.js';
+  const targetSource = esbuild ? '../chipper/dist/dev-server-runnable/tambo.js' : '../chipper/dist/js/scenerystack/src/tambo/js/tambo-main.js';
 
   // Module loading in compilation-free (development) mode will be kicked off once strings are loaded.
   // This is done in load-unbuilt-strings.js

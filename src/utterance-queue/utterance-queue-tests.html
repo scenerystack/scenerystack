@@ -103,7 +103,7 @@
 
   if ( brand === 'phet-io' ) {
     preloads = preloads.concat( [
-      '../phet-io/js/phet-io-initialize-globals.js'
+      '../../../phet-io/phet-io/js/phet-io-initialize-globals.js'
     ] );
   }
 
@@ -126,7 +126,7 @@
   // Queue all of the preloads to be loaded.
   preloads.forEach( preload => loadURL( preload ) );
 
-  const targetSource = esbuild ? '../chipper/dist/dev-server-runnable/utterance-queue.js' : '../chipper/dist/js/utterance-queue/js/utterance-queue-tests.js';
+  const targetSource = esbuild ? '../chipper/dist/dev-server-runnable/utterance-queue.js' : '../chipper/dist/js/scenerystack/src/utterance-queue/js/utterance-queue-tests.js';
 
   // Module loading in compilation-free (development) mode will be kicked off once strings are loaded.
   // This is done in load-unbuilt-strings.js

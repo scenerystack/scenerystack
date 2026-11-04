@@ -7,8 +7,8 @@
  * @author Michael Kauzmann (PhET Interactive Simulations)
  */
 
-import browserEslintConfig from '../../perennial-alias/js/eslint/config/browser.eslint.config.mjs';
-import { mutateForNestedConfig } from '../../perennial-alias/js/eslint/config/root.eslint.config.mjs';
+import browserEslintConfig from '../src/perennial-alias/js/eslint/config/browser.eslint.config.mjs';
+import { mutateForNestedConfig } from '../src/perennial-alias/js/eslint/config/root.eslint.config.mjs';
 
 
 export default [

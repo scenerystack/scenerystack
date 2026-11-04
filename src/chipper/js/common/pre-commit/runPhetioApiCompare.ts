@@ -47,7 +47,7 @@ export default async function runPhetioApiCompare(
   // `../` relative paths — they expect CWD to be a sim-sibling dir. Temporarily chdir to
   // <monorepo>/chipper (always present) and restore when done.
   const originalCwd = process.cwd();
-  process.chdir( path.join( monorepoRoot, 'chipper' ) );
+  process.chdir( path.join( monorepoRoot, 'scenerystack', 'src', 'chipper' ) );
   try {
     const phetioAPIStable = getRepoList( 'phet-io-api-stable' );
     const reposToTest = options.targetSimRepos ??

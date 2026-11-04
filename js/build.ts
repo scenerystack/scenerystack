@@ -42,8 +42,8 @@ import _ from 'lodash';
 import os from 'os';
 import path from 'path';
 import ts from 'typescript';
-import pascalCase from '../../chipper/js/common/pascalCase.js';
-import execute from '../../perennial-alias/js/common/execute.js';
+import pascalCase from '../src/chipper/js/common/pascalCase.js';
+import execute from '../src/perennial-alias/js/common/execute.js';
 import { allowedNamespaces } from './data/allowedNamespaces.js';
 import { exportedNamespaces } from './data/exportedNamespaces.js';
 import { scenerystackRepos } from './data/scenerystackRepos.js';
@@ -51,8 +51,8 @@ import { skipDeprecatedModules } from './data/skipDeprecatedModules.js';
 import { getExportNames } from './typescript/getExportNames.js';
 import { writeDependencies } from './writeDependencies.js';
 import { excludedSourcePaths } from './data/excludedSourcePaths.js';
-import ChipperStringUtils from '../../chipper/js/common/ChipperStringUtils.js';
-import { getFluentInternalReferences } from '../../chipper/js/grunt/modulify/getFluentInternalReferences.js';
+import ChipperStringUtils from '../src/chipper/js/common/ChipperStringUtils.js';
+import { getFluentInternalReferences } from '../src/chipper/js/grunt/modulify/getFluentInternalReferences.js';
 
 type Repo = string;
 

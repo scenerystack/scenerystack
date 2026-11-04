@@ -12,7 +12,7 @@
   "phet": {
     "requirejsNamespace": "MOBIUS",
     "preload": [
-      "../sherpa/lib/three-r104.js"
+      "scenerystack/src/sherpa/lib/three-r104.js"
     ],
     "runnable": true,
     "supportedBrands": [

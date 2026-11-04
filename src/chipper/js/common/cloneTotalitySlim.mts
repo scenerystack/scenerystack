@@ -189,7 +189,7 @@ export async function setSlimContents( directory: string, contents: SlimCloneCon
   const named = uniqueSorted( [ ...contents.repos, ...await getDirectoriesAddedByHand( directory, runner ) ] );
 
   // The dependencies are listed in each sim's package.json and in chipper's build.json, so those come first.
-  await git( directory, [ 'sparse-checkout', 'add', '/chipper/build.json', ...sims.map( sim => `/${sim}/package.json` ) ], runner );
+  await git( directory, [ 'sparse-checkout', 'add', '/scenerystack/src/chipper/build.json', ...sims.map( sim => `/${sim}/package.json` ) ], runner );
   for ( const sim of sims ) {
     if ( !fs.existsSync( path.join( directory, sim, 'package.json' ) ) ) {
       throw new Error( `${sim} is not a repo in totality at this commit` );
@@ -294,21 +294,21 @@ function getPatterns( repos: string[], whole: string[], sherpaReferences: string
     ...directories( repos ),
 
     // Of the PhET-iO files, what the tooling reads besides the included repos' own.
-    '/phet-io-sim-specific/*',
+    '/phet-io/phet-io-sim-specific/*',
     '!/phet-io-sim-specific/*/',
-    '/phet-io-sim-specific/js/',
-    '/phet-io-sim-specific/client-guide-common/',
-    ...repos.map( repo => `/phet-io-sim-specific/repos/${repo}/` ),
+    '/phet-io/phet-io-sim-specific/js/',
+    '/phet-io/phet-io-sim-specific/client-guide-common/',
+    ...repos.map( repo => `/phet-io/phet-io-sim-specific/repos/${repo}/` ),
 
     // Of sherpa, its own code and the licenses the build reports, then whatever the included code refers to.
-    '/sherpa/*',
+    '/scenerystack/src/sherpa/*',
     '!/sherpa/*/',
-    '/sherpa/js/',
-    '/sherpa/licenses/',
+    '/scenerystack/src/sherpa/js/',
+    '/scenerystack/src/sherpa/licenses/',
 
     // The blank module jsondiffpatch requires beside itself. Only code outside sherpa is searched for references, so
     // a library's own requires are not found, and without it anything that loads jsondiffpatch in Node fails.
-    '/sherpa/lib/empty.js',
+    '/scenerystack/src/sherpa/lib/empty.js',
     ...sherpaReferences.flatMap( toSherpaPatterns ),
 
     // What no tool reads.
@@ -319,7 +319,7 @@ function getPatterns( repos: string[], whole: string[], sherpaReferences: string
     ...UNREAD_EXTENSIONS.map( extension => `!*.${extension}` ),
 
     // The PhET-iO build publishes the wrapper documentation from phet-io's doc directory.
-    '/phet-io/doc/',
+    '/phet-io/phet-io/doc/',
 
     // Every file of a whole repo. Naming the directory again would not do: once a directory such as doc/ is excluded,
     // only a pattern that matches its files brings them back.

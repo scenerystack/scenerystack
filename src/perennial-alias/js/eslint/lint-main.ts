@@ -44,8 +44,8 @@ const DO_NOT_LINT = [
   ...getActiveSceneryStackRepos()
 ];
 
-const getCacheLocation = ( dependency: Dependency ) => path.resolve( `../chipper/dist/eslint/cache/${dependency}.eslintcache` );
-const OLD_CACHE = '../chipper/eslint/cache/';
+const getCacheLocation = ( dependency: Dependency ) => path.resolve( `../../../scenerystack/src/chipper/dist/eslint/cache/${dependency}.eslintcache` );
+const OLD_CACHE = '../../../scenerystack/src/chipper/eslint/cache/';
 
 /**
  * Lints repositories using a worker pool approach.

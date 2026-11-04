@@ -2,7 +2,7 @@
 
 /**
  * Utilities for full-screen support
- * Used to live at '/joist/js/FullScreen'. Moved to '/scenery/js/util/FullScreen' on 4/10/2018
+ * Used to live at '/joist/js/FullScreen'. Moved to '/scenerystack/src/scenery/js/util/FullScreen' on 4/10/2018
  *
  * @author Jonathan Olson (PhET Interactive Simulations)
  */

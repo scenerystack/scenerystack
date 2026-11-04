@@ -107,7 +107,7 @@
 
   if ( brand === 'phet-io' ) {
     preloads = preloads.concat( [
-      '../phet-io/js/phet-io-initialize-globals.js',
+      '../../../phet-io/phet-io/js/phet-io-initialize-globals.js',
       '../nitroglycerin/js/nitroglycerin-phet-io-overrides.js'
     ] );
   }
@@ -131,7 +131,7 @@
   // Queue all of the preloads to be loaded.
   preloads.forEach( preload => loadURL( preload ) );
 
-  const targetSource = esbuild ? '../chipper/dist/dev-server-runnable/nitroglycerin.js' : '../chipper/dist/js/nitroglycerin/js/nitroglycerin-main.js';
+  const targetSource = esbuild ? '../chipper/dist/dev-server-runnable/nitroglycerin.js' : '../chipper/dist/js/scenerystack/src/nitroglycerin/js/nitroglycerin-main.js';
 
   // Module loading in compilation-free (development) mode will be kicked off once strings are loaded.
   // This is done in load-unbuilt-strings.js
