@@ -54,7 +54,7 @@
       "phet-io/phet-io/js/phet-io-initialize-globals.js"
     ],
     "simulationSpecificPreload": [
-      "../{{REPO}}/js/{{REPO}}-phet-io-overrides.js"
+      "{{REPO_LOCATION}}/js/{{REPO}}-phet-io-overrides.js"
     ],
     "phetLibs": [
       "phet-io",
