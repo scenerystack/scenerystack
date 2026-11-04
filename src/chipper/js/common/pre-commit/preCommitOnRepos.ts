@@ -8,8 +8,8 @@
 
 import path from 'path';
 import { Dependency } from '../../../../perennial-alias/js/browser-and-node/PerennialTypes.js';
-import dirname from '../../../../perennial-alias/js/common/dirname.js';
 import execute from '../../../../perennial-alias/js/common/execute.js';
+import { SIMSTACK_ROOT } from '../../../../perennial-alias/js/common/simstackRoot.js';
 import { tsxCommand } from '../../../../perennial-alias/js/common/tsxCommand.js';
 
 export default async function preCommitOnRepos( dependencies: Dependency[], outputToConsole: boolean ): Promise<boolean> {
@@ -27,11 +27,8 @@ export default async function preCommitOnRepos( dependencies: Dependency[], outp
     const args = process.argv.slice( 2 ).filter( arg => ![ '--all', '--changed' ].includes( arg ) );
     outputToConsole && console.log( 'spawning pre-commit.ts with args:', args );
 
-    // @ts-expect-error
-    const __dirname = dirname( import.meta.url );
-
-    // get the cwd to the repo, ../../../../repo
-    const cwd = path.resolve( __dirname, '../../../../', dependencies[ i ] );
+    // get the cwd to the repo
+    const cwd = path.resolve( SIMSTACK_ROOT, dependencies[ i ] );
 
     const result = await execute( tsxCommand, [ '../chipper/js/grunt/tasks/pre-commit.ts', ...args ], cwd, {
 
