@@ -9,8 +9,11 @@
 import path from 'path';
 import { Dependency } from '../../../../perennial-alias/js/browser-and-node/PerennialTypes.js';
 import execute from '../../../../perennial-alias/js/common/execute.js';
-import { SIMSTACK_ROOT } from '../../../../perennial-alias/js/common/simstackRoot.js';
+import { getRepoDirectory } from '../../../../perennial-alias/js/common/repos/getRepoDirectory.js';
 import { tsxCommand } from '../../../../perennial-alias/js/common/tsxCommand.js';
+
+// The pre-commit task, found by its own repo's location so that it runs from any repo, wherever that repo is
+const PRE_COMMIT_TASK = path.join( getRepoDirectory( 'chipper' ), 'js/grunt/tasks/pre-commit.ts' );
 
 export default async function preCommitOnRepos( dependencies: Dependency[], outputToConsole: boolean ): Promise<boolean> {
   const startTime = Date.now();
@@ -27,10 +30,9 @@ export default async function preCommitOnRepos( dependencies: Dependency[], outp
     const args = process.argv.slice( 2 ).filter( arg => ![ '--all', '--changed' ].includes( arg ) );
     outputToConsole && console.log( 'spawning pre-commit.ts with args:', args );
 
-    // get the cwd to the repo
-    const cwd = path.resolve( SIMSTACK_ROOT, dependencies[ i ] );
+    const cwd = getRepoDirectory( dependencies[ i ] );
 
-    const result = await execute( tsxCommand, [ '../chipper/js/grunt/tasks/pre-commit.ts', ...args ], cwd, {
+    const result = await execute( tsxCommand, [ PRE_COMMIT_TASK, ...args ], cwd, {
 
       // resolve errors so Promise.all doesn't fail on first repo that cannot pull/rebase
       errors: 'resolve'

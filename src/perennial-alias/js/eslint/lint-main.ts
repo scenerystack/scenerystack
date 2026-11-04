@@ -31,6 +31,7 @@ import callbackOnWorkers from '../common/callbackOnWorkers.js';
 import { getActiveSceneryStackRepos } from '../common/repos/getActiveSceneryStackRepos.js';
 import { tscCleanRepo } from '../common/typeCheck.js';
 import { DEBUG_PHET_LINT } from './lint.js';
+import { getRepoDirectory } from '../common/repos/getRepoDirectory.js';
 
 // It is problematic for every repo to have a eslint.config.mjs, so it is preferable to opt-out some repos here, see https://github.com/phetsims/chipper/issues/1484
 const DO_NOT_LINT = [
@@ -72,7 +73,7 @@ async function lintWithNodeAPI( dependency: Dependency, fix: boolean ): Promise<
 
   // Prepare options for ESLint instance
   const eslintOptions = {
-    cwd: path.resolve( `../${dependency}` ),
+    cwd: path.resolve( getRepoDirectory( dependency ) ),
 
     // The --clean wipes the directory at the beginning, so we always want to cache the results of a run.
     cache: true,
@@ -146,7 +147,7 @@ const cleanCaches = ( originalDependencies: Dependency[] ) => {
       }
     }
 
-    if ( fs.existsSync( path.resolve( `../${repo}/tsconfig.json` ) ) ) {
+    if ( fs.existsSync( path.resolve( `${getRepoDirectory( repo )}/tsconfig.json` ) ) ) {
       await tscCleanRepo( repo );
     }
   } );

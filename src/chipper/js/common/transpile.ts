@@ -15,6 +15,7 @@ import { Dependency } from '../../../perennial-alias/js/browser-and-node/Perenni
 import dirname from '../../../perennial-alias/js/common/dirname.js';
 import execute from '../../../perennial-alias/js/common/execute.js';
 import { getActiveRepos } from '../../../perennial-alias/js/common/repos/getActiveRepos.js';
+import { getRepoDirectory, getRepoLocation } from '../../../perennial-alias/js/common/repos/getRepoDirectory.js';
 import getOption, { isOptionKeyProvided } from '../../../perennial-alias/js/grunt/tasks/util/getOption.js';
 import getRepo from '../../../perennial-alias/js/grunt/tasks/util/getRepo.js';
 import optionize from '../../../phet-core/js/optionize.js';
@@ -57,7 +58,7 @@ export default async function transpile( providedOptions?: TranspileOptions ): P
 
   // We can't use --delete-dir-on-start, because we are operating multiple swc instances in child processes.
   if ( options.clean ) {
-    const distPath = path.resolve( __dirname, '../../../chipper/dist/js' );
+    const distPath = path.resolve( __dirname, '../../dist/js' );
     if ( fs.existsSync( distPath ) ) {
       fs.rmSync( distPath, { recursive: true, force: true } );
     }
@@ -115,14 +116,14 @@ export function getTranspileCLIOptions(): TranspileOptions {
 
 // Construct the command string with brace expansion
 const runnable = process.platform.startsWith( 'win' ) ? 'swc.cmd' : 'swc';
-const runnablePath = path.join( `chipper/node_modules/.bin/${runnable}` );
+const runnablePath = path.join( `${getRepoLocation( 'chipper' )}/node_modules/.bin/${runnable}` );
 
 /**
  * Identify the brands that are available in the brand directory.
  * NOTE: Adding a new brand requires restarting the watch process
  */
 function getBrands(): string[] {
-  const pathForBrand = path.resolve( __dirname, '../../../brand/' );
+  const pathForBrand = getRepoDirectory( 'brand' );
   const brands = fs.readdirSync( pathForBrand ).filter( file => fs.statSync( path.join( pathForBrand, file ) ).isDirectory() );
 
   const omitDirectories = [ 'node_modules', '.github', 'js', '.git' ];
@@ -148,14 +149,14 @@ const getSubdirectories = ( repo: string ) => {
   repo === 'sherpa' && subdirs.push( 'lib' );
   repo === 'brand' && subdirs.push( ...getBrands() );
 
-  return subdirs.map( subdir => `${repo}/${subdir}/` );
+  return subdirs.map( subdir => `${getRepoLocation( repo )}/${subdir}/` );
 };
 
 const spawnTranspile = ( repos: string[], live: boolean, silent: boolean ) => {
   const argsString = [
-    '--config-file', 'chipper/.swcrc',
+    '--config-file', `${getRepoLocation( 'chipper' )}/.swcrc`,
     ..._.flatten( repos.map( repo => getSubdirectories( repo ) ) ),
-    '-d', 'chipper/dist/js/'
+    '-d', `${getRepoLocation( 'chipper' )}/dist/js/`
   ];
 
   // This occurrence of "--watch" is accurate, since it is the terminology used by swc
