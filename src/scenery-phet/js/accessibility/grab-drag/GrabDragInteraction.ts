@@ -252,9 +252,9 @@ export default class GrabDragInteraction extends Disposable {
   private readonly matrixBetweenProperty: MatrixBetweenProperty;
 
   // Fields for positioning the grabCueNode and dragCueNode.
-  private readonly grabCuePosition: CuePosition;
+  private grabCuePosition: CuePosition;
   private readonly dragCuePosition: CuePosition;
-  private readonly grabCueOffset: Vector2;
+  private grabCueOffset: Vector2;
   private readonly dragCueOffset: Vector2;
 
   /**
@@ -788,6 +788,19 @@ export default class GrabDragInteraction extends Disposable {
       this.positionCueNode( matrix, this.grabCueNode, this.grabCuePosition, this.grabCueOffset );
       this.positionCueNode( matrix, this.dragCueNode, this.dragCuePosition, this.dragCueOffset );
     }
+  }
+
+  /**
+   * Changes where the grab cue sits relative to the target Node, for example to keep it clear of nearby artwork that
+   * moves with the model. The cue moves immediately if it is showing.
+   *
+   * @param position - side of the target Node where the cue is placed
+   * @param offset - offset from that position, in the parent coordinate frame of the cue
+   */
+  public setGrabCuePlacement( position: CuePosition, offset: Vector2 ): void {
+    this.grabCuePosition = position;
+    this.grabCueOffset = offset;
+    this.repositionCues( this.matrixBetweenProperty.value );
   }
 
   /**
