@@ -17,6 +17,7 @@ import execute from '../../../../perennial-alias/js/common/execute.js';
 import { npmCommand } from '../../../../perennial-alias/js/common/npmCommand.js';
 import playwright from '../../../../perennial-alias/js/npm-dependencies/playwright.js';
 import playwrightQUnit from '../../../../perennial-alias/js/test/playwrightQUnit.js';
+import { getRepoDirectory, getRepoLocation } from '../../../../perennial-alias/js/common/repos/getRepoDirectory.js';
 
 export type QUnitCounts = {
   total: number;
@@ -74,11 +75,11 @@ function getFreePort(): Promise<number> {
  */
 async function startDevServer( monorepoRoot: string ): Promise<{ child: ReturnType<typeof spawn>; port: number }> {
   const port = await getFreePort();
-  const sageScript = '../perennial-alias/bin/sage';
+  const sageScript = path.join( getRepoDirectory( 'perennial-alias', monorepoRoot ), 'bin', 'sage' );
   const devServerScript = 'js/grunt/tasks/dev-server.ts';
 
   const child = spawn( 'bash', [ sageScript, 'run', devServerScript, `--port=${port}` ], {
-    cwd: path.join( monorepoRoot, 'chipper' ),
+    cwd: getRepoDirectory( 'chipper', monorepoRoot ),
     stdio: [ 'ignore', 'pipe', 'pipe' ]
   } );
 
@@ -124,7 +125,7 @@ export default async function runUnitTests(
     if ( !runQUnit ) {
       return { ok: true, ran: false };
     }
-    const testFilePath = `${repo}/${repo}-tests.html`;
+    const testFilePath = `${getRepoLocation( repo, monorepoRoot )}/${repo}-tests.html`;
     const exists = fs.existsSync( path.join( monorepoRoot, testFilePath ) );
     if ( !exists ) {
       outputToConsole && console.log( 'unit-test: no browser unit tests detected' );
@@ -162,7 +163,7 @@ export default async function runUnitTests(
   const npmRunTestOkPromise = ( async () => {
     let hasNpmRunTest = false;
     try {
-      const packageString = fs.readFileSync( path.join( monorepoRoot, repo, 'package.json' ), 'utf8' );
+      const packageString = fs.readFileSync( path.join( getRepoDirectory( repo, monorepoRoot ), 'package.json' ), 'utf8' );
       const packageJSON = JSON.parse( packageString );
       if ( packageJSON.scripts?.hasOwnProperty( 'test' ) ) {
         hasNpmRunTest = true;
@@ -176,7 +177,7 @@ export default async function runUnitTests(
     }
 
     outputToConsole && console.log( 'unit-test: testing "npm run test" task' );
-    const output = await execute( npmCommand, [ 'run', 'test' ], path.join( monorepoRoot, repo ), { errors: 'resolve' } );
+    const output = await execute( npmCommand, [ 'run', 'test' ], getRepoDirectory( repo, monorepoRoot ), { errors: 'resolve' } );
     const testPassed = output.code === 0;
 
     ( outputToConsole || !testPassed ) && output.stdout.length > 0 && console.log( output.stdout );
