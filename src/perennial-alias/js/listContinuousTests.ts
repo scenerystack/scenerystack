@@ -63,6 +63,31 @@ const REPOS_EXCLUDED_FROM_MIGRATION = [
   'number-pairs' // see https://github.com/phetsims/totality/issues/567
 ];
 
+/**
+ * Whether a sim declares, with a MigrationNotSupported processor, that states from oldVersion cannot be migrated to
+ * main. Such tests are skipped, see https://github.com/phetsims/phet-io/issues/2057
+ *
+ * @param simName - the sim repo, like 'natural-selection'
+ * @param oldVersion - the published version that CT migrates from, like '1.5'
+ * @returns true if a version newer than oldVersion does not support migration
+ */
+const isMigrationNotSupported = ( simName: string, oldVersion: string ): boolean => {
+  const processorsPath = `${__dirname}/../../phet-io-sim-specific/repos/${simName}/js/${simName}-migration-processors.ts`;
+  if ( !fs.existsSync( processorsPath ) ) {
+    return false;
+  }
+
+  // Split the file into one chunk per version key, so each chunk starts with the version its processors migrate to.
+  const chunks = fs.readFileSync( processorsPath, 'utf8' ).split( /^\s*'(?=\d+\.\d+\.\d+':\s*\[)/m ).slice( 1 );
+  const [ oldMajor, oldMinor ] = oldVersion.split( '.' ).map( Number );
+
+  return chunks.some( chunk => {
+    const [ major, minor ] = chunk.split( '.' ).map( Number );
+    const isNewer = major > oldMajor || ( major === oldMajor && minor > oldMinor );
+    return isNewer && chunk.includes( 'new MigrationNotSupported(' );
+  } );
+};
+
 // XHTML list based on usage metrics: these are the sims with the most known XHTML usage in the wild.
 // We only test a subset to avoid adding too much time to each column.
 const XHTML_FUZZ_REPOS = [
@@ -657,11 +682,12 @@ Object.keys( commonQueryParameters ).forEach( name => {
 phetioHydrogenSims.forEach( ( testData: { sim: string; version: string } ) => {
   const simName = testData.sim;
 
-  if ( REPOS_EXCLUDED_FROM_MIGRATION.includes( simName ) ) {
+  const oldVersion = testData.version;
+
+  if ( REPOS_EXCLUDED_FROM_MIGRATION.includes( simName ) || isMigrationNotSupported( simName, oldVersion ) ) {
     return;
   }
 
-  const oldVersion = testData.version;
   const getTest = ( reportContext: string ) => {
     return {
       test: [ 'phet-io-migration', simName, `${oldVersion}->main`, reportContext ],
