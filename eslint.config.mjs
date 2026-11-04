@@ -19,31 +19,6 @@ export default [
       'dist/',
 
       // Ignore specific directories, so our "included" files are linted
-      'src/alpenglow/',
-      'src/assert/',
-      'src/axon/',
-      'src/babel/',
-      'src/bamboo/',
-      'src/brand/',
-      'src/chipper/',
-      'src/dot/',
-      'src/joist/',
-      'src/kite/',
-      'src/mobius/',
-      'src/nitroglycerin/',
-      'src/perennial-alias/',
-      'src/phet-core/',
-      'src/phetcommon/',
-      'src/query-string-machine/',
-      'src/scenery/',
-      'src/scenery-phet/',
-      'src/sun/',
-      'src/tambo/',
-      'src/tandem/',
-      'src/tappi/',
-      'src/twixt/',
-      'src/utterance-queue/',
-      'src/vegas/'
     ]
   }
 ];
