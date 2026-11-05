@@ -64,7 +64,7 @@ const repoLocations: Record<string, string> = {
   density: 'simstack/sims/density',
   'density-buoyancy-common': 'simstack/sim-common/density-buoyancy-common',
   'description-demo': 'simstack/sims/description-demo',
-  'design-lab': 'simstack/applications/design-lab',
+  'design-lab': 'design-lab',
   diffusion: 'simstack/sims/diffusion',
   dot: 'scenerystack/src/dot',
   'double-wells-and-covalent-bonds': 'simstack/sims/double-wells-and-covalent-bonds',
