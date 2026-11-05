@@ -51,7 +51,7 @@
   },
   "phet-io": {
     "preload": [
-      "phet-io/phet-io/js/phet-io-initialize-globals.js"
+      "simstack/phet-io/phet-io/js/phet-io-initialize-globals.js"
     ],
     "simulationSpecificPreload": [
       "{{REPO_LOCATION}}/js/{{REPO}}-phet-io-overrides.js"

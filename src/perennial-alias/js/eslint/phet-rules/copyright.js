@@ -47,14 +47,15 @@ const phetioLicenseRepos = [
   'phet-io-wrapper-lab-book',
   'phet-io-wrappers',
   'studio'
-].map( repo => `phet-io${path.sep}${repo}${path.sep}` );
+].map( repo => `simstack${path.sep}phet-io${path.sep}${repo}${path.sep}` );
 
+// The root that holds the repos, projects/, rather than the git root
 const gitRootPath = path.resolve( __dirname, '../../../../../../' ) + path.sep;
 
 // Match for a PhET-iO license if in a PhET-iO licensed repo, but not an opted out of file.
 const needsPhetioLicense = filePath => {
 
-  // Just use the path from git root, starting with something like 'phet-io/studio/'
+  // Just use the path from the root, starting with something like 'simstack/phet-io/studio/'
   const localFilePath = filePath.replace( gitRootPath, '' );
   return !_.some( nonPhetioLicensedFiles, optOutFile => localFilePath.endsWith( optOutFile ) ) &&
          _.some( phetioLicenseRepos, repo => localFilePath.startsWith( repo ) );

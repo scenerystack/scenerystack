@@ -12,7 +12,7 @@ import { qunitStartImplementation } from './qunitStartWithoutPhetio.js';
 const qunitStart = () => {
   qunitStartImplementation( () => {
     if ( isPhetioEnabled ) {
-      import( /* webpackMode: "eager" */ '../../../../../../phet-io/phet-io/js/phetioEngine.js' ).then( () => {
+      import( /* webpackMode: "eager" */ '../../../../../../simstack/phet-io/phet-io/js/phetioEngine.js' ).then( () => {
 
         // no API validation in unit tests
         phet.tandem.Tandem.apiValidationEnabled = false;

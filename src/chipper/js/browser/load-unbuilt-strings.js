@@ -213,7 +213,7 @@
   const rootURL = new URL( '../../../../../', document.currentScript.src ).href;
 
   // English strings are in each repo, and translations are in babel. Repo locations are relative to the root.
-  const babelURL = `${rootURL}sim-tooling/babel`;
+  const babelURL = `${rootURL}simstack/sim-tooling/babel`;
   const repoLocations = {};
   phet.chipper.stringRepos.forEach( data => {
     repoLocations[ data.repo ] = data.location;
@@ -233,7 +233,7 @@
   } );
 
   // TODO https://github.com/phetsims/phet-io/issues/1877 Uncomment this to load the used string list
-  // requestJSONFile( `../../../phet-io/phet-io-sim-specific/repos/${ourRepo}/used-strings_en.json`, json => {
+  // requestJSONFile( `../../../simstack/phet-io/phet-io-sim-specific/repos/${ourRepo}/used-strings_en.json`, json => {
   //
   //   // Store for runtime usage
   //   phet.chipper.usedStringsEN = json;

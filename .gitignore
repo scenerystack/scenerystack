@@ -1,5 +1,9 @@
 /dist/
 
+# Build output of the repos in src/
+src/chipper/dist
+src/*/build/
+
 stub-src/adapted-from-phet.ts
 stub-src/alpenglow.ts
 stub-src/assert.ts

@@ -9,8 +9,8 @@
 
 import NumberProperty from '../../../axon/js/NumberProperty.js';
 import Range from '../../../dot/js/Range.js';
-import DynamicSeries from '../../../../../sim-common/griddle/js/DynamicSeries.js';
-import SeismographNode from '../../../../../sim-common/griddle/js/SeismographNode.js';
+import DynamicSeries from '../../../../../simstack/sim-common/griddle/js/DynamicSeries.js';
+import SeismographNode from '../../../../../simstack/sim-common/griddle/js/SeismographNode.js';
 import merge from '../../../phet-core/js/merge.js';
 import PhetFont from '../../../scenery-phet/js/PhetFont.js';
 import Node from '../../../scenery/js/nodes/Node.js';
