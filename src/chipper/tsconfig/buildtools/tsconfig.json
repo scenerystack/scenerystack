@@ -1,7 +1,7 @@
 {
   "extends": "../../../perennial-alias/tsconfig/tsconfig-node.json",
   "include": [
-    // Gruntfile and eslint.config.mjs
+    // eslint.config.mjs
     "../../*",
     "../../js/**/*",
     /////////////////////////////////////////

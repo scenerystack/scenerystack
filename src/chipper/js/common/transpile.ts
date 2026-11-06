@@ -80,7 +80,7 @@ export function getTranspileCLIOptions(): TranspileOptions {
   const transpileOptions: TranspileOptions = {};
 
   // command line options override passed-in options
-  if ( isOptionKeyProvided( 'repo' ) ) {
+  if ( isOptionKeyProvided( 'project' ) ) {
     transpileOptions.repos = [ getRepo() ];
   }
 

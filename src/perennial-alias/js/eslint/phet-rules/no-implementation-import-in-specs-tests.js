@@ -33,7 +33,13 @@ fs.mkdirSync( path.join( root, 'fractions-intro', 'specs' ), { recursive: true }
 fs.writeFileSync( path.join( root, 'fractions-intro', 'specs', 'corpus.json' ),
   JSON.stringify( { sim: 'fractions-intro', reconstructRepos: [ 'fractions-common' ] } ) );
 
+// The grouped layout, where the reconstructed repository sits in another group than the sim.
+fs.mkdirSync( path.join( root, 'sims', 'fractions-intro', 'specs' ), { recursive: true } );
+fs.writeFileSync( path.join( root, 'sims', 'fractions-intro', 'specs', 'corpus.json' ),
+  JSON.stringify( { sim: 'fractions-intro', reconstructRepos: [ 'fractions-common' ] } ) );
+
 const woas = file => path.join( root, 'wave-on-a-string', 'specs', file );
+const groupedFractions = file => path.join( root, 'sims', 'fractions-intro', 'specs', file );
 const fractions = file => path.join( root, 'fractions-intro', 'specs', file );
 
 qunit.module( 'no-implementation-import-in-specs' );
@@ -55,6 +61,7 @@ qunit.test( 'common code and the generated string modules are readable', assert 
 
       // A reconstructed repository's words are designed too.
       { code: 'import Fluent from \'../../fractions-common/js/FractionsCommonFluent.js\';', filename: fractions( 'reference.spec.ts' ) },
+      { code: 'import Fluent from \'../../../sim-common/fractions-common/js/FractionsCommonFluent.js\';', filename: groupedFractions( 'reference.spec.ts' ) },
 
       // Another repository's implementation is not under design here, and the specs tree talking to itself is fine.
       { code: 'import MolarityModel from \'../../molarity/js/MolarityModel.js\';', filename: woas( 'WaveOnAStringReference.ts' ) },
@@ -114,6 +121,13 @@ qunit.test( 'a designed repository\'s implementation is not readable', assert =>
       {
         code: 'import FractionsCommonModel from \'../../fractions-common/js/FractionsCommonModel.js\';',
         filename: fractions( 'reference.spec.ts' ),
+        errors: [ { message: denied } ]
+      },
+
+      // ...also when it sits in another group than the sim.
+      {
+        code: 'import FractionsCommonModel from \'../../../sim-common/fractions-common/js/FractionsCommonModel.js\';',
+        filename: groupedFractions( 'reference.spec.ts' ),
         errors: [ { message: denied } ]
       },
 

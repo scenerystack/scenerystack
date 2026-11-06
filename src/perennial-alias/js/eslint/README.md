@@ -18,9 +18,9 @@ We use these tools at several stages of development:
 
 ## Usage
 
-For developers looking to ensure their changes pass ESLint, the typical entry point is to run `grunt lint`.
-See `grunt lint --help` for options. If your code passes `grunt lint` (and other git hooks), then it is good to
-merge.
+For developers looking to ensure their changes pass ESLint, the typical entry point is `bin/check --lint` in
+projects/simstack/ (`bin/check --help` lists its options). If your code passes `bin/check` (and other git hooks), then
+it is good to merge.
 
 ## Shared Configuration Files
 

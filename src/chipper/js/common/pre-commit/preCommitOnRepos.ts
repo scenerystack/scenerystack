@@ -10,6 +10,7 @@ import path from 'path';
 import { Dependency } from '../../../../perennial-alias/js/browser-and-node/PerennialTypes.js';
 import execute from '../../../../perennial-alias/js/common/execute.js';
 import { getRepoDirectory } from '../../../../perennial-alias/js/common/repos/getRepoDirectory.js';
+import { getProjectOption } from '../../../../perennial-alias/js/common/taskCommand.js';
 import { tsxCommand } from '../../../../perennial-alias/js/common/tsxCommand.js';
 
 // The pre-commit task, found by its own repo's location so that it runs from any repo, wherever that repo is
@@ -32,7 +33,7 @@ export default async function preCommitOnRepos( dependencies: Dependency[], outp
 
     const cwd = getRepoDirectory( dependencies[ i ] );
 
-    const result = await execute( tsxCommand, [ PRE_COMMIT_TASK, ...args ], cwd, {
+    const result = await execute( tsxCommand, [ PRE_COMMIT_TASK, ...args, getProjectOption( dependencies[ i ] ) ], cwd, {
 
       // resolve errors so Promise.all doesn't fail on first repo that cannot pull/rebase
       errors: 'resolve'

@@ -6,9 +6,6 @@
     "type": "git",
     "url": "https://github.com/phetsims/tambo.git"
   },
-  "devDependencies": {
-    "grunt": "~1.5.3"
-  },
   "phet": {
     "requirejsNamespace": "TAMBO",
     "runnable": true,
