@@ -158,14 +158,12 @@ export type BuildLocalJSON = {
   devDeployServer?: string;
   devJumpHost?: string;
   devDeployPath?: string;
-  decafDeployPath?: string;
   buildServerNotifyEmail?: string | null;
   productionServerURL?: string;
   babelBranch?: string;
   worktreesDirectory?: string;
   maintenanceWorktreeDirectory?: string;
   brands?: string[];
-  hookPreCommit?: Record<string, boolean>;
   isPhetTeamMember?: boolean;
 
   // Who is accountable for code that tooling generates on this developer's behalf (e.g. the @author attribution a

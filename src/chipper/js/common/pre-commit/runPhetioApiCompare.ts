@@ -2,9 +2,7 @@
 
 /**
  * Compare PhET-iO APIs for a repo and any phet-io-stable sim that depends on it, or for an exact
- * caller-provided set of stable sims.
- * Extracted from pre-commit-task.ts so it can be called from both the legacy pre-commit
- * path and the totality `bin/check` path.
+ * caller-provided set of stable sims, for `bin/check`.
  *
  * @author Sam Reid (PhET Interactive Simulations)
  * @author Michael Kauzmann (PhET Interactive Simulations)

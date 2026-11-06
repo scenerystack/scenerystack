@@ -1,9 +1,7 @@
 // Copyright 2026, University of Colorado Boulder
 
 /**
- * Run browser QUnit tests (via playwright chromium) and `npm run test` for a repo. Extracted from
- * pre-commit-task.ts so it can be called from both the legacy pre-commit path and the
- * totality `bin/check` path.
+ * Run browser QUnit tests (via playwright chromium) and `npm run test` for a repo, for `bin/check`.
  *
  * @author Sam Reid (PhET Interactive Simulations)
  * @author Michael Kauzmann (PhET Interactive Simulations)
