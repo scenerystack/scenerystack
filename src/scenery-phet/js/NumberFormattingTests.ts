@@ -6,6 +6,7 @@
  * @author Jesse Greenberg (PhET Interactive Simulations)
  */
 
+import stripEmbeddingMarks from '../../phet-core/js/stripEmbeddingMarks.js';
 import { getFormattedAccessibleNumberString, getFormattedVisualNumberString, groupDigits } from './NumberFormatting.js';
 
 QUnit.module( 'NumberFormatting' );
@@ -26,6 +27,30 @@ QUnit.test( 'groupDigits option', assert => {
 
   assert.equal( getFormattedAccessibleNumberString( 123456, { decimalPlaces: 0, groupDigits: true } ), '123456',
     'accessible strings are never grouped' );
+} );
+
+QUnit.test( 'scientific notation mantissa is normalized', assert => {
+  const scientific = ( value: number, decimalPlaces: number | null ): string =>
+    getFormattedVisualNumberString( value, { useScientificNotation: true, decimalPlaces: decimalPlaces, wrapLTR: false } );
+
+  assert.equal( scientific( 1000, null ), '1 × 10<sup>3</sup>', 'an exact power of ten' );
+  assert.equal( scientific( 1e6, null ), '1 × 10<sup>6</sup>', 'another exact power of ten' );
+  assert.equal( scientific( 9.996e-13, 2 ), '1.00 × 10<sup>-12</sup>', 'a mantissa that rounds up moves to the next power' );
+  assert.equal( scientific( 9996, 2 ), '1.00 × 10<sup>4</sup>', 'rounding up with a positive exponent' );
+  assert.equal( scientific( 6.5e-13, 2 ), '6.50 × 10<sup>-13</sup>', 'a mantissa that does not round up is unchanged' );
+  assert.equal( scientific( 9.994e-13, 2 ), '9.99 × 10<sup>-13</sup>', 'a mantissa that rounds down stays at its power' );
+  assert.equal( scientific( -9.996e-13, 2 ), '-1.00 × 10<sup>-12</sup>', 'a negative value is normalized like its magnitude' );
+  assert.equal( scientific( 0, 2 ), '0.00', 'zero has no exponent' );
+
+  assert.equal( getFormattedVisualNumberString( 9.996e-13, {
+    useScientificNotation: true,
+    fixedScientificExponent: -13,
+    decimalPlaces: 2,
+    wrapLTR: false
+  } ), '10.00 × 10<sup>-13</sup>', 'a fixed exponent is kept even when the mantissa rounds up to the base' );
+
+  assert.equal( stripEmbeddingMarks( getFormattedAccessibleNumberString( 1000, { useScientificNotation: true } ) ), '1 times 10 to the 3 power',
+    'accessible strings are normalized too' );
 } );
 
 QUnit.test( 'groupDigits on an entry being typed', assert => {

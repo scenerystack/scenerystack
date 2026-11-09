@@ -22,6 +22,29 @@ import StringUtils from '../../phetcommon/js/util/StringUtils.js';
 import SceneryPhetFluent from './SceneryPhetFluent.js';
 
 /**
+ * Finds the exponent that makes the mantissa of a value at least 1 and less than the base, as it will be displayed.
+ * See https://github.com/phetsims/scenery-phet/issues/1004
+ *
+ * @param value - a positive value
+ * @param base - the base of the scientific notation
+ * @param decimalPlaces - the places the mantissa is rounded to, or null when it is not rounded
+ * @returns the exponent
+ */
+const getNormalizedExponent = ( value: number, base: number, decimalPlaces: number | null ): number => {
+
+  // The logarithm can land just below an integer for an exact power, so the estimate is corrected in both directions.
+  let exponent = Math.floor( Math.log( value ) / Math.log( base ) );
+  const mantissa = value / Math.pow( base, exponent );
+  exponent += mantissa >= base ? 1 : mantissa < 1 ? -1 : 0;
+
+  // A mantissa that rounds up to the base is shown as 1 times the next power instead.
+  if ( decimalPlaces !== null && Number( toFixed( value / Math.pow( base, exponent ), decimalPlaces ) ) >= base ) {
+    exponent++;
+  }
+  return exponent;
+};
+
+/**
  * Catch-all number formatter. NOTE: the output is a number OR a string, depending on the options.
  *
  * Returning a number is a useful feature for integration with Fluent -- numbers allow for Fluent to use its
@@ -54,7 +77,7 @@ export const getFormattedNumber = (
     // A zero value has no normalized exponent (Math.log(0) is -Infinity), so it stays "0" with exponent 0.
     exponent = options.fixedScientificExponent !== null ? options.fixedScientificExponent :
                absoluteValue === 0 ? 0 :
-               Math.floor( Math.log( absoluteValue ) / Math.log( options.scientificBase ) );
+               getNormalizedExponent( absoluteValue, options.scientificBase, options.decimalPlaces );
     absoluteValue /= Math.pow( options.scientificBase, exponent );
   }
 
