@@ -7,7 +7,7 @@
     "../sounds/**/*"
   ],
   "exclude": [
-    "../js/grunt/**/*"
+    "../js/tasks/**/*"
   ],
   "references": [
     {

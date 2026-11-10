@@ -52,7 +52,7 @@ import { getExportNames } from './typescript/getExportNames.js';
 import { writeDependencies } from './writeDependencies.js';
 import { excludedSourcePaths } from './data/excludedSourcePaths.js';
 import ChipperStringUtils from '../src/chipper/js/common/ChipperStringUtils.js';
-import { getFluentInternalReferences } from '../src/chipper/js/grunt/modulify/getFluentInternalReferences.js';
+import { getFluentInternalReferences } from '../src/chipper/js/modulify/getFluentInternalReferences.js';
 
 type Repo = string;
 

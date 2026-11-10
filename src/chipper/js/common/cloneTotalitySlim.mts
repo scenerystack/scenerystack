@@ -30,7 +30,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import execute from '../../../perennial-alias/js/common/execute.js';
-import getPhetLibsModule from '../grunt/getPhetLibs.js';
+import getPhetLibsModule from '../build-system/getPhetLibs.js';
 
 // chipper is CommonJS, so the function arrives as the default export of the module's exports.
 const getPhetLibs = getPhetLibsModule.default;

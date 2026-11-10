@@ -22,8 +22,8 @@
  * @author Sam Reid (PhET Interactive Simulations)
  */
 
-import IntentionalAny from '../../../../phet-core/js/types/IntentionalAny.js';
-import { ASTEntry, FluentParser, FluentSyntaxPattern } from '../../browser-and-node/FluentLibrary.js';
+import IntentionalAny from '../../../phet-core/js/types/IntentionalAny.js';
+import { ASTEntry, FluentParser, FluentSyntaxPattern } from '../browser-and-node/FluentLibrary.js';
 
 /**
  * Recursively collect all internal message/term references used by `key`.

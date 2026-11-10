@@ -14,9 +14,11 @@ export const excludedSourcePaths = [
   'chipper/data',
   'chipper/js/common',
   'chipper/js/data',
-  'chipper/js/grunt',
+  'chipper/js/build-system',
+  'chipper/js/modulify',
   'chipper/js/phet-io',
   'chipper/js/scripts',
+  'chipper/js/tasks',
   'chipper/js/test',
   'chipper/templates',
   'chipper/tsconfig',
@@ -38,7 +40,7 @@ export const excludedSourcePaths = [
   'perennial-alias/js/build-server',
   'perennial-alias/js/common',
   'perennial-alias/js/eslint',
-  'perennial-alias/js/grunt',
+  'perennial-alias/js/tasks',
   'perennial-alias/js/npm-dependencies',
   'perennial-alias/js/scripts',
   'perennial-alias/js/test',
@@ -145,8 +147,8 @@ export const excludedSourcePaths = [
   'utterance-queue/js/utterance-queue-tests.',
   'vegas/js/vegas-tests.',
 
-  // kite grunt code
-  'kite/js/grunt',
+  // kite task code
+  'kite/js/tasks',
 
   // Unneeded mains
   'alpenglow/js/main.',

@@ -9,7 +9,7 @@
 
 import { getRepoList } from '../common/repos/getRepoList.js';
 import { Dependency } from '../browser-and-node/PerennialTypes.js';
-import getOption, { isOptionKeyProvided } from '../grunt/tasks/util/getOption.js';
+import getOption, { isOptionKeyProvided } from '../common/getOption.js';
 
 export type LintOptions = {
   clean?: boolean;

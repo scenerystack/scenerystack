@@ -26,7 +26,6 @@
     "../../../chipper/js/browser-and-node/**/*",
     "../../../chipper/js/browser/sim-tests/qunitStart.js",
     "../../../chipper/js/browser/**/*",
-    "../../../chipper/js/grunt/tasks/util/getOption.ts",
     "../../../dot/js/**/*",
     "../../../joist/images/**/*",
     "../../../joist/js/**/*",
@@ -64,7 +63,7 @@
   ],
   "exclude": [
     "../../../*/Gruntfile.cjs",
-    "../../../*/js/grunt/**/*"
+    "../../../*/js/tasks/**/*"
   ],
   "references": [
     {

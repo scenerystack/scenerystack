@@ -5,7 +5,7 @@
       "path": "./js/tsconfig.json"
     },
     {
-      "path": "./js/grunt/tsconfig.json"
+      "path": "./js/tasks/tsconfig.json"
     }
   ]
 }

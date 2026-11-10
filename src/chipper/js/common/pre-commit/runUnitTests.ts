@@ -74,7 +74,7 @@ function getFreePort(): Promise<number> {
 async function startDevServer( monorepoRoot: string ): Promise<{ child: ReturnType<typeof spawn>; port: number }> {
   const port = await getFreePort();
   const sageScript = path.join( getRepoDirectory( 'perennial-alias', monorepoRoot ), 'bin', 'sage' );
-  const devServerScript = 'js/grunt/tasks/dev-server.ts';
+  const devServerScript = 'js/tasks/dev-server.ts';
 
   const child = spawn( 'bash', [ sageScript, 'run', devServerScript, `--port=${port}` ], {
     cwd: getRepoDirectory( 'chipper', monorepoRoot ),

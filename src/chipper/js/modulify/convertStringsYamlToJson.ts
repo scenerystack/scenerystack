@@ -12,11 +12,11 @@
 // eslint-disable-next-line phet/default-import-match-filename
 import fsPromises from 'fs/promises';
 import yaml from 'js-yaml';
-import { writeFileAndGitAdd } from '../../../../perennial-alias/js/common/writeFileAndGitAdd.js';
-import IntentionalAny from '../../../../phet-core/js/types/IntentionalAny.js';
-import ChipperStringUtils from '../../common/ChipperStringUtils.js';
+import { writeFileAndGitAdd } from '../../../perennial-alias/js/common/writeFileAndGitAdd.js';
+import IntentionalAny from '../../../phet-core/js/types/IntentionalAny.js';
+import ChipperStringUtils from '../common/ChipperStringUtils.js';
 import convertHoistedSelects from './convertHoistedSelects.js';
-import { getRepoDirectory, getRepoLocation } from '../../../../perennial-alias/js/common/repos/getRepoDirectory.js';
+import { getRepoDirectory, getRepoLocation } from '../../../perennial-alias/js/common/repos/getRepoDirectory.js';
 
 /**
  * @param repo - The name of a repo, e.g. 'joist'

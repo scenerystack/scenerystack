@@ -16,8 +16,8 @@ import dirname from '../../../perennial-alias/js/common/dirname.js';
 import execute from '../../../perennial-alias/js/common/execute.js';
 import { getActiveRepos } from '../../../perennial-alias/js/common/repos/getActiveRepos.js';
 import { getRepoDirectory, getRepoLocation } from '../../../perennial-alias/js/common/repos/getRepoDirectory.js';
-import getOption, { isOptionKeyProvided } from '../../../perennial-alias/js/grunt/tasks/util/getOption.js';
-import getRepo from '../../../perennial-alias/js/grunt/tasks/util/getRepo.js';
+import getOption, { isOptionKeyProvided } from '../../../perennial-alias/js/common/getOption.js';
+import getRepo from '../../../perennial-alias/js/common/getRepo.js';
 import optionize from '../../../phet-core/js/optionize.js';
 import { SIMSTACK_ROOT } from '../../../perennial-alias/js/common/simstackRoot.js';
 

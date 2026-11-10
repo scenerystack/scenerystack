@@ -10,12 +10,12 @@
 import assert from 'assert';
 import fs, { readFileSync } from 'fs';
 import _ from 'lodash';
-import { writeFileAndGitAdd } from '../../../../perennial-alias/js/common/writeFileAndGitAdd.js';
-import IntentionalAny from '../../../../phet-core/js/types/IntentionalAny.js';
-import pascalCase from '../../common/pascalCase.js';
-import getCopyrightLineFromFileContents from '../getCopyrightLineFromFileContents.js';
+import { writeFileAndGitAdd } from '../../../perennial-alias/js/common/writeFileAndGitAdd.js';
+import IntentionalAny from '../../../phet-core/js/types/IntentionalAny.js';
+import pascalCase from '../common/pascalCase.js';
+import getCopyrightLineFromFileContents from '../build-system/getCopyrightLineFromFileContents.js';
 import { ModulifiedFile, replace } from './modulify.js';
-import { getRepoDirectory, getRepoLocation } from '../../../../perennial-alias/js/common/repos/getRepoDirectory.js';
+import { getRepoDirectory, getRepoLocation } from '../../../perennial-alias/js/common/repos/getRepoDirectory.js';
 import getGeneratedImportPath from './getGeneratedImportPath.js';
 
 const OFF = 'off';

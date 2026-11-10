@@ -10,7 +10,7 @@
 
 import path from 'path';
 import { getRepoList } from '../../../../perennial-alias/js/common/repos/getRepoList.js';
-import getPhetLibs from '../../grunt/getPhetLibs.js';
+import getPhetLibs from '../../build-system/getPhetLibs.js';
 import generatePhetioMacroAPI from '../../phet-io/generatePhetioMacroAPI.js';
 import phetioCompareAPISets from '../../phet-io/phetioCompareAPISets.js';
 import transpile from '../transpile.js';

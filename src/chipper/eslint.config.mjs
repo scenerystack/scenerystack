@@ -18,7 +18,7 @@ export default [
   },
   {
     // TODO: Use eslint/config/util/allowFloatingPromises instead, see https://github.com/phetsims/chipper/issues/1541
-    files: [ 'js/scripts/**/*', 'js/grunt/tasks/**/*' ],
+    files: [ 'js/scripts/**/*', 'js/tasks/**/*' ],
     rules: {
       '@typescript-eslint/no-floating-promises': 'off'
     }

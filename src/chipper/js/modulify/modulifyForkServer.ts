@@ -5,7 +5,7 @@
  *
  * If forked similar to:
  *
- * const process = fork( path.resolve( __dirname, '../../../scenerystack/src/chipper/js/grunt/modulify/modulifyForkServer.ts' ), [], {
+ * const process = fork( path.resolve( __dirname, '../../../scenerystack/src/chipper/js/modulify/modulifyForkServer.ts' ), [], {
  *   stdio: [ 'inherit', 'inherit', 'inherit', 'ipc' ],
  *   execArgv: process.execArgv.length ? process.execArgv : [ '-r', 'tsx' ]
  * } );
@@ -19,8 +19,8 @@
  */
 
 import { getModulifiedFileString } from './modulify.js';
-import { gitRevParse } from '../../../../perennial-alias/js/common/git/gitRevParse.js';
-import type { SHA } from '../../../../perennial-alias/js/browser-and-node/PerennialTypes.js';
+import { gitRevParse } from '../../../perennial-alias/js/common/git/gitRevParse.js';
+import type { SHA } from '../../../perennial-alias/js/browser-and-node/PerennialTypes.js';
 
 // The wire format lives in modulifyForkIPC.ts (free of value imports), so clients can reference the types without
 // pulling in this module's dependency graph (or triggering its top-level work)

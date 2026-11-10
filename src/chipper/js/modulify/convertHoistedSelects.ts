@@ -52,7 +52,7 @@
 
 import assert from 'assert';
 import yaml from 'js-yaml';
-import IntentionalAny from '../../../../phet-core/js/types/IntentionalAny.js';
+import IntentionalAny from '../../../phet-core/js/types/IntentionalAny.js';
 
 const SELECT_PREFIX = 'select_';
 const SELECT_INDENT = '  ';

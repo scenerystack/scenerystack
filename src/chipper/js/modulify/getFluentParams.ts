@@ -11,9 +11,9 @@
  * @author Sam Reid (PhET Interactive Simulations)
  */
 
-import affirm from '../../../../perennial-alias/js/browser-and-node/affirm.js';
-import IntentionalAny from '../../../../phet-core/js/types/IntentionalAny.js';
-import { ASTEntry, FluentParser, FluentSyntaxPattern } from '../../browser-and-node/FluentLibrary.js';
+import affirm from '../../../perennial-alias/js/browser-and-node/affirm.js';
+import IntentionalAny from '../../../phet-core/js/types/IntentionalAny.js';
+import { ASTEntry, FluentParser, FluentSyntaxPattern } from '../browser-and-node/FluentLibrary.js';
 
 /**
  * Information about a parameter in a Fluent message

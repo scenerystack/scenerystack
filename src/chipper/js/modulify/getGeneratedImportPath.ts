@@ -9,7 +9,7 @@
  */
 
 import path from 'path';
-import { getRepoLocation } from '../../../../perennial-alias/js/common/repos/getRepoDirectory.js';
+import { getRepoLocation } from '../../../perennial-alias/js/common/repos/getRepoDirectory.js';
 
 /**
  * @param repo - the repo that holds the generated module
@@ -26,7 +26,7 @@ const getGeneratedImportPath = (
 ): string => {
   // Climb out of the repo to the directory that holds it, even when the target is in the same repo, so that every
   // generated import has the same form.
-  const toRepoParent = '../'.repeat( moduleRelativePath.replaceAll( '\\', '/' ).split( '/' ).length );
+  const toRepoParent = '../build-system/'.repeat( moduleRelativePath.replaceAll( '\\', '/' ).split( '/' ).length );
   const repoParent = path.posix.dirname( getRepoLocation( repo ) );
 
   return `${toRepoParent}${path.posix.relative( repoParent, getRepoLocation( targetRepo ) )}/${targetRelativePath}`;

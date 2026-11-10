@@ -11,11 +11,11 @@
 import fs, { readFileSync } from 'fs';
 import _ from 'lodash';
 import path from 'path';
-import { writeFileAndGitAdd } from '../../../../perennial-alias/js/common/writeFileAndGitAdd.js';
-import FluentLibrary, { FluentBundle, FluentResource } from '../../browser-and-node/FluentLibrary.js';
-import getCopyrightLineFromFileContents from '../getCopyrightLineFromFileContents.js';
+import { writeFileAndGitAdd } from '../../../perennial-alias/js/common/writeFileAndGitAdd.js';
+import FluentLibrary, { FluentBundle, FluentResource } from '../browser-and-node/FluentLibrary.js';
+import getCopyrightLineFromFileContents from '../build-system/getCopyrightLineFromFileContents.js';
 import type { ModulifiedFile } from './modulify.js';
-import { getRepoDirectory, getRepoLocation } from '../../../../perennial-alias/js/common/repos/getRepoDirectory.js';
+import { getRepoDirectory, getRepoLocation } from '../../../perennial-alias/js/common/repos/getRepoDirectory.js';
 import getGeneratedImportPath from './getGeneratedImportPath.js';
 
 const OFF = 'off';

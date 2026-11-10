@@ -9,12 +9,12 @@
  */
 
 import fs from 'fs';
-import pascalCase from '../../common/pascalCase.js';
+import pascalCase from '../common/pascalCase.js';
 import { getJSONFromYamlStrings } from './convertStringsYamlToJson.js';
 import { getStringModuleContents } from './createStringModule.js';
 import { getFluentTypesFileContent } from './generateFluentTypes.js';
 import type { ModulifiedFile } from './modulify.js';
-import { getRepoDirectory, getRepoLocation, SIMSTACK_ROOT } from '../../../../perennial-alias/js/common/repos/getRepoDirectory.js';
+import { getRepoDirectory, getRepoLocation, SIMSTACK_ROOT } from '../../../perennial-alias/js/common/repos/getRepoDirectory.js';
 
 /**
  * @param repo - a repo, e.g. 'joist'

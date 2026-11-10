@@ -9,7 +9,7 @@
  * @author Jonathan Olson (PhET Interactive Simulations)
  */
 
-import type { SHA } from '../../../../perennial-alias/js/browser-and-node/PerennialTypes.js';
+import type { SHA } from '../../../perennial-alias/js/browser-and-node/PerennialTypes.js';
 
 // Request type, for process.send()
 export type ModulifyRequest = {
