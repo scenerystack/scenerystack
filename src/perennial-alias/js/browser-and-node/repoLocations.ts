@@ -66,6 +66,7 @@ const repoLocations: Record<string, string> = {
   'description-demo': 'simstack/sims/description-demo',
   'design-lab': 'design-lab',
   diffusion: 'simstack/sims/diffusion',
+  'discharge-lamps-and-emission-spectra': 'simstack/sims/discharge-lamps-and-emission-spectra',
   dot: 'scenerystack/src/dot',
   'double-wells-and-covalent-bonds': 'simstack/sims/double-wells-and-covalent-bonds',
   'eating-exercise-and-energy': 'simstack/sims/eating-exercise-and-energy',
