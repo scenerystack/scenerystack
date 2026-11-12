@@ -214,6 +214,10 @@ export type BuildServerAPIData = {
 
   // If true, this will presumably(?) just deploy images and do nothing else.
   deployImages?: boolean;
+
+  // If true, build exactly totalitySHA, which must be on the release branch. If false or missing, build the published
+  // version of the release branch, whose SHA must match totalitySHA, and only deploy to production.
+  buildFromSHA?: boolean;
 };
 
 export type BuildServerSimTask = {
