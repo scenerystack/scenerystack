@@ -72,6 +72,11 @@ type SelfOptions = {
   animationEnabled?: boolean; // is animation enabled when opening/closing the drawer?
   animationDuration?: number; // duration of animation (drawer opening and closing) in seconds
   stepEmitter?: TReadOnlyEmitter<[ number ]> | null; // see Animation options.stepEmitter
+
+  // bobble, a hint that the handle opens the drawer
+  bobbleDistance?: number; // how far the drawer pulls open at the peak of each bobble, in view coordinates
+  bobbleCount?: number; // how many times it pulls open and falls back
+  bobbleDuration?: number; // seconds for all the bobbles together
 };
 
 export type DrawerOptions = SelfOptions & StrictOmit<NodeOptions, 'children' | 'clipArea'>;
@@ -88,6 +93,8 @@ export default class Drawer extends Node {
   private _animationEnabled: boolean;
 
   private readonly disposeDrawer: () => void;
+
+  private readonly bobbleDrawer: () => void;
 
   /**
    * @param contentsNode - contents of the drawer
@@ -125,7 +132,10 @@ export default class Drawer extends Node {
       afterClose: () => { contentsNode.visible = false; },
       animationEnabled: true,
       animationDuration: 0.5,
-      stepEmitter: stepTimer
+      stepEmitter: stepTimer,
+      bobbleDistance: 8,
+      bobbleCount: 3,
+      bobbleDuration: 1.2
     }, provideOptions );
 
     // size of contents, adjusted for margins
@@ -282,6 +292,24 @@ export default class Drawer extends Node {
     };
     this.openProperty.lazyLink( openObserver ); // unlink in dispose
 
+    // Pulls a closed drawer slightly open and lets it fall back, a few times, then leaves it closed.
+    this.bobbleDrawer = () => {
+      if ( this._animationEnabled && !this.openProperty.value && !animation?.runningProperty.value ) {
+        const openingDirection = Math.sign( yOpen - yClosed );
+        animation = new Animation( {
+          stepEmitter: options.stepEmitter,
+          duration: options.bobbleDuration,
+          easing: Easing.LINEAR,
+          from: 0,
+          to: options.bobbleCount,
+          setValue: ( value: number ) => {
+            drawerNode.y = yClosed + openingDirection * options.bobbleDistance * Math.sin( Math.PI * ( value % 1 ) );
+          }
+        } );
+        animation.start();
+      }
+    };
+
     this.disposeDrawer = () => {
       this.openProperty.unlink( openObserver );
       this.openProperty.hasListener( handlePDOMListener ) && this.openProperty.unlink( handlePDOMListener );
@@ -292,6 +320,15 @@ export default class Drawer extends Node {
 
     // support for binder documentation, stripped out in builds and only runs when ?binder is specified
     assert && window.phet?.chipper?.queryParameters?.binder && InstanceRegistry.registerDataURL( 'scenery-phet', 'Drawer', this );
+  }
+
+  /**
+   * Bobbles a closed drawer, pulling it slightly open and letting it fall back, to hint that its handle opens it.
+   * Does nothing while the drawer is open, already moving, or has animation disabled. Opening or closing the drawer
+   * cuts a bobble short.
+   */
+  public bobble(): void {
+    this.bobbleDrawer();
   }
 
   public override dispose(): void {
