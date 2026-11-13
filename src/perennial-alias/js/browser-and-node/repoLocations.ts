@@ -117,6 +117,7 @@ const repoLocations: Record<string, string> = {
   kiosk: 'simstack/applications/kiosk',
   kite: 'scenerystack/src/kite',
   launchpad: 'simstack/applications/launchpad',
+  lasers: 'simstack/sims/lasers',
   'least-squares-regression': 'simstack/sims/least-squares-regression',
   'magnet-and-compass': 'simstack/sims/magnet-and-compass',
   'magnets-and-electromagnets': 'simstack/sims/magnets-and-electromagnets',
