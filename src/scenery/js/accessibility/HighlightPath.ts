@@ -133,16 +133,19 @@ class HighlightPath extends Path {
 
     this.transformSourceNode = options.transformSourceNode;
 
-    // Assign the 'outer' specific options, and mutate the whole path for pr
-    options.stroke = options.outerStroke;
-    this.mutate( options );
-
     const innerHighlightOptions = combineOptions<PathOptions>( {}, pathOptions, {
       stroke: options.innerStroke
     } );
 
     this.innerHighlightPath = new Path( shape, innerHighlightOptions );
-    this.addChild( this.innerHighlightPath );
+
+    // The inner path is always the first child, so that children provided in options draw in front of the
+    // highlight lines.
+    options.children = [ this.innerHighlightPath, ...( options.children || [] ) ];
+
+    // Assign the 'outer' specific options, and mutate the whole path.
+    options.stroke = options.outerStroke;
+    this.mutate( options );
 
     this.isDashed = options.dashed;
     this.updateLineDash();
