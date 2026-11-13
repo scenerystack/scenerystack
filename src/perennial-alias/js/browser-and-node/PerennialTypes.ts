@@ -216,7 +216,7 @@ export type BuildServerAPIData = {
   deployImages?: boolean;
 
   // If true, build exactly totalitySHA, which must be on the release branch. If false or missing, build the published
-  // version of the release branch, whose SHA must match totalitySHA, and only deploy to production.
+  // version of the release branch, whose SHA must match totalitySHA.
   buildFromSHA?: boolean;
 };
 
