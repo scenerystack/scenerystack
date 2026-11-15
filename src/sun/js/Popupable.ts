@@ -9,12 +9,12 @@
  * @author Chris Malley (PixelZoom, Inc.)
  */
 
-import BooleanProperty from '../../axon/js/BooleanProperty.js';
+import BooleanProperty, { type BooleanPropertyOptions } from '../../axon/js/BooleanProperty.js';
 import type Property from '../../axon/js/Property.js';
 import type Bounds2 from '../../dot/js/Bounds2.js';
 import ScreenView from '../../joist/js/ScreenView.js';
 import gracefulBind from '../../phet-core/js/gracefulBind.js';
-import optionize from '../../phet-core/js/optionize.js';
+import optionize, { combineOptions } from '../../phet-core/js/optionize.js';
 import type Constructor from '../../phet-core/js/types/Constructor.js';
 import type IntentionalAny from '../../phet-core/js/types/IntentionalAny.js';
 import type PickOptional from '../../phet-core/js/types/PickOptional.js';
@@ -43,6 +43,9 @@ type SelfOptions = {
   // When true, no modal show/hide feature will be supported. This is a way of opting out of the Popupable feature
   // altogether for this runtime.
   disableModals?: boolean;
+
+  // Options passed to the Property that says whether the popup is showing.
+  isShowingPropertyOptions?: BooleanPropertyOptions;
 };
 type ParentOptions = PickOptional<NodeOptions, 'tandem'>;
 export type PopupableOptions = SelfOptions & ParentOptions;
@@ -107,7 +110,8 @@ const Popupable = <SuperType extends Constructor<Node>>( Type: SuperType, option
         layoutBounds: null,
         focusOnShowNode: null,
         focusOnHideNode: null,
-        disableModals: _.get( window, 'phet.chipper.queryParameters.disableModals' ) || false
+        disableModals: _.get( window, 'phet.chipper.queryParameters.disableModals' ) || false,
+        isShowingPropertyOptions: {}
       }, providedOptions );
 
       // see https://github.com/phetsims/joist/issues/293
@@ -125,11 +129,11 @@ const Popupable = <SuperType extends Constructor<Node>>( Type: SuperType, option
         layout: this.layout.bind( this )
       } );
 
-      this.isShowingProperty = new BooleanProperty( false, {
+      this.isShowingProperty = new BooleanProperty( false, combineOptions<BooleanPropertyOptions>( {
         tandem: options.tandem?.createTandem( 'isShowingProperty' ),
         phetioReadOnly: true,
         phetioFeatured: true
-      } );
+      }, options.isShowingPropertyOptions ) );
 
       this.isShowingProperty.lazyLink( isShowing => {
         if ( isShowing ) {
