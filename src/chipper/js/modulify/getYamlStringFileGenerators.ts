@@ -14,7 +14,7 @@ import { getJSONFromYamlStrings } from './convertStringsYamlToJson.js';
 import { getStringModuleContents } from './createStringModule.js';
 import { getFluentTypesFileContent } from './generateFluentTypes.js';
 import type { ModulifiedFile } from './modulify.js';
-import { getRepoDirectory, getRepoLocation, SIMSTACK_ROOT } from '../../../perennial-alias/js/common/repos/getRepoDirectory.js';
+import { getRepoDirectory, getRepoLocation, PROJECTS_ROOT } from '../../../perennial-alias/js/common/repos/getRepoDirectory.js';
 
 /**
  * @param repo - a repo, e.g. 'joist'
@@ -24,7 +24,7 @@ import { getRepoDirectory, getRepoLocation, SIMSTACK_ROOT } from '../../../peren
 const getYamlStringFileGenerators = ( repo: string ): Record<string, () => Promise<ModulifiedFile>> => {
   const repoLocation = getRepoLocation( repo );
   const yamlFile = `${repoLocation}/${repo}-strings_en.yaml`;
-  if ( !fs.existsSync( `${SIMSTACK_ROOT}/${yamlFile}` ) ) {
+  if ( !fs.existsSync( `${PROJECTS_ROOT}/${yamlFile}` ) ) {
     return {};
   }
 
