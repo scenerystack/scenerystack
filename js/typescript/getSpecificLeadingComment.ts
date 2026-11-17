@@ -7,7 +7,7 @@
  */
 
 import { getLeadingComments } from './getLeadingComments.js';
-import { cleanupComment } from '../doc/cleanupComment.js';
+import { cleanupComment } from '../docs/cleanupComment.js';
 import ts from 'typescript';
 import os from 'os';
 
