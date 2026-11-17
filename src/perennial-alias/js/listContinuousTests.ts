@@ -12,7 +12,7 @@
 
 import fs from 'fs';
 import dirname from './common/dirname.js';
-import { getRepoLocation } from './common/repos/getRepoDirectory.js';
+import { getRepoDirectory, getRepoLocation } from './common/repos/getRepoDirectory.js';
 import { getRepoList } from './common/repos/getRepoList.js';
 
 const __dirname = dirname( import.meta.url );
@@ -73,7 +73,7 @@ const REPOS_EXCLUDED_FROM_MIGRATION = [
  * @returns true if a version newer than oldVersion does not support migration
  */
 const isMigrationNotSupported = ( simName: string, oldVersion: string ): boolean => {
-  const processorsPath = `${__dirname}/../../phet-io-sim-specific/repos/${simName}/js/${simName}-migration-processors.ts`;
+  const processorsPath = `${getRepoDirectory( 'phet-io-sim-specific' )}/repos/${simName}/js/${simName}-migration-processors.ts`;
   if ( !fs.existsSync( processorsPath ) ) {
     return false;
   }
