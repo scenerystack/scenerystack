@@ -56,4 +56,4 @@ Before creating a special configuration unique to one repo or sub-directory, ans
 - For a discussion of how PhET decided to use ESLint for formatting, see
   https://github.com/phetsims/phet-info/issues/150
 
-- IDE specific support is described in [ide](../../../../../simstack/doc/phet-info/ide)
+- IDE specific support is described in [ide](../../../../../simstack/docs/phet-info/ide)
