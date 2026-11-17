@@ -19,7 +19,7 @@ import { getRepoDirectory, getRepoLocation } from '../../../perennial-alias/js/c
 import getOption, { isOptionKeyProvided } from '../../../perennial-alias/js/common/getOption.js';
 import getRepo from '../../../perennial-alias/js/common/getRepo.js';
 import optionize from '../../../phet-core/js/optionize.js';
-import { PROJECTS_ROOT } from '../../../perennial-alias/js/common/projectsRoot.js';
+import { PROJECTS_ROOT } from '../../../perennial-alias/js/common/roots.js';
 
 // @ts-expect-error - until we have "type": "module" in our package.json
 const __dirname = dirname( import.meta.url );
