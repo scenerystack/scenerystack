@@ -317,6 +317,7 @@ export default class Drawer extends Node {
     this.disposeDrawer = () => {
       this.openProperty.unlink( openObserver );
       this.openProperty.hasListener( handlePDOMListener ) && this.openProperty.unlink( handlePDOMListener );
+      handleNode.dispose();
 
       // will fail if clients haven't removed observers
       !options.openProperty && this.openProperty.dispose();
