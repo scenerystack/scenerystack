@@ -16,6 +16,7 @@ import InstanceRegistry from '../../phet-core/js/documentation/InstanceRegistry.
 import optionize from '../../phet-core/js/optionize.js';
 import StrictOmit from '../../phet-core/js/types/StrictOmit.js';
 import { PDOMValueType } from '../../scenery/js/accessibility/pdom/ParallelDOM.js';
+import InteractiveHighlighting from '../../scenery/js/accessibility/voicing/InteractiveHighlighting.js';
 import PressListener from '../../scenery/js/listeners/PressListener.js';
 import Node, { NodeOptions } from '../../scenery/js/nodes/Node.js';
 import Path from '../../scenery/js/nodes/Path.js';
@@ -25,6 +26,9 @@ import Tandem from '../../tandem/js/Tandem.js';
 import Animation from '../../twixt/js/Animation.js';
 import Easing from '../../twixt/js/Easing.js';
 import sceneryPhet from './sceneryPhet.js';
+
+// The handle shows an interactive highlight on hover, like other pressable components.
+class InteractiveHighlightingPath extends InteractiveHighlighting( Path ) {}
 
 type SelfOptions = {
 
@@ -173,7 +177,7 @@ export default class Drawer extends Node {
       bottomRight: options.handleCornerRadius
     };
     const handleShape = Shape.roundedRectangleWithRadii( 0, 0, options.handleSize.width, options.handleSize.height, HANDLE_RADII );
-    const handleNode = new Path( handleShape, {
+    const handleNode = new InteractiveHighlightingPath( handleShape, {
       cursor: 'pointer',
       fill: options.handleFill,
       stroke: 'black',
