@@ -20,6 +20,7 @@ import ParallelDOM, { type PDOMValueType } from '../../scenery/js/accessibility/
 import PDOMPeer from '../../scenery/js/accessibility/pdom/PDOMPeer.js';
 import PDOMUtils from '../../scenery/js/accessibility/pdom/PDOMUtils.js';
 import InteractiveHighlighting from '../../scenery/js/accessibility/voicing/InteractiveHighlighting.js';
+import InteractiveHighlightingPath from '../../scenery/js/accessibility/voicing/nodes/InteractiveHighlightingPath.js';
 import Voicing from '../../scenery/js/accessibility/voicing/Voicing.js';
 import LayoutConstraint from '../../scenery/js/layout/constraints/LayoutConstraint.js';
 import Sizable from '../../scenery/js/layout/Sizable.js';
@@ -152,7 +153,7 @@ export default class AccordionBox extends Sizable( Node ) {
   protected readonly expandCollapseButton: ExpandCollapseButton;
   private readonly expandedBox: Rectangle;
   private readonly collapsedBox: Rectangle;
-  private readonly expandedTitleBar: InteractiveHighlightPath;
+  private readonly expandedTitleBar: InteractiveHighlightingPath;
   private readonly collapsedTitleBar: InteractiveHighlightRectangle;
   private readonly resetAccordionBox: () => void;
 
@@ -317,7 +318,7 @@ export default class AccordionBox extends Sizable( Node ) {
     this.expandedBox = new Rectangle( boxOptions );
     this.collapsedBox = new Rectangle( boxOptions );
 
-    this.expandedTitleBar = new InteractiveHighlightPath( null, combineOptions<ExpandCollapseButtonOptions>( {
+    this.expandedTitleBar = new InteractiveHighlightingPath( null, combineOptions<ExpandCollapseButtonOptions>( {
       lineWidth: options.lineWidth, // use same lineWidth as box, for consistent look
       cursor: options.cursor
     }, options.titleBarOptions ) );
@@ -585,8 +586,6 @@ export default class AccordionBox extends Sizable( Node ) {
     this.resetAccordionBox();
   }
 }
-
-class InteractiveHighlightPath extends InteractiveHighlighting( Path ) {}
 
 class InteractiveHighlightRectangle extends InteractiveHighlighting( Rectangle ) {}
 

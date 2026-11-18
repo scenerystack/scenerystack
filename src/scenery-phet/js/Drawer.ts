@@ -16,6 +16,7 @@ import InstanceRegistry from '../../phet-core/js/documentation/InstanceRegistry.
 import optionize from '../../phet-core/js/optionize.js';
 import StrictOmit from '../../phet-core/js/types/StrictOmit.js';
 import { PDOMValueType } from '../../scenery/js/accessibility/pdom/ParallelDOM.js';
+import InteractiveHighlightingPath from '../../scenery/js/accessibility/voicing/nodes/InteractiveHighlightingPath.js';
 import PressListener from '../../scenery/js/listeners/PressListener.js';
 import Node, { NodeOptions } from '../../scenery/js/nodes/Node.js';
 import Path from '../../scenery/js/nodes/Path.js';
@@ -173,7 +174,7 @@ export default class Drawer extends Node {
       bottomRight: options.handleCornerRadius
     };
     const handleShape = Shape.roundedRectangleWithRadii( 0, 0, options.handleSize.width, options.handleSize.height, HANDLE_RADII );
-    const handleNode = new Path( handleShape, {
+    const handleNode = new InteractiveHighlightingPath( handleShape, {
       cursor: 'pointer',
       fill: options.handleFill,
       stroke: 'black',
@@ -313,6 +314,7 @@ export default class Drawer extends Node {
     this.disposeDrawer = () => {
       this.openProperty.unlink( openObserver );
       this.openProperty.hasListener( handlePDOMListener ) && this.openProperty.unlink( handlePDOMListener );
+      handleNode.dispose();
 
       // will fail if clients haven't removed observers
       !options.openProperty && this.openProperty.dispose();
