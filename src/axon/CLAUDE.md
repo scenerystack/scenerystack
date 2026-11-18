@@ -10,15 +10,15 @@ Axon is a PhET library that provides the observable Property system and related 
 
 ### Essential Commands
 ```bash
-# TypeScript transpilation (required for development)
-grunt output-js-project --live  # Watch mode for auto-transpilation
+# Development server, from projects/simstack/ (transpiles TypeScript on demand)
+bin/start
 
 # Type checking
-grunt type-check
+bin/check --type-check
 
 # Linting
-grunt lint         # Check for lint errors
-grunt lint --fix   # Auto-fix lint errors
+bin/check --lint         # Check for lint errors
+bin/check --lint --fix   # Auto-fix lint errors
 ```
 
 ### Testing Architecture
@@ -68,7 +68,7 @@ const forceProperty = new DerivedProperty(
 
 ### TypeScript Migration
 - Repository is fully migrated to TypeScript
-- Use `grunt output-js-project --live` for development transpilation
+- The dev server (`bin/start`) transpiles TypeScript on demand during development
 - Type definitions are comprehensive throughout
 
 ## File Structure

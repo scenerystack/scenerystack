@@ -33,7 +33,7 @@ Tambo Sound Library](user-guide.md).
   - [ ] If the sound design includes extra sound, turn this on by adding the `supportsExtraSound: true` key-value pair
     to the `phet` sub-object in the package.json file for this simulation. The main effect that this is has is to add
     the 'Extra Sound' item to the PhET menu. See [package.json](../../../../simstack/sims/friction/package.json).
-  - [ ] Run `grunt update` to get the updated configuration into the HTML file.
+  - [ ] Run `bin/update --project=sims/<sim>` to get the updated configuration into the HTML file.
 - [ ] Explicitly turn *off* sound for any common UI components that now produce sounds that are not needed, if there are
   any. This is done by looking at the options and setting any sound players to `SoundPlayer.NO_SOUND`. Search through
   the code base for example usages.
