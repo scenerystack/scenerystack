@@ -17,7 +17,7 @@ import execute from '../../../perennial-alias/js/common/execute.js';
 import { getActiveRepos } from '../../../perennial-alias/js/common/repos/getActiveRepos.js';
 import { getRepoDirectory, getRepoLocation } from '../../../perennial-alias/js/common/repos/getRepoDirectory.js';
 import getOption, { isOptionKeyProvided } from '../../../perennial-alias/js/common/getOption.js';
-import getRepo from '../../../perennial-alias/js/common/getRepo.js';
+import { getProjectName } from '../../../perennial-alias/js/common/getProject.js';
 import optionize from '../../../phet-core/js/optionize.js';
 import { PROJECTS_ROOT } from '../../../perennial-alias/js/common/roots.js';
 
@@ -81,7 +81,7 @@ export function getTranspileCLIOptions(): TranspileOptions {
 
   // command line options override passed-in options
   if ( isOptionKeyProvided( 'project' ) ) {
-    transpileOptions.repos = [ getRepo() ];
+    transpileOptions.repos = [ getProjectName() ];
   }
 
   // Takes precedence over repo
