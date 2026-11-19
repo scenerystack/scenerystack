@@ -1,4 +1,4 @@
-// Copyright 2025, University of Colorado Boulder
+// Copyright 2025-2026, University of Colorado Boulder
 
 /**
  * This constant is set up to allow us to change our unique id strategy. Both strategies have trade-offs that are

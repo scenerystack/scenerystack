@@ -1,4 +1,4 @@
-// Copyright 2016, University of Colorado Boulder
+// Copyright 2016-2026, University of Colorado Boulder
 /**
  * @fileoverview Rule to check that a require statement does not also do a property access
  * @author Sam Reid (PhET Interactive Simulations)

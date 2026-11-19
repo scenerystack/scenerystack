@@ -1,4 +1,4 @@
-// Copyright 2019, University of Colorado Boulder
+// Copyright 2019-2026, University of Colorado Boulder
 
 /**
  * Bad text testing function for testing bad text in the project. Supports bad text as string ForbiddenTextObject.

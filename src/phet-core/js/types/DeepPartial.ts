@@ -1,4 +1,4 @@
-// Copyright 2023, University of Colorado Boulder
+// Copyright 2023-2026, University of Colorado Boulder
 
 /**
  * The DeepPartial type recursively transforms all properties of a given type `T` into optional properties. This uses

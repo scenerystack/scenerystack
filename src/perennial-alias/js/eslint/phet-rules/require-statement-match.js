@@ -1,4 +1,4 @@
-// Copyright 2002-2015, University of Colorado Boulder
+// Copyright 2002-2026, University of Colorado Boulder
 /**
  * @fileoverview Rule to check that a require statement assigns to the correct variable name.
  * @author Sam Reid (PhET Interactive Simulations)

@@ -1,4 +1,4 @@
-// Copyright 2002-2015, University of Colorado Boulder
+// Copyright 2002-2026, University of Colorado Boulder
 /**
  * @fileoverview Rule to check that a dispose function is present for objects that register observers and listeners.
  * @author Jesse Greenberg (PhET Interactive Simulations)

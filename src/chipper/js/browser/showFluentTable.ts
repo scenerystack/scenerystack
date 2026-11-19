@@ -1,4 +1,4 @@
-// Copyright 2025, University of Colorado Boulder
+// Copyright 2025-2026, University of Colorado Boulder
 
 /**
  * When a sim is run with ?fluentTable, show a UI that displays translations, for evaluation purposes.

@@ -1,4 +1,4 @@
-// Copyright 2025, University of Colorado Boulder
+// Copyright 2025-2026, University of Colorado Boulder
 
 /**
  * A stack structure for managing focus. It provides operations to push, pop, peek, and clear focusable nodes,

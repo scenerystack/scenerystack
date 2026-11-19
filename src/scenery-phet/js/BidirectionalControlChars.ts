@@ -1,4 +1,4 @@
-// Copyright 2025, University of Colorado Boulder
+// Copyright 2025-2026, University of Colorado Boulder
 
 /**
  * Standard Unicode characters used for controlling the direction of string rendering in PhET sims. Sims should use

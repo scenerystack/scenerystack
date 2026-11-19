@@ -1,4 +1,4 @@
-// Copyright 2019-2022, University of Colorado Boulder
+// Copyright 2019-2026, University of Colorado Boulder
 
 /**
  * A data structure that holds a string in its lowercase and capitalized form. For example, 'more' and 'More'.

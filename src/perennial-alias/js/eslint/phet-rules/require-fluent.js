@@ -1,4 +1,4 @@
-// Copyright 2025, University of Colorado Boulder
+// Copyright 2025-2026, University of Colorado Boulder
 
 /**
  * @fileoverview Lint rule to require that all strings are pulled in from the fluent module instead

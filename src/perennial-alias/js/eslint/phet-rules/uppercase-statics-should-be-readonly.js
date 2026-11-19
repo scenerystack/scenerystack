@@ -1,4 +1,4 @@
-// Copyright 2022, University of Colorado Boulder
+// Copyright 2022-2026, University of Colorado Boulder
 /**
  * Class properties that are static and use uppercase syntax should be readonly, like:
  *
