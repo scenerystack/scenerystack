@@ -1,4 +1,4 @@
-// Copyright 2016-2020, University of Colorado Boulder
+// Copyright 2016-2026, University of Colorado Boulder
 /**
  * @fileoverview Rule to check that import statements are on single lines. Automated tools
  * and processes at PhET assume that imports are on a single line so this is important to enforce.

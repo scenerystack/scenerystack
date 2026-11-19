@@ -1,4 +1,4 @@
-// Copyright 2023, University of Colorado Boulder
+// Copyright 2023-2026, University of Colorado Boulder
 /**
  * @fileoverview Rule that prohibits using the spread operator on anything other than object literals.
  *

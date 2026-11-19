@@ -1,4 +1,4 @@
-// Copyright 2025, University of Colorado Boulder
+// Copyright 2025-2026, University of Colorado Boulder
 
 /**
  * A superclass Node that is composed with ReadingBlock, for where inheritance is a preferred pattern.

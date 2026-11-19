@@ -1,4 +1,4 @@
-// Copyright 2022, University of Colorado Boulder
+// Copyright 2022-2026, University of Colorado Boulder
 
 /**
  * The model type for Sim.ts must have a reset function and if it has a step function, it must have this signature.

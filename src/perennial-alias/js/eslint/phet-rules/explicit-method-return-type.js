@@ -1,4 +1,4 @@
-// Copyright 2022, University of Colorado Boulder
+// Copyright 2022-2026, University of Colorado Boulder
 /**
  * @fileoverview Rule that checks for missing return types on method definitions and function declarations for
  * TypeScript files.

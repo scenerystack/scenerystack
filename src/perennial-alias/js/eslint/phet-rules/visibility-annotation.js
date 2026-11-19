@@ -1,4 +1,4 @@
-// Copyright 2020, University of Colorado Boulder
+// Copyright 2020-2026, University of Colorado Boulder
 /**
  * @fileoverview Rule to check for missing visibility annotations on method definitions.
  *

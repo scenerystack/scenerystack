@@ -1,4 +1,4 @@
-// Copyright 2020, University of Colorado Boulder
+// Copyright 2020-2026, University of Colorado Boulder
 /**
  * @fileoverview Rule to check for usages of namespace.register( key, value ) to enforce that the key and value match.
  * One exception to this rule is when a function is added directly to the namespace. This is valid and useful

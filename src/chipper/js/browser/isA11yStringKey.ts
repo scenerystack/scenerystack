@@ -1,4 +1,4 @@
-// Copyright 2025, University of Colorado Boulder
+// Copyright 2025-2026, University of Colorado Boulder
 
 /**
  * Returns true if a key is an accessibility string key. Often used to skip tests or other features where accessibility strings

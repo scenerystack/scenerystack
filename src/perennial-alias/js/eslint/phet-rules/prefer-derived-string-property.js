@@ -1,4 +1,4 @@
-// Copyright 2023, University of Colorado Boulder
+// Copyright 2023-2026, University of Colorado Boulder
 /**
  * @name prefer-derived-string-property
  * @fileoverview Rule to check that you use DerivedStringProperty if providing a phetioValueType of StringIO to

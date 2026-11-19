@@ -1,4 +1,4 @@
-// Copyright 2024, University of Colorado Boulder
+// Copyright 2024-2026, University of Colorado Boulder
 /**
  * @fileoverview Lint rule to ensure the first block comment precedes the first import statement. This is because our
  *               convention is for file-level documentation to be at the top of the file, even if it is describing

@@ -1,4 +1,4 @@
-// Copyright 2025, University of Colorado Boulder
+// Copyright 2025-2026, University of Colorado Boulder
 
 /**
  * Re-create a trail to a root node from an existing Trail id. The rootNode must have the same Id as the first

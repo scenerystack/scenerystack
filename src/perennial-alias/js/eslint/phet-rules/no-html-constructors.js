@@ -1,4 +1,4 @@
-// Copyright 2016-2020, University of Colorado Boulder
+// Copyright 2016-2026, University of Colorado Boulder
 /**
  * @fileoverview Rule to check that we aren't using native JavaScript constructors.
  * This typically occurs when we forget an import statment for a PhET module that has the same name

@@ -1,4 +1,4 @@
-// Copyright 2002-2024, University of Colorado Boulder
+// Copyright 2002-2026, University of Colorado Boulder
 /**
  * @fileoverview Rule to check that a require statement extension is not provided for .js files.
  * @author Sam Reid (PhET Interactive Simulations)

@@ -1,4 +1,4 @@
-// Copyright 2018-2019, University of Colorado Boulder
+// Copyright 2018-2026, University of Colorado Boulder
 /* eslint-disable phet/bad-text */
 
 /**

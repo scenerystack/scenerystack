@@ -1,4 +1,4 @@
-// Copyright 2022, University of Colorado Boulder
+// Copyright 2022-2026, University of Colorado Boulder
 /**
  * @fileoverview Lint rule to ensure that variable names of type AXON Property end in "Property"
  *

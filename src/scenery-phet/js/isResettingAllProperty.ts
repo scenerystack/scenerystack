@@ -1,4 +1,4 @@
-// Copyright 2024, University of Colorado Boulder
+// Copyright 2024-2026, University of Colorado Boulder
 
 /**
  * A flag that is true whenever any "reset all" is in progress.  This is often useful for muting sounds that shouldn't

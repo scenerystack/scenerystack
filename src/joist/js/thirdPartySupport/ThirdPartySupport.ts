@@ -1,4 +1,4 @@
-// Copyright 2017-2022, University of Colorado Boulder
+// Copyright 2017-2026, University of Colorado Boulder
 
 /**
  * Enumeration of third parties that PhET supports.  Each third party has its own type that sets up listeners for

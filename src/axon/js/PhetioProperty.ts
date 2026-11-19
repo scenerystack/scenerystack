@@ -1,4 +1,4 @@
-// Copyright 2023-2025, University of Colorado Boulder
+// Copyright 2023-2026, University of Colorado Boulder
 
 /**
  * When calling PhetioObject.addLinkedElement, the parameter must be a PhetioObject, so this type alias covers that ground
