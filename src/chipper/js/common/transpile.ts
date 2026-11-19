@@ -64,7 +64,9 @@ export default async function transpile( providedOptions?: TranspileOptions ): P
     }
   }
 
-  const chunks = _.chunk( repos, 50 );
+  // Each chunk becomes one swc command, which must stay under the Windows command line limit.
+  // See https://github.com/phetsims/totality/issues/781
+  const chunks = _.chunk( repos, 30 );
 
   !options.silent && console.log( `Transpiling code for ${repos.length} repositories, split into ${chunks.length} chunks...` );
 
