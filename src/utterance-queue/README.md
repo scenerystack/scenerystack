@@ -78,7 +78,7 @@ If you want a bit more control you can setup like this:
 </html>
 ```
 
-The [PhET Development Overview](../phet-info/doc/phet-development-overview.md) is the
+The [PhET Development Overview](../../../simstack/docs/phet-info/doc/phet-development-overview.md) is the
 most complete guide to PhET Simulation Development. This guide includes how to obtain simulation code and its
 dependencies, notes about architecture & design, how to test and build the sims, as well as other important information.
 

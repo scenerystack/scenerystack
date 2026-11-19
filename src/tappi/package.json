@@ -6,9 +6,6 @@
     "type": "git",
     "url": "https://github.com/phetsims/tappi.git"
   },
-  "devDependencies": {
-    "grunt": "~1.5.3"
-  },
   "phet": {
     "requirejsNamespace": "TAPPI",
     "phetLibs": [

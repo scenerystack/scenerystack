@@ -211,6 +211,15 @@ export default class SimVersion implements SimVersionSerialized {
   }
 
   /**
+   * Returns true if the specified version has the same major, minor and maintenance numbers as this version. Like the
+   * other comparisons, this ignores everything else, such as the suffix and test type, so 1.2.3-phetio equals 1.2.3.
+   * @param version
+   */
+  public isEqualTo( version: SimVersion ): boolean {
+    return this.compareNumber( version ) === 0;
+  }
+
+  /**
    * Returns the string form of the version. Like "1.3.5".
    *
    * @returns {string}

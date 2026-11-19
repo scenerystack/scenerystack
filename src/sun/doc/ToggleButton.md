@@ -162,9 +162,9 @@ Ideally, the design goal is to create a design where the accessible descriptions
 
 ## Supporting Resources for Description Design and Development
 * [Description Design Guide: Core](https://docs.google.com/document/d/1kCivjmuXiMzrFkYUigZFgDkssoEWGW_-OaXDk9myV00/edit?tab=t.0#heading=h.rj5etgrq1nf7)
-* [Core Description Options](../../phet-info/doc/core-description-options.md)
-* [Core Description Quick Start Guide](../../phet-info/doc/core-description-quickstart-guide.md)
-* [Core Voicing Quick Start Guide](../../phet-info/doc/core-voicing-quickstart-guide.md)
+* [Core Description Options](../../../../simstack/docs/phet-info/doc/core-description-options.md)
+* [Core Description Quick Start Guide](../../../../simstack/docs/phet-info/doc/core-description-quickstart-guide.md)
+* [Core Voicing Quick Start Guide](../../../../simstack/docs/phet-info/doc/core-voicing-quickstart-guide.md)
 * [About the Interactive Description Feature](https://phet.colorado.edu/en/inclusive-design/features?section=interactive-description)
 * [About the Voicing Feature](https://phet.colorado.edu/en/inclusive-design/features?section=voicing)
 * [Interactive Description Design Course (available on Coursera)](https://www.coursera.org/learn/description-design-for-interactive-learning-resources).

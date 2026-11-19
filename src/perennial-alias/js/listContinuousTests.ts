@@ -12,6 +12,7 @@
 
 import fs from 'fs';
 import dirname from './common/dirname.js';
+import { getRepoDirectory, getRepoLocation } from './common/repos/getRepoDirectory.js';
 import { getRepoList } from './common/repos/getRepoList.js';
 
 const __dirname = dirname( import.meta.url );
@@ -72,7 +73,7 @@ const REPOS_EXCLUDED_FROM_MIGRATION = [
  * @returns true if a version newer than oldVersion does not support migration
  */
 const isMigrationNotSupported = ( simName: string, oldVersion: string ): boolean => {
-  const processorsPath = `${__dirname}/../../phet-io-sim-specific/repos/${simName}/js/${simName}-migration-processors.ts`;
+  const processorsPath = `${getRepoDirectory( 'phet-io-sim-specific' )}/repos/${simName}/js/${simName}-migration-processors.ts`;
   if ( !fs.existsSync( processorsPath ) ) {
     return false;
   }
@@ -829,6 +830,15 @@ tests.push( {
   type: 'wrapper-test',
   testQueryParameters: 'duration=70000', // there are multiple systems to play through and fuzz
   url: 'phet-io-sim-specific/repos/buoyancy/wrappers/buoyancy-tests/?sim=buoyancy&phetioDebug=true&phetioWrapperDebug=true'
+} );
+
+// Test URLs above are paths from the root that start with a repo's name. Repos sit in group directories, so replace
+// each name with the repo's location.
+tests.forEach( test => {
+  if ( test.url ) {
+    const [ repo, ...rest ] = test.url.split( '/' );
+    test.url = [ getRepoLocation( repo ), ...rest ].join( '/' );
+  }
 } );
 
 // --reposPerTest=N runs each test on at most N repos, for a quick run that still covers every test. Tests that differ

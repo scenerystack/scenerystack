@@ -8,7 +8,6 @@
   },
   "devDependencies": {
     "@types/pegjs": "^0.10.6",
-    "grunt": "~1.5.3",
     "pegjs": "~0.7.0"
   },
   "phet": {
@@ -21,7 +20,7 @@
     "buildStandalone": true,
     "requiresLodash": true,
     "preload": [
-      "../sherpa/lib/flatqueue-1.2.1.js"
+      "scenerystack/src/sherpa/lib/flatqueue-1.2.1.js"
     ],
     "supportsOutputJS": true
   }

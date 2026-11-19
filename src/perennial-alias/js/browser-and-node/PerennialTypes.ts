@@ -106,8 +106,6 @@ export type PackageJSON = {
     // the start of a fully-qualified string key for this repo, e.g. 'JOIST'.
     requirejsNamespace?: string;
 
-    readmeCreatedManually?: boolean;
-
     simFeatures?: {
       supportsGestureControl?: boolean;
       supportsInteractiveDescription?: boolean;
@@ -158,14 +156,12 @@ export type BuildLocalJSON = {
   devDeployServer?: string;
   devJumpHost?: string;
   devDeployPath?: string;
-  decafDeployPath?: string;
   buildServerNotifyEmail?: string | null;
   productionServerURL?: string;
   babelBranch?: string;
   worktreesDirectory?: string;
   maintenanceWorktreeDirectory?: string;
   brands?: string[];
-  hookPreCommit?: Record<string, boolean>;
   isPhetTeamMember?: boolean;
 
   // Who is accountable for code that tooling generates on this developer's behalf (e.g. the @author attribution a
@@ -214,6 +210,10 @@ export type BuildServerAPIData = {
 
   // If true, this will presumably(?) just deploy images and do nothing else.
   deployImages?: boolean;
+
+  // If true, build exactly totalitySHA, which must be on the release branch. If false or missing, build the published
+  // version of the release branch, whose SHA must match totalitySHA.
+  buildFromSHA?: boolean;
 };
 
 export type BuildServerSimTask = {

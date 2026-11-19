@@ -5,8 +5,5 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/phetsims/assert.git"
-  },
-  "devDependencies": {
-    "grunt": "~1.5.3"
   }
 }

@@ -117,13 +117,17 @@ module.exports = {
       if ( typeof specifier !== 'string' || !specifier.startsWith( '.' ) ) {
         return;
       }
-      const segments = path.relative( tree.root, path.join( directory, specifier ) ).split( path.sep );
-      const [ repo, top, ...rest ] = segments;
+      // A designed repository may sit in another group than the specs tree (fractions-common is in sim-common/, the
+      // fractions sims in sims/), so find it by name in the resolved path rather than relative to the tree's group.
+      const segments = path.join( directory, specifier ).split( path.sep );
+      const jsIndex = segments.findIndex( ( segment, i ) => i > 0 && segment === 'js' && designed.has( segments[ i - 1 ] ) );
 
-      // Outside the monorepo, or not this repository's own js/ tree at all.
-      if ( repo === '..' || top !== 'js' || !designed.has( repo ) ) {
+      // Not the js/ tree of a designed repository.
+      if ( jsIndex === -1 ) {
         return;
       }
+      const repo = segments[ jsIndex - 1 ];
+      const rest = segments.slice( jsIndex + 1 );
 
       // The generated string modules, at the top of js/ where modulify writes them.
       const namespace = namespaceOf( repo );

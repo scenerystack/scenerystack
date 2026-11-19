@@ -208,11 +208,19 @@
     window.phet.chipper.loadModules();
   };
 
-  const withStringPath = path => `${phet.chipper.stringPath ? phet.chipper.stringPath : ''}${path}`;
+  // The root of the checkout, found from this script's own URL so that it is right whatever page loads it and however
+  // deep that page's repo sits, with no adjustment for pages away from a repo's top level.
+  const rootURL = new URL( '../../../../../', document.currentScript.src ).href;
 
-  // Check for phet.chipper.stringPath. This should be set to ADJUST the path to the strings directory, in cases
-  // where we're running this case NOT from a repo's top level (e.g. sandbox.html)
-  const getStringPath = ( repo, locale ) => withStringPath( `../${locale === FALLBACK_LOCALE ? '' : 'babel/'}${repo}/${repo}-strings_${locale}.json` );
+  // English strings are in each repo, and translations are in babel. Repo locations are relative to the root.
+  const babelURL = `${rootURL}simstack/sim-tooling/babel`;
+  const repoLocations = {};
+  phet.chipper.stringRepos.forEach( data => {
+    repoLocations[ data.repo ] = data.location;
+  } );
+  const getStringPath = ( repo, locale ) => locale === FALLBACK_LOCALE ?
+                                            `${rootURL}${repoLocations[ repo ]}/${repo}-strings_${locale}.json` :
+                                            `${babelURL}/${repo}/${repo}-strings_${locale}.json`;
 
   // See if our request for the sim-specific strings file works. If so, only then will we load the common repos files
   // for that locale.
@@ -225,7 +233,7 @@
   } );
 
   // TODO https://github.com/phetsims/phet-io/issues/1877 Uncomment this to load the used string list
-  // requestJSONFile( `../phet-io-sim-specific/repos/${ourRepo}/used-strings_en.json`, json => {
+  // requestJSONFile( `../../../simstack/phet-io/phet-io-sim-specific/repos/${ourRepo}/used-strings_en.json`, json => {
   //
   //   // Store for runtime usage
   //   phet.chipper.usedStringsEN = json;
@@ -233,7 +241,7 @@
 
   // Load locale data
   remainingFilesToProcess++;
-  requestJSONFile( withStringPath( '../babel/localeData.json' ), json => {
+  requestJSONFile( `${babelURL}/localeData.json`, json => {
     phet.chipper.localeData = json;
 
     rtlLocales = Object.keys( phet.chipper.localeData ).filter( locale => {
@@ -241,12 +249,12 @@
     } );
 
     // Load the conglomerate files
-    requestJSONFile( withStringPath( `../babel/_generated_development_strings/${ourRepo}_all.json` ), json => {
+    requestJSONFile( `${babelURL}/_generated_development_strings/${ourRepo}_all.json`, json => {
       processConglomerateStringFile( json, ourRequirejsNamespace );
       phet.chipper.stringRepos.forEach( stringRepoData => {
         const repo = stringRepoData.repo;
         if ( repo !== ourRepo ) {
-          requestJSONFile( withStringPath( `../babel/_generated_development_strings/${repo}_all.json` ), json => {
+          requestJSONFile( `${babelURL}/_generated_development_strings/${repo}_all.json`, json => {
             processConglomerateStringFile( json, stringRepoData.requirejsNamespace );
           } );
         }

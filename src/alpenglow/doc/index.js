@@ -18,11 +18,11 @@ if ( window.usePhetLib ) {
 }
 // Otherwise, load from our transpilation (assuming for development mode)
 else {
-  alpenglow = ( await import( '../../chipper/dist/js/alpenglow/js/main.js' ) ).default; // eslint-disable-line phet/bad-sim-text
-  ArrowNode = ( await import( '../../chipper/dist/js/scenery-phet/js/ArrowNode.js' ) ).default; // eslint-disable-line phet/bad-sim-text
-  scenery = ( await import( '../../chipper/dist/js/scenery/js/main.js' ) ).default; // eslint-disable-line phet/bad-sim-text
-  kite = ( await import( '../../chipper/dist/js/kite/js/main.js' ) ).default; // eslint-disable-line phet/bad-sim-text
-  dot = ( await import( '../../chipper/dist/js/dot/js/main.js' ) ).default; // eslint-disable-line phet/bad-sim-text
+  alpenglow = ( await import( '../../chipper/dist/js/scenerystack/src/alpenglow/js/main.js' ) ).default; // eslint-disable-line phet/bad-sim-text
+  ArrowNode = ( await import( '../../chipper/dist/js/scenerystack/src/scenery-phet/js/ArrowNode.js' ) ).default; // eslint-disable-line phet/bad-sim-text
+  scenery = ( await import( '../../chipper/dist/js/scenerystack/src/scenery/js/main.js' ) ).default; // eslint-disable-line phet/bad-sim-text
+  kite = ( await import( '../../chipper/dist/js/scenerystack/src/kite/js/main.js' ) ).default; // eslint-disable-line phet/bad-sim-text
+  dot = ( await import( '../../chipper/dist/js/scenerystack/src/dot/js/main.js' ) ).default; // eslint-disable-line phet/bad-sim-text
 }
 
 const Node = scenery.Node;

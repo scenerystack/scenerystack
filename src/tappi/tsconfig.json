@@ -11,7 +11,7 @@
       "path": "../bamboo/tsconfig.json"
     },
     {
-      "path": "../griddle/tsconfig.json"
+      "path": "../../../simstack/sim-common/griddle/tsconfig.json"
     },
     {
       "path": "../perennial-alias/tsconfig/buildjson/tsconfig.json"

@@ -15,7 +15,7 @@ import os from 'os';
 import path from 'path';
 import { rimraf } from 'rimraf';
 import ts from 'typescript';
-import execute from '../../../perennial-alias/js/common/execute.js';
+import execute from '../../src/perennial-alias/js/common/execute.js';
 import { docToMarkdown } from './docToMarkdown.js';
 import { Documentation, extractDoc } from './extractDoc.js';
 import { externalDocumentationURLs } from '../data/externalDocumentationURLs.js';

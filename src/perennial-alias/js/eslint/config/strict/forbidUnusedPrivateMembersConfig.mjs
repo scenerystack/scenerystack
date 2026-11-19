@@ -13,7 +13,7 @@
  * lint configuration.
  *
  * Unused PUBLIC members are outside what any rule can see from one file; a whole-program dead-code check such as
- * `bin/check-dead-code` covers unused files, exports, types and enum members instead.
+ * `bin/design-lab-dead-code` covers unused files, exports, types and enum members instead.
  *
  * @author Jonathan Olson (PhET Interactive Simulations)
  */

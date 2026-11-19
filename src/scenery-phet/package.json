@@ -6,15 +6,12 @@
     "type": "git",
     "url": "https://github.com/phetsims/scenery-phet.git"
   },
-  "devDependencies": {
-    "grunt": "~1.5.3"
-  },
   "phet": {
     "generatedUnitTests": true,
     "requirejsNamespace": "SCENERY_PHET",
     "preload": [
-      "../sherpa/lib/katex-0.11.0-css-all.js",
-      "../sherpa/lib/katex-0.11.0.min.js"
+      "scenerystack/src/sherpa/lib/katex-0.11.0-css-all.js",
+      "scenerystack/src/sherpa/lib/katex-0.11.0.min.js"
     ],
     "phetLibs": [
       "twixt"

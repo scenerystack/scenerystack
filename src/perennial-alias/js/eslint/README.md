@@ -14,13 +14,13 @@ We use these tools at several stages of development:
 - Automatically highlighting errors and formatting code in our IDEs as we code.
 - Checking code during pre-commit hooks.
 - Checking code during a build process.
-- In continuous integration tests in [aqua](../../../aqua).
+- In continuous integration tests in [aqua](../../../../../simstack/sim-tooling/aqua).
 
 ## Usage
 
-For developers looking to ensure their changes pass ESLint, the typical entry point is to run `grunt lint`.
-See `grunt lint --help` for options. If your code passes `grunt lint` (and other git hooks), then it is good to
-merge.
+For developers looking to ensure their changes pass ESLint, the typical entry point is `bin/check --lint` in
+projects/simstack/ (`bin/check --help` lists its options). If your code passes `bin/check` (and other git hooks), then
+it is good to merge.
 
 ## Shared Configuration Files
 
@@ -56,4 +56,4 @@ Before creating a special configuration unique to one repo or sub-directory, ans
 - For a discussion of how PhET decided to use ESLint for formatting, see
   https://github.com/phetsims/phet-info/issues/150
 
-- IDE specific support is described in [ide](../../../phet-info/ide)
+- IDE specific support is described in [ide](../../../../../simstack/docs/phet-info/ide)

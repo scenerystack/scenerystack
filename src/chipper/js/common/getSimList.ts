@@ -7,6 +7,7 @@
  */
 
 import fs from 'fs';
+import path from 'path';
 
 export default function getSimList(): string[] {
   const args = process.argv.slice( 2 );
@@ -31,11 +32,14 @@ export default function getSimList(): string[] {
 
   let repos: string[] = [];
   processKey( 'simList', value => {
-    const contents = fs.readFileSync( value!, 'utf8' ).trim();
+
+    // The file is named from the directory the command was run in, which a bin/ script records before it changes
+    // directory
+    const contents = fs.readFileSync( path.resolve( process.env.INIT_CWD || process.cwd(), value! ), 'utf8' ).trim();
     repos = contents.split( '\n' ).map( sim => sim.trim() );
   } );
   processKey( 'stable', () => {
-    const contents = fs.readFileSync( '../perennial-alias/data/phet-io-api-stable', 'utf8' ).trim();
+    const contents = fs.readFileSync( '../../../scenerystack/src/perennial-alias/data/phet-io-api-stable', 'utf8' ).trim();
     repos = contents.split( '\n' ).map( sim => sim.trim() );
   } );
   processKey( 'sims', value => {

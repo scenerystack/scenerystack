@@ -2,9 +2,7 @@
 
 /**
  * Compare PhET-iO APIs for a repo and any phet-io-stable sim that depends on it, or for an exact
- * caller-provided set of stable sims.
- * Extracted from pre-commit-task.ts so it can be called from both the legacy pre-commit
- * path and the totality `bin/check` path.
+ * caller-provided set of stable sims, for `bin/check`.
  *
  * @author Sam Reid (PhET Interactive Simulations)
  * @author Michael Kauzmann (PhET Interactive Simulations)
@@ -12,7 +10,7 @@
 
 import path from 'path';
 import { getRepoList } from '../../../../perennial-alias/js/common/repos/getRepoList.js';
-import getPhetLibs from '../../grunt/getPhetLibs.js';
+import getPhetLibs from '../../build-system/getPhetLibs.js';
 import generatePhetioMacroAPI from '../../phet-io/generatePhetioMacroAPI.js';
 import phetioCompareAPISets from '../../phet-io/phetioCompareAPISets.js';
 import transpile from '../transpile.js';
@@ -47,7 +45,7 @@ export default async function runPhetioApiCompare(
   // `../` relative paths — they expect CWD to be a sim-sibling dir. Temporarily chdir to
   // <monorepo>/chipper (always present) and restore when done.
   const originalCwd = process.cwd();
-  process.chdir( path.join( monorepoRoot, 'chipper' ) );
+  process.chdir( path.join( monorepoRoot, 'scenerystack', 'src', 'chipper' ) );
   try {
     const phetioAPIStable = getRepoList( 'phet-io-api-stable' );
     const reposToTest = options.targetSimRepos ??

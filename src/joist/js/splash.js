@@ -7,6 +7,9 @@
  */
 ( function() {
 
+  // The URL of this file, so that the splash image is found relative to it rather than to the page, which may be at any
+  // depth. There is no such URL when this file runs as a module, as in the SceneryStack build.
+  const scriptURL = document.currentScript?.src;
 
   // Overall scale factor for the image + progress bar, matched empirically to desired size
   const SCALE_FACTOR = 1.0 / 4.0 * 1.042;
@@ -213,7 +216,8 @@
     // Identify the brand (assume generated brand if not provided with query parameters)
     const brandMatch = location.search.match( /brand=([^&]+)/ );
     const brand = brandMatch ? decodeURIComponent( brandMatch[ 1 ] ) : 'adapted-from-phet';
-    splashImage.src = `../brand/${brand}/images/splash.svg`;
+    splashImage.src = scriptURL ? new URL( `../../brand/${brand}/images/splash.svg`, scriptURL ).href :
+                      `../brand/${brand}/images/splash.svg`;
   }
 
   // Do not allow zoom from input on the splash screen.

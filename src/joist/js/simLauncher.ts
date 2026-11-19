@@ -8,7 +8,7 @@
  */
 
 import asyncLoader from '../../phet-core/js/asyncLoader.js';
-import { type PhetioEngine } from '../../phet-io/js/phetioEngine.js';
+import { type PhetioEngine } from '../../../../simstack/phet-io/phet-io/js/phetioEngine.js';
 import Tandem from '../../tandem/js/Tandem.js';
 import joist from './joist.js';
 
@@ -28,7 +28,7 @@ import( /* webpackMode: "eager" */ `../../brand/${phet.chipper.brand}/js/Brand.$
 
 if ( Tandem.PHET_IO_ENABLED ) {
   const unlockPhetioEngine = asyncLoader.createLock( { name: 'phetioEngine' } );
-  import( /* webpackMode: "eager" */ '../../phet-io/js/phetioEngine.js' )
+  import( /* webpackMode: "eager" */ '../../../../simstack/phet-io/phet-io/js/phetioEngine.js' )
     .then( module => {
       phetioEngine = module.default;
       unlockPhetioEngine();

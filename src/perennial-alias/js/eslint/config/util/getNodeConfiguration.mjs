@@ -21,8 +21,8 @@ const getNodeConfiguration = ( pattern = {} ) => {
       rules: {
         '@typescript-eslint/no-require-imports': 'off',
         '@typescript-eslint/no-var-requires': 'off',
-        'phet/no-import-from-grunt-tasks': 'error',
-        'phet/grunt-task-kebab-case': 'error',
+        'phet/no-import-from-tasks': 'error',
+        'phet/task-kebab-case': 'error',
 
         // phet-specific require statement rules
         'phet/require-statement-match': 'error',

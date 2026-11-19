@@ -5,7 +5,7 @@
  * @author Michael Kauzmann (PhET Interactive Simulations)
  */
 {
-  "extends": "../perennial-alias/tsconfig/tsconfig-core.json",
+  "extends": "./src/perennial-alias/tsconfig/tsconfig-core.json",
   "compilerOptions": {
     "rootDir": "./src",
     "outDir": "./dist/prod",
@@ -117,12 +117,12 @@
     "src/vegas/images/**/*",
   ],
   "files": [
-    "../perennial-alias/node_modules/@types/jquery/index.d.ts",
-    "../perennial-alias/node_modules/@types/lodash/index.d.ts",
-    "../perennial-alias/node_modules/@types/p2/index.d.ts",
-    "../perennial-alias/node_modules/@types/pako/index.d.ts",
-    "../perennial-alias/node_modules/@types/qunit/index.d.ts",
-    "../perennial-alias/node_modules/@types/three/index.d.ts",
-    "../perennial-alias/node_modules/@webgpu/types/dist/index.d.ts"
+    "src/perennial-alias/node_modules/@types/jquery/index.d.ts",
+    "src/perennial-alias/node_modules/@types/lodash/index.d.ts",
+    "src/perennial-alias/node_modules/@types/p2/index.d.ts",
+    "src/perennial-alias/node_modules/@types/pako/index.d.ts",
+    "src/perennial-alias/node_modules/@types/qunit/index.d.ts",
+    "src/perennial-alias/node_modules/@types/three/index.d.ts",
+    "src/perennial-alias/node_modules/@webgpu/types/dist/index.d.ts"
   ]
 }
