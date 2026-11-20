@@ -13,7 +13,11 @@
  * the patterns. The sims are always whole. Their dependencies are included without what no tool reads (built files,
  * documentation, tests and design artwork), and of sherpa only the libraries that the included code refers to. Other
  * repos asked for by name are whole, unless they are also dependencies, which are trimmed in the same way. A
- * top-level directory added to the checkout by hand is kept from then on.
+ * repo whose directory is added to the checkout by hand is kept from then on.
+ *
+ * The clone has the layout of totality itself: each repo sits in the directory of its group under projects/, such as
+ * projects/simstack/sims/ or projects/scenerystack/src/. Where each repo is comes from the clone's own commit, since a
+ * repo that is not checked out yet cannot be found by looking.
  *
  * The same regeneration can make any checkout of totality slim, such as one whose objects are borrowed from another
  * repository, without the clone itself.
@@ -30,6 +34,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import execute from '../../../perennial-alias/js/common/execute.js';
+import { getProjectsPrefix } from '../../../perennial-alias/js/common/gitRoot.js';
+import { REPO_GROUPS, ROOT_REPOS, UNTRACKED_REPO_GROUPS } from '../../../perennial-alias/js/common/repos/repoGroups.js';
 import getPhetLibsModule from '../build-system/getPhetLibs.js';
 
 // chipper is CommonJS, so the function arrives as the default export of the module's exports.
@@ -50,8 +56,17 @@ const SEPARATELY_HANDLED_REPOS = [ 'babel', 'phet-io-sim-specific', 'sherpa' ];
 // Design artwork, documents and archives, which no tool reads.
 const UNREAD_EXTENSIONS = [ 'ai', 'blend', 'docx', 'key', 'pages', 'pdf', 'psd', 'sketch', 'xlsx', 'zip' ];
 
-// A pattern naming a whole top-level directory, as someone adds by hand.
-const TOP_LEVEL_DIRECTORY_PATTERN = /^\/[^/*!?[\]]+\/$/;
+// A pattern naming a whole directory, as someone adds by hand.
+const DIRECTORY_PATTERN = /^\/[^*!?[\]]+\/$/;
+
+// Where the projects are in a checkout, from its top, with forward slashes.
+const PROJECTS = getProjectsPrefix();
+
+// The simstack project, which holds the monorepo's own scripts and the package.json the tooling installs from.
+const SIMSTACK = `${PROJECTS}/simstack`;
+
+// Where each repo of a checkout's commit is, from the top of the checkout with forward slashes, by its name.
+type RepoPaths = Map<string, string>;
 
 export type SlimCloneContents = {
 
@@ -186,17 +201,30 @@ export async function setSlimContents( directory: string, contents: SlimCloneCon
   const log = options.log ?? ( () => { /* quiet */ } );
   const runner = options.git ?? plainGit;
   const sims = uniqueSorted( contents.sims );
-  const named = uniqueSorted( [ ...contents.repos, ...await getDirectoriesAddedByHand( directory, runner ) ] );
-
-  // The dependencies are listed in each sim's package.json and in chipper's build.json, so those come first.
-  await git( directory, [ 'sparse-checkout', 'add', '/scenerystack/src/chipper/build.json', ...sims.map( sim => `/${sim}/package.json` ) ], runner );
-  for ( const sim of sims ) {
-    if ( !fs.existsSync( path.join( directory, sim, 'package.json' ) ) ) {
-      throw new Error( `${sim} is not a repo in totality at this commit` );
+  const paths = await getRepoPaths( directory, runner );
+  const named = uniqueSorted( [ ...contents.repos, ...await getReposAddedByHand( directory, paths, runner ) ] );
+  for ( const repo of [ ...sims, ...named ] ) {
+    if ( !paths.has( repo ) && !SEPARATELY_HANDLED_REPOS.includes( repo ) ) {
+      throw new Error( `${repo} is not a repo in totality at this commit` );
     }
   }
-  const dependencies = sims.flatMap( sim => getPhetLibs( sim, undefined, directory ) ).filter( repo => !sims.includes( repo ) );
+
+  // The dependencies are listed in each sim's package.json and in chipper's build.json, so those come first, with
+  // chipper's package.json, by which the checkout's layout is recognized.
+  await git( directory, [ 'sparse-checkout', 'add',
+    `/${paths.get( 'chipper' )}/build.json`, `/${paths.get( 'chipper' )}/package.json`,
+    ...sims.map( sim => `/${paths.get( sim )}/package.json` ) ], runner );
+  for ( const sim of sims ) {
+    if ( !fs.existsSync( path.join( directory, paths.get( sim )!, 'package.json' ) ) ) {
+      throw new Error( `${sim} has no package.json in totality at this commit` );
+    }
+  }
+  const dependencies = sims.flatMap( sim => getPhetLibs( sim, undefined, path.join( directory, PROJECTS ) ) ).filter( repo => !sims.includes( repo ) );
   const repos = uniqueSorted( [ ...sims, ...named, ...dependencies ] );
+  const unknown = repos.filter( repo => !paths.has( repo ) && !SEPARATELY_HANDLED_REPOS.includes( repo ) );
+  if ( unknown.length > 0 ) {
+    throw new Error( `Not repos in totality at this commit: ${unknown.join( ', ' )}` );
+  }
   const whole = uniqueSorted( [ ...sims, ...named.filter( repo => !dependencies.includes( repo ) ) ] );
   log( `Checking out ${repos.length} repos for ${sims.join( ', ' )}` );
 
@@ -204,10 +232,10 @@ export async function setSlimContents( directory: string, contents: SlimCloneCon
   // libraries found last time stay checked out meanwhile, so that this first pass only adds files: a type check, dev
   // server or build running in the checkout at the same time would otherwise see the libraries vanish and return.
   const previousSherpaReferences = readRecord( directory )?.sherpaReferences ?? [];
-  await setPatterns( directory, getPatterns( repos, whole, previousSherpaReferences ), runner );
-  const sherpaReferences = await getSherpaReferences( directory, repos, runner );
+  await setPatterns( directory, getPatterns( paths, repos, whole, previousSherpaReferences ), runner );
+  const sherpaReferences = await getSherpaReferences( directory, paths, repos, runner );
   log( `Adding the ${sherpaReferences.length} sherpa files and directories that code refers to` );
-  const patterns = getPatterns( repos, whole, sherpaReferences );
+  const patterns = getPatterns( paths, repos, whole, sherpaReferences );
   await setPatterns( directory, patterns, runner );
 
   if ( contents.babel ) {
@@ -261,65 +289,96 @@ function readRecord( directory: string ): ContentsRecord | null {
 }
 
 /**
- * The top-level directories someone added to the checkout's patterns by hand since they were last made here.
+ * Where each repo is in the commit a checkout is on. Read from the commit rather than the working tree, which holds
+ * only part of it.
+ *
+ * @param directory - the checkout
+ * @param runner - how to run git
  */
-async function getDirectoriesAddedByHand( directory: string, runner: GitRunner ): Promise<string[]> {
+async function getRepoPaths( directory: string, runner: GitRunner ): Promise<RepoPaths> {
+  const listed = await git( directory, [ 'ls-tree', '-d', '--name-only', 'HEAD',
+    ...REPO_GROUPS.map( group => `${PROJECTS}/${group}/` ), ...ROOT_REPOS.map( repo => `${PROJECTS}/${repo}` ) ], runner );
+  const paths: RepoPaths = new Map( listed.split( '\n' ).map( line => line.trim() ).filter( line => line ).map( line => [ path.posix.basename( line ), line ] ) );
+  if ( !paths.has( 'chipper' ) ) {
+    throw new Error( `${path.resolve( directory )} is not a checkout of totality with its repos in groups under ${PROJECTS}/` );
+  }
+  return paths;
+}
+
+/**
+ * The repos whose directories someone added to the checkout's patterns by hand since they were last made here.
+ */
+async function getReposAddedByHand( directory: string, paths: RepoPaths, runner: GitRunner ): Promise<string[]> {
   const record = readRecord( directory );
   if ( record === null ) {
     return [];
   }
   const current = ( await git( directory, [ 'sparse-checkout', 'list' ], runner ) ).split( '\n' ).map( line => line.trim() );
-  return current.filter( pattern => TOP_LEVEL_DIRECTORY_PATTERN.test( pattern ) && !record.patterns.includes( pattern ) )
+  const added = current.filter( pattern => DIRECTORY_PATTERN.test( pattern ) && !record.patterns.includes( pattern ) )
     .map( pattern => pattern.slice( 1, -1 ) );
+  return [ ...paths ].filter( ( [ , repoPath ] ) => added.includes( repoPath ) ).map( ( [ repo ] ) => repo );
 }
 
 /**
  * The sparse-checkout patterns for the given repos. Later patterns take precedence over earlier ones, which is what
  * lets the exclusions trim the dependencies and lets the whole repos be whole again afterward.
  *
+ * @param paths - where each repo is
  * @param repos - every repo to include
  * @param whole - the repos to include whole, despite the exclusions
  * @param sherpaReferences - the paths in sherpa that the included code refers to
  */
-function getPatterns( repos: string[], whole: string[], sherpaReferences: string[] ): string[] {
-  const directories = ( list: string[] ) => list.filter( repo => !SEPARATELY_HANDLED_REPOS.includes( repo ) ).map( repo => `/${repo}/` );
+function getPatterns( paths: RepoPaths, repos: string[], whole: string[], sherpaReferences: string[] ): string[] {
+  const directories = ( list: string[] ) => list.filter( repo => !SEPARATELY_HANDLED_REPOS.includes( repo ) ).map( repo => `/${paths.get( repo )}/` );
+  const phetioSimSpecific = paths.get( 'phet-io-sim-specific' );
+  const sherpa = paths.get( 'sherpa' );
+  const phetio = paths.get( 'phet-io' );
+
+  // The directories above the repos, whose own files are included without the directories in them.
+  const parents = uniqueSorted( [ PROJECTS, SIMSTACK, ...[ ...paths.values() ].flatMap( repoPath => {
+    const segments = repoPath.split( '/' ).slice( 0, -1 );
+    return segments.map( ( segment, index ) => segments.slice( 0, index + 1 ).join( '/' ) );
+  } ) ] );
+
   return [
 
-    // The files at the root, and the monorepo's own scripts.
+    // The files at the root and in the directories above the repos, and the monorepo's own scripts.
     '/*',
     '!/*/',
-    '/_totality/',
-    '/bin/',
+    ...parents.flatMap( parent => [ `/${parent}/*`, `!/${parent}/*/` ] ),
+    `/${SIMSTACK}/_totality/`,
+    `/${SIMSTACK}/bin/`,
 
     ...directories( repos ),
 
     // Of the PhET-iO files, what the tooling reads besides the included repos' own.
-    '/phet-io/phet-io-sim-specific/*',
-    '!/phet-io-sim-specific/*/',
-    '/phet-io/phet-io-sim-specific/js/',
-    '/phet-io/phet-io-sim-specific/client-guide-common/',
-    ...repos.map( repo => `/phet-io/phet-io-sim-specific/repos/${repo}/` ),
+    ...( phetioSimSpecific ? [
+      `/${phetioSimSpecific}/*`,
+      `!/${phetioSimSpecific}/*/`,
+      `/${phetioSimSpecific}/js/`,
+      `/${phetioSimSpecific}/client-guide-common/`,
+      ...repos.map( repo => `/${phetioSimSpecific}/repos/${repo}/` )
+    ] : [] ),
 
     // Of sherpa, its own code and the licenses the build reports, then whatever the included code refers to.
-    '/scenerystack/src/sherpa/*',
-    '!/sherpa/*/',
-    '/scenerystack/src/sherpa/js/',
-    '/scenerystack/src/sherpa/licenses/',
+    ...( sherpa ? [
+      `/${sherpa}/*`,
+      `!/${sherpa}/*/`,
+      `/${sherpa}/js/`,
+      `/${sherpa}/licenses/`,
 
-    // The blank module jsondiffpatch requires beside itself. Only code outside sherpa is searched for references, so
-    // a library's own requires are not found, and without it anything that loads jsondiffpatch in Node fails.
-    '/scenerystack/src/sherpa/lib/empty.js',
-    ...sherpaReferences.flatMap( toSherpaPatterns ),
+      // The blank module jsondiffpatch requires beside itself. Only code outside sherpa is searched for references,
+      // so a library's own requires are not found, and without it anything that loads jsondiffpatch in Node fails.
+      `/${sherpa}/lib/empty.js`,
+      ...sherpaReferences.flatMap( reference => toSherpaPatterns( sherpa, reference ) )
+    ] : [] ),
 
     // What no tool reads.
-    '!/*/dist/',
-    '!/*/doc/',
-    '!/*/docs/',
-    '!/*/tests/',
+    ...directories( repos ).flatMap( directory => [ 'dist', 'doc', 'docs', 'tests' ].map( unread => `!${directory}${unread}/` ) ),
     ...UNREAD_EXTENSIONS.map( extension => `!*.${extension}` ),
 
     // The PhET-iO build publishes the wrapper documentation from phet-io's doc directory.
-    '/phet-io/phet-io/doc/',
+    ...( phetio && repos.includes( 'phet-io' ) ? [ `/${phetio}/doc/` ] : [] ),
 
     // Every file of a whole repo. Naming the directory again would not do: once a directory such as doc/ is excluded,
     // only a pattern that matches its files brings them back.
@@ -331,10 +390,14 @@ function getPatterns( repos: string[], whole: string[], sherpaReferences: string
  * Turns a path in sherpa that code refers to into patterns. A reference to a file also brings the files beside it
  * that share its name, which are its type declarations, its source map and, for an import of compiled JavaScript,
  * the TypeScript it is compiled from.
+ *
+ * @param sherpa - where sherpa is, from the top of the checkout
+ * @param reference - the path the code names, which starts with sherpa/
  */
-function toSherpaPatterns( reference: string ): string[] {
-  const extension = reference.match( /\.(js|mjs|ts|css|json|wasm)$/ );
-  return extension ? [ `/${reference.slice( 0, -extension[ 0 ].length )}.*` ] : [ `/${reference}` ];
+function toSherpaPatterns( sherpa: string, reference: string ): string[] {
+  const file = `${sherpa}/${reference.slice( 'sherpa/'.length )}`;
+  const extension = file.match( /\.(js|mjs|ts|css|json|wasm)$/ );
+  return extension ? [ `/${file.slice( 0, -extension[ 0 ].length )}.*` ] : [ `/${file}` ];
 }
 
 /**
@@ -342,8 +405,8 @@ function toSherpaPatterns( reference: string ): string[] {
  * top-level directory of sherpa, such as one assembled from a variable, is skipped, since it would include a whole
  * directory of libraries.
  */
-async function getSherpaReferences( directory: string, repos: string[], runner: GitRunner ): Promise<string[]> {
-  const pathspecs = repos.filter( repo => repo !== 'sherpa' ).map( repo => `:(top)${repo}/` );
+async function getSherpaReferences( directory: string, paths: RepoPaths, repos: string[], runner: GitRunner ): Promise<string[]> {
+  const pathspecs = repos.filter( repo => repo !== 'sherpa' && paths.has( repo ) ).map( repo => `:(top)${paths.get( repo )}/` );
   const result = await runner( directory, [ 'grep', '--no-color', '-h', '-o', '-E', 'sherpa/[A-Za-z0-9_.@+/-]+', '--', ...pathspecs, ':(exclude)*/dist/*' ] );
 
   // Grep reports no matches with an exit code of 1, and a real failure with a higher one.
@@ -356,14 +419,14 @@ async function getSherpaReferences( directory: string, repos: string[], runner: 
 }
 
 /**
- * Clones babel beside the repos, or updates the clone it already has, so that it holds the locale data and the
+ * Clones babel into its group, or updates the clone it already has, so that it holds the locale data and the
  * development strings of the given repos.
  */
 async function updateBabel( directory: string, repos: string[], log: ( message: string ) => void, runner: GitRunner ): Promise<void> {
-  const babel = path.join( directory, 'babel' );
+  const babel = path.join( directory, PROJECTS, UNTRACKED_REPO_GROUPS.babel, 'babel' );
   if ( !fs.existsSync( babel ) ) {
     log( `Fetching babel from ${BABEL_URL}, without file contents` );
-    fs.mkdirSync( babel );
+    fs.mkdirSync( babel, { recursive: true } );
     await git( babel, [ 'init', '--quiet' ] );
     await git( babel, [ 'remote', 'add', 'origin', BABEL_URL ] );
     await git( babel, [ 'remote', 'set-url', '--push', 'origin', PUSH_DISABLED ] );
