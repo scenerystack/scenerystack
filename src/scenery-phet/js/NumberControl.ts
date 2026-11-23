@@ -84,12 +84,14 @@ export type NumberControlSliderOptions = StrictOmit<RemoveParallelDOMOptions<Sli
 };
 
 // The NumberDisplay options plus the NumberField options, without those that the control decides for itself. The field
-// cannot be empty because the slider needs a value. Typed values are rounded and clamped like the slider's. Steps play
-// the control's sound. The field's decimalPlaces cannot be null, but it comes from NumberDisplay's option, so that is
-// asserted at runtime instead.
+// cannot be empty because the slider needs a value. Typed values are rounded and clamped like the slider's, so the
+// field always matches the slider and there is no 'flag' behavior or options for it. Steps play the control's sound.
+// The field's decimalPlaces cannot be null, but it comes from NumberDisplay's option, so that is asserted at runtime
+// instead.
 export type NumberControlDisplayOptions = NumberDisplayOptions &
-  Partial<StrictOmit<NumberFieldEntryOptions, 'decimalPlaces' | 'allowEmpty' | 'keepFlagOnBlur' | 'constrainValue' |
-    'soundGenerator' | 'valueChangeSoundGeneratorOptions'>>;
+  Partial<StrictOmit<NumberFieldEntryOptions, 'decimalPlaces' | 'allowEmpty' | 'outOfRangeBehavior' | 'keepFlagOnBlur' |
+    'errorTextColor' | 'errorBackgroundColor' | 'errorBorderColor' | 'outOfRangeContextResponse' | 'outOfRangeSoundPlayer' |
+    'constrainValue' | 'soundGenerator' | 'valueChangeSoundGeneratorOptions'>>;
 
 type WithMinMaxSelfOptions = {
   tickLabelFont?: Font;
