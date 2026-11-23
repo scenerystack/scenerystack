@@ -2268,8 +2268,20 @@
       "accessibleRoleDescription": {
         "value": "editable number field"
       },
-      "outOfRangeContextResponse": {
-        "value": "Out of range. Enter a number between { $min } and { $max }."
+      "invalidEntryContextResponse": {
+        "value": "Invalid entry."
+      },
+      "rejectedEntryContextResponse": {
+        "value": "Number out of range."
+      },
+      "flaggedEntryContextResponse": {
+        "value": "Out of range. Range { $min } to { $max }."
+      },
+      "clampedToMaxContextResponse": {
+        "value": "Out of range. Set to max value."
+      },
+      "clampedToMinContextResponse": {
+        "value": "Out of range. Set to min value."
       },
       "emptyObjectResponse": {
         "value": "empty"

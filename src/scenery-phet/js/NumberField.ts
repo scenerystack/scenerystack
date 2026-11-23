@@ -42,7 +42,7 @@
  * in the A11y View. The field speaks through the UtteranceQueue only for what the screen reader does not read on its
  * own. The committed value with units is an object response on Enter and after a step while the field is not
  * focused, followed by an optional context response. Leaving the field with a changed value speaks only the context
- * response. An out-of-range entry under 'flag' is a context response.
+ * response. Refused typing, a value clamped on Enter, and an out-of-range entry under 'flag' are context responses.
  * Keyboard steps do not trigger a response, since NVDA reads the changed text natively and a custom response doubled
  * it. A spinbutton role was tried and
  * dropped, since Safari re-reads aria-valuetext on every keystroke and NVDA ignores it on a text input.
@@ -543,7 +543,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     this.accessibleContextResponse = options.accessibleContextResponse;
 
     // The range is read when spoken, so the message follows a changing range.
-    this.outOfRangeContextResponse = options.outOfRangeContextResponse ?? ( () => SceneryPhetFluent.a11y.numberField.outOfRangeContextResponse.format( {
+    this.outOfRangeContextResponse = options.outOfRangeContextResponse ?? ( () => SceneryPhetFluent.a11y.numberField.flaggedEntryContextResponse.format( {
       min: this.formatValue( this.constraint.range.min ),
       max: this.formatValue( this.constraint.range.max )
     } ) );
@@ -930,9 +930,8 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     const selectionEnd = element.selectionEnd ?? selectionStart;
     const proposedText = element.value.slice( 0, selectionStart ) + insertedText + element.value.slice( selectionEnd );
 
-    if ( this.constraint.classify( proposedText ) === 'invalid' ) {
+    if ( this.refusesEntry( proposedText ) ) {
       domEvent.preventDefault();
-      this.rejectedInputSoundPlayer?.play();
     }
   }
 
@@ -1269,8 +1268,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     }
 
     const proposedText = this.displayedText.slice( 0, start ) + text + this.displayedText.slice( end );
-    if ( this.constraint.classify( proposedText ) === 'invalid' ) {
-      this.rejectedInputSoundPlayer?.play();
+    if ( this.refusesEntry( proposedText ) ) {
       return false;
     }
 
@@ -1617,15 +1615,14 @@ export default class NumberField extends Voicing( NumberDisplay ) {
 
       if ( explainsRefusal ) {
         this.outOfRangeSoundPlayer?.play();
-        this.addAccessibleContextResponse( this.outOfRangeContextResponse );
-        this.voicingSpeakContextResponse( { contextResponse: Utterance.alertableToText( this.outOfRangeContextResponse ) } );
+        this.speakContextResponse( this.outOfRangeContextResponse );
       }
       return false;
     }
 
     const valueBeforeCommit = this.numberProperty.value;
-    const commits = resolution.type === 'value' || ( resolution.type === 'empty' && this.allowEmpty );
-    if ( resolution.type === 'value' ) {
+    const commits = resolution.type === 'value' || resolution.type === 'clamped' || ( resolution.type === 'empty' && this.allowEmpty );
+    if ( resolution.type === 'value' || resolution.type === 'clamped' ) {
       this.numberProperty.value = resolution.value;
     }
     else if ( commits ) {
@@ -1642,6 +1639,14 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     // what they typed. Once focus has moved elsewhere, a changed value speaks only its context response.
     if ( !editEnding ) {
       this.speakValue();
+
+      // Explain why the value differs from what was typed. Leaving the field stays quiet, since a response after
+      // focus moves on is heard out of order.
+      if ( resolution.type === 'clamped' ) {
+        this.speakContextResponse( resolution.end === 'max' ?
+                                   SceneryPhetFluent.a11y.numberField.clampedToMaxContextResponseStringProperty :
+                                   SceneryPhetFluent.a11y.numberField.clampedToMinContextResponseStringProperty );
+      }
     }
     else if ( this.accessibleContextResponse !== null && this.numberProperty.value !== valueBeforeCommit ) {
       this.addAccessibleContextResponse( this.accessibleContextResponse, { responseGroup: 'numberField-context' } );
@@ -1660,6 +1665,38 @@ export default class NumberField extends Voicing( NumberDisplay ) {
 
     commits && this.submitEmitter.emit( this.numberProperty.value );
     return true;
+  }
+
+  /**
+   * Refuses entry text that the rules do not allow, with a sound and a context response that says why. Successive
+   * refusals share a response group, so fast typing does not queue them up.
+   *
+   * @param proposedText - the entry text as it would read if the pending edit were applied
+   * @returns whether the edit was refused
+   */
+  private refusesEntry( proposedText: string ): boolean {
+    const classification = this.constraint.classify( proposedText );
+    if ( classification !== 'invalid' && classification !== 'outOfRange' ) {
+      return false;
+    }
+
+    this.rejectedInputSoundPlayer?.play();
+    this.speakContextResponse( classification === 'outOfRange' ?
+                               SceneryPhetFluent.a11y.numberField.rejectedEntryContextResponseStringProperty :
+                               SceneryPhetFluent.a11y.numberField.invalidEntryContextResponseStringProperty,
+      'numberField-refusal' );
+    return true;
+  }
+
+  /**
+   * Speaks a context response through description and voicing.
+   *
+   * @param contextResponse - the response to speak
+   * @param responseGroup - successive description responses in the same group replace each other
+   */
+  private speakContextResponse( contextResponse: TAlertable, responseGroup?: string ): void {
+    this.addAccessibleContextResponse( contextResponse, { responseGroup: responseGroup } );
+    this.voicingSpeakContextResponse( { contextResponse: Utterance.alertableToText( contextResponse ) } );
   }
 
   /**

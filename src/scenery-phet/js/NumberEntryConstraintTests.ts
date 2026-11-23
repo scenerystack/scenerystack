@@ -71,6 +71,10 @@ QUnit.test( 'maxCharacters', assert => {
 
   maxCharactersProperty.value = 4;
   assert.equal( constraint.classify( '1234' ), 'acceptable', 'the limit follows its Property' );
+
+  const rejecting = new NumberEntryConstraint( { rangeProperty: new Property( new Range( 0, 200 ) ), decimalPlaces: 0, maxCharactersProperty: new Property( 3 ), outOfRangeBehavior: 'reject' } );
+  assert.equal( rejecting.classify( '2000' ), 'outOfRange', 'the range is reported before the length limit' );
+  assert.equal( rejecting.classify( '0005' ), 'invalid', 'past the limit but in range' );
 } );
 
 QUnit.test( 'range classification', assert => {
@@ -86,20 +90,21 @@ QUnit.test( 'reject behavior refuses hopeless text while typing', assert => {
   const constraint = new NumberEntryConstraint( { rangeProperty: new Property( new Range( 10, 200 ) ), decimalPlaces: 1, outOfRangeBehavior: 'reject' } );
 
   assert.equal( constraint.classify( '5' ), 'intermediate', 'below the minimum could still become 50' );
-  assert.equal( constraint.classify( '300' ), 'invalid', 'past the maximum can never recover' );
-  assert.equal( constraint.classify( '200.5' ), 'invalid', 'a decimal past the maximum can never recover' );
+  assert.equal( constraint.classify( '300' ), 'outOfRange', 'past the maximum can never recover' );
+  assert.equal( constraint.classify( '200.5' ), 'outOfRange', 'a decimal past the maximum can never recover' );
+  assert.equal( constraint.classify( '2a' ), 'invalid', 'structure is still checked first' );
   assert.equal( constraint.classify( '200' ), 'acceptable' );
 
   const symmetric = new NumberEntryConstraint( { rangeProperty: new Property( new Range( -50, 50 ) ), decimalPlaces: 0, outOfRangeBehavior: 'reject' } );
-  assert.equal( symmetric.classify( '-60' ), 'invalid', 'magnitude is checked in both directions' );
+  assert.equal( symmetric.classify( '-60' ), 'outOfRange', 'magnitude is checked in both directions' );
   assert.equal( symmetric.classify( '-5' ), 'acceptable' );
 
   const allNegative = new NumberEntryConstraint( { rangeProperty: new Property( new Range( -200, -10 ) ), decimalPlaces: 0, outOfRangeBehavior: 'reject' } );
-  assert.equal( allNegative.classify( '5' ), 'invalid', 'a positive value can never satisfy an all-negative range' );
+  assert.equal( allNegative.classify( '5' ), 'outOfRange', 'a positive value can never satisfy an all-negative range' );
   assert.equal( allNegative.classify( '-5' ), 'intermediate', 'could still become -50' );
-  assert.equal( allNegative.classify( '-300' ), 'invalid' );
+  assert.equal( allNegative.classify( '-300' ), 'outOfRange' );
 
-  assert.deepEqual( constraint.resolveCommit( '5' ), { type: 'value', value: 10 }, 'the minimum still clamps at commit' );
+  assert.deepEqual( constraint.resolveCommit( '5' ), { type: 'clamped', value: 10, end: 'min' }, 'the minimum still clamps at commit' );
 } );
 
 QUnit.test( 'flag behavior reports out-of-range values instead of committing', assert => {
@@ -126,8 +131,8 @@ QUnit.test( 'commit resolution', assert => {
 
   const ranged = new NumberEntryConstraint( { rangeProperty: new Property( new Range( 0, 100 ) ), decimalPlaces: 0 } );
   assert.deepEqual( ranged.resolveCommit( '50' ), { type: 'value', value: 50 } );
-  assert.deepEqual( ranged.resolveCommit( '150' ), { type: 'value', value: 100 }, 'clamped to the maximum' );
-  assert.deepEqual( ranged.resolveCommit( '-5' ), { type: 'value', value: 0 }, 'clamped to the minimum' );
+  assert.deepEqual( ranged.resolveCommit( '150' ), { type: 'clamped', value: 100, end: 'max' }, 'clamped to the maximum' );
+  assert.deepEqual( ranged.resolveCommit( '-5' ), { type: 'clamped', value: 0, end: 'min' }, 'clamped to the minimum' );
 } );
 
 QUnit.test( 'rounding to decimal places', assert => {
@@ -158,7 +163,7 @@ QUnit.test( 'custom constrainValue', assert => {
 
   assert.deepEqual( constraint.resolveCommit( '12' ), { type: 'value', value: 10 }, 'commit snaps' );
   assert.deepEqual( constraint.resolveCommit( '13' ), { type: 'value', value: 15 } );
-  assert.deepEqual( constraint.resolveCommit( '104' ), { type: 'value', value: 100 }, 'snaps, then clamps' );
+  assert.deepEqual( constraint.resolveCommit( '104' ), { type: 'clamped', value: 100, end: 'max' }, 'snaps, then clamps' );
   assert.equal( constraint.constrainSteppedValue( 12 ), 10, 'stepping snaps too' );
   assert.equal( constraint.classify( '12' ), 'acceptable', 'in-progress text is judged as typed, not snapped' );
 
@@ -174,7 +179,7 @@ QUnit.test( 'range changes take effect on the next call', assert => {
 
   assert.notOk( constraint.allowsNegative );
   assert.equal( constraint.classify( '-5' ), 'invalid' );
-  assert.deepEqual( constraint.resolveCommit( '150' ), { type: 'value', value: 100 } );
+  assert.deepEqual( constraint.resolveCommit( '150' ), { type: 'clamped', value: 100, end: 'max' } );
 
   rangeProperty.value = new Range( -50, 200 );
   assert.ok( constraint.allowsNegative );

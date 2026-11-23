@@ -6,7 +6,8 @@
  *
  * Entry text classification is based on the validators of the Qt UI framework. Text that could never become a valid
  * number (a second decimal point, a sign in the middle, too many decimal digits) is invalid and should be refused as
- * it is typed. Text that is not yet a number but could become one (empty, a lone sign, a lone decimal point, a value
+ * it is typed. Under the 'reject' behavior, a number that no further typing could bring into range is out of range
+ * and should also be refused. Text that is not yet a number but could become one (empty, a lone sign, a lone decimal point, a value
  * below the range minimum) is intermediate and should be allowed but not committed as-is. Everything else is
  * acceptable. Structural rules are enforced on every keystroke. Range is applied at commit, because a minimum cannot
  * be checked per keystroke, since "5" is a valid prefix of "50". Toolkits differ on what happens to an out-of-range
@@ -24,7 +25,7 @@ import optionize from '../../phet-core/js/optionize.js';
 import sceneryPhet from './sceneryPhet.js';
 
 // How in-progress entry text relates to the rules. See the file header for the meaning of each.
-type EntryClassification = 'acceptable' | 'intermediate' | 'invalid';
+type EntryClassification = 'acceptable' | 'intermediate' | 'invalid' | 'outOfRange';
 
 // What happens when a committed number falls outside the range.
 // - 'clamp': the value is moved to the nearest end of the range
@@ -37,9 +38,11 @@ export type OutOfRangeBehavior = 'clamp' | 'reject' | 'flag';
 
 // The outcome of committing entry text. 'empty' means nothing was entered, which a field may treat as a value of its
 // own. 'revert' means the text was not a number, a lone sign or point, and the field should return to its previous
-// value. 'outOfRange' carries the parsed value for messaging and only occurs under the 'flag' behavior.
+// value. 'clamped' is a value that was moved to the nearest end of the range, which occurs under the 'clamp' and
+// 'reject' behaviors. 'outOfRange' carries the parsed value for messaging and only occurs under the 'flag' behavior.
 type CommitResolution =
   { type: 'value'; value: number } |
+  { type: 'clamped'; value: number; end: 'min' | 'max' } |
   { type: 'empty' } |
   { type: 'revert' } |
   { type: 'outOfRange'; value: number };
@@ -143,18 +146,13 @@ export default class NumberEntryConstraint {
   }
 
   /**
-   * Classifies in-progress entry text. Invalid text should be refused before it appears in the field. Intermediate
-   * text is allowed while typing but is not a committable value on its own. Acceptable text is a number within the
-   * range.
+   * Classifies in-progress entry text. Invalid and out-of-range text should be refused before it appears in the
+   * field. Intermediate text is allowed while typing but is not a committable value on its own. Acceptable text is a
+   * number within the range.
    *
    * @param text - the entry text as it would read if the pending edit were applied
    */
   public classify( text: string ): EntryClassification {
-
-    const maxCharacters = this.maxCharacters;
-    if ( maxCharacters !== null && text.length > maxCharacters ) {
-      return 'invalid';
-    }
 
     if ( !( this.allowsNegative ? this.signedGrammar : this.unsignedGrammar ).test( text ) ) {
       return 'invalid';
@@ -162,27 +160,27 @@ export default class NumberEntryConstraint {
 
     // Empty text, a lone sign, and a lone decimal point all pass the grammar but are not numbers yet.
     const value = Number( text );
-    if ( text.length === 0 || isNaN( value ) ) {
-      return 'intermediate';
-    }
-
+    const isNumber = text.length > 0 && !isNaN( value );
     const range = this.range;
-    if ( range.contains( value ) ) {
-      return 'acceptable';
-    }
 
     // Under 'reject', text that no further typing could bring into range is refused now. Typing more digits only
     // grows the magnitude, so a magnitude already past the largest allowed one can never recover, and a positive
     // value can never satisfy an all-negative range. A value below the minimum is left alone, since "5" may become
-    // "50".
-    if ( this.outOfRangeBehavior === 'reject' ) {
+    // "50". This runs before the length limit, which a number past the maximum often exceeds too, so that the
+    // refusal reports the range.
+    if ( isNumber && this.outOfRangeBehavior === 'reject' ) {
       const maxMagnitude = Math.max( Math.abs( range.min ), Math.abs( range.max ) );
       if ( Math.abs( value ) > maxMagnitude || ( value > 0 && range.max < 0 ) ) {
-        return 'invalid';
+        return 'outOfRange';
       }
     }
 
-    return 'intermediate';
+    const maxCharacters = this.maxCharacters;
+    if ( maxCharacters !== null && text.length > maxCharacters ) {
+      return 'invalid';
+    }
+
+    return isNumber && range.contains( value ) ? 'acceptable' : 'intermediate';
   }
 
   /**
@@ -211,9 +209,9 @@ export default class NumberEntryConstraint {
       return { type: 'value', value: value };
     }
 
-    return this.outOfRangeBehavior === 'flag' ?
-      { type: 'outOfRange', value: value } :
-      { type: 'value', value: range.constrainValue( value ) };
+    return this.outOfRangeBehavior === 'flag' ? { type: 'outOfRange', value: value } :
+           value > range.max ? { type: 'clamped', value: range.max, end: 'max' } :
+           { type: 'clamped', value: range.min, end: 'min' };
   }
 
   /**
