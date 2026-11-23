@@ -102,18 +102,13 @@ export default function demoNumberControl( layoutBounds: Bounds2 ): Node {
       }
     }, numberControlOptions ) );
 
-  // NumberControls whose value can also be typed, with the slider or the number display first in the traversal order
-  const editableNumberControlOptions = combineOptions<NumberControlOptions>( {}, numberControlOptions, {
-    textEditable: true,
-    numberDisplayOptions: {
-      decimalPlaces: 0
-    },
-    accessibleHelpText: 'Drag the slider or type a weight.'
-  } );
-  const editableNumberControl = new NumberControl( 'Editable weight:', weightProperty, weightRange, editableNumberControlOptions );
-  const editableNumberControlDisplayFirst = new NumberControl( 'Editable weight, display first:', weightProperty, weightRange,
-    combineOptions<NumberControlOptions>( {}, editableNumberControlOptions, {
-      numberDisplayFirst: true
+  // NumberControl whose value can also be typed, in its own column so that the demo fits vertically
+  const editableNumberControl = new NumberControl( 'Weight:', weightProperty, weightRange,
+    combineOptions<NumberControlOptions>( {}, numberControlOptions, {
+      textEditable: true,
+      numberDisplayOptions: {
+        decimalPlaces: 0
+      }
     } ) );
 
   // Checkbox that will disable all NumberControls
@@ -122,21 +117,14 @@ export default function demoNumberControl( layoutBounds: Bounds2 ): Node {
   const vBox = new VBox( {
     spacing: 30,
     resize: false, // prevent sliders from causing a resize when thumb is at min or max
-    children: [ numberControl1, numberControl2, numberControl3, numberControl4 ]
-  } );
-
-  // The editable NumberControls are in their own column so that the demo fits vertically
-  const editableVBox = new VBox( {
-    spacing: 30,
-    resize: false,
-    children: [ editableNumberControl, editableNumberControlDisplayFirst, enabledCheckbox ]
+    children: [ numberControl1, numberControl2, numberControl3, numberControl4, enabledCheckbox ]
   } );
 
   return new HBox( {
     spacing: 30,
     resize: false,
     align: 'top',
-    children: [ verticalNumberControl, vBox, editableVBox ],
+    children: [ verticalNumberControl, vBox, editableNumberControl ],
     center: layoutBounds.center
   } );
 }
