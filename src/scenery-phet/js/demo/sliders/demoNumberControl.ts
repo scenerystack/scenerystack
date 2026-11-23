@@ -8,6 +8,7 @@
 
 import Property from '../../../../axon/js/Property.js';
 import Bounds2 from '../../../../dot/js/Bounds2.js';
+import Dimension2 from '../../../../dot/js/Dimension2.js';
 import RangeWithValue from '../../../../dot/js/RangeWithValue.js';
 import { combineOptions } from '../../../../phet-core/js/optionize.js';
 import Orientation from '../../../../phet-core/js/Orientation.js';
@@ -27,23 +28,32 @@ export default function demoNumberControl( layoutBounds: Bounds2 ): Node {
   const weightProperty = new Property( weightRange.defaultValue );
   const enabledProperty = new Property( true );
 
+  // A thinner track and smaller thumb than the defaults, so that all of the NumberControls fit on the screen
+  const trackSize = new Dimension2( 180, 2 );
+  const thumbSize = new Dimension2( 12, 24 );
+
+  // Font for all text in the demo. The arrow buttons scale to match the height of the number display, so they follow it.
+  const font = new PhetFont( 16 );
+
   // options shared by all NumberControls
   const numberControlOptions: NumberControlOptions = {
     enabledProperty: enabledProperty,
     titleNodeOptions: {
-      font: new PhetFont( 20 )
+      font: font
     },
     numberDisplayOptions: {
       textOptions: {
-        font: new PhetFont( 20 )
+        font: font
       },
       valuePattern: '{0} lbs'
     },
     sliderOptions: {
+      trackSize: trackSize,
+      thumbSize: thumbSize,
       majorTicks: [
-        { value: weightRange.min, label: new Text( weightRange.min, { font: new PhetFont( 20 ) } ) },
-        { value: weightRange.getCenter(), label: new Text( weightRange.getCenter(), { font: new PhetFont( 20 ) } ) },
-        { value: weightRange.max, label: new Text( weightRange.max, { font: new PhetFont( 20 ) } ) }
+        { value: weightRange.min, label: new Text( weightRange.min, { font: font } ) },
+        { value: weightRange.getCenter(), label: new Text( weightRange.getCenter(), { font: font } ) },
+        { value: weightRange.max, label: new Text( weightRange.max, { font: font } ) }
       ],
       minorTickSpacing: 50
     }
@@ -80,9 +90,11 @@ export default function demoNumberControl( layoutBounds: Bounds2 ): Node {
     }, numberControlOptions ) );
 
   const verticalNumberControl = new NumberControl( 'Weight', weightProperty, weightRange,
-    combineOptions<NumberControlOptions>( {
+    combineOptions<NumberControlOptions>( {}, numberControlOptions, {
       sliderOptions: {
-        orientation: Orientation.VERTICAL
+        orientation: Orientation.VERTICAL,
+        trackSize: trackSize.swapped(),
+        thumbSize: thumbSize.swapped()
       },
       layoutFunction: ( titleNode, numberDisplay, slider, leftArrowButton, rightArrowButton ) => {
         assert && assert( leftArrowButton && rightArrowButton );
@@ -100,19 +112,27 @@ export default function demoNumberControl( layoutBounds: Bounds2 ): Node {
           ]
         } );
       }
-    }, numberControlOptions ) );
-
-  // NumberControl whose value can also be typed, in its own column so that the demo fits vertically
-  const editableNumberControl = new NumberControl( 'Weight:', weightProperty, weightRange,
-    combineOptions<NumberControlOptions>( {}, numberControlOptions, {
-      textEditable: true,
-      numberDisplayOptions: {
-        decimalPlaces: 0
-      }
     } ) );
 
+  // NumberControl whose value can also be typed, in its own labeled column so that the demo fits vertically
+  const editableVBox = new VBox( {
+    spacing: 15,
+    align: 'left',
+    resize: false,
+    children: [
+      new Text( 'Text editable', { font: new PhetFont( { size: 16, weight: 'bold' } ) } ),
+      new NumberControl( 'Weight:', weightProperty, weightRange,
+        combineOptions<NumberControlOptions>( {}, numberControlOptions, {
+          textEditable: true,
+          numberDisplayOptions: {
+            decimalPlaces: 0
+          }
+        } ) )
+    ]
+  } );
+
   // Checkbox that will disable all NumberControls
-  const enabledCheckbox = new Checkbox( enabledProperty, new Text( 'enabled', { font: new PhetFont( 20 ) } ) );
+  const enabledCheckbox = new Checkbox( enabledProperty, new Text( 'enabled', { font: font } ) );
 
   const vBox = new VBox( {
     spacing: 30,
@@ -121,10 +141,10 @@ export default function demoNumberControl( layoutBounds: Bounds2 ): Node {
   } );
 
   return new HBox( {
-    spacing: 30,
+    spacing: 40,
     resize: false,
     align: 'top',
-    children: [ verticalNumberControl, vBox, editableNumberControl ],
+    children: [ verticalNumberControl, vBox, editableVBox ],
     center: layoutBounds.center
   } );
 }
