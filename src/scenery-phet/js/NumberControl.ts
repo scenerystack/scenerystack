@@ -173,7 +173,7 @@ type SelfOptions = {
   includeArrowButtons?: boolean;
 
   // Whether the value can be typed as well as set with the slider. When true the number display is a NumberField and
-  // a second stop in the traversal order, and the control is a group in the PDOM.
+  // a second stop in the traversal order, with the same accessible name as the slider.
   textEditable?: boolean;
 
   // When textEditable, whether the number display comes before the slider in the traversal order.
@@ -495,26 +495,21 @@ export default class NumberControl extends WidthSizable( Node ) {
 
     this.slider = new Slider( numberProperty, numberRange, options.sliderOptions );
 
+    // pdom - forward the accessibleName and help text set on this component to the slider
+    ParallelDOM.forwardAccessibleName( this, this.slider );
+    ParallelDOM.forwardHelpText( this, this.slider );
+
     if ( numberField ) {
 
-      // pdom - an editable control is a group of two stops, the slider and the number display. The group keeps the
-      // help text, and the accessible name labels the group and both stops.
-      this.tagName = 'div';
-      this.ariaRole = 'group';
+      // pdom - the editable number display is a second stop for the same value, so it shares the slider's accessible
+      // name, see https://github.com/phetsims/scenery-phet/issues/1003
       this.accessibleNameBehavior = ( node, nodeOptions, accessibleName, callbacksForOtherNodes ) => {
-        nodeOptions.ariaLabel = accessibleName;
         callbacksForOtherNodes.push( () => {
           this.slider.accessibleName = accessibleName;
           numberField.accessibleName = accessibleName;
         } );
         return nodeOptions;
       };
-    }
-    else {
-
-      // pdom - forward the accessibleName and help text set on this component to the slider
-      ParallelDOM.forwardAccessibleName( this, this.slider );
-      ParallelDOM.forwardHelpText( this, this.slider );
     }
 
     // If no accessibleName is provided, try to find one from the provided title.
