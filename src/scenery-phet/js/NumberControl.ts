@@ -84,10 +84,12 @@ export type NumberControlSliderOptions = StrictOmit<RemoveParallelDOMOptions<Sli
 };
 
 // The NumberDisplay options plus the NumberField options, without those that the control decides for itself. The field
-// cannot be empty because the slider needs a value. Typed values are rounded and clamped like the slider's. The field's
-// decimalPlaces cannot be null, but it comes from NumberDisplay's option, so that is asserted at runtime instead.
+// cannot be empty because the slider needs a value. Typed values are rounded and clamped like the slider's. Steps play
+// the control's sound. The field's decimalPlaces cannot be null, but it comes from NumberDisplay's option, so that is
+// asserted at runtime instead.
 export type NumberControlDisplayOptions = NumberDisplayOptions &
-  Partial<StrictOmit<NumberFieldEntryOptions, 'decimalPlaces' | 'allowEmpty' | 'keepFlagOnBlur' | 'constrainValue'>>;
+  Partial<StrictOmit<NumberFieldEntryOptions, 'decimalPlaces' | 'allowEmpty' | 'keepFlagOnBlur' | 'constrainValue' |
+    'soundGenerator' | 'valueChangeSoundGeneratorOptions'>>;
 
 type WithMinMaxSelfOptions = {
   tickLabelFont?: Font;
@@ -443,7 +445,11 @@ export default class NumberControl extends WidthSizable( Node ) {
       keyboardStep: options.delta,
       constrainValue: constrainValue,
 
+      // A step sounds the same as the slider.
+      soundGenerator: options.soundGenerator,
+
       // This control's enabledProperty drives the field, so the field does not offer a second one.
+      enabledProperty: this.enabledProperty,
       phetioEnabledPropertyInstrumented: false
     }, options.numberDisplayOptions as NumberFieldOptions );
 
@@ -649,22 +655,8 @@ export default class NumberControl extends WidthSizable( Node ) {
 
     this.numberDisplay = numberDisplay;
 
-    // An editable display plays the slider's sound for a keyboard step and follows this control's enabled state. The
-    // value before a step is tracked here, since the step emitter does not provide it.
-    let valueBeforeChange = numberProperty.value;
-    const valueChangeListener = ( value: number, oldValue: number ) => {
-      valueBeforeChange = oldValue;
-    };
-    const stepListener = () => options.soundGenerator!.playSoundForValueChange( numberProperty.value, valueBeforeChange );
-    const enabledListener = ( enabled: boolean ) => {
-      numberField!.enabledProperty.value = enabled;
-    };
+    // pdom - the order of the two stops is a design choice, independent of the layout
     if ( numberField ) {
-      numberProperty.lazyLink( valueChangeListener );
-      numberField.stepEmitter.addListener( stepListener );
-      this.enabledProperty.link( enabledListener );
-
-      // pdom - the order of the two stops is a design choice, independent of the layout
       this.pdomOrder = options.numberDisplayFirst ? [ numberField, this.slider ] : [ this.slider, numberField ];
     }
 
@@ -693,12 +685,6 @@ export default class NumberControl extends WidthSizable( Node ) {
       // Unlink first, because disposing the subcomponents below detaches them from the layout node, changing its
       // bounds, see https://github.com/phetsims/quantum-bound-states/issues/215
       highlightBoundsListener && child.boundsProperty.unlink( highlightBoundsListener );
-
-      if ( numberField ) {
-        numberProperty.unlink( valueChangeListener );
-        numberField.stepEmitter.removeListener( stepListener );
-        this.enabledProperty.unlink( enabledListener );
-      }
 
       titleNode.dispose(); // may be linked to a string Property
       numberDisplay.dispose();
