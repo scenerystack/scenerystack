@@ -54,6 +54,8 @@ type SelfOptions = {
   // By default, arrows are scaled to fit dimensions of value background. This is an additional scale factor.
   arrowsScale?: number | null;
 
+  // Played for each step. Not supported with textEditable, since the field plays its own step sounds. Customize those
+  // with the field's sound options in numberDisplayOptions.
   arrowsSoundPlayer?: TSoundPlayer;
 
   // Function called when the increment button is pressed. Defaults to adding options.deltaValue.
@@ -203,6 +205,10 @@ export default class NumberSpinner extends Node {
     assert && assert( !textEditable || !options.numberDisplayOptions.numberFormatter, 'numberFormatter is not supported with textEditable, use valuePattern' );
     assert && assert( !textEditable || typeof options.numberDisplayOptions.decimalPlaces === 'number', 'textEditable requires numberDisplayOptions.decimalPlaces' );
 
+    // The option has a default, so only the options that were provided show whether a client set it.
+    assert && assert( !textEditable || providedOptions?.arrowsSoundPlayer === undefined,
+      'arrowsSoundPlayer is not supported with textEditable, use the sound options in numberDisplayOptions' );
+
     // TODO: The two modes speak their value through different options. Can be simplified when there is only one
     //  option for it, see https://github.com/phetsims/sun/issues/929
     assert && assert( !textEditable || !options.createAriaValueText,
@@ -272,9 +278,7 @@ export default class NumberSpinner extends Node {
     const accessibleNumberDisplay = numberDisplay instanceof AccessibleNumberDisplay ? numberDisplay : null;
 
     // An editable spinner steps through its field so that buttons and arrow keys share the same rounding and clamping
-    // behavior, and one sound per changed value comes from the field's step emitter.
-    const stepListener = () => options.arrowsSoundPlayer.play();
-    numberField && numberField.stepEmitter.addListener( stepListener );
+    // behavior, and the field plays one sound per changed value.
     const increment = numberField ? () => numberField.stepValue( options.deltaValue ) : () => {
       numberProperty.set( incrementFunction( numberProperty.get() ) );
       options.arrowsSoundPlayer.play();
@@ -481,7 +485,6 @@ export default class NumberSpinner extends Node {
     this.disposeNumberSpinner = () => {
 
       // dispose of subcomponents
-      numberField && numberField.stepEmitter.removeListener( stepListener );
       if ( accessibleNumberDisplay ) {
         accessibleNumberDisplay.pdomIncrementDownEmitter.removeListener( increasedListener );
         accessibleNumberDisplay.pdomDecrementDownEmitter.removeListener( decreasedListener );
