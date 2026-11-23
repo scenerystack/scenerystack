@@ -551,7 +551,6 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     affirm( options.soundGenerator === undefined || _.isEmpty( options.valueChangeSoundGeneratorOptions ),
       'valueChangeSoundGeneratorOptions should only be provided when using the default sound generator' );
 
-    // The default follows the range, so a step onto a new end plays that end's sound.
     const ownsSoundGenerator = options.soundGenerator === undefined;
     this.soundGenerator = options.soundGenerator === undefined ?
                           new ValueChangeSoundPlayer( rangeProperty, options.valueChangeSoundGeneratorOptions ) :
