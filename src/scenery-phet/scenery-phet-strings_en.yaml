@@ -1193,10 +1193,22 @@ a11y:
                }
 
   # NumberField's role description replaces the screen reader's "edit text", so it must still say typing works
-  # while hinting that arrow keys step. The response is spoken when a typed value is refused as out of range.
+  # while hinting that arrow keys step.
   numberField:
     accessibleRoleDescription: editable number field
-    outOfRangeContextResponse: 'Out of range. Enter a number between { $min } and { $max }.'
+
+    # Spoken when typing is refused because the text would not be a valid number.
+    invalidEntryContextResponse: Invalid entry.
+
+    # Spoken when typing is refused because the number could never come back into range.
+    rejectedEntryContextResponse: Number out of range.
+
+    # Spoken when a submitted number is outside the range and stays in the field as an error.
+    flaggedEntryContextResponse: 'Out of range. Range { $min } to { $max }.'
+
+    # Spoken when a submitted number is outside the range and is moved to the nearest end.
+    clampedToMaxContextResponse: Out of range. Set to max value.
+    clampedToMinContextResponse: Out of range. Set to min value.
 
     # Spoken in place of the value when a field commits with nothing entered.
     emptyObjectResponse: empty
