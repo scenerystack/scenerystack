@@ -7,7 +7,7 @@
  * @author Michael Kauzmann (PhET Interactive Simulations)
  */
 
-import { spawn } from 'child_process';
+import { spawn, spawnSync } from 'child_process';
 import fs from 'fs';
 import net from 'net';
 import path from 'path';
@@ -108,6 +108,22 @@ async function startDevServer( monorepoRoot: string ): Promise<{ child: ReturnTy
   return { child: child, port: port };
 }
 
+/**
+ * Stop the dev-server started by startDevServer. The server runs as a tree of processes under the spawned bash.
+ * Windows does not stop child processes with their parent, so the whole tree is killed there. Otherwise the server
+ * keeps running and its esbuild service locks files in chipper's node_modules.
+ * See https://github.com/phetsims/totality/issues/809.
+ * @param devServer - the process returned by startDevServer
+ */
+function stopDevServer( devServer: ReturnType<typeof spawn> ): void {
+  if ( process.platform === 'win32' && devServer.pid !== undefined ) {
+    spawnSync( 'taskkill', [ '/pid', `${devServer.pid}`, '/T', '/F' ], { stdio: 'ignore' } );
+  }
+  else {
+    devServer.kill();
+  }
+}
+
 export default async function runUnitTests(
   repo: string,
   monorepoRoot: string,
@@ -146,7 +162,7 @@ export default async function runUnitTests(
     }
     finally {
       await browser.close();
-      devServer.kill();
+      stopDevServer( devServer );
     }
 
     options?.onQUnitResult?.( result );
