@@ -90,6 +90,9 @@ import Text, { type TextOptions } from '../../scenery/js/nodes/Text.js';
 import SceneryConstants from '../../scenery/js/SceneryConstants.js';
 import type TPaint from '../../scenery/js/util/TPaint.js';
 import SunConstants from '../../sun/js/SunConstants.js';
+import sharedSoundPlayers from '../../tambo/js/sharedSoundPlayers.js';
+import ValueChangeSoundPlayer, { type ValueChangeSoundPlayerOptions } from '../../tambo/js/sound-generators/ValueChangeSoundPlayer.js';
+import type TSoundPlayer from '../../tambo/js/TSoundPlayer.js';
 import phetioStateSetEmitter from '../../tandem/js/phetioStateSetEmitter.js';
 import Tandem from '../../tandem/js/Tandem.js';
 import Utterance, { type TAlertable } from '../../utterance-queue/js/Utterance.js';
@@ -194,6 +197,24 @@ type SelfOptions = {
 
   // Replaces keypadPlacement with full control over where the keypad panel goes, in the same coordinate frame.
   positionKeypad?: PositionKeypadFunction | null;
+
+  // Plays the sounds for a step, the same way a slider does, including a step onto either end of the range. If not
+  // provided, the field creates one for its range. If null, steps make no sound.
+  soundGenerator?: ValueChangeSoundPlayer | null;
+
+  // Options for the default sound generator. These should only be provided when using the default.
+  valueChangeSoundGeneratorOptions?: ValueChangeSoundPlayerOptions;
+
+  // Played when Enter commits an entry. Leaving the field plays it only when the commit changes the value. Typed
+  // commits play this wherever they land, never a range end sound. Null plays no sound.
+  submitSoundPlayer?: TSoundPlayer | null;
+
+  // Played when typed or keypad input is refused because it would make the entry invalid, and when a commit discards
+  // an entry that cannot become a value. Null plays no sound.
+  rejectedInputSoundPlayer?: TSoundPlayer | null;
+
+  // Played when a commit is refused as out of range under the 'flag' behavior. Null plays no sound.
+  outOfRangeSoundPlayer?: TSoundPlayer | null;
 };
 
 // The display's formatter options are excluded, see decimalPlaces. The accessible paragraph is the units, see
@@ -213,7 +234,9 @@ export type NumberFieldEntryOptions = SelfOptions;
 export const NUMBER_FIELD_ENTRY_OPTION_KEYS: ( keyof NumberFieldEntryOptions )[] = [
   'outOfRangeBehavior', 'keepFlagOnBlur', 'constrainValue', 'errorTextColor', 'errorBackgroundColor', 'errorBorderColor', 'selectionFill',
   'allowEmpty', 'keyboardStep', 'shiftKeyboardStep', 'pageKeyboardStep', 'accessibleObjectResponse',
-  'accessibleContextResponse', 'outOfRangeContextResponse', 'accessibleUnits', 'keypadOverlay', 'keypadPlacement', 'positionKeypad'
+  'accessibleContextResponse', 'outOfRangeContextResponse', 'accessibleUnits', 'keypadOverlay', 'keypadPlacement',
+  'positionKeypad', 'soundGenerator', 'valueChangeSoundGeneratorOptions', 'submitSoundPlayer', 'rejectedInputSoundPlayer',
+  'outOfRangeSoundPlayer'
 ];
 
 type RangeTextSelfOptions = {
@@ -295,6 +318,12 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   private readonly accessibleObjectResponse: TAlertable;
   private readonly accessibleContextResponse: TAlertable;
   private readonly outOfRangeContextResponse: TAlertable;
+
+  // Sounds, see the matching options.
+  private readonly soundGenerator: ValueChangeSoundPlayer | null;
+  private readonly submitSoundPlayer: TSoundPlayer | null;
+  private readonly rejectedInputSoundPlayer: TSoundPlayer | null;
+  private readonly outOfRangeSoundPlayer: TSoundPlayer | null;
 
   // The fills and stroke the display had before an error, so they can be put back when the error clears. The error
   // colors are set directly on the display's text and background, so the originals must be remembered here. They are
@@ -408,7 +437,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
    */
   public constructor( numberProperty: TProperty<number | null>, rangeProperty: TReadOnlyProperty<Range>, providedOptions?: NumberFieldOptions ) {
 
-    const options = optionize<NumberFieldOptions, StrictOmit<SelfOptions, 'keyboardStep' | 'decimalPlaces' | 'accessibleObjectResponse'>, ParentOptions>()( {
+    const options = optionize<NumberFieldOptions, StrictOmit<SelfOptions, 'keyboardStep' | 'decimalPlaces' | 'accessibleObjectResponse' | 'soundGenerator'>, ParentOptions>()( {
       outOfRangeBehavior: 'clamp',
       keepFlagOnBlur: false,
       constrainValue: value => value,
@@ -428,6 +457,10 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       accessibleContextResponse: null,
       outOfRangeContextResponse: null,
       accessibleUnits: null,
+      valueChangeSoundGeneratorOptions: {},
+      submitSoundPlayer: sharedSoundPlayers.get( 'generalClose' ),
+      rejectedInputSoundPlayer: sharedSoundPlayers.get( 'boundaryReached' ),
+      outOfRangeSoundPlayer: sharedSoundPlayers.get( 'generalWarning' ),
 
       // Typing reads left to right, so the entry text anchors to the left edge unlike a readout.
       align: 'left',
@@ -514,6 +547,19 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       min: this.formatValue( this.constraint.range.min ),
       max: this.formatValue( this.constraint.range.max )
     } ) );
+
+    affirm( options.soundGenerator === undefined || _.isEmpty( options.valueChangeSoundGeneratorOptions ),
+      'valueChangeSoundGeneratorOptions should only be provided when using the default sound generator' );
+
+    // The default follows the range, so a step onto a new end plays that end's sound.
+    const ownsSoundGenerator = options.soundGenerator === undefined;
+    this.soundGenerator = options.soundGenerator === undefined ?
+                          new ValueChangeSoundPlayer( rangeProperty, options.valueChangeSoundGeneratorOptions ) :
+                          options.soundGenerator;
+    this.submitSoundPlayer = options.submitSoundPlayer;
+    this.rejectedInputSoundPlayer = options.rejectedInputSoundPlayer;
+    this.outOfRangeSoundPlayer = options.outOfRangeSoundPlayer;
+
     this.keyboardStep = options.keyboardStep;
     this.shiftKeyboardStep = options.shiftKeyboardStep ?? options.keyboardStep;
     this.pageKeyboardStep = options.pageKeyboardStep ?? options.keyboardStep;
@@ -688,6 +734,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       maxCharactersProperty.dispose();
       this.stopCaretBlink();
       this.standaloneInput?.dispose();
+      ownsSoundGenerator && this.soundGenerator?.dispose();
     };
   }
 
@@ -886,6 +933,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
 
     if ( this.constraint.classify( proposedText ) === 'invalid' ) {
       domEvent.preventDefault();
+      this.rejectedInputSoundPlayer?.play();
     }
   }
 
@@ -908,14 +956,16 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     const base = this.displayedText.trim().length > 0 && !isNaN( parsed ) ? parsed :
                  this.numberProperty.value ?? this.constraint.range.min;
     const previousValue = this.numberProperty.value;
+    const steppedValue = this.constraint.constrainSteppedValue( base + delta );
 
-    this.numberProperty.value = this.constraint.constrainSteppedValue( base + delta );
+    this.numberProperty.value = steppedValue;
 
     // Writing the element's value leaves the browser's caret at the end of the new text, which is also where a
     // native number input places it after a step.
     this.showCommittedValue();
 
-    if ( this.numberProperty.value !== previousValue ) {
+    if ( steppedValue !== previousValue ) {
+      this.soundGenerator?.playSoundForValueChange( steppedValue, previousValue ?? base );
       this.stepEmitter.emit();
 
       // A step from outside the field, such as a pointer press on a host's arrow button, is spoken here. A keyboard
@@ -1221,6 +1271,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
 
     const proposedText = this.displayedText.slice( 0, start ) + text + this.displayedText.slice( end );
     if ( this.constraint.classify( proposedText ) === 'invalid' ) {
+      this.rejectedInputSoundPlayer?.play();
       return false;
     }
 
@@ -1560,12 +1611,13 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     if ( resolution.type === 'outOfRange' && ( !editEnding || this.keepFlagOnBlur ) ) {
 
       // Enter explains the refusal every time it is pressed. Leaving the field explains it only if the user has not
-      // heard it for this entry, since it is the last chance before focus moves on.
-      const speaks = !editEnding || !this.errorShown;
+      // heard it for this entry, since it is the last chance before focus moves on. The sound follows the same rule.
+      const explainsRefusal = !editEnding || !this.errorShown;
       this.setErrorShown( true );
       this.holdValueForFlag();
 
-      if ( speaks ) {
+      if ( explainsRefusal ) {
+        this.outOfRangeSoundPlayer?.play();
         this.addAccessibleContextResponse( this.outOfRangeContextResponse );
         this.voicingSpeakContextResponse( { contextResponse: Utterance.alertableToText( this.outOfRangeContextResponse ) } );
       }
@@ -1595,6 +1647,16 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     else if ( this.accessibleContextResponse !== null && this.numberProperty.value !== valueBeforeCommit ) {
       this.addAccessibleContextResponse( this.accessibleContextResponse, { responseGroup: 'numberField-context' } );
       this.voicingSpeakContextResponse( { contextResponse: Utterance.alertableToText( this.accessibleContextResponse ) } );
+    }
+
+    // Enter plays the submit sound for every commit, as feedback for the key press. Leaving the field plays it only
+    // when the value changes, so tabbing through the field stays quiet. An entry that cannot commit is discarded, so it
+    // plays the sound for its refusal instead.
+    if ( commits ) {
+      ( !editEnding || this.numberProperty.value !== valueBeforeCommit ) && this.submitSoundPlayer?.play();
+    }
+    else {
+      ( resolution.type === 'outOfRange' ? this.outOfRangeSoundPlayer : this.rejectedInputSoundPlayer )?.play();
     }
 
     commits && this.submitEmitter.emit( this.numberProperty.value );
