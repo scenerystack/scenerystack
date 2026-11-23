@@ -29,6 +29,7 @@ import generalButton_mp3 from '../sounds/generalButton_mp3.js';
 import generalClose_mp3 from '../sounds/generalClose_mp3.js';
 import generalOpen_mp3 from '../sounds/generalOpen_mp3.js';
 import generalSoftClick_mp3 from '../sounds/generalSoftClick_mp3.js';
+import generalWarning_mp3 from '../sounds/generalWarning_mp3.js';
 import goBack_mp3 from '../sounds/goBack_mp3.js';
 import grab_mp3 from '../sounds/grab_mp3.js';
 import pause_mp3 from '../sounds/pause_mp3.js';
@@ -56,6 +57,7 @@ export type SharedSoundPlayerName =
   'generalClose' |
   'generalOpen' |
   'generalSoftClick' |
+  'generalWarning' |
   'goBack' |
   'grab' |
   'pause' |
@@ -206,6 +208,13 @@ const sharedSoundPlayerInfoMap: Map<SharedSoundPlayerName, SoundClipPlayerInfo> 
       {
         wrappedAudioBuffer: generalSoftClick_mp3,
         soundClipPlayerOptions: DEFAULTS_WITH_OUTPUT_LEVEL( 0.2 )
+      }
+    ],
+    [
+      'generalWarning',
+      {
+        wrappedAudioBuffer: generalWarning_mp3,
+        soundClipPlayerOptions: DEFAULTS_WITH_OUTPUT_LEVEL( 0.5 )
       }
     ],
     [
