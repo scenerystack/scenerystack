@@ -70,7 +70,8 @@ type SelfOptions = {
   xSpacing?: number;
   ySpacing?: number;
 
-  // Whether the value can be typed as well as stepped. When true the display is a NumberField.
+  // Whether the value can be typed as well as stepped. When true the display is a NumberField. Not supported with
+  // leftRight arrows.
   useNumberField?: boolean;
 
   // Options for the display in either mode. NumberDisplay options apply to both. NumberField's entry options apply
@@ -204,6 +205,7 @@ export default class NumberSpinner extends Node {
       'NumberField entry options apply only with useNumberField' );
     assert && assert( !useNumberField || !options.numberDisplayOptions.numberFormatter, 'numberFormatter is not supported with useNumberField, use valuePattern' );
     assert && assert( !useNumberField || typeof options.numberDisplayOptions.decimalPlaces === 'number', 'useNumberField requires numberDisplayOptions.decimalPlaces' );
+    assert && assert( !useNumberField || options.arrowsPosition !== 'leftRight', 'useNumberField is not supported with leftRight arrows' );
 
     // The option has a default, so only the options that were provided show whether a client set it.
     assert && assert( !useNumberField || providedOptions?.arrowsSoundPlayer === undefined,
@@ -383,10 +385,6 @@ export default class NumberSpinner extends Node {
           incrementArea = incrementArea.withMinY( incrementBounds.minY );
           decrementArea = decrementArea.withMinY( decrementBounds.minY );
         }
-      }
-      else if ( useNumberField && options.arrowsPosition === 'leftRight' ) {
-        incrementArea = incrementArea.withMinX( incrementBounds.minX );
-        decrementArea = decrementArea.withMaxX( decrementBounds.maxX );
       }
       else if ( useNumberField && options.arrowsPosition === 'topBottom' ) {
         incrementArea = incrementArea.withMaxY( incrementBounds.maxY );
