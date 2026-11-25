@@ -174,6 +174,9 @@ type ComponentRow = {
   // tree a sim gets can be inspected in Studio. Nothing else in the demo is.
   tandemSuffix: string;
   createComponent: ComponentFactory;
+
+  // Where the keypad opens, so that it does not cover the other row.
+  keypadPlacement: KeypadPlacement;
 };
 
 const ROWS: ComponentRow[] = [
@@ -181,13 +184,15 @@ const ROWS: ComponentRow[] = [
     label: 'NumberField',
     accessibleNameSuffix: 'Demo',
     tandemSuffix: 'NumberField',
-    createComponent: createNumberField
+    createComponent: createNumberField,
+    keypadPlacement: { side: 'below' }
   },
   {
     label: 'NumberSpinner (editable)',
     accessibleNameSuffix: 'Demo with arrows',
     tandemSuffix: 'Spinner',
-    createComponent: createEditableNumberSpinner
+    createComponent: createEditableNumberSpinner,
+    keypadPlacement: { side: 'above' }
   }
 ];
 
@@ -445,7 +450,8 @@ function createCell( row: ComponentRow, column: BehaviorColumn, gridColumn: numb
     backgroundStroke: 'rgb( 120, 120, 120 )',
     cornerRadius: 4,
     minBackgroundWidth: 150,
-    keypadOverlay: keypadOverlay
+    keypadOverlay: keypadOverlay,
+    keypadPlacement: row.keypadPlacement
   };
 
   const componentOptions: ComponentOptions = {
