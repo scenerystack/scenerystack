@@ -179,13 +179,13 @@ type ComponentRow = {
 const ROWS: ComponentRow[] = [
   {
     label: 'NumberField',
-    accessibleNameSuffix: 'value',
+    accessibleNameSuffix: 'Demo',
     tandemSuffix: 'NumberField',
     createComponent: createNumberField
   },
   {
-    label: 'NumberSpinner, useNumberField',
-    accessibleNameSuffix: 'value with arrows',
+    label: 'NumberSpinner (editable)',
+    accessibleNameSuffix: 'Demo with arrows',
     tandemSuffix: 'Spinner',
     createComponent: createEditableNumberSpinner
   }
@@ -445,7 +445,7 @@ function createCell( row: ComponentRow, column: BehaviorColumn, gridColumn: numb
   };
 
   const componentOptions: ComponentOptions = {
-    accessibleName: `${column.outOfRangeBehavior} ${row.accessibleNameSuffix}`,
+    accessibleName: `${_.capitalize( column.outOfRangeBehavior )} ${row.accessibleNameSuffix}`,
     accessibleHelpText: column.accessibleHelpText,
     enabledProperty: enabledProperty
   };
