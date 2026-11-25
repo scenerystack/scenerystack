@@ -14,8 +14,9 @@ import type Range from '../../dot/js/Range.js';
 import InstanceRegistry from '../../phet-core/js/documentation/InstanceRegistry.js';
 import optionize, { combineOptions } from '../../phet-core/js/optionize.js';
 import type StrictOmit from '../../phet-core/js/types/StrictOmit.js';
+import type WithOptional from '../../phet-core/js/types/WithOptional.js';
 import NumberDisplay, { type NumberDisplayOptions } from '../../scenery-phet/js/NumberDisplay.js';
-import NumberField, { NUMBER_FIELD_ENTRY_OPTION_KEYS, type NumberFieldEntryOptions, type NumberFieldOptions } from '../../scenery-phet/js/NumberField.js';
+import NumberField, { type NumberFieldOptions } from '../../scenery-phet/js/NumberField.js';
 import type { TAlertable } from '../../utterance-queue/js/Utterance.js';
 import HighlightFromNode from '../../scenery/js/accessibility/HighlightFromNode.js';
 import KeyboardUtils from '../../scenery/js/accessibility/KeyboardUtils.js';
@@ -40,11 +41,17 @@ type NumberSpinnerArrowsPosition =
   'bothRight' | // both arrow buttons to the right of the value
   'bothBottom'; // both arrow buttons below the value
 
-// The NumberDisplay options plus the NumberField options, without those that the spinner decides for itself. The step
-// size is deltaValue. The field cannot be empty because the arrows need a value to step from. And the spoken value is
-// the spinner's accessibleObjectResponse.
-type SpinnerDisplayOptions = NumberDisplayOptions &
-  Partial<StrictOmit<NumberFieldEntryOptions, 'keyboardStep' | 'allowEmpty' | 'accessibleObjectResponse'>>;
+// The NumberField options, without those that the spinner decides for itself. The step size is deltaValue. The field
+// cannot be empty because the arrows need a value to step from. And the spoken value is the spinner's
+// accessibleObjectResponse. The arrow buttons make the spinner operable with touch, so a keypad is optional.
+type SpinnerFieldOptions = WithOptional<StrictOmit<NumberFieldOptions, 'keyboardStep' | 'allowEmpty' | 'accessibleObjectResponse'>,
+  'keypadOverlay'>;
+
+// The display's appearance in either mode.
+const DISPLAY_APPEARANCE_OPTIONS = {
+  cornerRadius: 5,
+  backgroundStroke: 'black'
+};
 
 type SelfOptions = {
 
@@ -55,7 +62,7 @@ type SelfOptions = {
   arrowsScale?: number | null;
 
   // Played for each step. Not supported with useNumberField, since the field plays its own step sounds. Customize those
-  // with the field's sound options in numberDisplayOptions.
+  // with the field's sound options in numberFieldOptions.
   arrowsSoundPlayer?: TSoundPlayer;
 
   // Function called when the increment button is pressed. Defaults to adding options.deltaValue.
@@ -74,10 +81,12 @@ type SelfOptions = {
   // leftRight arrows, which suggest that Left and Right arrow keys change the value when they move the caret.
   useNumberField?: boolean;
 
-  // Options for the display in either mode. NumberDisplay options apply to both. NumberField's entry options apply
-  // only when useNumberField, and a numberFormatter only when not, both asserted. Accessible name, help text and the
-  // object response are set on this Node and forwarded to the display.
-  numberDisplayOptions?: SpinnerDisplayOptions;
+  // Options for the display when the value can only be stepped. Not supported with useNumberField.
+  numberDisplayOptions?: NumberDisplayOptions;
+
+  // Options for the display when useNumberField, which requires them for decimalPlaces. In either mode, accessible
+  // name, help text and the object response are set on this Node and forwarded to the display.
+  numberFieldOptions?: SpinnerFieldOptions;
 
   // The value spoken when a typed entry commits, forwarded to the field when useNumberField, see NumberField. The
   // stepped display speaks through createAriaValueText instead, so this is not supported without useNumberField.
@@ -146,7 +155,8 @@ export default class NumberSpinner extends Node {
       `value ${numberProperty.get()} is out of range ${rangeProperty.value.toString()}` );
 
     const options = optionize<NumberSpinnerOptions,
-      StrictOmit<SelfOptions, 'incrementFunction' | 'decrementFunction' | 'accessibleObjectResponse'>,
+      StrictOmit<SelfOptions, 'incrementFunction' | 'decrementFunction' | 'accessibleObjectResponse' | 'numberDisplayOptions' |
+        'numberFieldOptions'>,
       ParentOptions>()( {
 
       // SelfOptions
@@ -158,10 +168,6 @@ export default class NumberSpinner extends Node {
       xSpacing: 5,
       ySpacing: 3,
       useNumberField: false,
-      numberDisplayOptions: {
-        cornerRadius: 5,
-        backgroundStroke: 'black'
-      },
       arrowButtonOptions: {
         baseColor: 'white',
         stroke: 'black',
@@ -201,15 +207,14 @@ export default class NumberSpinner extends Node {
     const useNumberField = options.useNumberField;
     assert && assert( !useNumberField || ( !options.incrementFunction && !options.decrementFunction ),
       'incrementFunction and decrementFunction are not supported with useNumberField, every step goes through the field' );
-    assert && assert( useNumberField || _.isEmpty( _.pick( options.numberDisplayOptions, NUMBER_FIELD_ENTRY_OPTION_KEYS ) ),
-      'NumberField entry options apply only with useNumberField' );
-    assert && assert( !useNumberField || !options.numberDisplayOptions.numberFormatter, 'numberFormatter is not supported with useNumberField, use valuePattern' );
-    assert && assert( !useNumberField || typeof options.numberDisplayOptions.decimalPlaces === 'number', 'useNumberField requires numberDisplayOptions.decimalPlaces' );
+    assert && assert( useNumberField ? !options.numberDisplayOptions : !options.numberFieldOptions,
+      'numberFieldOptions require useNumberField, and numberDisplayOptions are not supported with it' );
+    assert && assert( !useNumberField || options.numberFieldOptions, 'useNumberField requires numberFieldOptions for decimalPlaces' );
     assert && assert( !useNumberField || options.arrowsPosition !== 'leftRight', 'useNumberField is not supported with leftRight arrows' );
 
     // The option has a default, so only the options that were provided show whether a client set it.
     assert && assert( !useNumberField || providedOptions?.arrowsSoundPlayer === undefined,
-      'arrowsSoundPlayer is not supported with useNumberField, use the sound options in numberDisplayOptions' );
+      'arrowsSoundPlayer is not supported with useNumberField, use the sound options in numberFieldOptions' );
 
     // TODO: The two modes speak their value through different options. Can be simplified when there is only one
     //  option for it, see https://github.com/phetsims/sun/issues/929
@@ -250,18 +255,14 @@ export default class NumberSpinner extends Node {
 
     const fieldAccessibleOptions = _.pick( options, FIELD_ACCESSIBLE_OPTION_KEYS ) as Partial<NumberFieldOptions>;
 
-    // The display options are asserted above to hold no formatter and a decimal place count, which the cast cannot
-    // express.
     const numberFieldOptions = combineOptions<NumberFieldOptions>( {
       keyboardStep: options.deltaValue,
       tandem: displayTandem,
-
-      // The arrow buttons make the spinner operable with touch, so a keypad is optional.
       keypadOverlay: null,
 
       // The spinner's own enabledProperty drives the field, so the field does not offer a second one.
       phetioEnabledPropertyInstrumented: false
-    }, fieldAccessibleOptions, options.numberDisplayOptions as NumberFieldOptions );
+    }, DISPLAY_APPEARANCE_OPTIONS, fieldAccessibleOptions, options.numberFieldOptions );
 
     const accessibleNumberDisplayOptions = combineOptions<AccessibleNumberDisplayOptions>( {
       valueProperty: numberProperty,
@@ -272,7 +273,7 @@ export default class NumberSpinner extends Node {
       // surround the arrow buttons.
       interactiveHighlight: 'invisible',
       tandem: displayTandem
-    }, displayAccessibleOptions, options.numberDisplayOptions );
+    }, DISPLAY_APPEARANCE_OPTIONS, displayAccessibleOptions, options.numberDisplayOptions );
 
     const numberDisplay: NumberDisplay = useNumberField ?
                                          new NumberField( numberProperty, rangeProperty, numberFieldOptions ) :

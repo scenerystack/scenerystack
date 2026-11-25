@@ -22,6 +22,7 @@ import Orientation from '../../phet-core/js/Orientation.js';
 import IntentionalAny from '../../phet-core/js/types/IntentionalAny.js';
 import PickOptional from '../../phet-core/js/types/PickOptional.js';
 import StrictOmit from '../../phet-core/js/types/StrictOmit.js';
+import WithOptional from '../../phet-core/js/types/WithOptional.js';
 import GroupHighlightPath from '../../scenery/js/accessibility/GroupHighlightPath.js';
 import { findStringProperty } from '../../scenery/js/accessibility/pdom/findStringProperty.js';
 import ParallelDOM, { RemoveParallelDOMOptions, TrimParallelDOMOptions } from '../../scenery/js/accessibility/pdom/ParallelDOM.js';
@@ -45,7 +46,7 @@ import ValueChangeSoundPlayer, { ValueChangeSoundPlayerOptions } from '../../tam
 import Tandem from '../../tandem/js/Tandem.js';
 import IOType from '../../tandem/js/types/IOType.js';
 import NumberDisplay, { NumberDisplayOptions } from './NumberDisplay.js';
-import NumberField, { NUMBER_FIELD_ENTRY_OPTION_KEYS, type NumberFieldEntryOptions, type NumberFieldOptions } from './NumberField.js';
+import NumberField, { type NumberFieldOptions } from './NumberField.js';
 import PhetFont from './PhetFont.js';
 import sceneryPhet from './sceneryPhet.js';
 
@@ -83,15 +84,14 @@ export type NumberControlSliderOptions = StrictOmit<RemoveParallelDOMOptions<Sli
   minorTickSpacing?: number;
 };
 
-// The NumberDisplay options plus the NumberField options, without those that the control decides for itself. The field
-// cannot be empty because the slider needs a value. Typed values are rounded and clamped like the slider's, so the
-// field always matches the slider and there is no 'flag' behavior or options for it. Steps play the control's sound.
-// The field's decimalPlaces cannot be null, but it comes from NumberDisplay's option, so that is asserted at runtime
-// instead.
-export type NumberControlDisplayOptions = NumberDisplayOptions &
-  Partial<StrictOmit<NumberFieldEntryOptions, 'decimalPlaces' | 'allowEmpty' | 'outOfRangeBehavior' | 'keepFlagOnBlur' |
-    'errorTextColor' | 'errorBackgroundColor' | 'errorBorderColor' | 'outOfRangeContextResponse' | 'outOfRangeSoundPlayer' |
-    'constrainValue' | 'soundGenerator' | 'valueChangeSoundGeneratorOptions'>>;
+// The NumberField options, without those that the control decides for itself. The field cannot be empty because the
+// slider needs a value. Typed values are rounded and clamped like the slider's, so the field always matches the slider
+// and there is no 'flag' behavior or options for it. Steps play the control's sound. The keyboard step defaults to the
+// control's delta. The slider makes the control operable with touch, so a keypad is optional.
+export type NumberControlFieldOptions = WithOptional<StrictOmit<NumberFieldOptions, 'allowEmpty' | 'outOfRangeBehavior' |
+  'keepFlagOnBlur' | 'errorTextColor' | 'errorBackgroundColor' | 'errorBorderColor' | 'outOfRangeContextResponse' |
+  'outOfRangeSoundPlayer' | 'constrainValue' | 'soundGenerator' | 'valueChangeSoundGeneratorOptions'>,
+  'keyboardStep' | 'keypadOverlay'>;
 
 type WithMinMaxSelfOptions = {
   tickLabelFont?: Font;
@@ -183,9 +183,10 @@ type SelfOptions = {
   // When useNumberField, whether the number display comes before the slider in the traversal order.
   numberDisplayFirst?: boolean;
 
-  // Subcomponent options objects. NumberField's entry options apply only when useNumberField, and a numberFormatter only
-  // when not, both asserted.
-  numberDisplayOptions?: NumberControlDisplayOptions;
+  // Subcomponent options objects. numberDisplayOptions are not supported with useNumberField, which requires
+  // numberFieldOptions instead for decimalPlaces.
+  numberDisplayOptions?: NumberDisplayOptions;
+  numberFieldOptions?: NumberControlFieldOptions;
   sliderOptions?: NumberControlSliderOptions;
 
   // fireOnDown is buggy, so omit it, see https://github.com/phetsims/scenery-phet/issues/825
@@ -241,8 +242,9 @@ export default class NumberControl extends WidthSizable( Node ) {
 
     // Omit enabledRangeProperty from top-level, so that we don't need to provide a default.
     // Then add enabledRangeProperty to sliderOptions, so that if we are given providedOptions.enabledRangeProperty,
-    // we can pass it to super via options.sliderOptions.enabledRangeProperty.
-    type RevisedSelfOptions = StrictOmit<SelfOptions, 'enabledRangeProperty'> & {
+    // we can pass it to super via options.sliderOptions.enabledRangeProperty. numberFieldOptions has no default because
+    // it requires decimalPlaces. Its defaults are applied when the field is created.
+    type RevisedSelfOptions = StrictOmit<SelfOptions, 'enabledRangeProperty' | 'numberFieldOptions'> & {
       sliderOptions?: PickOptional<SliderOptions, 'enabledRangeProperty'>;
     };
 
@@ -334,6 +336,18 @@ export default class NumberControl extends WidthSizable( Node ) {
       initialOptions.soundGenerator = ValueChangeSoundPlayer.NO_SOUND;
     }
 
+    // Defaults for the display in either mode. Created for each use, since merging options into them modifies them.
+    const createDisplayDefaults = () => ( {
+      textOptions: {
+        font: new PhetFont( 12 ),
+        stringPropertyOptions: { phetioFeatured: true }
+      },
+
+      // phet-io
+      tandem: initialOptions.tandem.createTandem( 'numberDisplay' ),
+      visiblePropertyOptions: { phetioFeatured: true }
+    } );
+
     // Merge all nested options in one block.
     const options: typeof initialOptions = combineOptions<typeof initialOptions>( {
 
@@ -390,16 +404,7 @@ export default class NumberControl extends WidthSizable( Node ) {
       },
 
       // Options propagated to NumberDisplay
-      numberDisplayOptions: {
-        textOptions: {
-          font: new PhetFont( 12 ),
-          stringPropertyOptions: { phetioFeatured: true }
-        },
-
-        // phet-io
-        tandem: initialOptions.tandem.createTandem( 'numberDisplay' ),
-        visiblePropertyOptions: { phetioFeatured: true }
-      },
+      numberDisplayOptions: createDisplayDefaults(),
 
       // Options propagated to the title Text Node
       titleNodeOptions: {
@@ -419,10 +424,9 @@ export default class NumberControl extends WidthSizable( Node ) {
 
     const useNumberField = options.useNumberField;
     assert && assert( useNumberField || !options.numberDisplayFirst, 'numberDisplayFirst requires useNumberField' );
-    assert && assert( useNumberField || _.isEmpty( _.pick( options.numberDisplayOptions, NUMBER_FIELD_ENTRY_OPTION_KEYS ) ),
-      'NumberField entry options apply only with useNumberField' );
-    assert && assert( !useNumberField || !options.numberDisplayOptions.numberFormatter, 'numberFormatter is not supported with useNumberField, use valuePattern' );
-    assert && assert( !useNumberField || typeof options.numberDisplayOptions.decimalPlaces === 'number', 'useNumberField requires numberDisplayOptions.decimalPlaces' );
+    assert && assert( useNumberField ? !providedOptions?.numberDisplayOptions : !options.numberFieldOptions,
+      'numberFieldOptions require useNumberField, and numberDisplayOptions are not supported with it' );
+    assert && assert( !useNumberField || options.numberFieldOptions, 'useNumberField requires numberFieldOptions for decimalPlaces' );
 
     // pdom - for alternative input, the number control is accessed entirely through slider interaction and these
     // arrow buttons are not tab navigable
@@ -439,8 +443,6 @@ export default class NumberControl extends WidthSizable( Node ) {
     // An editable display takes the range as a Property. A constant one stands in when there is no enabled range.
     const ownedRangeProperty = ( useNumberField && !options.enabledRangeProperty ) ? new Property( numberRange ) : null;
 
-    // The display options are asserted above to hold no formatter and a decimal place count, which the cast cannot
-    // express.
     const numberFieldOptions = combineOptions<NumberFieldOptions>( {
 
       // Up and Down step by the arrow button delta, which is also the interval the control rounds to.
@@ -449,14 +451,12 @@ export default class NumberControl extends WidthSizable( Node ) {
 
       // A step sounds the same as the slider.
       soundGenerator: options.soundGenerator,
-
-      // The slider makes the control operable with touch, so a keypad is optional.
       keypadOverlay: null,
 
       // This control's enabledProperty drives the field, so the field does not offer a second one.
       enabledProperty: this.enabledProperty,
       phetioEnabledPropertyInstrumented: false
-    }, options.numberDisplayOptions as NumberFieldOptions );
+    }, createDisplayDefaults(), options.numberFieldOptions );
 
     const numberDisplay: NumberDisplay = useNumberField ?
                                          new NumberField( numberProperty, options.enabledRangeProperty || ownedRangeProperty!, numberFieldOptions ) :
