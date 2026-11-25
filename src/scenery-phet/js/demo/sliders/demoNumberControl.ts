@@ -123,7 +123,7 @@ export default function demoNumberControl( layoutBounds: Bounds2 ): Node {
       new Text( 'Text editable', { font: new PhetFont( { size: 16, weight: 'bold' } ) } ),
       new NumberControl( 'Weight:', weightProperty, weightRange,
         combineOptions<NumberControlOptions>( {}, numberControlOptions, {
-          textEditable: true,
+          useNumberField: true,
           numberDisplayOptions: {
             decimalPlaces: 0
           }

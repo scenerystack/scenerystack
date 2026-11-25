@@ -184,7 +184,7 @@ const ROWS: ComponentRow[] = [
     createComponent: createNumberField
   },
   {
-    label: 'NumberSpinner, textEditable',
+    label: 'NumberSpinner, useNumberField',
     accessibleNameSuffix: 'value with arrows',
     tandemSuffix: 'Spinner',
     createComponent: createEditableNumberSpinner
@@ -483,7 +483,7 @@ function createNumberField( numberProperty: NumberProperty, rangeProperty: TRead
 function createEditableNumberSpinner( numberProperty: NumberProperty, rangeProperty: TReadOnlyProperty<Range>,
                                       fieldOptions: NumberFieldOptions, componentOptions: ComponentOptions, tandem: Tandem ): ReturnType<ComponentFactory> {
   const numberSpinner = new NumberSpinner( numberProperty, rangeProperty, combineOptions<NumberSpinnerOptions>( {
-    textEditable: true,
+    useNumberField: true,
     deltaValue: fieldOptions.keyboardStep,
     numberDisplayOptions: _.omit( fieldOptions, 'keyboardStep' ),
     tandem: tandem
