@@ -35,6 +35,9 @@ export default function demoNumberControl( layoutBounds: Bounds2 ): Node {
   // Font for all text in the demo. The arrow buttons scale to match the height of the number display, so they follow it.
   const font = new PhetFont( 16 );
 
+  // The weight's units, for the display whether or not it is editable.
+  const valuePattern = '{0} lbs';
+
   // options shared by all NumberControls
   const numberControlOptions: NumberControlOptions = {
     enabledProperty: enabledProperty,
@@ -45,7 +48,7 @@ export default function demoNumberControl( layoutBounds: Bounds2 ): Node {
       textOptions: {
         font: font
       },
-      valuePattern: '{0} lbs'
+      valuePattern: valuePattern
     },
     sliderOptions: {
       trackSize: trackSize,
@@ -122,10 +125,14 @@ export default function demoNumberControl( layoutBounds: Bounds2 ): Node {
     children: [
       new Text( 'Text editable', { font: new PhetFont( { size: 16, weight: 'bold' } ) } ),
       new NumberControl( 'Weight:', weightProperty, weightRange,
-        combineOptions<NumberControlOptions>( {}, numberControlOptions, {
+        combineOptions<NumberControlOptions>( {}, _.omit( numberControlOptions, 'numberDisplayOptions' ), {
           useNumberField: true,
-          numberDisplayOptions: {
-            decimalPlaces: 0
+          numberFieldOptions: {
+            decimalPlaces: 0,
+            textOptions: {
+              font: font
+            },
+            valuePattern: valuePattern
           }
         } ) )
     ]

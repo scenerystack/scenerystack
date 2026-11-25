@@ -488,14 +488,14 @@ function createNumberField( numberProperty: NumberProperty, rangeProperty: TRead
 
 /**
  * Creates an editable NumberSpinner for a grid cell. The spinner takes the step as deltaValue and everything else
- * as its display options.
+ * as its field options.
  */
 function createEditableNumberSpinner( numberProperty: NumberProperty, rangeProperty: TReadOnlyProperty<Range>,
                                       fieldOptions: NumberFieldOptions, componentOptions: ComponentOptions, tandem: Tandem ): ReturnType<ComponentFactory> {
   const numberSpinner = new NumberSpinner( numberProperty, rangeProperty, combineOptions<NumberSpinnerOptions>( {
     useNumberField: true,
     deltaValue: fieldOptions.keyboardStep,
-    numberDisplayOptions: _.omit( fieldOptions, 'keyboardStep' ),
+    numberFieldOptions: _.omit( fieldOptions, 'keyboardStep' ),
     tandem: tandem
   }, componentOptions ) );
   const numberField = numberSpinner.numberDisplay;
