@@ -205,7 +205,7 @@ export default function demoNumberField( layoutBounds: Bounds2, providedOptions:
 
   // Both views are given the same footprint so the radio buttons stay put when the view changes.
   const viewAlignGroup = new AlignGroup();
-  const gridView = viewAlignGroup.createBox( createGridPanel( tandem ), {
+  const gridView = viewAlignGroup.createBox( createGridPanel( keypadOverlay, tandem ), {
     visibleProperty: new DerivedProperty( [ viewProperty ], view => view === 'grid' )
   } );
   const keypadView = viewAlignGroup.createBox( createKeypadPanel( keypadOverlay, tandem ), {
@@ -255,9 +255,10 @@ function createViewRadioButtonGroup( viewProperty: Property<DemoView> ): Node {
  * Creates the grid view. A title, the grid of components, and a checkbox that toggles enabled on the first row, to
  * verify disabled appearance and removal from text entry and tab order.
  *
+ * @param keypadOverlay - the keypad for touch entry in the grid's fields
  * @param tandem - for the components and their values
  */
-function createGridPanel( tandem: Tandem ): Node {
+function createGridPanel( keypadOverlay: KeypadOverlay, tandem: Tandem ): Node {
 
   const title = new Text( 'NumberField out-of-range behaviors', { font: TITLE_FONT } );
   const subtitle = new Text( 'Each column is one behavior and each row is one component. Open an info button for the rules.', {
@@ -275,7 +276,7 @@ function createGridPanel( tandem: Tandem ): Node {
     align: 'left',
     children: [
       new VBox( { spacing: 4, align: 'left', children: [ title, subtitle ] } ),
-      createGrid( firstRowEnabledProperty, tandem ),
+      createGrid( firstRowEnabledProperty, keypadOverlay, tandem ),
       new HSeparator( { stroke: RULE_STROKE } ),
       enabledCheckbox
     ]
@@ -289,9 +290,10 @@ function createGridPanel( tandem: Tandem ): Node {
  * every header, label, and cell.
  *
  * @param firstRowEnabledProperty - whether the components in the first row are enabled
+ * @param keypadOverlay - the keypad for touch entry in the grid's fields
  * @param tandem - for the components and their values
  */
-function createGrid( firstRowEnabledProperty: TReadOnlyProperty<boolean>, tandem: Tandem ): Node {
+function createGrid( firstRowEnabledProperty: TReadOnlyProperty<boolean>, keypadOverlay: KeypadOverlay, tandem: Tandem ): Node {
 
   // Content occupies the even rows and columns. The odd rows and columns hold the grid lines.
   const gridColumnOf = ( contentColumn: number ) => 2 * contentColumn;
@@ -312,7 +314,7 @@ function createGrid( firstRowEnabledProperty: TReadOnlyProperty<boolean>, tandem
 
   const cells = ROWS.flatMap( ( row, rowIndex ) => COLUMNS.map( ( column, columnIndex ) =>
     createCell( row, column, gridColumnOf( columnIndex + 1 ), gridRowOf( rowIndex + 1 ),
-      rowIndex === 0 ? firstRowEnabledProperty : new BooleanProperty( true ), tandem ) ) );
+      rowIndex === 0 ? firstRowEnabledProperty : new BooleanProperty( true ), keypadOverlay, tandem ) ) );
 
   // Horizontal lines span the full width. Vertical lines are one per content row, so no two lines claim the same
   // grid cell where they cross. Providing layoutOptions replaces the separator defaults, so stretch is restated or
@@ -410,10 +412,11 @@ function createInfoButton( outOfRangeBehavior: OutOfRangeBehavior ): Node {
  * @param gridColumn - the column index in the grid
  * @param gridRow - the row index in the grid
  * @param enabledProperty - whether the component is enabled
+ * @param keypadOverlay - the keypad for touch entry in the field
  * @param tandem - for the component and its value
  */
 function createCell( row: ComponentRow, column: BehaviorColumn, gridColumn: number, gridRow: number,
-                     enabledProperty: TReadOnlyProperty<boolean>, tandem: Tandem ): Node {
+                     enabledProperty: TReadOnlyProperty<boolean>, keypadOverlay: KeypadOverlay, tandem: Tandem ): Node {
 
   const tandemName = `${column.outOfRangeBehavior}${row.tandemSuffix}`;
 
@@ -441,7 +444,8 @@ function createCell( row: ComponentRow, column: BehaviorColumn, gridColumn: numb
     textOptions: { font: FONT },
     backgroundStroke: 'rgb( 120, 120, 120 )',
     cornerRadius: 4,
-    minBackgroundWidth: 150
+    minBackgroundWidth: 150,
+    keypadOverlay: keypadOverlay
   };
 
   const componentOptions: ComponentOptions = {

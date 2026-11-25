@@ -256,6 +256,9 @@ export default class NumberSpinner extends Node {
       keyboardStep: options.deltaValue,
       tandem: displayTandem,
 
+      // The arrow buttons make the spinner operable with touch, so a keypad is optional.
+      keypadOverlay: null,
+
       // The spinner's own enabledProperty drives the field, so the field does not offer a second one.
       phetioEnabledPropertyInstrumented: false
     }, fieldAccessibleOptions, options.numberDisplayOptions as NumberFieldOptions );

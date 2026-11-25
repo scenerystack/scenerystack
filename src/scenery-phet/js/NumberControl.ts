@@ -450,6 +450,9 @@ export default class NumberControl extends WidthSizable( Node ) {
       // A step sounds the same as the slider.
       soundGenerator: options.soundGenerator,
 
+      // The slider makes the control operable with touch, so a keypad is optional.
+      keypadOverlay: null,
+
       // This control's enabledProperty drives the field, so the field does not offer a second one.
       enabledProperty: this.enabledProperty,
       phetioEnabledPropertyInstrumented: false
