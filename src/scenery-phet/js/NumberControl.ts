@@ -178,12 +178,12 @@ type SelfOptions = {
 
   // Whether the value can be typed as well as set with the slider. When true the number display is a NumberField and
   // a second stop in the traversal order, with the same accessible name as the slider.
-  textEditable?: boolean;
+  useNumberField?: boolean;
 
-  // When textEditable, whether the number display comes before the slider in the traversal order.
+  // When useNumberField, whether the number display comes before the slider in the traversal order.
   numberDisplayFirst?: boolean;
 
-  // Subcomponent options objects. NumberField's entry options apply only when textEditable, and a numberFormatter only
+  // Subcomponent options objects. NumberField's entry options apply only when useNumberField, and a numberFormatter only
   // when not, both asserted.
   numberDisplayOptions?: NumberControlDisplayOptions;
   sliderOptions?: NumberControlSliderOptions;
@@ -272,7 +272,7 @@ export default class NumberControl extends WidthSizable( Node ) {
       // {boolean} If set to true, then increment/decrement arrow buttons will be added to the NumberControl
       includeArrowButtons: true,
 
-      textEditable: false,
+      useNumberField: false,
       numberDisplayFirst: false,
 
       soundGenerator: DEFAULT_SOUND,
@@ -417,12 +417,12 @@ export default class NumberControl extends WidthSizable( Node ) {
       options.sliderOptions.enabledRangeProperty = options.enabledRangeProperty;
     }
 
-    const textEditable = options.textEditable;
-    assert && assert( textEditable || !options.numberDisplayFirst, 'numberDisplayFirst requires textEditable' );
-    assert && assert( textEditable || _.isEmpty( _.pick( options.numberDisplayOptions, NUMBER_FIELD_ENTRY_OPTION_KEYS ) ),
-      'NumberField entry options apply only with textEditable' );
-    assert && assert( !textEditable || !options.numberDisplayOptions.numberFormatter, 'numberFormatter is not supported with textEditable, use valuePattern' );
-    assert && assert( !textEditable || typeof options.numberDisplayOptions.decimalPlaces === 'number', 'textEditable requires numberDisplayOptions.decimalPlaces' );
+    const useNumberField = options.useNumberField;
+    assert && assert( useNumberField || !options.numberDisplayFirst, 'numberDisplayFirst requires useNumberField' );
+    assert && assert( useNumberField || _.isEmpty( _.pick( options.numberDisplayOptions, NUMBER_FIELD_ENTRY_OPTION_KEYS ) ),
+      'NumberField entry options apply only with useNumberField' );
+    assert && assert( !useNumberField || !options.numberDisplayOptions.numberFormatter, 'numberFormatter is not supported with useNumberField, use valuePattern' );
+    assert && assert( !useNumberField || typeof options.numberDisplayOptions.decimalPlaces === 'number', 'useNumberField requires numberDisplayOptions.decimalPlaces' );
 
     // pdom - for alternative input, the number control is accessed entirely through slider interaction and these
     // arrow buttons are not tab navigable
@@ -437,7 +437,7 @@ export default class NumberControl extends WidthSizable( Node ) {
                       new Text( title, options.titleNodeOptions );
 
     // An editable display takes the range as a Property. A constant one stands in when there is no enabled range.
-    const ownedRangeProperty = ( textEditable && !options.enabledRangeProperty ) ? new Property( numberRange ) : null;
+    const ownedRangeProperty = ( useNumberField && !options.enabledRangeProperty ) ? new Property( numberRange ) : null;
 
     // The display options are asserted above to hold no formatter and a decimal place count, which the cast cannot
     // express.
@@ -455,7 +455,7 @@ export default class NumberControl extends WidthSizable( Node ) {
       phetioEnabledPropertyInstrumented: false
     }, options.numberDisplayOptions as NumberFieldOptions );
 
-    const numberDisplay: NumberDisplay = textEditable ?
+    const numberDisplay: NumberDisplay = useNumberField ?
                                          new NumberField( numberProperty, options.enabledRangeProperty || ownedRangeProperty!, numberFieldOptions ) :
                                          new NumberDisplay( numberProperty, numberRange, options.numberDisplayOptions );
 

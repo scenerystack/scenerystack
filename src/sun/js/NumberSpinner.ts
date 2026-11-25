@@ -54,7 +54,7 @@ type SelfOptions = {
   // By default, arrows are scaled to fit dimensions of value background. This is an additional scale factor.
   arrowsScale?: number | null;
 
-  // Played for each step. Not supported with textEditable, since the field plays its own step sounds. Customize those
+  // Played for each step. Not supported with useNumberField, since the field plays its own step sounds. Customize those
   // with the field's sound options in numberDisplayOptions.
   arrowsSoundPlayer?: TSoundPlayer;
 
@@ -71,21 +71,21 @@ type SelfOptions = {
   ySpacing?: number;
 
   // Whether the value can be typed as well as stepped. When true the display is a NumberField.
-  textEditable?: boolean;
+  useNumberField?: boolean;
 
   // Options for the display in either mode. NumberDisplay options apply to both. NumberField's entry options apply
-  // only when textEditable, and a numberFormatter only when not, both asserted. Accessible name, help text and the
+  // only when useNumberField, and a numberFormatter only when not, both asserted. Accessible name, help text and the
   // object response are set on this Node and forwarded to the display.
   numberDisplayOptions?: SpinnerDisplayOptions;
 
-  // The value spoken when a typed entry commits, forwarded to the field when textEditable, see NumberField. The
-  // stepped display speaks through createAriaValueText instead, so this is not supported without textEditable.
+  // The value spoken when a typed entry commits, forwarded to the field when useNumberField, see NumberField. The
+  // stepped display speaks through createAriaValueText instead, so this is not supported without useNumberField.
   accessibleObjectResponse?: TAlertable;
 
   // ArrowButton options
   arrowButtonOptions?: ArrowButtonOptions;
 
-  // arrow button pointer areas. When textEditable, a button's area is trimmed back to the button's edge on the side
+  // arrow button pointer areas. When useNumberField, a button's area is trimmed back to the button's edge on the side
   // facing the display, since the display takes presses of its own, so the dilation only grows the area outward and
   // between the buttons there.
   touchAreaXDilation?: number;
@@ -109,7 +109,7 @@ type AccessibleNumberDisplayOptions = StrictOmit<AccessibleNumberSpinnerOptions,
 // A NumberDisplay with the spinner's accessibility mixed in. The display is what mixes in AccessibleNumberSpinner,
 // not the spinner itself. That way the spinner can use this accessible NumberDisplay or a NumberField, which brings
 // its own accessibility. It is unfortunate that the spinner has to forward accessibility options and setters down to
-// the display, but it allows typing in any NumberSpinner with a single option, textEditable: true.
+// the display, but it allows typing in any NumberSpinner with a single option, useNumberField: true.
 class AccessibleNumberDisplay extends AccessibleNumberSpinner( NumberDisplay, 2 ) {}
 
 // Clients set accessibility options on the spinner, but its display is the accessible element, so they are forwarded
@@ -156,7 +156,7 @@ export default class NumberSpinner extends Node {
       deltaValue: 1,
       xSpacing: 5,
       ySpacing: 3,
-      textEditable: false,
+      useNumberField: false,
       numberDisplayOptions: {
         cornerRadius: 5,
         backgroundStroke: 'black'
@@ -197,24 +197,24 @@ export default class NumberSpinner extends Node {
       linkedElementOptions: {}
     }, providedOptions );
 
-    const textEditable = options.textEditable;
-    assert && assert( !textEditable || ( !options.incrementFunction && !options.decrementFunction ),
-      'incrementFunction and decrementFunction are not supported with textEditable, every step goes through the field' );
-    assert && assert( textEditable || _.isEmpty( _.pick( options.numberDisplayOptions, NUMBER_FIELD_ENTRY_OPTION_KEYS ) ),
-      'NumberField entry options apply only with textEditable' );
-    assert && assert( !textEditable || !options.numberDisplayOptions.numberFormatter, 'numberFormatter is not supported with textEditable, use valuePattern' );
-    assert && assert( !textEditable || typeof options.numberDisplayOptions.decimalPlaces === 'number', 'textEditable requires numberDisplayOptions.decimalPlaces' );
+    const useNumberField = options.useNumberField;
+    assert && assert( !useNumberField || ( !options.incrementFunction && !options.decrementFunction ),
+      'incrementFunction and decrementFunction are not supported with useNumberField, every step goes through the field' );
+    assert && assert( useNumberField || _.isEmpty( _.pick( options.numberDisplayOptions, NUMBER_FIELD_ENTRY_OPTION_KEYS ) ),
+      'NumberField entry options apply only with useNumberField' );
+    assert && assert( !useNumberField || !options.numberDisplayOptions.numberFormatter, 'numberFormatter is not supported with useNumberField, use valuePattern' );
+    assert && assert( !useNumberField || typeof options.numberDisplayOptions.decimalPlaces === 'number', 'useNumberField requires numberDisplayOptions.decimalPlaces' );
 
     // The option has a default, so only the options that were provided show whether a client set it.
-    assert && assert( !textEditable || providedOptions?.arrowsSoundPlayer === undefined,
-      'arrowsSoundPlayer is not supported with textEditable, use the sound options in numberDisplayOptions' );
+    assert && assert( !useNumberField || providedOptions?.arrowsSoundPlayer === undefined,
+      'arrowsSoundPlayer is not supported with useNumberField, use the sound options in numberDisplayOptions' );
 
     // TODO: The two modes speak their value through different options. Can be simplified when there is only one
     //  option for it, see https://github.com/phetsims/sun/issues/929
-    assert && assert( !textEditable || !options.createAriaValueText,
-      'createAriaValueText is not supported with textEditable, use accessibleObjectResponse' );
-    assert && assert( textEditable || options.accessibleObjectResponse === undefined,
-      'accessibleObjectResponse is only supported with textEditable, use createAriaValueText' );
+    assert && assert( !useNumberField || !options.createAriaValueText,
+      'createAriaValueText is not supported with useNumberField, use accessibleObjectResponse' );
+    assert && assert( useNumberField || options.accessibleObjectResponse === undefined,
+      'accessibleObjectResponse is only supported with useNumberField, use createAriaValueText' );
 
     // Defaults for incrementFunction and decrementFunction
     const incrementFunction = options.incrementFunction || ( ( value: number ) => value + options.deltaValue );
@@ -269,7 +269,7 @@ export default class NumberSpinner extends Node {
       tandem: displayTandem
     }, displayAccessibleOptions, options.numberDisplayOptions );
 
-    const numberDisplay: NumberDisplay = textEditable ?
+    const numberDisplay: NumberDisplay = useNumberField ?
                                          new NumberField( numberProperty, rangeProperty, numberFieldOptions ) :
                                          new AccessibleNumberDisplay( numberProperty, rangeProperty.value, accessibleNumberDisplayOptions );
 
@@ -371,7 +371,7 @@ export default class NumberSpinner extends Node {
       if ( options.arrowsPosition === 'bothRight' ) {
         incrementArea = incrementArea.shiftedY( -yDilation );
         decrementArea = decrementArea.shiftedY( yDilation );
-        if ( textEditable ) {
+        if ( useNumberField ) {
           incrementArea = incrementArea.withMinX( incrementBounds.minX );
           decrementArea = decrementArea.withMinX( decrementBounds.minX );
         }
@@ -379,16 +379,16 @@ export default class NumberSpinner extends Node {
       else if ( options.arrowsPosition === 'bothBottom' ) {
         incrementArea = incrementArea.shiftedX( xDilation );
         decrementArea = decrementArea.shiftedX( -xDilation );
-        if ( textEditable ) {
+        if ( useNumberField ) {
           incrementArea = incrementArea.withMinY( incrementBounds.minY );
           decrementArea = decrementArea.withMinY( decrementBounds.minY );
         }
       }
-      else if ( textEditable && options.arrowsPosition === 'leftRight' ) {
+      else if ( useNumberField && options.arrowsPosition === 'leftRight' ) {
         incrementArea = incrementArea.withMinX( incrementBounds.minX );
         decrementArea = decrementArea.withMaxX( decrementBounds.maxX );
       }
-      else if ( textEditable && options.arrowsPosition === 'topBottom' ) {
+      else if ( useNumberField && options.arrowsPosition === 'topBottom' ) {
         incrementArea = incrementArea.withMaxY( incrementBounds.maxY );
         decrementArea = decrementArea.withMinY( decrementBounds.minY );
       }
