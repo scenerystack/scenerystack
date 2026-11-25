@@ -30,8 +30,7 @@
  * all. Escape reverts the entry to the value from when the edit began. A touch press does nothing on its own, since
  * the mobile soft keyboard is suppressed, so touch needs one of two things. With a keypadOverlay, a touch press
  * begins a keypad edit, in which an on-screen keypad edits the field through NumberField methods like insertText.
- * Or a host such as NumberSpinner adds arrow buttons that step through stepValue, which is enough when a design does
- * not need typed entry on touch.
+ * Or a host such as NumberSpinner adds arrow buttons that step through stepValue, and passes a null keypadOverlay.
  *
  * Typing goes into a hidden native text input, and the field draws a mirror of its text, caret, and selection. With
  * a PDOM, that input is the field's primary sibling. Without one, as in a sim that does not support interactive
@@ -185,11 +184,11 @@ type SelfOptions = {
   // override for a field whose units come from a valuePattern instead, or whose unit has no spoken symbol.
   accessibleUnits?: PDOMValueType;
 
-  // An on-screen keypad shared by the fields of a screen, see KeypadOverlay. When provided, a touch press begins a
-  // keypad edit and shows the keypad beside this field. When null, a touch press does nothing, since the soft
-  // keyboard is suppressed and a caret that nothing can type into is a dead end. Providing the overlay is the opt-in
-  // for a keypad, fields without one never show it.
-  keypadOverlay?: KeypadOverlay | null;
+  // An on-screen keypad shared by the fields of a screen, see KeypadOverlay. A touch press begins a keypad edit and
+  // shows the keypad beside this field. Required so that every field is operable with touch. Pass null only when the
+  // value can be changed with touch some other way, such as NumberSpinner's arrow buttons. With null a touch press
+  // does nothing, since the soft keyboard is suppressed.
+  keypadOverlay: KeypadOverlay | null;
 
   // Where the overlay places its keypad relative to this field, in the overlay's coordinate frame, which is the
   // ScreenView's when the overlay is its direct child. Defaults to just above the field, horizontally centered on it.
@@ -435,9 +434,9 @@ export default class NumberField extends Voicing( NumberDisplay ) {
    * @param rangeProperty - the allowed range, applied at commit and used to size the display
    * @param providedOptions
    */
-  public constructor( numberProperty: TProperty<number | null>, rangeProperty: TReadOnlyProperty<Range>, providedOptions?: NumberFieldOptions ) {
+  public constructor( numberProperty: TProperty<number | null>, rangeProperty: TReadOnlyProperty<Range>, providedOptions: NumberFieldOptions ) {
 
-    const options = optionize<NumberFieldOptions, StrictOmit<SelfOptions, 'keyboardStep' | 'decimalPlaces' | 'accessibleObjectResponse' | 'soundGenerator'>, ParentOptions>()( {
+    const options = optionize<NumberFieldOptions, StrictOmit<SelfOptions, 'keyboardStep' | 'decimalPlaces' | 'keypadOverlay' | 'accessibleObjectResponse' | 'soundGenerator'>, ParentOptions>()( {
       outOfRangeBehavior: 'clamp',
       keepFlagOnBlur: false,
       constrainValue: value => value,
@@ -449,7 +448,6 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       errorBorderColor: 'rgb(206,55,47)',
       selectionFill: 'rgb(179,215,255)',
       allowEmpty: false,
-      keypadOverlay: null,
       keypadPlacement: {},
       positionKeypad: null,
       shiftKeyboardStep: null,
