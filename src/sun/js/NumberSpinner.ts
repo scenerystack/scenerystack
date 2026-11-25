@@ -71,7 +71,7 @@ type SelfOptions = {
   ySpacing?: number;
 
   // Whether the value can be typed as well as stepped. When true the display is a NumberField. Not supported with
-  // leftRight arrows.
+  // leftRight arrows, which suggest that Left and Right arrow keys change the value when they move the caret.
   useNumberField?: boolean;
 
   // Options for the display in either mode. NumberDisplay options apply to both. NumberField's entry options apply
