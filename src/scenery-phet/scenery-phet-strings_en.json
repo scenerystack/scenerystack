@@ -2266,7 +2266,7 @@
     },
     "numberField": {
       "accessibleRoleDescription": {
-        "value": "editable number field"
+        "value": "number field"
       },
       "invalidEntryContextResponse": {
         "value": "Invalid entry."

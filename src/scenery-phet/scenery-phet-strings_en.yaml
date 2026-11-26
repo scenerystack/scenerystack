@@ -1192,10 +1192,9 @@ a11y:
                  *[other] { $value } volts per nanometer
                }
 
-  # NumberField's role description replaces the screen reader's "edit text", so it must still say typing works
-  # while hinting that arrow keys step.
+  # NumberField's role description replaces the screen reader's "edit text" and hints that arrow keys step.
   numberField:
-    accessibleRoleDescription: editable number field
+    accessibleRoleDescription: number field
 
     # Spoken when typing is refused because the text would not be a valid number.
     invalidEntryContextResponse: Invalid entry.
