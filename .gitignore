@@ -1,5 +1,8 @@
 # Everything the build makes, see js/build.ts
 /build/
+
+# A clone of the translated strings, for building outside totality, see js/build.ts
+/babel/
 /dist/
 
 # Build output of the repos in src/

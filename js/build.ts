@@ -13,6 +13,9 @@
  * repos, starting from the hand-written files in stub-src/, and build/dist/ holds the compiled output. The build
  * works from inside build/. See https://github.com/phetsims/totality/issues/821
  *
+ * The build also reads babel, the translated strings, which is a clone of its own. See findBabelDirectory for where it
+ * looks, or pass --babel=<path>.
+ *
  * Use local references to build/ for testing.
  *
  * Then for publishing, from build/:
@@ -58,7 +61,6 @@ import { writeDependencies } from './writeDependencies.js';
 import { excludedSourcePaths } from './data/excludedSourcePaths.js';
 import ChipperStringUtils from '../src/chipper/js/common/ChipperStringUtils.js';
 import { getFluentInternalReferences } from '../src/chipper/js/modulify/getFluentInternalReferences.js';
-import { getRepoDirectory } from '../src/perennial-alias/js/common/repos/getRepoDirectory.js';
 
 type Repo = string;
 
@@ -73,8 +75,44 @@ const BUILD_DIRECTORY = path.join( PROJECT_DIRECTORY, 'build' );
 // The repos as they are developed, relative to the build directory. The build reads them and never writes to them.
 const SOURCE_DIRECTORY = '../src';
 
+// The option that says where babel is, for a clone that is in none of the places the build looks
+const BABEL_OPTION = '--babel=';
+
+/**
+ * Finds babel, the public repository of translated strings at https://github.com/phetsims/babel. It is data that the
+ * build reads, and is not part of this project, so it is a clone of its own. The build looks, in order, at the path
+ * given with --babel=, where a checkout of totality keeps it, a clone inside this project (which git ignores), and a
+ * clone beside this project. It says nothing about where it looked unless it finds none, since most who build
+ * scenerystack have no checkout of totality.
+ *
+ * @returns the absolute path of the babel clone
+ */
+const findBabelDirectory = (): string => {
+  const hasBabel = ( directory: string ) => fs.existsSync( path.join( directory, 'localeData.json' ) );
+
+  const option = process.argv.find( arg => arg.startsWith( BABEL_OPTION ) );
+  if ( option ) {
+    const directory = path.resolve( option.slice( BABEL_OPTION.length ) );
+    if ( !hasBabel( directory ) ) {
+      throw new Error( `${BABEL_OPTION}${directory} is not a clone of babel: it has no localeData.json` );
+    }
+    return directory;
+  }
+
+  const candidates = [
+    path.join( PROJECT_DIRECTORY, '../simstack/sim-tooling/babel' ),
+    path.join( PROJECT_DIRECTORY, 'babel' ),
+    path.join( PROJECT_DIRECTORY, '../babel' )
+  ];
+  const found = candidates.find( hasBabel );
+  if ( !found ) {
+    throw new Error( `The build needs babel, the translated strings. Clone it into this project with\n  git clone https://github.com/phetsims/babel.git ${path.join( PROJECT_DIRECTORY, 'babel' )}\nor say where a clone is with ${BABEL_OPTION}<path>` );
+  }
+  return found;
+};
+
 // The translated strings, relative to the build directory, with forward slashes
-const BABEL_DIRECTORY = path.relative( BUILD_DIRECTORY, getRepoDirectory( 'babel' ) ).replaceAll( path.sep, '/' );
+const BABEL_DIRECTORY = path.relative( BUILD_DIRECTORY, findBabelDirectory() ).replaceAll( path.sep, '/' );
 
 // Files of the project that the build directory needs a copy of, to be built and published as the package
 const PACKAGE_FILES = [ 'package.json', 'tsconfig.dev.json', 'rollup.config.mjs', '.madgerc', 'README.md', 'LICENSE', 'CHANGELOG.md' ];
