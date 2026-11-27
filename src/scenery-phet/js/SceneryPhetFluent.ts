@@ -696,8 +696,7 @@ const SceneryPhetFluent = {
       timingControlsStringProperty: _.get( SceneryPhetStrings, 'keyboardHelpDialog.timingControls.timingControlsStringProperty' ),
       pauseOrPlayActionStringProperty: _.get( SceneryPhetStrings, 'keyboardHelpDialog.timingControls.pauseOrPlayActionStringProperty' )
     },
-    _comment_0: new FluentComment( {"comment":"NumberField's role description replaces the screen reader's \"edit text\", so it must still say typing works","associatedKey":"numberField"} ),
-    _comment_1: new FluentComment( {"comment":"while hinting that arrow keys step.","associatedKey":"numberField"} ),
+    _comment_0: new FluentComment( {"comment":"NumberField's role description replaces the screen reader's \"edit text\" and hints that arrow keys step.","associatedKey":"numberField"} ),
     numberField: {
       editableNumberFieldStringProperty: _.get( SceneryPhetStrings, 'keyboardHelpDialog.numberField.editableNumberFieldStringProperty' ),
       _comment_0: new FluentComment( {"comment":"The digit keys have no icon or generated key description, so the row carries its own description.","associatedKey":"enterNumberDirectly"} ),
@@ -1066,8 +1065,7 @@ const SceneryPhetFluent = {
       symbolPatternStringProperty: _.get( SceneryPhetStrings, 'units.voltsPerNanometer.symbolPatternStringProperty' )
     }
   },
-  _comment_0: new FluentComment( {"comment":"NumberField's role description replaces the screen reader's \"edit text\", so it must still say typing works","associatedKey":"numberField"} ),
-  _comment_1: new FluentComment( {"comment":"while hinting that arrow keys step.","associatedKey":"numberField"} ),
+  _comment_0: new FluentComment( {"comment":"NumberField's role description replaces the screen reader's \"edit text\" and hints that arrow keys step.","associatedKey":"numberField"} ),
   numberField: {
     _comment_0: new FluentComment( {"comment":"The label NumberField.createRangeText produces. min and max are the ends of the allowed range, already formatted.","associatedKey":"rangePattern"} ),
     rangePatternStringProperty: _.get( SceneryPhetStrings, 'numberField.rangePatternStringProperty' ),
@@ -1129,8 +1127,7 @@ const SceneryPhetFluent = {
         chooseNewPatternStringProperty: _.get( SceneryPhetStrings, 'a11y.keyboardHelpDialog.comboBox.chooseNewPatternStringProperty' ),
         closeWithoutChangingStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_keyboardHelpDialog_comboBox_closeWithoutChanging', _.get( SceneryPhetStrings, 'a11y.keyboardHelpDialog.comboBox.closeWithoutChangingStringProperty' ) )
       },
-      _comment_0: new FluentComment( {"comment":"NumberField's role description replaces the screen reader's \"edit text\", so it must still say typing works","associatedKey":"numberField"} ),
-      _comment_1: new FluentComment( {"comment":"while hinting that arrow keys step.","associatedKey":"numberField"} ),
+      _comment_0: new FluentComment( {"comment":"NumberField's role description replaces the screen reader's \"edit text\" and hints that arrow keys step.","associatedKey":"numberField"} ),
       numberField: {
         _comment_0: new FluentComment( {"comment":"The digit keys have no icon or generated key description, so the row carries its own description.","associatedKey":"enterNumberDirectly"} ),
         enterNumberDirectlyStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_keyboardHelpDialog_numberField_enterNumberDirectly', _.get( SceneryPhetStrings, 'a11y.keyboardHelpDialog.numberField.enterNumberDirectlyStringProperty' ) )
@@ -1637,8 +1634,7 @@ const SceneryPhetFluent = {
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_voltsPerNanometer_pattern', _.get( SceneryPhetStrings, 'a11y.units.voltsPerNanometer.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       }
     },
-    _comment_0: new FluentComment( {"comment":"NumberField's role description replaces the screen reader's \"edit text\", so it must still say typing works","associatedKey":"numberField"} ),
-    _comment_1: new FluentComment( {"comment":"while hinting that arrow keys step.","associatedKey":"numberField"} ),
+    _comment_0: new FluentComment( {"comment":"NumberField's role description replaces the screen reader's \"edit text\" and hints that arrow keys step.","associatedKey":"numberField"} ),
     numberField: {
       accessibleRoleDescriptionStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_numberField_accessibleRoleDescription', _.get( SceneryPhetStrings, 'a11y.numberField.accessibleRoleDescriptionStringProperty' ) ),
       _comment_0: new FluentComment( {"comment":"Spoken when typing is refused because the text would not be a valid number.","associatedKey":"invalidEntryContextResponse"} ),
