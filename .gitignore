@@ -1,40 +1,10 @@
+# Everything the build makes, see js/build.ts
+/build/
 /dist/
 
 # Build output of the repos in src/
 src/chipper/dist
 src/*/build/
-
-stub-src/adapted-from-phet.ts
-stub-src/alpenglow.ts
-stub-src/assert.ts
-stub-src/axon.ts
-stub-src/bamboo.ts
-stub-src/brand.ts
-stub-src/chipper.ts
-stub-src/dot.ts
-stub-src/init.ts
-stub-src/joist.ts
-stub-src/kite.ts
-stub-src/mobius.ts
-stub-src/nitroglycerin.ts
-stub-src/perennial.ts
-stub-src/phet-core.ts
-stub-src/phetcommon.ts
-stub-src/query-string-machine.ts
-stub-src/scenery.ts
-stub-src/scenery-phet.ts
-stub-src/sim.ts
-stub-src/splash.ts
-stub-src/sun.ts
-stub-src/tambo.ts
-stub-src/tandem.ts
-stub-src/tappi.ts
-stub-src/twixt.ts
-stub-src/utterance-queue.ts
-stub-src/vegas.ts
-
-stub-src/scenerystack/isDevelopment.ts
-stub-src/scenerystack/isProduction.ts
 
 /third-party-licenses/
 /dependencies.json

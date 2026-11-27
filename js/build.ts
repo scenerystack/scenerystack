@@ -8,9 +8,14 @@
  *
  * `npm run build`
  *
- * Use local references for testing.
+ * The repos are read from src/, where they are developed, and are never changed. Everything the build makes goes in
+ * build/, which git ignores and which is laid out as the published package: build/src/ holds the patched copy of the
+ * repos, starting from the hand-written files in stub-src/, and build/dist/ holds the compiled output. The build
+ * works from inside build/. See https://github.com/phetsims/totality/issues/821
  *
- * Then for publishing:
+ * Use local references to build/ for testing.
+ *
+ * Then for publishing, from build/:
  *
  * `npm pack --dry-run` (to see what files will be included)
  * `npm version patch` (or minor/major)
@@ -53,12 +58,74 @@ import { writeDependencies } from './writeDependencies.js';
 import { excludedSourcePaths } from './data/excludedSourcePaths.js';
 import ChipperStringUtils from '../src/chipper/js/common/ChipperStringUtils.js';
 import { getFluentInternalReferences } from '../src/chipper/js/modulify/getFluentInternalReferences.js';
+import { getRepoDirectory } from '../src/perennial-alias/js/common/repos/getRepoDirectory.js';
 
 type Repo = string;
 
 const repos = scenerystackRepos;
 
+// The scenerystack project, which holds this build script in js/
+const PROJECT_DIRECTORY = path.resolve( __dirname, '..' );
+
+// Where everything the build makes goes. The build runs from inside it, so the relative paths below start here.
+const BUILD_DIRECTORY = path.join( PROJECT_DIRECTORY, 'build' );
+
+// The repos as they are developed, relative to the build directory. The build reads them and never writes to them.
+const SOURCE_DIRECTORY = '../src';
+
+// The translated strings, relative to the build directory, with forward slashes
+const BABEL_DIRECTORY = path.relative( BUILD_DIRECTORY, getRepoDirectory( 'babel' ) ).replaceAll( path.sep, '/' );
+
+// Files of the project that the build directory needs a copy of, to be built and published as the package
+const PACKAGE_FILES = [ 'package.json', 'tsconfig.dev.json', 'rollup.config.mjs', '.madgerc', 'README.md', 'LICENSE', 'CHANGELOG.md' ];
+
+/**
+ * Makes the build directory ready and moves into it: the package's own files, the hand-written sources that the
+ * patched copy starts from, and the installed dependencies.
+ */
+const enterBuildDirectory = (): void => {
+  fs.mkdirSync( BUILD_DIRECTORY, { recursive: true } );
+
+  for ( const file of PACKAGE_FILES ) {
+    fs.copyFileSync( path.join( PROJECT_DIRECTORY, file ), path.join( BUILD_DIRECTORY, file ) );
+  }
+
+  // tsconfig.json finds perennial's base configuration and type declarations in the repos, which are one directory
+  // further from the build directory than they are from the project.
+  const tsconfig = fs.readFileSync( path.join( PROJECT_DIRECTORY, 'tsconfig.json' ), 'utf8' );
+  const buildTsconfig = tsconfig
+    .replaceAll( '"./src/perennial-alias/tsconfig/', `"${SOURCE_DIRECTORY}/perennial-alias/tsconfig/` )
+    .replaceAll( '"src/perennial-alias/node_modules/', `"${SOURCE_DIRECTORY}/perennial-alias/node_modules/` );
+  if ( buildTsconfig === tsconfig ) {
+    throw new Error( 'tsconfig.json no longer names perennial as the build expects; update enterBuildDirectory' );
+  }
+  fs.writeFileSync( path.join( BUILD_DIRECTORY, 'tsconfig.json' ), buildTsconfig );
+
+  // The patched copy starts from the hand-written files, with nothing left from an earlier build.
+  fs.rmSync( path.join( BUILD_DIRECTORY, 'src' ), { recursive: true, force: true } );
+  fs.cpSync( path.join( PROJECT_DIRECTORY, 'stub-src' ), path.join( BUILD_DIRECTORY, 'src' ), { recursive: true } );
+
+  // The project's installed dependencies, which the patched copy imports and whose tools the build runs
+  const dependencies = path.join( PROJECT_DIRECTORY, 'node_modules' );
+  if ( !fs.existsSync( dependencies ) ) {
+    throw new Error( `${dependencies} is missing; run npm ci in ${PROJECT_DIRECTORY} first` );
+  }
+  const link = path.join( BUILD_DIRECTORY, 'node_modules' );
+  if ( !fs.existsSync( link ) ) {
+    fs.symlinkSync( dependencies, link, 'junction' );
+  }
+
+  process.chdir( BUILD_DIRECTORY );
+};
+
 const wipeDir = ( dirname: string ) => {
+
+  // Only the build's own output is ever wiped. The repos in src/ are tracked sources.
+  const resolved = path.resolve( dirname );
+  if ( !resolved.startsWith( BUILD_DIRECTORY + path.sep ) ) {
+    throw new Error( `Refusing to wipe ${resolved}, which is outside ${BUILD_DIRECTORY}` );
+  }
+
   if ( fs.existsSync( `./${dirname}` ) ) {
     fs.rmSync( `./${dirname}`, {
       recursive: true
@@ -91,7 +158,7 @@ const copyAndPatch = async ( options: {
   fs.writeFileSync( './src/scenerystack/isProduction.ts', `export const isProduction = ${options.isProduction};` );
   fs.writeFileSync( './src/scenerystack/isDevelopment.ts', `export const isDevelopment = ${!options.isProduction};` );
 
-  const localeData = JSON.parse( fs.readFileSync( '../babel/localeData.json', 'utf8' ) );
+  const localeData = JSON.parse( fs.readFileSync( `${BABEL_DIRECTORY}/localeData.json`, 'utf8' ) );
 
   // TODO: expose these on the global namespace? export them?
   const stringKeyToIdentifier = ( repo: string, stringKey: string ): string => {
@@ -121,7 +188,7 @@ const copyAndPatch = async ( options: {
 
     const stringReposInfo: { repo: string; requirejsNamespace: string }[] = [];
     for ( const repo of stringRepos ) {
-      const requireJSNamespace = JSON.parse( fs.readFileSync( `../${repo}/package.json`, 'utf8' ) ).phet.requirejsNamespace;
+      const requireJSNamespace = JSON.parse( fs.readFileSync( `${SOURCE_DIRECTORY}/${repo}/package.json`, 'utf8' ) ).phet.requirejsNamespace;
 
       stringReposInfo.push( { repo: repo, requirejsNamespace: requireJSNamespace } );
     }
@@ -741,10 +808,13 @@ type NumberLiteral = {
                     imports.push( importString );
                   }
 
+                  // What followed the string access is kept. Reading the string itself, with .value, would otherwise
+                  // leave the Property where a string is expected, see https://github.com/phetsims/totality/issues/640
                   modifiedContent = modifiedContent.slice( 0, matchedIndex ) + identifier + (
                                     ( matchedString.includes( '.format' ) ? '.format' : '' ) +
                                     ( matchedString.includes( '.createProperty' ) ? '.createProperty' : '' ) +
-                                    ( matchedString.includes( '.getDependentProperties' ) ? '.getDependentProperties' : '' )
+                                    ( matchedString.includes( '.getDependentProperties' ) ? '.getDependentProperties' : '' ) +
+                                    ( /StringProperty(?:'\s?\])?\.value$/.test( matchedString ) ? '.value' : '' )
                   ) + modifiedContent.slice( matchedIndex + matchedString.length );
                 }
 
@@ -869,7 +939,7 @@ type NumberLiteral = {
   };
 
   repos.forEach( repo => {
-    copyAndModify( repo, `../${repo}`, `./src/${repo}` );
+    copyAndModify( repo, `${SOURCE_DIRECTORY}/${repo}`, `./src/${repo}` );
   } );
   // Process some scenerystack files that do NOT get copied/modified
   copyAndModify( 'scenerystack', './src/scenerystack', './src/scenerystack', false );
@@ -1068,11 +1138,11 @@ ${exportLines.join( os.EOL )}`;
   const getStringFilesMap = ( stringRepo: string ): Record<string, any> => {
     // load string files into memory
     const stringFiles: Record<string, any> = {
-      en: JSON.parse( fs.readFileSync( `../${stringRepo}/${stringRepo}-strings_en.json`, 'utf8' ) )
+      en: JSON.parse( fs.readFileSync( `${SOURCE_DIRECTORY}/${stringRepo}/${stringRepo}-strings_en.json`, 'utf8' ) )
     };
     const locales = Object.keys( localeData );
     for ( const locale of locales ) {
-      const babelPath = `../babel/${stringRepo}/${stringRepo}-strings_${locale}.json`;
+      const babelPath = `${BABEL_DIRECTORY}/${stringRepo}/${stringRepo}-strings_${locale}.json`;
       if ( fs.existsSync( babelPath ) ) {
         stringFiles[ locale ] = JSON.parse( fs.readFileSync( babelPath, 'utf8' ) );
       }
@@ -1099,7 +1169,7 @@ ${exportLines.join( os.EOL )}`;
   for ( const stringRepo of Object.keys( usedFluentStrings ).sort() ) {
     const fluentRawStringKeys = usedFluentStrings[ stringRepo ].sort();
     if ( fluentRawStringKeys.length ) {
-      const fluentLines = fs.readFileSync( `../${stringRepo}/js/${pascalCase( stringRepo )}Fluent.ts`, 'utf8' ).split( '\n' ).map( line => line.trim() ).filter( line => line.includes( '_.get' ) );
+      const fluentLines = fs.readFileSync( `${SOURCE_DIRECTORY}/${stringRepo}/js/${pascalCase( stringRepo )}Fluent.ts`, 'utf8' ).split( '\n' ).map( line => line.trim() ).filter( line => line.includes( '_.get' ) );
 
       // raw key => fluent key dependencies (so we can figure out what to import and listen to)
       const fluentStringDependenciesMap: Record<string, Set<string>> = {};
@@ -1280,7 +1350,7 @@ export const ${fluentName} = ${basicName};
     // load string files into memory
     const stringFilesMap = getStringFilesMap( stringRepo );
 
-    const requireJSNamespace = JSON.parse( fs.readFileSync( `../${stringRepo}/package.json`, 'utf8' ) ).phet.requirejsNamespace;
+    const requireJSNamespace = JSON.parse( fs.readFileSync( `${SOURCE_DIRECTORY}/${stringRepo}/package.json`, 'utf8' ) ).phet.requirejsNamespace;
 
     const repoLocales = Object.keys( stringFilesMap );
 
@@ -1466,7 +1536,7 @@ const tscRun = async ( production: boolean ): Promise<void> => {
   }
 
   const tscResult = await execute( 'node', [
-    '../perennial-alias/node_modules/typescript/bin/tsc',
+    `${SOURCE_DIRECTORY}/perennial-alias/node_modules/typescript/bin/tsc`,
     ...( production ? [] : [ '--project', 'tsconfig.dev.json' ] )
   ], '.', { errors: 'resolve' } );
 
@@ -1505,8 +1575,10 @@ const madgeRun = async () => {
 
 ( async () => {
 
+  enterBuildDirectory();
+
   // dependencies.json
-  await writeDependencies();
+  await writeDependencies( SOURCE_DIRECTORY );
 
   // copy "production version" into ./src/
   await copyAndPatch( {
