@@ -14,6 +14,9 @@
  * input value, and it loses focus when the PDOM would take focus from a primary sibling. That happens when the Node is
  * hidden or removed from its Display, and on a press outside the Node.
  *
+ * Only NumberField uses this for now. Nothing here is specific to NumberField, so consider moving it to scenery when
+ * another component needs a text input without a PDOM.
+ *
  * @author Jesse Greenberg (PhET Interactive Simulations)
  */
 
@@ -25,7 +28,7 @@ import type Node from '../../scenery/js/nodes/Node.js';
 import DisplayedProperty from '../../scenery/js/util/DisplayedProperty.js';
 import sceneryPhet from './sceneryPhet.js';
 
-export type StandaloneInputListeners = {
+export type StandaloneTextInputListeners = {
   focus: () => void;
   blur: () => void;
   input: () => void;
@@ -34,19 +37,19 @@ export type StandaloneInputListeners = {
   beforeinput: ( event: InputEvent ) => void;
 };
 
-export default class StandaloneInputElement {
+export default class StandaloneTextInputElement {
 
   // The hidden text input.
   public readonly element: HTMLInputElement;
 
-  private readonly disposeStandaloneInputElement: () => void;
+  private readonly disposeStandaloneTextInputElement: () => void;
 
   /**
    * @param node - the Node whose primary sibling this stands in for
    * @param displays - the Displays showing the Node, none of which have a PDOM
    * @param listeners - receive the element's DOM events
    */
-  public constructor( node: Node, displays: Display[], listeners: StandaloneInputListeners ) {
+  public constructor( node: Node, displays: Display[], listeners: StandaloneTextInputListeners ) {
     this.element = document.createElement( 'input' );
     this.element.type = 'text';
 
@@ -110,7 +113,7 @@ export default class StandaloneInputElement {
     };
     displays.forEach( display => display.addInputListener( displayDownListener ) );
 
-    this.disposeStandaloneInputElement = () => {
+    this.disposeStandaloneTextInputElement = () => {
       displayedProperty.dispose();
       displays.forEach( display => display.removeInputListener( displayDownListener ) );
       this.element.removeEventListener( 'focus', listeners.focus );
@@ -164,8 +167,8 @@ export default class StandaloneInputElement {
    * Removes the element from the document and stops forwarding its events and following the Node.
    */
   public dispose(): void {
-    this.disposeStandaloneInputElement();
+    this.disposeStandaloneTextInputElement();
   }
 }
 
-sceneryPhet.register( 'StandaloneInputElement', StandaloneInputElement );
+sceneryPhet.register( 'StandaloneTextInputElement', StandaloneTextInputElement );

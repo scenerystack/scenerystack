@@ -34,7 +34,7 @@
  *
  * Typing goes into a hidden native text input, and the field draws a mirror of its text, caret, and selection. With
  * a PDOM, that input is the field's primary sibling. Without one, as in a sim that does not support interactive
- * description, the field creates a hidden input of its own the first time it is used, see StandaloneInputElement.
+ * description, the field creates a hidden input of its own the first time it is used, see StandaloneTextInputElement.
  * Mouse, keyboard, and keypad entry behave the same either way, but Tab only reaches the field with a PDOM.
  *
  * For a screen reader, focus, typing echo, and caret movement are read by the screen reader natively and do not show
@@ -104,7 +104,7 @@ import NumberEntryConstraint, { type OutOfRangeBehavior } from './NumberEntryCon
 import { DIGIT_GROUP_SEPARATOR, groupDigits } from './NumberFormatting.js';
 import sceneryPhet from './sceneryPhet.js';
 import SceneryPhetFluent from './SceneryPhetFluent.js';
-import StandaloneInputElement from './StandaloneInputElement.js';
+import StandaloneTextInputElement from './StandaloneTextInputElement.js';
 
 type SelfOptions = {
 
@@ -413,7 +413,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
 
   // The hidden input typed into when the field's Display has no PDOM, see the header. Created the first time the field
   // is used, since the field may not be on a Display when it is constructed. Null with a PDOM, and until first use.
-  private standaloneInput: StandaloneInputElement | null = null;
+  private standaloneTextInput: StandaloneTextInputElement | null = null;
 
   private readonly disposeNumberField: () => void;
 
@@ -718,7 +718,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       this.enabledProperty.unlink( enabledListener );
       maxCharactersProperty.dispose();
       this.stopCaretBlink();
-      this.standaloneInput?.dispose();
+      this.standaloneTextInput?.dispose();
       ownsSoundGenerator && this.soundGenerator?.dispose();
     };
   }
@@ -977,10 +977,10 @@ export default class NumberField extends Voicing( NumberDisplay ) {
    * be focused whether or not the sim supports interactive description.
    */
   public override focus(): void {
-    const standaloneInput = this.ensureStandaloneInput();
-    if ( standaloneInput ) {
+    const standaloneTextInput = this.ensureStandaloneTextInput();
+    if ( standaloneTextInput ) {
       affirm( this.focusable, 'trying to set focus on a NumberField that is not focusable' );
-      standaloneInput.focus();
+      standaloneTextInput.focus();
     }
     else {
       super.focus();
@@ -991,14 +991,14 @@ export default class NumberField extends Voicing( NumberDisplay ) {
    * Removes focus from the field, which commits the entry and ends the edit. Works with or without a PDOM, see focus.
    */
   public override blur(): void {
-    this.standaloneInput ? this.standaloneInput.blur() : super.blur();
+    this.standaloneTextInput ? this.standaloneTextInput.blur() : super.blur();
   }
 
   /**
    * Whether the field has focus, through its PDOM element or, without a PDOM, through its own hidden input.
    */
   public override isFocused(): boolean {
-    return super.isFocused() || !!this.standaloneInput?.focused;
+    return super.isFocused() || !!this.standaloneTextInput?.focused;
   }
 
   /**
@@ -1011,7 +1011,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     }
 
     // The keypad edits the element's text, so without a PDOM the hidden input must exist first.
-    this.ensureStandaloneInput();
+    this.ensureStandaloneTextInput();
 
     this._keypadEditActiveProperty.value = true;
 
@@ -1279,7 +1279,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
    */
   private get inputElement(): HTMLInputElement | null {
     return ( this.pdomInstances[ 0 ]?.peer?.primarySibling as HTMLInputElement | undefined ) ||
-           this.standaloneInput?.element ||
+           this.standaloneTextInput?.element ||
            null;
   }
 
@@ -1289,9 +1289,9 @@ export default class NumberField extends Voicing( NumberDisplay ) {
    * since a field may not be on a Display when it is constructed. A Display's PDOM support is fixed when it is
    * created, so once the hidden input exists it stays.
    */
-  private ensureStandaloneInput(): StandaloneInputElement | null {
-    if ( this.standaloneInput || this.pdomInstances.length > 0 ) {
-      return this.standaloneInput;
+  private ensureStandaloneTextInput(): StandaloneTextInputElement | null {
+    if ( this.standaloneTextInput || this.pdomInstances.length > 0 ) {
+      return this.standaloneTextInput;
     }
 
     const displays = this.getConnectedDisplays();
@@ -1299,7 +1299,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       return null;
     }
 
-    this.standaloneInput = new StandaloneInputElement( this, displays, {
+    this.standaloneTextInput = new StandaloneTextInputElement( this, displays, {
       focus: () => this.onFocus(),
       blur: () => this.onBlur(),
       input: () => this.onInput(),
@@ -1307,7 +1307,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       keyup: () => this.syncCaretFromElement(),
       beforeinput: event => this.onBeforeinput( event )
     } );
-    return this.standaloneInput;
+    return this.standaloneTextInput;
   }
 
   /**
@@ -1320,7 +1320,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
    */
   private setInputAttribute( attribute: string, value: string | boolean | number, type: 'attribute' | 'property' ): void {
     this.setPDOMAttribute( attribute, value, { type: type } );
-    this.standaloneInput?.setAttribute( attribute, value, type );
+    this.standaloneTextInput?.setAttribute( attribute, value, type );
   }
 
   /**
