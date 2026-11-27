@@ -76,6 +76,12 @@ type SelfOptions = {
   // of where focus is in the document. Only have one Keypad at a time that can receive global keyboard input
   // (an assertion will be thrown).
   useGlobalKeyboardListener?: boolean;
+
+  // If true, each key is its own button in the traversal order, and the Keypad itself is not focusable and takes no
+  // typed keys. Pair it with a field that takes typing and shows the value. If false, the Keypad is one focusable group
+  // that takes typed digits and shows its value in the PDOM. False is deprecated, and new code should pass true.
+  // TODO: Migrate callers to true, then remove this option, see https://github.com/phetsims/scenery-phet/issues/1013
+  keysInTraversalOrder?: boolean;
 };
 
 export type KeypadOptions = SelfOptions & NodeOptions;
@@ -102,7 +108,10 @@ class Keypad extends Node {
    */
   public constructor( layout: ( Key | null )[][], providedOptions?: KeypadOptions ) {
 
-    const options = optionize4<KeypadOptions, SelfOptions, NodeOptions>()( {}, AccessibleInteractiveOptions, {
+    // Only a Keypad that is one focusable group is interactive itself. With keys in the traversal order, each key is.
+    const keysInTraversalOrder = providedOptions?.keysInTraversalOrder ?? false;
+
+    const options = optionize4<KeypadOptions, SelfOptions, NodeOptions>()( {}, keysInTraversalOrder ? {} : AccessibleInteractiveOptions, {
       buttonWidth: DEFAULT_BUTTON_WIDTH,
       buttonHeight: DEFAULT_BUTTON_HEIGHT,
       xSpacing: 10,
@@ -115,8 +124,9 @@ class Keypad extends Node {
       accumulatorOptions: null,
       tandem: Tandem.REQUIRED,
       tandemNameSuffix: 'Keypad',
-      accessibleName: 'Keypad',
-      useGlobalKeyboardListener: false
+      accessibleName: keysInTraversalOrder ? null : 'Keypad',
+      useGlobalKeyboardListener: false,
+      keysInTraversalOrder: false
     }, providedOptions );
 
     super();
@@ -218,24 +228,25 @@ class Keypad extends Node {
       preventDefault: false
     };
 
-    let keyboardListener: KeyboardListener<OneKeyStroke[]>;
     if ( options.useGlobalKeyboardListener ) {
-      keyboardListener = KeyboardListener.createGlobal( this, keyboardListenerOptions );
+      this.addDisposable( KeyboardListener.createGlobal( this, keyboardListenerOptions ) );
     }
-    else {
-      keyboardListener = new KeyboardListener( keyboardListenerOptions );
+    else if ( !options.keysInTraversalOrder ) {
+      const keyboardListener = new KeyboardListener( keyboardListenerOptions );
       this.addInputListener( keyboardListener );
+      this.addDisposable( keyboardListener );
     }
 
-    this.addDisposable( keyboardListener );
+    // With keys in the traversal order, the field the Keypad edits shows the value.
+    if ( !options.keysInTraversalOrder ) {
+      this.stringProperty.link( string => {
 
-    this.stringProperty.link( string => {
-
-      // NOTE: This sets the innerContent without updating the aria-label.
-      // I cannot determine if that is intentional or the state of accessibility
-      // for this component, so leaving as innerContent for now.
-      this.innerContent = string; // show current value in the PDOM
-    } );
+        // NOTE: This sets the innerContent without updating the aria-label.
+        // I cannot determine if that is intentional or the state of accessibility
+        // for this component, so leaving as innerContent for now.
+        this.innerContent = string; // show current value in the PDOM
+      } );
+    }
 
     this.mutate( options );
   }
@@ -344,7 +355,7 @@ function createKeyNode(
   width: number,
   height: number,
   keyPadTandem: Tandem,
-  options: PickRequired<SelfOptions, 'buttonColor' | 'buttonFont' | 'touchAreaXDilation' | 'touchAreaYDilation'>
+  options: PickRequired<SelfOptions, 'buttonColor' | 'buttonFont' | 'touchAreaXDilation' | 'touchAreaYDilation' | 'keysInTraversalOrder'>
 ): RectangularPushButton {
 
   // Wrapping the keyObject's label so that we're not DAG'ing this badly and causing infinite loops
@@ -363,8 +374,9 @@ function createKeyNode(
     listener: () => keyAccumulator.handleKeyPressed( keyObject.keyID ),
 
     // pdom
-    // alt input is handled as a whole keypad, so remove these individual keys from the keypad if covered by the KeyboardListener.
-    tagName: keyObject.keyboardIDs.length === 0 ? 'button' : null, // Duplicated tagName with `ButtonNode`
+    // Without keys in the traversal order, alt input is handled as a whole keypad, so remove these individual keys from
+    // the keypad if covered by the KeyboardListener.
+    tagName: options.keysInTraversalOrder || keyObject.keyboardIDs.length === 0 ? 'button' : null, // Duplicated tagName with `ButtonNode`
 
     // phet-io
     tandem: keyPadTandem.createTandem( keyObject.buttonTandemName )
