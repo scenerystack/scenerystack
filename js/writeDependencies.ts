@@ -10,7 +10,10 @@ import fs from 'fs';
 import execute from '../src/perennial-alias/js/common/execute.js';
 import { scenerystackRepos } from './data/scenerystackRepos.js';
 
-export const writeDependencies = async () => {
+/**
+ * @param sourceDirectory - the directory that holds the repos, relative to the working directory
+ */
+export const writeDependencies = async ( sourceDirectory: string ): Promise<void> => {
   // dependencies.json
   {
     const dependenciesJSON: Record<string, string | { sha: string | null; branch: string | null }> = {
@@ -18,7 +21,7 @@ export const writeDependencies = async () => {
     };
 
     for ( const repo of scenerystackRepos ) {
-      if ( !fs.existsSync( `../${repo}` ) ) {
+      if ( !fs.existsSync( `${sourceDirectory}/${repo}` ) ) {
         throw new Error( `repo not found: ${repo}` );
       }
 
@@ -26,8 +29,8 @@ export const writeDependencies = async () => {
       let branch = null;
 
       try {
-        sha = ( await execute( 'git', [ 'rev-parse', 'HEAD' ], `../${repo}` ) ).trim();
-        branch = ( await execute( 'git', [ 'rev-parse', '--abbrev-ref', 'HEAD' ], `../${repo}` ) ).trim();
+        sha = ( await execute( 'git', [ 'rev-parse', 'HEAD' ], `${sourceDirectory}/${repo}` ) ).trim();
+        branch = ( await execute( 'git', [ 'rev-parse', '--abbrev-ref', 'HEAD' ], `${sourceDirectory}/${repo}` ) ).trim();
       }
       catch( e ) {
         // We support repos that are not git repositories, see https://github.com/phetsims/chipper/issues/1011
