@@ -10,7 +10,7 @@
 import typescriptEslintPlugin from '@typescript-eslint/eslint-plugin';
 
 export default [ {
-  files: [ '**/*.ts', '**/*.tsx' ],
+  files: [ '**/*.ts', '**/*.tsx', '**/*.mts', '**/*.cts' ],
   plugins: {
     '@typescript-eslint': typescriptEslintPlugin
   },

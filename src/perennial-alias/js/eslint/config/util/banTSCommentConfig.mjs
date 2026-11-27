@@ -6,7 +6,7 @@
  * @author Sam Reid (PhET Interactive Simulations)
  */
 export default [ {
-  files: [ '**/*.ts', '**/*.tsx' ],
+  files: [ '**/*.ts', '**/*.tsx', '**/*.mts', '**/*.cts' ],
   rules: {
     '@typescript-eslint/ban-ts-comment': [
       'error',
