@@ -58,7 +58,7 @@ export function mutateForNestedConfig( eslintConfig ) {
 export default [
   {
     // Keep this in a separate block from all other keys to make sure this behaves globally.
-    files: [ '{**/*,*}.{js,ts,jsx,tsx,html,mjs,cjs}' ]
+    files: [ '{**/*,*}.{js,ts,jsx,tsx,html,mjs,cjs,mts,cts}' ]
   },
   TOP_LEVEL_IGNORES,
 
@@ -88,7 +88,9 @@ export default [
   {
     files: [
       '**/*.ts',
-      '**/*.tsx'
+      '**/*.tsx',
+      '**/*.mts',
+      '**/*.cts'
     ],
     languageOptions: {
       parserOptions: {
@@ -131,9 +133,9 @@ export default [
   // A couple of workarounds to make our testing files a bit easier.
   {
     files: [
-      '**/*[Tt]est*.{js,ts,jsx,tsx}',
-      '**/*qunit*.{js,ts,jsx,tsx}',
-      '**/*QUnit*.{js,ts,jsx,tsx}'
+      '**/*[Tt]est*.{js,ts,jsx,tsx,mts,cts}',
+      '**/*qunit*.{js,ts,jsx,tsx,mts,cts}',
+      '**/*QUnit*.{js,ts,jsx,tsx,mts,cts}'
     ],
     languageOptions: {
       globals: {
