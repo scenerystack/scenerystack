@@ -18,6 +18,7 @@
  */
 
 import PDOMPeer from '../../scenery/js/accessibility/pdom/PDOMPeer.js';
+import PDOMUtils from '../../scenery/js/accessibility/pdom/PDOMUtils.js';
 import type Display from '../../scenery/js/display/Display.js';
 import type TInputListener from '../../scenery/js/input/TInputListener.js';
 import type Node from '../../scenery/js/nodes/Node.js';
@@ -52,6 +53,10 @@ export default class StandaloneInputElement {
     // Out of the tab order. Without a PDOM there is no keyboard navigation through the sim, so Tab from a field leaves
     // the sim rather than landing on whichever field's input happens to come next in the document.
     this.element.tabIndex = -1;
+
+    // Marked for native browser handling, as Scenery marks a PDOM text input. Otherwise Scenery refuses the browser's
+    // selection on the page, which breaks select-all, and treats keys typed here as hotkeys.
+    this.element.dataset[ PDOMUtils.DATASET_ALLOW_INPUT ] = 'true';
 
     // Out of sight and out of the pointer's way. It stays in the layout, since a hidden or undisplayed element cannot
     // take focus. A fixed position keeps the browser from scrolling the page to it.
