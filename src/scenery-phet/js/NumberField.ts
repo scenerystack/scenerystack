@@ -32,13 +32,14 @@
  * begins a keypad edit, in which an on-screen keypad edits the field through NumberField methods like insertText.
  * Or a host such as NumberSpinner adds arrow buttons that step through stepValue, and passes a null keypadOverlay.
  *
- * A host can take part in editing through interceptEdit, for entry the field does not understand on its own, such as
- * a variable after a number. The host sees each typed character, Backspace, and keypad key before the field does, and
- * may consume it. What the host does with it, such as changing the value pattern, is up to the host.
+ * A client can take part in editing through interceptEdit, for entry the field does not understand on its own, such as
+ * a variable after a number. The client sees each typed character, Backspace, and keypad key before the field does, and
+ * may consume it. What the client does with it, such as changing the value pattern, is up to the client.
  *
- * A host can also let the user type text after the number through entrySuffix, such as the "x²" of "3x²". The suffix
- * is part of the entry but not the value. The host decides what may be typed there and what it means, and the field
- * keeps the committed suffix in a Property the host provides. The display shows the committed suffix after the number.
+ * A client can also let the user type text after the number through entrySuffix, such as the "x²" of "3x²". The suffix
+ * is part of the entry but not the value. The client decides what may be typed there and what it means, and the field
+ * keeps the committed suffix in a Property the client provides. The display shows the committed suffix after the
+ * number.
  *
  * Typing goes into a hidden native text input, and the field draws a mirror of its text, caret, and selection. With
  * a PDOM, that input is the field's primary sibling. Without one, as in a sim that does not support interactive
@@ -57,9 +58,9 @@
  * PhET-iO sees a NumberDisplay whose value can also be typed. The committed value is the record, typed text is not
  * included in state, and nothing about the entry is instrumented.
  *
- * Entry is ASCII digits, a period, and a minus sign in every locale, followed by any suffix the host allows. A decimal
- * comma, native digits, or other grouping separators are not accepted. With the groupDigits number format option,
- * the entry is drawn with its digits grouped as the user types, while the hidden input keeps plain digits. In a
+ * Entry is ASCII digits, a period, and a minus sign in every locale, followed by any suffix the client allows. A
+ * decimal comma, native digits, or other grouping separators are not accepted. With the groupDigits number format
+ * option, the entry is drawn with its digits grouped as the user types, while the hidden input keeps plain digits. In a
  * right-to-left locale the unit sits to the left of the digits, as it does in the formatted display.
  *
  * @author Jesse Greenberg (PhET Interactive Simulations)
@@ -239,8 +240,8 @@ type SelfOptions = {
 // "3x²". The suffix is everything after the leading characters a number can contain.
 export type NumberFieldEntrySuffix = {
 
-  // The suffix of the committed entry. The field sets it when an entry commits or steps, and the host sets it to show
-  // a new value. A host that sets both should set this before the number Property.
+  // The suffix of the committed entry. The field sets it when an entry commits or steps, and the client sets it to show
+  // a new value. A client that sets both should set this before the number Property.
   suffixProperty: TProperty<string>;
 
   // Classifies in-progress suffix text the way the entry rules classify the number, see NumberEntryConstraint. Only
@@ -255,7 +256,7 @@ export type NumberFieldEntrySuffix = {
   toMarkup?: ( ( suffix: string ) => string ) | null;
 };
 
-// An edit offered to a host through interceptEdit. The selection tells the host where the edit would land.
+// An edit offered to a client through interceptEdit. The selection tells the client where the edit would land.
 export type NumberFieldEdit = {
 
   // A typed character or the characters of a keypad key, Backspace from either, or a keypad key that has no
@@ -447,7 +448,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   private readonly _keypadEditActiveProperty = new BooleanProperty( false );
 
   // Whether an edit is in progress, focused or keypad, see the header. Without a PDOM the field's focus is not visible
-  // to a host through Scenery, so a host that reacts to editing observes this instead.
+  // to a client through Scenery, so a client that reacts to editing observes this instead.
   private readonly _editingProperty = new BooleanProperty( false );
 
   // The selection during a keypad edit, kept here rather than in the element because changing the element's selection
@@ -790,7 +791,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     const stateSetListener = () => this.clearFlag();
     phetioStateSetEmitter.addListener( stateSetListener );
 
-    // A host's change to the suffix updates the entry text in the same way.
+    // A client's change to the suffix updates the entry text in the same way.
     const suffixListener = () => numberPropertyListener( this.numberProperty.value );
     this.entrySuffixRules && this.entrySuffixRules.suffixProperty.lazyLink( suffixListener );
 
@@ -1119,10 +1120,10 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   }
 
   /**
-   * Offers an edit to the host through interceptEdit, see the header. Used for typed keys and by an on-screen keypad.
+   * Offers an edit to the client through interceptEdit, see the header. Used for typed keys and by an on-screen keypad.
    *
    * @param action - what the user did
-   * @returns whether the host consumed the edit, in which case the field must not apply it
+   * @returns whether the client consumed the edit, in which case the field must not apply it
    */
   public offerEdit( action: NumberFieldEdit[ 'action' ] ): boolean {
     if ( !this.interceptEditCallback ) {
@@ -1210,7 +1211,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
 
   /**
    * Whether an edit is in progress, either focused or keypad. Becomes false once the edit ends and its entry has
-   * committed or reverted. A host can use this to style the field's surroundings while it is edited.
+   * committed or reverted. A client can use this to style the field's surroundings while it is edited.
    */
   public get editingProperty(): TReadOnlyProperty<boolean> {
     return this._editingProperty;
@@ -1980,7 +1981,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   }
 
   /**
-   * Classifies in-progress entry text, with the number judged by the entry rules and the suffix by the host. The
+   * Classifies in-progress entry text, with the number judged by the entry rules and the suffix by the client. The
    * entry takes the more severe classification of its two parts.
    *
    * @param text - the entry text as it would read if the pending edit were applied
@@ -2027,7 +2028,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
    * The display formats with a pattern that adds the committed suffix after the value.
    *
    * @param valuePattern - the client's value pattern, or undefined for the bare placeholder
-   * @param entrySuffix - the host's suffix rules
+   * @param entrySuffix - the client's suffix rules
    */
   private static createSuffixPatterns( valuePattern: NumberDisplayOptions['valuePattern'], entrySuffix: NumberFieldEntrySuffix ): SuffixPatterns {
     const pattern = valuePattern ?? SunConstants.VALUE_NAMED_PLACEHOLDER;
