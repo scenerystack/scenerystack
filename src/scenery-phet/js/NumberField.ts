@@ -380,6 +380,10 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   // that a public getter of the same name exposes read-only.
   private readonly _keypadEditActiveProperty = new BooleanProperty( false );
 
+  // Whether an edit is in progress, focused or keypad, see the header. Without a PDOM the field's focus is not visible
+  // to a host through Scenery, so a host that reacts to editing observes this instead.
+  private readonly _editingProperty = new BooleanProperty( false );
+
   // The selection during a keypad edit, kept here rather than in the element because changing the element's selection
   // would focus it. Applied to the element if focus arrives. Null outside a keypad edit.
   private keypadSelection: { start: number; end: number } | null = null;
@@ -969,6 +973,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     this.submitEmitter.dispose();
     this.stepEmitter.dispose();
     this._keypadEditActiveProperty.dispose();
+    this._editingProperty.dispose();
     super.dispose();
   }
 
@@ -1065,6 +1070,14 @@ export default class NumberField extends Voicing( NumberDisplay ) {
    */
   public get keypadEditActiveProperty(): TReadOnlyProperty<boolean> {
     return this._keypadEditActiveProperty;
+  }
+
+  /**
+   * Whether an edit is in progress, either focused or keypad. Becomes false once the edit ends and its entry has
+   * committed or reverted. A host can use this to style the field's surroundings while it is edited.
+   */
+  public get editingProperty(): TReadOnlyProperty<boolean> {
+    return this._editingProperty;
   }
 
   /**
@@ -1343,6 +1356,8 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       this.caretNode.visible = false;
       this.selectionNode.visible = false;
     }
+
+    this._editingProperty.value = editing;
   }
 
   /**
