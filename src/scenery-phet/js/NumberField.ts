@@ -274,7 +274,8 @@ export type NumberFieldEdit = {
   selectionEnd: number;
 };
 
-// The patterns for a field with an entry suffix, see the entrySuffix option.
+// The patterns for a field with an entry suffix, see the entrySuffix option. The typed entry "3x²" already has its
+// suffix, so it uses "{{value}}". The display only has the number 3, so it uses "{{value}}x²".
 type SuffixPatterns = {
 
   // The client's value pattern, which an edit draws the entry inside.
