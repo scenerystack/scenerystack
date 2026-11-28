@@ -36,6 +36,10 @@
  * a variable after a number. The host sees each typed character, Backspace, and keypad key before the field does, and
  * may consume it. What the host does with it, such as changing the value pattern, is up to the host.
  *
+ * A host can also let the user type text after the number through entrySuffix, such as the "x²" of "3x²". The suffix
+ * is part of the entry but not the value. The host decides what may be typed there and what it means, and the field
+ * keeps the committed suffix in a Property the host provides. The display shows the committed suffix after the number.
+ *
  * Typing goes into a hidden native text input, and the field draws a mirror of its text, caret, and selection. With
  * a PDOM, that input is the field's primary sibling. Without one, as in a sim that does not support interactive
  * description, the field creates a hidden input of its own the first time it is used, see StandaloneTextInputElement.
@@ -53,10 +57,10 @@
  * PhET-iO sees a NumberDisplay whose value can also be typed. The committed value is the record, typed text is not
  * included in state, and nothing about the entry is instrumented.
  *
- * Entry is ASCII digits, a period, and a minus sign in every locale. A decimal comma, native digits, or other
- * grouping separators are not accepted. With the groupDigits number format option, the entry is drawn with its digits
- * grouped as the user types, while the hidden input keeps plain digits. In a right-to-left locale the unit sits to the
- * left of the digits, as it does in the formatted display.
+ * Entry is ASCII digits, a period, and a minus sign in every locale, followed by any suffix the host allows. A decimal
+ * comma, native digits, or other grouping separators are not accepted. With the groupDigits number format option,
+ * the entry is drawn with its digits grouped as the user types, while the hidden input keeps plain digits. In a
+ * right-to-left locale the unit sits to the left of the digits, as it does in the formatted display.
  *
  * @author Jesse Greenberg (PhET Interactive Simulations)
  */
@@ -69,7 +73,8 @@ import stepTimer from '../../axon/js/stepTimer.js';
 import type TEmitter from '../../axon/js/TEmitter.js';
 import type { TimerListener } from '../../axon/js/Timer.js';
 import type TProperty from '../../axon/js/TProperty.js';
-import type { TReadOnlyProperty } from '../../axon/js/TReadOnlyProperty.js';
+import Property from '../../axon/js/Property.js';
+import { isTReadOnlyProperty, type TReadOnlyProperty } from '../../axon/js/TReadOnlyProperty.js';
 import type Range from '../../dot/js/Range.js';
 import { toFixed } from '../../dot/js/util/toFixed.js';
 import Vector2 from '../../dot/js/Vector2.js';
@@ -105,7 +110,7 @@ import type { KeyIDValue } from './keypad/KeyID.js';
 import type KeypadOverlay from './keypad/KeypadOverlay.js';
 import type { KeypadPlacement, PositionKeypadFunction } from './keypad/KeypadOverlay.js';
 import NumberDisplay, { type NumberDisplayOptions } from './NumberDisplay.js';
-import NumberEntryConstraint, { type OutOfRangeBehavior } from './NumberEntryConstraint.js';
+import NumberEntryConstraint, { type EntryClassification, type OutOfRangeBehavior } from './NumberEntryConstraint.js';
 import { DIGIT_GROUP_SEPARATOR, groupDigits } from './NumberFormatting.js';
 import sceneryPhet from './sceneryPhet.js';
 import SceneryPhetFluent from './SceneryPhetFluent.js';
@@ -223,6 +228,31 @@ type SelfOptions = {
   // Offered each edit before the field applies it, see the header. Return true to consume the edit, so the field does
   // nothing more with it. Null leaves every edit to the field.
   interceptEdit?: ( ( edit: NumberFieldEdit ) => boolean ) | null;
+
+  // Text the user may type after the number, see NumberFieldEntrySuffix. The display shows the committed suffix
+  // through the value pattern, so the pattern must be a string or a Property, and units from the number Property are
+  // not shown. Null allows only the number.
+  entrySuffix?: NumberFieldEntrySuffix | null;
+};
+
+// Text typed after the number, which the field keeps as part of its entry but not its value, such as the "x²" of
+// "3x²". The suffix is everything after the leading characters a number can contain.
+export type NumberFieldEntrySuffix = {
+
+  // The suffix of the committed entry. The field sets it when an entry commits or steps, and the host sets it to show
+  // a new value. A host that sets both should set this before the number Property.
+  suffixProperty: TProperty<string>;
+
+  // Classifies in-progress suffix text the way the entry rules classify the number, see NumberEntryConstraint. Only
+  // an acceptable suffix commits. An empty suffix is always acceptable and is not offered.
+  classify: ( suffix: string ) => EntryClassification;
+
+  // The length of the longest suffix, which the entry length limit makes room for.
+  maxLength: number;
+
+  // Returns the markup that draws a suffix, for a field with useRichText. It is also given each prefix of a suffix,
+  // since the caret is measured from the drawn text before it. Null draws the suffix as typed.
+  toMarkup?: ( ( suffix: string ) => string ) | null;
 };
 
 // An edit offered to a host through interceptEdit. The selection tells the host where the edit would land.
@@ -237,6 +267,19 @@ export type NumberFieldEdit = {
 
   selectionStart: number;
   selectionEnd: number;
+};
+
+// The patterns for a field with an entry suffix, see the entrySuffix option.
+type SuffixPatterns = {
+
+  // The client's value pattern, which an edit draws the entry inside.
+  entryPatternProperty: TReadOnlyProperty<string>;
+
+  // The client's value pattern with the committed suffix after the value, which the display formats with.
+  displayPatternProperty: TReadOnlyProperty<string>;
+
+  // Releases the Properties made for these patterns.
+  dispose: () => void;
 };
 
 // The display's formatter options are excluded, see decimalPlaces. The accessible paragraph is the units, see
@@ -440,6 +483,10 @@ export default class NumberField extends Voicing( NumberDisplay ) {
 
   // See the matching options.
   private readonly interceptEditCallback: ( ( edit: NumberFieldEdit ) => boolean ) | null;
+  private readonly entrySuffixRules: NumberFieldEntrySuffix | null;
+
+  // The patterns made for an entry suffix, released with the field. Null without an entry suffix.
+  private readonly suffixPatterns: SuffixPatterns | null;
 
   // The hidden input typed into when the field's Display has no PDOM, see the header. Created the first time the field
   // is used, since the field may not be on a Display when it is constructed. Null with a PDOM, and until first use.
@@ -469,6 +516,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       keypadPlacement: {},
       positionKeypad: null,
       interceptEdit: null,
+      entrySuffix: null,
       shiftKeyboardStep: null,
       pageKeyboardStep: null,
       accessibleContextResponse: null,
@@ -511,11 +559,20 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       appendAccessibleParagraph: true
     }, options );
 
+    // With an entry suffix, the display shows the committed suffix, so it formats with a pattern that includes it.
+    const suffixPatterns = options.entrySuffix ? NumberField.createSuffixPatterns( options.valuePattern, options.entrySuffix ) : null;
+    if ( suffixPatterns ) {
+      displayOptions.valuePattern = suffixPatterns.displayPatternProperty;
+    }
+
     // The display sizes itself for the initial range. The entry rules follow the range as it changes.
     super( numberProperty, rangeProperty.value, displayOptions );
 
     this.decimalPlaces = options.decimalPlaces;
     this.groupEntryDigits = options.numberFormatOptions?.groupDigits ?? false;
+    affirm( !( this.groupEntryDigits && options.entrySuffix ), 'An entry suffix is not supported with grouped digits.' );
+    this.entrySuffixRules = options.entrySuffix;
+    this.suffixPatterns = suffixPatterns;
 
     // Entry may be as long as the longer end of the range written out in full, so a value can always be typed and a
     // default entry cannot outgrow the display. Follows the range. Programmatic values are not limited.
@@ -595,15 +652,16 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     this.errorTextColor = options.errorTextColor;
     this.errorBackgroundColor = options.errorBackgroundColor;
     this.errorBorderColor = options.errorBorderColor;
-    this.displayedText = this.formatValue( numberProperty.value );
+    this.displayedText = this.formatEntry( numberProperty.value );
     this.lastCommittedValue = this.displayedText;
 
     // The entry is drawn inside the display's pattern, "{{value}} cm" for example, so the field needs that pattern. The
     // display only knows it when it formats with a value pattern or a unit's symbol pattern. A numberFormatter hides
     // it, which is why that option is left out of this field's options. The assertion catches a formatter that arrived
     // through a cast.
+    // With an entry suffix, the entry shows the typed suffix, so it is drawn inside the client's pattern instead.
     affirm( this.visualValuePatternProperty, 'The display has no value pattern. Was a numberFormatter provided?' );
-    this.entryPatternProperty = this.visualValuePatternProperty!;
+    this.entryPatternProperty = suffixPatterns ? suffixPatterns.entryPatternProperty : this.visualValuePatternProperty;
 
     // The entry renders with the same kind of text as the display, so a pattern with markup (like a squared unit)
     // shows correctly during editing too.
@@ -678,9 +736,10 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       } );
     }
 
-    // The browser enforces the entry limit natively for typing, paste, and drag-drop. Unlinked by disposing the
-    // Property.
-    maxCharactersProperty.link( maxCharacters => this.setInputAttribute( 'maxlength', maxCharacters, 'attribute' ) );
+    // The browser enforces the entry limit natively for typing, paste, and drag-drop, with room for the longest suffix.
+    // Unlinked by disposing the Property.
+    const maxSuffixLength = this.entrySuffixRules ? this.entrySuffixRules.maxLength : 0;
+    maxCharactersProperty.link( maxCharacters => this.setInputAttribute( 'maxlength', maxCharacters + maxSuffixLength, 'attribute' ) );
 
     this.keypadOverlay = options.keypadOverlay;
     this.keypadPlacement = combineOptions<Required<KeypadPlacement>>( {
@@ -731,6 +790,10 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     const stateSetListener = () => this.clearFlag();
     phetioStateSetEmitter.addListener( stateSetListener );
 
+    // A host's change to the suffix updates the entry text in the same way.
+    const suffixListener = () => numberPropertyListener( this.numberProperty.value );
+    this.entrySuffixRules && this.entrySuffixRules.suffixProperty.lazyLink( suffixListener );
+
     // Disabling a Node stops Scenery from delivering input to it, but the browser still edits a focused native input
     // on every keystroke. readOnly is what stops the typing. The native disabled property is not used because it
     // would take the element out of the tab order, and PhET keeps disabled components in traversal order (Scenery
@@ -747,6 +810,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       this.entryPatternProperty.unlink( entryPatternListener );
       numberProperty.unlink( numberPropertyListener );
       phetioStateSetEmitter.removeListener( stateSetListener );
+      this.entrySuffixRules && this.entrySuffixRules.suffixProperty.unlink( suffixListener );
       this.enabledProperty.unlink( enabledListener );
       maxCharactersProperty.dispose();
       this.stopCaretBlink();
@@ -979,11 +1043,17 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       return;
     }
 
-    const parsed = Number( this.displayedText.trim() );
-    const base = this.displayedText.trim().length > 0 && !isNaN( parsed ) ? parsed :
+    const { numberText, suffix } = this.splitEntry( this.displayedText.trim() );
+    const parsed = Number( numberText );
+    const base = numberText.length > 0 && !isNaN( parsed ) ? parsed :
                  this.numberProperty.value ?? this.constraint.range.min;
     const previousValue = this.numberProperty.value;
     const steppedValue = this.constraint.constrainSteppedValue( base + delta );
+
+    // A step keeps a typed suffix, which commits with the stepped number when it is complete.
+    if ( this.entrySuffixRules && this.classifySuffix( suffix ) === 'acceptable' ) {
+      this.entrySuffixRules.suffixProperty.value = suffix;
+    }
 
     this.numberProperty.value = steppedValue;
 
@@ -1014,6 +1084,9 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     this._keypadEditActiveProperty.dispose();
     this._editingProperty.dispose();
     super.dispose();
+
+    // After the display, which formats with the suffix patterns until it is disposed.
+    this.suffixPatterns && this.suffixPatterns.dispose();
   }
 
   /**
@@ -1285,10 +1358,10 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   }
 
   /**
-   * The entry as it is drawn, with its digits grouped when the field groups digits.
+   * The entry as it is drawn, with its digits grouped when the field groups digits, and its suffix as markup.
    */
   private get drawnEntryText(): string {
-    return this.groupEntryDigits ? groupDigits( this.displayedText ) : this.displayedText;
+    return this.groupEntryDigits ? groupDigits( this.displayedText ) : this.toEntryMarkup( this.displayedText );
   }
 
   /**
@@ -1536,7 +1609,8 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   private getXForCharacterIndex( index: number ): number {
     const scale = this.editText.getScaleVector().x;
     const drawnText = this.drawnEntryText;
-    const digits = drawnText.substring( 0, NumberField.getGroupedIndex( drawnText, index ) );
+    const digits = this.groupEntryDigits ? drawnText.substring( 0, NumberField.getGroupedIndex( drawnText, index ) ) :
+                   this.toEntryMarkup( this.displayedText.substring( 0, index ) );
 
     if ( this.rtlLayout ) {
 
@@ -1663,7 +1737,11 @@ export default class NumberField extends Voicing( NumberDisplay ) {
    * @returns whether the field settled on a committed value, false when an out-of-range entry was left for correction
    */
   private commitText( text: string, editEnding: boolean ): boolean {
-    const resolution = this.constraint.resolveCommit( text );
+
+    // An incomplete suffix reverts, like text that is not a number.
+    const { numberText, suffix } = this.splitEntry( text );
+    const resolution = this.classifySuffix( suffix ) === 'acceptable' ? this.constraint.resolveCommit( numberText ) :
+                       { type: 'revert' as const };
 
     if ( resolution.type === 'outOfRange' && ( !editEnding || this.keepFlagOnBlur ) ) {
 
@@ -1682,6 +1760,11 @@ export default class NumberField extends Voicing( NumberDisplay ) {
 
     const valueBeforeCommit = this.numberProperty.value;
     const commits = resolution.type === 'value' || resolution.type === 'clamped' || ( resolution.type === 'empty' && this.allowEmpty );
+
+    // The suffix is set first, so the number Property's listeners see the whole entry.
+    if ( commits && this.entrySuffixRules ) {
+      this.entrySuffixRules.suffixProperty.value = suffix;
+    }
     if ( resolution.type === 'value' || resolution.type === 'clamped' ) {
       this.numberProperty.value = resolution.value;
     }
@@ -1735,7 +1818,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
    * @returns whether the edit was refused
    */
   private refusesEntry( proposedText: string ): boolean {
-    const classification = this.constraint.classify( proposedText );
+    const classification = this.classifyEntry( proposedText );
     if ( classification !== 'invalid' && classification !== 'outOfRange' ) {
       return false;
     }
@@ -1781,7 +1864,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   private showCommittedValue(): void {
     this.numberHeldForFlag = false;
     this.setErrorShown( false );
-    const formatted = this.formatValue( this.numberProperty.value );
+    const formatted = this.formatEntry( this.numberProperty.value );
     this.setElementText( formatted );
     this.lastCommittedValue = formatted;
     this.isEditing && this.syncCaretFromElement();
@@ -1794,7 +1877,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   private showPropertyValue(): void {
     this.numberHeldForFlag = false;
     this.setErrorShown( false );
-    this.setElementText( this.formatValue( this.numberProperty.value ) );
+    this.setElementText( this.formatEntry( this.numberProperty.value ) );
     this.lastCommittedValue = this.displayedText;
     this.isEditing && this.syncCaretFromElement();
   }
@@ -1870,6 +1953,99 @@ export default class NumberField extends Voicing( NumberDisplay ) {
    */
   private formatValue( value: number | null ): string {
     return value === null ? '' : toFixed( value, this.decimalPlaces );
+  }
+
+  /**
+   * Returns the entry text for a value, which is its plain number text followed by the committed suffix.
+   *
+   * @param value - the numeric value to format, or null for no value
+   */
+  private formatEntry( value: number | null ): string {
+    return this.formatValue( value ) + ( this.entrySuffixRules ? this.entrySuffixRules.suffixProperty.value : '' );
+  }
+
+  /**
+   * Splits entry text into the number the entry rules judge and the suffix after it. The number is the leading run of
+   * characters a number can contain, so the suffix is empty for an entry of only a number.
+   *
+   * @param text - the entry text
+   */
+  private splitEntry( text: string ): { numberText: string; suffix: string } {
+    const numberText = /^[-\d.]*/.exec( text )![ 0 ];
+    return { numberText: numberText, suffix: text.slice( numberText.length ) };
+  }
+
+  /**
+   * Classifies in-progress entry text, with the number judged by the entry rules and the suffix by the host. The
+   * entry takes the more severe classification of its two parts.
+   *
+   * @param text - the entry text as it would read if the pending edit were applied
+   */
+  private classifyEntry( text: string ): EntryClassification {
+    const { numberText, suffix } = this.splitEntry( text );
+    const classifications = [ this.constraint.classify( numberText ), this.classifySuffix( suffix ) ];
+
+    return classifications.includes( 'invalid' ) ? 'invalid' :
+           classifications.includes( 'outOfRange' ) ? 'outOfRange' :
+           classifications.includes( 'intermediate' ) ? 'intermediate' :
+           'acceptable';
+  }
+
+  /**
+   * Classifies the suffix of an entry. No suffix is always acceptable, and any suffix is invalid for a field that does
+   * not allow one.
+   *
+   * @param suffix - the text after the number
+   */
+  private classifySuffix( suffix: string ): EntryClassification {
+    return suffix.length === 0 ? 'acceptable' :
+           this.entrySuffixRules ? this.entrySuffixRules.classify( suffix ) :
+           'invalid';
+  }
+
+  /**
+   * Returns the text that draws entry text, which is the number as typed followed by the suffix's markup.
+   *
+   * @param text - the entry text, or a prefix of it
+   */
+  private toEntryMarkup( text: string ): string {
+    const toMarkup = this.entrySuffixRules?.toMarkup;
+    if ( !toMarkup ) {
+      return text;
+    }
+
+    const { numberText, suffix } = this.splitEntry( text );
+    return suffix.length > 0 ? numberText + toMarkup( suffix ) : numberText;
+  }
+
+  /**
+   * Creates the patterns for a field with an entry suffix. An edit draws the entry inside the client's value pattern.
+   * The display formats with a pattern that adds the committed suffix after the value.
+   *
+   * @param valuePattern - the client's value pattern, or undefined for the bare placeholder
+   * @param entrySuffix - the host's suffix rules
+   */
+  private static createSuffixPatterns( valuePattern: NumberDisplayOptions['valuePattern'], entrySuffix: NumberFieldEntrySuffix ): SuffixPatterns {
+    const pattern = valuePattern ?? SunConstants.VALUE_NAMED_PLACEHOLDER;
+    affirm( typeof pattern === 'string' || isTReadOnlyProperty<string>( pattern ),
+      'An entry suffix needs a value pattern that is a string or a Property' );
+
+    const ownedEntryPatternProperty = typeof pattern === 'string' ? new Property( pattern ) : null;
+    const entryPatternProperty = ownedEntryPatternProperty ?? pattern as TReadOnlyProperty<string>;
+    const toMarkup = entrySuffix.toMarkup ?? ( ( suffix: string ) => suffix );
+
+    const displayPatternProperty = new DerivedProperty( [ entryPatternProperty, entrySuffix.suffixProperty ],
+      ( entryPattern, suffix ) => entryPattern.replace( SunConstants.VALUE_NAMED_PLACEHOLDER,
+        SunConstants.VALUE_NAMED_PLACEHOLDER + toMarkup( suffix ) ) );
+
+    return {
+      entryPatternProperty: entryPatternProperty,
+      displayPatternProperty: displayPatternProperty,
+      dispose: () => {
+        displayPatternProperty.dispose();
+        ownedEntryPatternProperty && ownedEntryPatternProperty.dispose();
+      }
+    };
   }
 }
 

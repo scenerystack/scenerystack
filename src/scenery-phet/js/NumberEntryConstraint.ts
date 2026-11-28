@@ -25,7 +25,7 @@ import optionize from '../../phet-core/js/optionize.js';
 import sceneryPhet from './sceneryPhet.js';
 
 // How in-progress entry text relates to the rules. See the file header for the meaning of each.
-type EntryClassification = 'acceptable' | 'intermediate' | 'invalid' | 'outOfRange';
+export type EntryClassification = 'acceptable' | 'intermediate' | 'invalid' | 'outOfRange';
 
 // What happens when a committed number falls outside the range.
 // - 'clamp': the value is moved to the nearest end of the range
