@@ -32,6 +32,10 @@
  * begins a keypad edit, in which an on-screen keypad edits the field through NumberField methods like insertText.
  * Or a host such as NumberSpinner adds arrow buttons that step through stepValue, and passes a null keypadOverlay.
  *
+ * A host can take part in editing through interceptEdit, for entry the field does not understand on its own, such as
+ * a variable after a number. The host sees each typed character, Backspace, and keypad key before the field does, and
+ * may consume it. What the host does with it, such as changing the value pattern, is up to the host.
+ *
  * Typing goes into a hidden native text input, and the field draws a mirror of its text, caret, and selection. With
  * a PDOM, that input is the field's primary sibling. Without one, as in a sim that does not support interactive
  * description, the field creates a hidden input of its own the first time it is used, see StandaloneTextInputElement.
@@ -97,6 +101,7 @@ import Tandem from '../../tandem/js/Tandem.js';
 import Utterance, { type TAlertable } from '../../utterance-queue/js/Utterance.js';
 import type Key from './keypad/Key.js';
 import Keypad from './keypad/Keypad.js';
+import type { KeyIDValue } from './keypad/KeyID.js';
 import type KeypadOverlay from './keypad/KeypadOverlay.js';
 import type { KeypadPlacement, PositionKeypadFunction } from './keypad/KeypadOverlay.js';
 import NumberDisplay, { type NumberDisplayOptions } from './NumberDisplay.js';
@@ -214,6 +219,24 @@ type SelfOptions = {
 
   // Played when a commit is refused as out of range under the 'flag' behavior. Null plays no sound.
   outOfRangeSoundPlayer?: TSoundPlayer | null;
+
+  // Offered each edit before the field applies it, see the header. Return true to consume the edit, so the field does
+  // nothing more with it. Null leaves every edit to the field.
+  interceptEdit?: ( ( edit: NumberFieldEdit ) => boolean ) | null;
+};
+
+// An edit offered to a host through interceptEdit. The selection tells the host where the edit would land.
+export type NumberFieldEdit = {
+
+  // A typed character or the characters of a keypad key, Backspace from either, or a keypad key that has no
+  // characters of its own.
+  action: { type: 'insert'; text: string } | { type: 'deleteBackward' } | { type: 'keypadKey'; keyID: KeyIDValue };
+
+  // The entry text before the edit.
+  entryText: string;
+
+  selectionStart: number;
+  selectionEnd: number;
 };
 
 // The display's formatter options are excluded, see decimalPlaces. The accessible paragraph is the units, see
@@ -415,6 +438,9 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   private readonly keypadPlacement: Required<KeypadPlacement>;
   private readonly positionKeypad: PositionKeypadFunction | null;
 
+  // See the matching options.
+  private readonly interceptEditCallback: ( ( edit: NumberFieldEdit ) => boolean ) | null;
+
   // The hidden input typed into when the field's Display has no PDOM, see the header. Created the first time the field
   // is used, since the field may not be on a Display when it is constructed. Null with a PDOM, and until first use.
   private standaloneTextInput: StandaloneTextInputElement | null = null;
@@ -442,6 +468,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       allowEmpty: false,
       keypadPlacement: {},
       positionKeypad: null,
+      interceptEdit: null,
       shiftKeyboardStep: null,
       pageKeyboardStep: null,
       accessibleContextResponse: null,
@@ -663,6 +690,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       offset: Vector2.ZERO
     }, options.keypadPlacement );
     this.positionKeypad = options.positionKeypad;
+    this.interceptEditCallback = options.interceptEdit;
 
     // The hidden element never sees the pointer, so presses and drags are handled here and set its selection from
     // the Scenery-side text measurements. Not instrumented. The press only places the caret or selects text, and the
@@ -858,6 +886,17 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   private onKeydown( domEvent: KeyboardEvent, pointer: Pointer | null ): void {
     const key = domEvent.key;
 
+    // A single character without a modifier is typed text. Modified keys are shortcuts like copy and paste.
+    const isTypedCharacter = key.length === 1 && !domEvent.ctrlKey && !domEvent.metaKey && !domEvent.altKey;
+    const action = key === 'Backspace' ? { type: 'deleteBackward' as const } :
+                   isTypedCharacter ? { type: 'insert' as const, text: key } :
+                   null;
+    if ( action && this.offerEdit( action ) ) {
+      domEvent.preventDefault();
+      this.syncCaretFromElement();
+      return;
+    }
+
     if ( key === 'Enter' ) {
       this.commitText( this.displayedText, false );
     }
@@ -1004,6 +1043,26 @@ export default class NumberField extends Voicing( NumberDisplay ) {
    */
   public override isFocused(): boolean {
     return super.isFocused() || !!this.standaloneTextInput?.focused;
+  }
+
+  /**
+   * Offers an edit to the host through interceptEdit, see the header. Used for typed keys and by an on-screen keypad.
+   *
+   * @param action - what the user did
+   * @returns whether the host consumed the edit, in which case the field must not apply it
+   */
+  public offerEdit( action: NumberFieldEdit[ 'action' ] ): boolean {
+    if ( !this.interceptEditCallback ) {
+      return false;
+    }
+
+    const { start, end } = this.getEntrySelection();
+    return this.interceptEditCallback( {
+      action: action,
+      entryText: this.displayedText,
+      selectionStart: start,
+      selectionEnd: end
+    } );
   }
 
   /**
