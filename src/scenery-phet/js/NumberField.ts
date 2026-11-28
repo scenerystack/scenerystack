@@ -1139,10 +1139,13 @@ export default class NumberField extends Voicing( NumberDisplay ) {
   }
 
   /**
-   * Begins a keypad edit without focusing the element, see the header. The whole entry is selected so the first key
-   * replaces the value. Does nothing while already editing or disabled.
+   * Begins a keypad edit without focusing the element, see the header. Does nothing while already editing or
+   * disabled.
+   *
+   * @param selection - 'all' selects the entry so the first key replaces it, and 'end' puts the caret after it so keys
+   *                    add to it
    */
-  public beginKeypadEdit(): void {
+  public beginKeypadEdit( selection: 'all' | 'end' = 'all' ): void {
     if ( this.isEditing || !this.enabledProperty.value ) {
       return;
     }
@@ -1159,7 +1162,8 @@ export default class NumberField extends Voicing( NumberDisplay ) {
     this.setEditing( true );
     pdomFocusProperty.lazyLink( this.keypadFocusListener );
 
-    this.keypadSelection = { start: 0, end: this.displayedText.length };
+    const length = this.displayedText.length;
+    this.keypadSelection = selection === 'all' ? { start: 0, end: length } : { start: length, end: length };
 
     this.startCaretBlink();
     this.syncCaretFromElement();
