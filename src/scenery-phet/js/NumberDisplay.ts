@@ -96,6 +96,10 @@ type SelfOptions = {
   backgroundLineDash?: number[];
   minBackgroundWidth?: number;
 
+  // The background is at least this tall. Useful when the value pattern changes height, such as gaining a superscript,
+  // and the display should keep one size.
+  minBackgroundHeight?: number;
+
   // options related to display when numberProperty.value === null
   noValueString?: string; // default is the PhET standard, do not override lightly.
   noValueAlign?: NumberDisplayAlign | null; // see ALIGN_VALUES. If null, defaults to options.align
@@ -160,6 +164,7 @@ export default class NumberDisplay extends Node {
       backgroundLineWidth: 1,
       backgroundLineDash: [],
       minBackgroundWidth: 0,
+      minBackgroundHeight: 0,
 
       noValueString: MathSymbols.NO_VALUE,
       noValueAlign: null,
@@ -351,7 +356,8 @@ export default class NumberDisplay extends Node {
       const finalMaxHeight = Math.max( ...demoTexts.map( text => text.height ) );
 
       backgroundNode.rectWidth = Math.max( options.minBackgroundWidth, finalMaxWidth + 2 * options.xMargin );
-      backgroundNode.rectHeight = ( options.useFullHeight ? originalTextHeight : finalMaxHeight ) + 2 * options.yMargin;
+      backgroundNode.rectHeight = Math.max( options.minBackgroundHeight,
+        ( options.useFullHeight ? originalTextHeight : finalMaxHeight ) + 2 * options.yMargin );
 
       for ( const demoText of demoTexts ) {
         demoText.dispose();
