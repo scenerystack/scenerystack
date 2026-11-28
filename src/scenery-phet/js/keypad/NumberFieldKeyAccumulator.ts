@@ -48,6 +48,17 @@ export default class NumberFieldKeyAccumulator extends AbstractKeyAccumulator {
    * @param keyID - the pressed key
    */
   public override handleKeyPressed( keyID: KeyIDValue ): void {
+
+    // The field's host sees each key first, and may consume it. A key outside the field's own entry rules must be
+    // consumed by the host.
+    const action = keyID === KeyID.BACKSPACE ? { type: 'deleteBackward' as const } :
+                   keyID === KeyID.DECIMAL ? { type: 'insert' as const, text: '.' } :
+                   /^[0-9]$/.test( keyID ) ? { type: 'insert' as const, text: keyID } :
+                   { type: 'keypadKey' as const, keyID: keyID };
+    if ( this.numberField.offerEdit( action ) ) {
+      return;
+    }
+
     if ( keyID === KeyID.BACKSPACE ) {
       this.numberField.deleteBackward();
     }
