@@ -53,8 +53,8 @@ export default class NumberFieldKeyAccumulator extends AbstractKeyAccumulator {
     // keypad took focus from the field. The key then adds to the entry rather than replacing it.
     !this.numberField.editingProperty.value && this.numberField.beginKeypadEdit( 'end' );
 
-    // The field's host sees each key first, and may consume it. A key outside the field's own entry rules must be
-    // consumed by the host.
+    // The field's client sees each key first, and may consume it. A key outside the field's own entry rules must be
+    // consumed by the client.
     const action = keyID === KeyID.BACKSPACE ? { type: 'deleteBackward' as const } :
                    keyID === KeyID.DECIMAL ? { type: 'insert' as const, text: '.' } :
                    /^[0-9]$/.test( keyID ) ? { type: 'insert' as const, text: keyID } :
