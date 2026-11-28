@@ -12,6 +12,7 @@ import qunitStart from '../../chipper/js/browser/sim-tests/qunitStart.js';
 import './accessibility/describers/MovementAlerterTests.js';
 import './accessibility/grab-drag/GrabDragInteractionTests.js';
 import './NumberEntryConstraintTests.js';
+import './NumberFieldTests.js';
 import './NumberFormattingTests.js';
 import './ScientificNotationNodeTests.js';
 import './StopwatchNodeTests.js';
