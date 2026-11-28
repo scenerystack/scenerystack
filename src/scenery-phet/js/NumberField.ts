@@ -256,12 +256,16 @@ export type NumberFieldEntrySuffix = {
   toMarkup?: ( ( suffix: string ) => string ) | null;
 };
 
+// What the user did in an edit. A typed character or the characters of a keypad key, Backspace from either, or a
+// keypad key that has no characters of its own.
+export type NumberFieldEditAction = { type: 'insert'; text: string } | { type: 'deleteBackward' } |
+  { type: 'keypadKey'; keyID: KeyIDValue };
+
 // An edit offered to a client through interceptEdit. The selection tells the client where the edit would land.
 export type NumberFieldEdit = {
 
-  // A typed character or the characters of a keypad key, Backspace from either, or a keypad key that has no
-  // characters of its own.
-  action: { type: 'insert'; text: string } | { type: 'deleteBackward' } | { type: 'keypadKey'; keyID: KeyIDValue };
+  // What the user did.
+  action: NumberFieldEditAction;
 
   // The entry text before the edit.
   entryText: string;
@@ -1125,7 +1129,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
    * @param action - what the user did
    * @returns whether the client consumed the edit, in which case the field must not apply it
    */
-  public offerEdit( action: NumberFieldEdit[ 'action' ] ): boolean {
+  public offerEdit( action: NumberFieldEditAction ): boolean {
     if ( !this.interceptEditCallback ) {
       return false;
     }
