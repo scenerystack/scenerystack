@@ -258,7 +258,7 @@ export type NumberFieldEntrySuffix = {
 
 // What the user did in an edit. A typed character or the characters of a keypad key, Backspace from either, or a
 // keypad key that has no characters of its own.
-export type NumberFieldEditAction = { type: 'insert'; text: string } | { type: 'deleteBackward' } |
+type NumberFieldEditAction = { type: 'insert'; text: string } | { type: 'deleteBackward' } |
   { type: 'keypadKey'; keyID: KeyIDValue };
 
 // An edit offered to a client through interceptEdit. The selection tells the client where the edit would land.
