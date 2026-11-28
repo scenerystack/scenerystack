@@ -1,8 +1,8 @@
 // Copyright 2026, University of Colorado Boulder
 
 /**
- * QUnit tests for NumberField entry with a suffix typed after the number, like the "x²" of "3x²". Edits go through the
- * field's keypad methods and a keypad accumulator, so no keyboard or focus is needed.
+ * QUnit tests for NumberField. Edits go through the field's keypad methods and a keypad accumulator, so no keyboard or
+ * focus is needed.
  *
  * @author Jesse Greenberg (PhET Interactive Simulations)
  */
