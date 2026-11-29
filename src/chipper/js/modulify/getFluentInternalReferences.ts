@@ -15,7 +15,7 @@
  * The returned list is deduplicated, does **not** include the root key itself
  * and is sorted for stable output.
  *
- * @param fluentFileFTL - raw contents of a single `.ftl` file
+ * @param entryMap      - the parsed `.ftl` file, from createFluentEntryMap
  * @param key           - id of the message (`"id"`) or term (`"-id"`) to analyse
  * @returns `string[]`  - all internally referenced ids e.g. `[ 'brand-name', '-accent-color' ]`
  *
@@ -25,25 +25,33 @@
 import IntentionalAny from '../../../phet-core/js/types/IntentionalAny.js';
 import { ASTEntry, FluentParser, FluentSyntaxPattern } from '../browser-and-node/FluentLibrary.js';
 
+// Messages and terms of one FTL file by id (terms with a leading '-').
+export type FluentEntryMap = Map<string, ASTEntry>;
+
 /**
- * Recursively collect all internal message/term references used by `key`.
+ * Parses an FTL file and maps each message and term id to its entry. Parsing is far more expensive than walking one entry, so
+ * create the map once per file and pass it to getFluentInternalReferences for each key.
  */
-export function getFluentInternalReferences( fluentFileFTL: string, key: string ): string[] {
+export function createFluentEntryMap( fluentFileFTL: string ): FluentEntryMap {
+  const resourceAst = new FluentParser().parse( fluentFileFTL );
 
-  // ── Build an index of entries for fast look-ups ──────────────────────────────
-  const parser = new FluentParser();
-  const resourceAst = parser.parse( fluentFileFTL );
-
-  const entryIndex = new Map<string, ASTEntry>();
+  const entryMap: FluentEntryMap = new Map<string, ASTEntry>();
   for ( const entry of resourceAst.body ) {
     if ( 'id' in entry ) {
       // @ts-expect-error – AST node types are slightly wider than Entry
       const id = entry.id.name;
-      entryIndex.set( entry.type === 'Term' ? `-${id}` : id, entry );
+      entryMap.set( entry.type === 'Term' ? `-${id}` : id, entry );
     }
   }
+  return entryMap;
+}
 
-  const rootEntry = entryIndex.get( key );
+/**
+ * Recursively collect all internal message/term references used by `key`.
+ */
+export function getFluentInternalReferences( entryMap: FluentEntryMap, key: string ): string[] {
+
+  const rootEntry = entryMap.get( key );
   if ( !rootEntry ) { return []; }
 
   // ── Depth-first traversal collecting internal references ─────────────────────
@@ -73,7 +81,7 @@ export function getFluentInternalReferences( fluentFileFTL: string, key: string 
             collected.add( refKey );
           }
 
-          const refEntry = entryIndex.get( refKey );
+          const refEntry = entryMap.get( refKey );
           if ( refEntry ) {
             collect( refEntry, seen );
           }

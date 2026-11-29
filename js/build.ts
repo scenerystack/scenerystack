@@ -60,7 +60,7 @@ import { getExportNames } from './typescript/getExportNames.js';
 import { writeDependencies } from './writeDependencies.js';
 import { excludedSourcePaths } from './data/excludedSourcePaths.js';
 import ChipperStringUtils from '../src/chipper/js/common/ChipperStringUtils.js';
-import { getFluentInternalReferences } from '../src/chipper/js/modulify/getFluentInternalReferences.js';
+import { createFluentEntryMap, getFluentInternalReferences } from '../src/chipper/js/modulify/getFluentInternalReferences.js';
 
 type Repo = string;
 
@@ -1225,6 +1225,7 @@ ${exportLines.join( os.EOL )}`;
         }
 
         const ftl = ChipperStringUtils.createFluentFileFromData( Array.from( fluentKeyMap.values() ) );
+        const fluentEntryMap = createFluentEntryMap( ftl );
 
         for ( const fluentRawStringKey of fluentRawStringKeys ) {
           const fluentKey = ChipperStringUtils.createFluentKey( fluentRawStringKey );
@@ -1233,7 +1234,7 @@ ${exportLines.join( os.EOL )}`;
             fluentStringDependenciesMap[ fluentRawStringKey ] = new Set<string>();
           }
 
-          const dependencies = getFluentInternalReferences( ftl, fluentKey );
+          const dependencies = getFluentInternalReferences( fluentEntryMap, fluentKey );
           if ( ( dependencies as ( string | null )[] ).includes( null ) ) {
             throw new Error( `dependencies failure for ${fluentKey} returned ${JSON.stringify( dependencies )}: ftl:\n\n${ftl}` );
           }
