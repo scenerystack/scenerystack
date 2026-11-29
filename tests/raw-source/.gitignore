@@ -1,0 +1,3 @@
+# The copy of demo-sim that prepare.mjs makes
+/generated/
+node_modules
