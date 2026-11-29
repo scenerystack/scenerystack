@@ -201,3 +201,101 @@ QUnit.test( 'a keypad key outside an edit adds to the end of the entry', assert 
   accumulator.dispose();
   dispose();
 } );
+
+QUnit.test( 'clamp commits an out-of-range entry at the nearest end, and reject refuses it as it is typed', assert => {
+  const clampField = createField( false, { outOfRangeBehavior: 'clamp' } );
+  clampField.field.insertText( '150' );
+  clampField.field.endKeypadEdit();
+  assert.equal( clampField.numberProperty.value, 100, 'clamp commits the maximum' );
+  clampField.dispose();
+
+  const rejectField = createField( false, { outOfRangeBehavior: 'reject' } );
+  assert.ok( rejectField.field.insertText( '15' ), 'a value that may still come into range is accepted' );
+  assert.notOk( rejectField.field.insertText( '0' ), 'a value that can never come into range is refused' );
+  rejectField.dispose();
+} );
+
+QUnit.test( 'flag keeps an out-of-range entry for correction on Enter, and reverts it when the edit is dismissed', assert => {
+  const { field, numberProperty, dispose } = createField( false, { outOfRangeBehavior: 'flag' } );
+  numberProperty.value = 5;
+
+  field.insertText( '150' );
+  field.endKeypadEdit();
+  assert.equal( numberProperty.value, 5, 'the out-of-range value is not committed' );
+  assert.ok( field.keypadEditActiveProperty.value, 'the edit stays open for correction' );
+
+  field.deleteBackward();
+  field.endKeypadEdit();
+  assert.equal( numberProperty.value, 15, 'the corrected entry commits' );
+  assert.notOk( field.keypadEditActiveProperty.value, 'the edit ends' );
+
+  field.insertText( '150' );
+  field.dismissKeypadEdit();
+  assert.equal( numberProperty.value, 15, 'dismissing reverts to the committed value' );
+
+  dispose();
+} );
+
+QUnit.test( 'keepFlagOnBlur holds null while the flag stands', assert => {
+  const { field, numberProperty, dispose } = createField( false, { outOfRangeBehavior: 'flag', keepFlagOnBlur: true } );
+  numberProperty.value = 5;
+
+  field.insertText( '150' );
+  field.dismissKeypadEdit();
+  assert.equal( numberProperty.value, null, 'there is no value while the flag stands' );
+
+  field.insertText( '20' );
+  field.endKeypadEdit();
+  assert.equal( numberProperty.value, 20, 'a corrected entry commits' );
+
+  dispose();
+} );
+
+QUnit.test( 'an empty entry commits null only when the field allows empty', assert => {
+  const allowed = createField( false );
+  allowed.numberProperty.value = 5;
+  allowed.field.beginKeypadEdit();
+  allowed.field.deleteBackward();
+  allowed.field.endKeypadEdit();
+  assert.equal( allowed.numberProperty.value, null, 'the value is cleared' );
+  allowed.dispose();
+
+  const notAllowed = createField( false, { allowEmpty: false } );
+  notAllowed.numberProperty.value = 5;
+  notAllowed.field.beginKeypadEdit();
+  notAllowed.field.deleteBackward();
+  notAllowed.field.endKeypadEdit();
+  assert.equal( notAllowed.numberProperty.value, 5, 'the entry reverts to the value' );
+  notAllowed.dispose();
+} );
+
+QUnit.test( 'a change to the number shows in the entry, unless an edit is in progress', assert => {
+  const { field, numberProperty, dispose } = createField( false );
+
+  // Adding to the end of the entry shows what the entry held.
+  numberProperty.value = 7;
+  field.beginKeypadEdit( 'end' );
+  field.insertText( '1' );
+  field.endKeypadEdit();
+  assert.equal( numberProperty.value, 71, 'the entry showed the new value' );
+
+  field.insertText( '3' );
+  numberProperty.value = 9;
+  field.endKeypadEdit();
+  assert.equal( numberProperty.value, 3, 'the edit in progress was kept and committed' );
+
+  dispose();
+} );
+
+QUnit.test( 'stepping clamps at the range ends and never flags', assert => {
+  const { field, numberProperty, dispose } = createField( false, { outOfRangeBehavior: 'flag' } );
+  numberProperty.value = 99;
+
+  field.stepValue( 5 );
+  assert.equal( numberProperty.value, 100, 'the step stops at the maximum' );
+
+  field.stepValue( -500 );
+  assert.equal( numberProperty.value, -100, 'the step stops at the minimum' );
+
+  dispose();
+} );
