@@ -19,12 +19,13 @@ import NumberField, { type NumberFieldOptions } from './NumberField.js';
 
 QUnit.module( 'NumberField' );
 
-// The suffixes for a power of x. A caret after the x is how a square is typed, so it is incomplete.
+// The suffixes for a power of x, which may follow a lone minus sign. A caret after the x is how a square is typed, so
+// it is incomplete.
 const SUFFIX_RULES = {
-  classify: ( suffix: string ) => [ 'x', 'x²' ].includes( suffix ) ? 'acceptable' as const :
-                                  suffix === 'x^' ? 'intermediate' as const :
+  classify: ( suffix: string ) => [ 'x', 'x²', '-x', '-x²' ].includes( suffix ) ? 'acceptable' as const :
+                                  [ 'x^', '-x^' ].includes( suffix ) ? 'intermediate' as const :
                                   'invalid' as const,
-  maxLength: 2
+  maxLength: 3
 };
 
 type TestField = {
@@ -90,6 +91,18 @@ QUnit.test( 'a complete suffix commits with the number, suffix first', assert =>
   assert.equal( numberProperty.value, 3, 'the number is the value' );
   assert.equal( suffixProperty.value, 'x²', 'the suffix is kept apart from the value' );
   assert.equal( suffixWhenNumberChanged, 'x²', 'listeners to the number see the new suffix' );
+
+  dispose();
+} );
+
+QUnit.test( 'a lone minus sign before a suffix is part of the suffix', assert => {
+  const { field, numberProperty, suffixProperty, dispose } = createField( true );
+
+  field.insertText( '-x' );
+  field.endKeypadEdit();
+
+  assert.equal( numberProperty.value, null, 'there is no number' );
+  assert.equal( suffixProperty.value, '-x', 'the client gets the sign with the suffix' );
 
   dispose();
 } );
