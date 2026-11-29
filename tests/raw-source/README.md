@@ -20,7 +20,6 @@ It passes when the home screen lists Magnets and Particles, both screens open, a
 | # | What the raw source needs | Real fix |
 |---|---|---|
 | 1 | Legacy `.js` files that import TypeScript siblings with a `.js` extension | Convert the remaining `.js` source files |
-| 4 | `phet.chipper.localeData` | Locale data as an import |
 | 5 | `phet.chipper.queryParameters` and the other globals from `initialize-globals.js` | Globals and preloads as imports |
 | 6 | Library strings in `phet.chipper.strings` | The string system (#818, #674) |
 | 7 | Third-party libraries as globals | sherpa replaced by npm packages |
@@ -30,6 +29,9 @@ Fixed so far:
 - Number 2, `isProduction` and `isDevelopment` existing only after the package build.
 - Number 3, a global `assert` that had to be preloaded. The package's assert module now defines the global, and an
   app imports that module at start-up.
+- Number 4, `phet.chipper.localeData` fetched from babel. The library reads locale data through chipper's
+  `getLocaleData`, which falls back to English when nothing has supplied more. The harness loads English strings only,
+  so it needs nothing else and no longer needs babel.
 
 When a cleanup lands, delete its file and its line in `vite.config.js`. If the harness stops working after a change to
 the source, the change needs a new workaround, which is a regression.

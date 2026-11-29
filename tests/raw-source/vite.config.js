@@ -12,16 +12,15 @@ import { defineConfig } from 'vite';
 import raw from 'vite-raw-plugin';
 import { SRC, STUB, TOTALITY } from './paths.js';
 import jsImportsOfTypeScript from './workarounds/1-js-imports-of-typescript.js';
-import localeData from './workarounds/4-locale-data.js';
 import queryParameterGlobals from './workarounds/5-query-parameter-globals.js';
 import strings from './workarounds/6-strings.js';
 import sherpaPreloads from './workarounds/7-sherpa-preloads.js';
 
 // Everything the raw source needs that a standard bundler does not give it. The goal of #833 is for this list to be
-// empty. Numbers 2 (isProduction and isDevelopment as generated files) and 3 (a preloaded global assert) are gone.
+// empty. Numbers 2 (isProduction and isDevelopment as generated files), 3 (a preloaded global assert) and 4 (locale data
+// fetched from babel) are gone.
 const workarounds = [
   jsImportsOfTypeScript(),
-  localeData(),
   queryParameterGlobals(),
   strings(),
   sherpaPreloads()

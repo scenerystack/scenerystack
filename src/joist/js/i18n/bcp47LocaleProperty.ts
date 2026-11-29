@@ -10,11 +10,12 @@
  */
 
 import DerivedProperty from '../../../axon/js/DerivedProperty.js';
+import getLocaleData from '../../../chipper/js/browser/getLocaleData.js';
 import joist from '../joist.js';
 import localeProperty from './localeProperty.js';
 
 const bcp47LocaleProperty = new DerivedProperty( [ localeProperty ], locale => {
-  return phet.chipper.localeData[ locale ].bcp47;
+  return getLocaleData()[ locale ].bcp47;
 } );
 
 joist.register( 'bcp47LocaleProperty', bcp47LocaleProperty );

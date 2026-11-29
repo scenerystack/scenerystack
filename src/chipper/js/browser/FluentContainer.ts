@@ -15,6 +15,7 @@ import Property from '../../../axon/js/Property.js';
 import ReadOnlyProperty from '../../../axon/js/ReadOnlyProperty.js';
 import localeProperty from '../../../joist/js/i18n/localeProperty.js';
 import { FluentBundle, FluentResource } from '../browser-and-node/FluentLibrary.js';
+import getLocaleData from './getLocaleData.js';
 import LocalizedStringBatch from './LocalizedStringBatch.js';
 
 export default class FluentContainer {
@@ -24,7 +25,7 @@ export default class FluentContainer {
   public constructor( getFTL: () => string, allStringProperties: Array<ReadOnlyProperty<string>> ) {
 
     const createFluentBundle = () => {
-      const bcp47 = phet.chipper.localeData[ localeProperty.value ].bcp47;
+      const bcp47 = getLocaleData()[ localeProperty.value ].bcp47;
 
       // Instantiate the FluentBundle with the bcp47 locale corresponding to the
       // currently selected locale. It will be passed to Intl formatters as Fluent is processed.

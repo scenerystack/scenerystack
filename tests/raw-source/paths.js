@@ -24,7 +24,6 @@ export const BARRELS = path.join( PROJECT, 'build/src' );
 
 export const DEMO = path.join( PROJECT, 'demos/demo-sim' );
 export const GENERATED = path.join( HARNESS, 'generated' );
-export const BABEL = path.join( TOTALITY, 'projects/simstack/sim-tooling/babel' );
 
 /**
  * The URL at which the Vite dev server serves a file that is outside its root.

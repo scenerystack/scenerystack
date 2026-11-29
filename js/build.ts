@@ -254,9 +254,12 @@ const copyAndPatch = async ( options: {
     }
 
     const precursor = 'self.phet = self.phet || {};self.phet.chipper = self.phet.chipper || {};';
+    // Locale data is set here too, because it is needed only for the locales that have strings. Library code reads it
+    // through chipper's getLocaleData, which falls back to English when nothing has loaded this module.
     fs.writeFileSync( './src/babel/babel-strings.js', `${precursor}
 const strings = ${JSON.stringify( emptyStringMap )};
 phet.chipper.strings = strings;
+phet.chipper.localeData = ${JSON.stringify( localeData )};
 export default strings;
 if ( phet.chipper.availableLocales ) { 
   Object.keys( strings ).forEach( locale => {
@@ -273,10 +276,6 @@ export default metadata;` );
 const stringRepos = ${JSON.stringify( stringReposInfo )};
 phet.chipper.stringRepos = stringRepos;
 export default stringRepos;` );
-    fs.writeFileSync( './src/babel/localeData.js', `${precursor}
-const localeData = ${JSON.stringify( localeData )};
-phet.chipper.localeData = localeData;
-export default localeData;` );
 
     // const stringsFilename = path.normalize( `../${locale === ChipperConstants.FALLBACK_LOCALE ? '' : 'babel/'}${repo}/${repo}-strings_${locale}.json` );
   }
@@ -453,9 +452,6 @@ export default localeData;` );
             }
             if ( modifiedContent.includes( 'phet.chipper.stringRepos' ) ) {
               insertImport( `import '${getImportPath( 'src/babel/babel-stringRepos.js' )}';` );
-            }
-            if ( modifiedContent.includes( 'phet.chipper.localeData' ) ) {
-              insertImport( `import '${getImportPath( 'src/babel/localeData.js' )}';` );
             }
 
             // Add lodash import if it is not imported

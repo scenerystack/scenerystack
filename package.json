@@ -47,8 +47,6 @@
     "./dist/dev/babel/babel-stringRepos.js",
     "./dist/prod/babel/babel-strings.js",
     "./dist/dev/babel/babel-strings.js",
-    "./dist/prod/babel/localeData.js",
-    "./dist/dev/babel/localeData.js",
     "./dist/prod/chipper/js/browser/initialize-globals.js",
     "./dist/dev/chipper/js/browser/initialize-globals.js",
     "./dist/prod/joist/js/splash.js",
