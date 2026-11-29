@@ -13,7 +13,8 @@ const qunitStart = () => {
   qunitStartImplementation( () => {
     if ( isPhetioEnabled ) {
 
-      // PhET-iO is outside of SceneryStack. How the engine gets loaded is undecided, see https://github.com/phetsims/totality/issues/831
+      // PhET-iO is outside of SceneryStack, and this is where its engine is loaded. A change to how sims are served or
+      // built has to keep this working, see https://github.com/phetsims/totality/issues/823
       // eslint-disable-next-line phet/no-import-outside-scenerystack
       import( /* webpackMode: "eager" */ '../../../../../../simstack/phet-io/phet-io/js/phetioEngine.js' ).then( () => {
 
