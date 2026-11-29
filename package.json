@@ -25,6 +25,7 @@
   "scripts": {
     "start": "node ./bin/scenerystack.js",
     "build": "npx tsx js/build.ts",
+    "dev": "cd src/chipper && bash ../perennial-alias/bin/sage run js/tasks/dev-server.ts",
     "generate-documentation": "npx tsx js/docs/generate-documentation.ts",
     "copy-to-community": "cp dist/scenerystack.* ../community/docs/lib/"
   },
