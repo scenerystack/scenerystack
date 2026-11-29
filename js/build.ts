@@ -397,7 +397,6 @@ export default localeData;` );
 
         // Modify content (mostly adding correct imports)
         {
-          const isAssertFile = destPath.includes( `${path.sep}assert.ts` );
           const isQueryStringMachineFile = destPath.includes( `query-string-machine${path.sep}js${path.sep}QueryStringMachineModule.` );
 
           // TODO: remove this
@@ -413,25 +412,6 @@ export default localeData;` );
               // Separate from above if block, since Sim.ts uses the global and the module.
               modifiedContent = modifiedContent.replace( /window.QueryStringMachine/g, 'QueryStringMachine' );
               modifiedContent = modifiedContent.replace( /self.QueryStringMachine/g, 'QueryStringMachine' );
-            }
-
-            // If we aren't assert.js
-            if ( !isAssertFile ) {
-              // add assert/assertSlow imports
-              // TODO: for the future, get it so that we aren't manually excluding QSM
-              if ( modifiedContent.includes( 'assert' ) && !isQueryStringMachineFile ) {
-                // Also include assertSlow if used
-                insertImport( `import { assert${modifiedContent.includes( 'assertSlow' ) ? ', assertSlow' : ''} } from '${getImportPath( 'src/scenerystack/assert.js' )}';` );
-              }
-
-              for ( const assertionProp of [ 'assertionHooks', 'enableAssert', 'disableAssert', 'enableAssertSlow', 'disableAssertSlow' ] ) {
-                // add import (and associated rewrite)
-                if ( modifiedContent.includes( `window.assertions.${assertionProp}` ) ) {
-                  insertImport( `import { ${assertionProp} } from '${getImportPath( 'src/scenerystack/assert.js' )}';` );
-
-                  modifiedContent = modifiedContent.replaceAll( `window.assertions.${assertionProp}`, `${assertionProp}` );
-                }
-              }
             }
 
             if ( !destPath.includes( 'initialize-globals' ) && [
@@ -1128,6 +1108,11 @@ type NumberLiteral = {
       // TODO: write?
       // TODO: scenery missing? --- NOT missing, we just need to figure out which things ARE types, and which are NOT. OOOF
 
+      // The library reads `assert`, `assertSlow` and `assertions` as globals, which the assert module defines. Each
+      // entry point imports it first, so that the globals exist before any library file loads. The init entry point
+      // has no library files and has to stay free to run first, and the assert entry point exports the module itself.
+      const assertModuleImport = [ 'init', 'assert' ].includes( exportNamespace ) ? '' : `import './scenerystack/assert.js';${os.EOL}`;
+
       const barrelFileContents = `// Copyright ${new Date().getFullYear() + ''}, University of Colorado Boulder
 
 /* eslint-disable */
@@ -1141,7 +1126,7 @@ type NumberLiteral = {
  * @author Jonathan Olson (PhET Interactive Simulations)
  */
 
-${exportLines.join( os.EOL )}`;
+${assertModuleImport}${exportLines.join( os.EOL )}`;
 
       fs.writeFileSync( `./src/${exportNamespace}.ts`, barrelFileContents, 'utf8' );
     }

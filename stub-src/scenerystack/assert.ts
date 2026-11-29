@@ -59,52 +59,52 @@ export const assertFunction = function( predicate: any, ...messages: any[] ) {
   }
 };
 
-// The library source reads `assert`, `assertSlow` and `assertions` as globals, which PhET's development pages preload
-// from assert/js/assert.js. The package build turns those reads into imports of this module. So that the source also
-// runs as it is, this module keeps the globals in step with its exports. An app imports it at start-up, before any
-// library file. The production variant sets no globals, since assertions are stripped from its library files.
-const setGlobal = ( name: 'assert' | 'assertSlow' | 'assertions', value: unknown ): void => {
-  if ( !isProduction ) {
-    ( self as unknown as Record<string, unknown> )[ name ] = value;
-  }
+// The library reads `assert`, `assertSlow` and `assertions` as globals, which PhET's development pages preload from
+// assert/js/assert.js. For an app that has no such preload, this module defines them, and it is imported before any
+// library file: by the app at start-up, and by each entry point of the package. The two flags follow enableAssert()
+// and its relatives, except in the production variant, where they stay off because that variant's library files have
+// their assertions stripped.
+const globalScope = self as unknown as Record<string, unknown>;
+const setGlobalFlag = ( name: 'assert' | 'assertSlow', value: Assert | null ): void => {
+  globalScope[ name ] = isProduction ? null : value;
 };
 
 export const enableAssert = () => {
   if ( !assert ) {
     assert = assertFunction;
-    setGlobal( 'assert', assertFunction );
+    setGlobalFlag( 'assert', assertFunction );
     assertConsoleLog && self.console && self.console.log && self.console.log( 'enabling assert' );
   }
 };
 export const disableAssert = () => {
   if ( assert ) {
     assert = null;
-    setGlobal( 'assert', null );
+    setGlobalFlag( 'assert', null );
     assertConsoleLog && self.console && self.console.log && self.console.log( 'disabling assert' );
   }
 }
 export const enableAssertSlow = () => {
   if ( !assertSlow ) {
     assertSlow = assertFunction;
-    setGlobal( 'assertSlow', assertFunction );
+    setGlobalFlag( 'assertSlow', assertFunction );
     assertConsoleLog && self.console && self.console.log && self.console.log( 'enabling assertSlow' );
   }
 }
 export const disableAssertSlow = () => {
   if ( assertSlow ) {
     assertSlow = null;
-    setGlobal( 'assertSlow', null );
+    setGlobalFlag( 'assertSlow', null );
     assertConsoleLog && self.console && self.console.log && self.console.log( 'disabling assertSlow' );
   }
 }
 
-setGlobal( 'assert', assert );
-setGlobal( 'assertSlow', assertSlow );
-setGlobal( 'assertions', {
+setGlobalFlag( 'assert', assert );
+setGlobalFlag( 'assertSlow', assertSlow );
+globalScope.assertions = {
   assertionHooks: assertionHooks,
   assertFunction: assertFunction,
   enableAssert: enableAssert,
   disableAssert: disableAssert,
   enableAssertSlow: enableAssertSlow,
   disableAssertSlow: disableAssertSlow
-} );
+};
