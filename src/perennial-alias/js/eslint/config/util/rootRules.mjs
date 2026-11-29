@@ -941,6 +941,10 @@ export default {
   // modules are a design input and are allowed. See no-implementation-import-in-specs.js.
   'phet/no-implementation-import-in-specs': 'error',
 
+  // A file in the SceneryStack project may not import a file outside of it, such as a sim, sim-common code or
+  // PhET-iO. Files outside the project are not checked. See https://github.com/phetsims/totality/issues/831
+  'phet/no-import-outside-scenerystack': 'error',
+
   // Class names should match filename when exported.
   'phet/default-export-match-filename': 'error',
 

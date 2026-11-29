@@ -67,7 +67,7 @@ export const excludedSourcePaths = [
   // we will create our own brand when needed.
   'brand/adapted-from-phet/js/Brand.',
 
-  // includes griddle!!!
+  // tappi's demo and entry point, and the chart that only the demo uses.
   'tappi/js/demo/patterns/PatternsScreen',
   'tappi/js/demo/patterns/view/PatternsScreenView',
   'tappi/js/view/VibrationChart',

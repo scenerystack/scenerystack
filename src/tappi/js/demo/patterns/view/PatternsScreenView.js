@@ -92,6 +92,9 @@ class PatternsScreenView extends ScreenView {
 
   // @public
   step( dt ) {
+
+    // Advances the running pattern, which sets the vibratingProperty that the chart plots.
+    vibrationManager.step( dt );
     this.vibrationChart.step( dt );
   }
 }

@@ -8,12 +8,18 @@
  */
 
 import asyncLoader from '../../phet-core/js/asyncLoader.js';
-import { type PhetioEngine } from '../../../../simstack/phet-io/phet-io/js/phetioEngine.js';
 import Tandem from '../../tandem/js/Tandem.js';
 import joist from './joist.js';
 
+// The part of the PhET-iO engine that the launch sequence uses. PhET-iO is not part of SceneryStack, so its type is
+// not imported.
+type TPhetioEngine = {
+  initialize: () => void;
+  onCrossFrameListenersReady: () => void;
+};
+
 // See below for dynamic imports, which must be locked.
-let phetioEngine: PhetioEngine | null = null;
+let phetioEngine: TPhetioEngine | null = null;
 
 const unlockBrand = asyncLoader.createLock( { name: 'brand' } );
 
@@ -28,6 +34,9 @@ import( /* webpackMode: "eager" */ `../../brand/${phet.chipper.brand}/js/Brand.$
 
 if ( Tandem.PHET_IO_ENABLED ) {
   const unlockPhetioEngine = asyncLoader.createLock( { name: 'phetioEngine' } );
+
+  // PhET-iO is outside of SceneryStack. How the engine gets loaded is undecided, see https://github.com/phetsims/totality/issues/831
+  // eslint-disable-next-line phet/no-import-outside-scenerystack
   import( /* webpackMode: "eager" */ '../../../../simstack/phet-io/phet-io/js/phetioEngine.js' )
     .then( module => {
       phetioEngine = module.default;

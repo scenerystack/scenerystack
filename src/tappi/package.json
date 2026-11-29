@@ -9,8 +9,7 @@
   "phet": {
     "requirejsNamespace": "TAPPI",
     "phetLibs": [
-      "bamboo",
-      "griddle"
+      "bamboo"
     ],
     "runnable": true,
     "supportedBrands": [

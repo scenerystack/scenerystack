@@ -21,6 +21,7 @@ import namespaceMatch from '../../phet-rules/namespace-match.js';
 import noHtmlConstructors from '../../phet-rules/no-html-constructors.js';
 import noImportFromTasks from '../../phet-rules/no-import-from-tasks.js';
 import noImportFromSpecs from '../../phet-rules/no-import-from-specs.js';
+import noImportOutsideScenerystack from '../../phet-rules/no-import-outside-scenerystack.js';
 import noImplementationImportInSpecs from '../../phet-rules/no-implementation-import-in-specs.js';
 import noInstanceofArray from '../../phet-rules/no-instanceof-array.js';
 import noObjectSpreadOnNonLiterals from '../../phet-rules/no-object-spread-on-non-literals.js';
@@ -128,6 +129,9 @@ export default {
     // A repo's specs/ tree holds specifications and design mockups; production code must never import from one.
     'no-import-from-specs': noImportFromSpecs,
     'no-implementation-import-in-specs': noImplementationImportInSpecs,
+
+    // SceneryStack is published and mirrored on its own, so it cannot depend on sims, sim-common code or PhET-iO.
+    'no-import-outside-scenerystack': noImportOutsideScenerystack,
 
     // The build finds a sim's strings by reading whole string-module chains as text.
     'no-partial-string-path': noPartialStringPath,
