@@ -85,6 +85,10 @@ const BABEL_OPTION = '--babel=';
  * clone beside this project. It says nothing about where it looked unless it finds none, since most who build
  * scenerystack have no checkout of totality.
  *
+ * The first of those places, ../simstack/sim-tooling/babel, is the one to recommend, because it is the only one the
+ * development server's pages also read translated strings from (see load-unbuilt-strings.js). Without babel those
+ * pages run in English only, but this build cannot run. See https://github.com/phetsims/totality/issues/838
+ *
  * @returns the absolute path of the babel clone
  */
 const findBabelDirectory = (): string => {
@@ -106,7 +110,7 @@ const findBabelDirectory = (): string => {
   ];
   const found = candidates.find( hasBabel );
   if ( !found ) {
-    throw new Error( `The build needs babel, the translated strings. Clone it into this project with\n  git clone https://github.com/phetsims/babel.git ${path.join( PROJECT_DIRECTORY, 'babel' )}\nor say where a clone is with ${BABEL_OPTION}<path>` );
+    throw new Error( `The build needs babel, the translated strings. Clone it where the development server also finds it, with\n  git clone https://github.com/phetsims/babel.git ${candidates[ 0 ]}\nor say where a clone is with ${BABEL_OPTION}<path>` );
   }
   return found;
 };
