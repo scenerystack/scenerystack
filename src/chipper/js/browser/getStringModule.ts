@@ -21,6 +21,7 @@ import PhetioObject from '../../../tandem/js/PhetioObject.js';
 import Tandem from '../../../tandem/js/Tandem.js';
 import IOType from '../../../tandem/js/types/IOType.js';
 import ObjectLiteralIO from '../../../tandem/js/types/ObjectLiteralIO.js';
+import getLocaleData from './getLocaleData.js';
 import isA11yStringKey from './isA11yStringKey.js';
 import LocalizedString, { LocalizedStringStateDelta, StringsStateStateObject } from './LocalizedString.js';
 import localizedStrings from './localizedStrings.js';
@@ -104,7 +105,7 @@ const getStringModule = ( requirejsNamespace: string ): object => {
   // Our locale information is from phet.chipper.locale
 
   assert && assert( typeof phet.chipper.locale === 'string', 'phet.chipper.locale should have been loaded by now' );
-  assert && assert( Object.keys( phet.chipper.localeData ).includes( phet.chipper.locale ), `phet.chipper.locale:${phet.chipper.locale} is not in localeData` );
+  assert && assert( Object.keys( getLocaleData() ).includes( phet.chipper.locale ), `phet.chipper.locale:${phet.chipper.locale} is not in localeData` );
   assert && assert( phet.chipper.strings, 'phet.chipper.strings should have been loaded by now' );
 
   // Construct locales in increasing specificity, e.g. [ 'en', 'zh', 'zh_CN' ], so we get fallbacks in order

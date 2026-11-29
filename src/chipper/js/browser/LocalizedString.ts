@@ -12,6 +12,7 @@ import localeProperty, { Locale } from '../../../joist/js/i18n/localeProperty.js
 import arrayRemove from '../../../phet-core/js/arrayRemove.js';
 import { PhetioID } from '../../../tandem/js/phet-io-types.js';
 import Tandem from '../../../tandem/js/Tandem.js';
+import getLocaleData from './getLocaleData.js';
 import LocalizedStringProperty from './LocalizedStringProperty.js';
 import localizedStrings from './localizedStrings.js';
 
@@ -144,9 +145,6 @@ type ToStringPropertyMap<T extends StringMap> = {
       : ToStringPropertyMap<WithKey<T, Key>>;
 };
 
-const localeData = phet.chipper.localeData;
-assert && assert( localeData, 'localeData expected but global has not been set' );
-
 class LocalizedString {
 
   // Public-facing IProperty<string>, used by string modules
@@ -254,11 +252,12 @@ class LocalizedString {
   }
 
   public static getLocaleFallbacks( locale: Locale = localeProperty.value ): Locale[] {
-    return _.uniq( [
+    const locales: Locale[] = [
       locale,
-      ...( localeData[ locale ].fallbackLocales || [] ),
+      ...( ( getLocaleData()[ locale ].fallbackLocales || [] ) as Locale[] ),
       FALLBACK_LOCALE
-    ] );
+    ];
+    return _.uniq( locales );
   }
 
   /**

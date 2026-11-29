@@ -8,6 +8,7 @@
  */
 
 import type Property from '../../../axon/js/Property.js';
+import getLocaleData from '../../../chipper/js/browser/getLocaleData.js';
 import StringUtils from '../../../phetcommon/js/util/StringUtils.js';
 import PhetColorScheme from '../../../scenery-phet/js/PhetColorScheme.js';
 import HighlightPath from '../../../scenery/js/accessibility/HighlightPath.js';
@@ -38,7 +39,7 @@ export default class LanguageSelectionNode extends Rectangle {
 
     // The english name of the locale is reported for accessibility because PDOM strings are not translatable.
     // If you use the localized name, it might change the screen reader voice.
-    const localeData = phet.chipper.localeData[ locale ];
+    const localeData = getLocaleData()[ locale ];
     assert && assert( localeData, `No localeData for ${locale}` );
     const englishLocaleString = localeData.englishName;
 

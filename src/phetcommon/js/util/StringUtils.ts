@@ -6,6 +6,7 @@
  */
 
 import { TReadOnlyProperty } from '../../../axon/js/TReadOnlyProperty.js';
+import getLocaleData from '../../../chipper/js/browser/getLocaleData.js';
 import { toFixed } from '../../../dot/js/util/toFixed.js';
 import { toFixedNumber } from '../../../dot/js/util/toFixedNumber.js';
 import affirm from '../../../perennial-alias/js/browser-and-node/affirm.js';
@@ -330,12 +331,10 @@ const StringUtils = {
    * Given a locale, e.g. 'es', provides the localized name, e.g. 'Español'
    */
   localeToLocalizedName: function( locale: string ): string {
-    affirm( phet.chipper.localeData[ locale ], 'locale needs to be a valid locale code defined in localeData' );
+    const localeData = getLocaleData()[ locale ];
+    affirm( localeData, 'locale needs to be a valid locale code defined in localeData' );
 
-    return StringUtils.wrapDirection(
-      phet.chipper.localeData[ locale ].localizedName,
-      phet.chipper.localeData[ locale ].direction
-    );
+    return StringUtils.wrapDirection( localeData.localizedName, localeData.direction );
   },
 
   /**

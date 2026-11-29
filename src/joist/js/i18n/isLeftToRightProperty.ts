@@ -8,13 +8,14 @@
  */
 
 import DerivedProperty from '../../../axon/js/DerivedProperty.js';
+import getLocaleData from '../../../chipper/js/browser/getLocaleData.js';
 import joist from '../joist.js';
 import localeProperty from './localeProperty.js';
 
 const isLeftToRightProperty = new DerivedProperty( [ localeProperty ], locale => {
   return phet.chipper.queryParameters.stringTest === 'rtl' ?
          false :
-         phet.chipper.localeData[ locale ].direction === 'ltr';
+         getLocaleData()[ locale ].direction === 'ltr';
 } );
 
 joist.register( 'isLeftToRightProperty', isLeftToRightProperty );
