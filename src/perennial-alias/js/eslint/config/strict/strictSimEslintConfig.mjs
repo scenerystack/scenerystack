@@ -23,6 +23,7 @@ import forbidUnitStringsConfig from './forbidUnitStringsConfig.mjs';
 import forbidUnusedPrivateMembersConfig from './forbidUnusedPrivateMembersConfig.mjs';
 import maxParamsConfig from './maxParamsConfig.mjs';
 import preferNullishCoalescingConfig from './preferNullishCoalescingConfig.mjs';
+import preferReadonlyConfig from './preferReadonlyConfig.mjs';
 
 export default [
   ...forbidUnitStringsConfig,
@@ -30,5 +31,6 @@ export default [
   ...alignMultilineOperandsConfig,
   ...maxParamsConfig,
   ...preferNullishCoalescingConfig,
+  ...preferReadonlyConfig,
   ...fieldsBeforeConstructorConfig
 ];
