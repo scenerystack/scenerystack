@@ -7,10 +7,11 @@
  * @author Chris Malley (cmalley@pixelzoom.com)
  */
 
+import affirm from '../../../perennial-alias/js/browser-and-node/affirm.js';
 import dot from '../dot.js';
 
 export default function factorial( n: number ): number {
-  assert && assert( Number.isInteger( n ) && n >= 0, `n must be a non-negative integer: ${n}` );
+  affirm( Number.isInteger( n ) && n >= 0, `n must be a non-negative integer: ${n}` );
   let f = 1;
   for ( let i = 2; i <= n; i++ ) {
     f *= i;
