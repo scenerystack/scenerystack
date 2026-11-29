@@ -1976,13 +1976,15 @@ export default class NumberField extends Voicing( NumberDisplay ) {
 
   /**
    * Splits entry text into the number the entry rules judge and the suffix after it. The number is the leading run of
-   * characters a number can contain, so the suffix is empty for an entry of only a number.
+   * characters a number can contain, so the suffix is empty for an entry of only a number. A lone minus sign before
+   * a suffix belongs to the suffix, so a client can give it a meaning, like the -1 of "-x".
    *
    * @param text - the entry text
    */
   private splitEntry( text: string ): { numberText: string; suffix: string } {
     const numberText = /^[-\d.]*/.exec( text )![ 0 ];
-    return { numberText: numberText, suffix: text.slice( numberText.length ) };
+    return numberText === '-' && text.length > 1 ? { numberText: '', suffix: text } :
+           { numberText: numberText, suffix: text.slice( numberText.length ) };
   }
 
   /**
