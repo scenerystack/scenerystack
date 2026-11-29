@@ -12,11 +12,11 @@
  */
 
 import path from 'path';
-import { HARNESS, importAfterInit } from '../paths.js';
+import { HARNESS, importAtStartUp } from '../paths.js';
 
 export default () => ( {
   name: 'workaround-6-strings',
-  transform: ( code, id ) => importAfterInit( code, id, [
+  transform: ( code, id ) => importAtStartUp( code, id, [
     `import ${JSON.stringify( path.join( HARNESS, 'workarounds/6-strings-in-browser.js' ) )};`
   ] )
 } );
