@@ -140,8 +140,9 @@
    *
    * @param {string} path - Relative path to load JSON file from
    * @param {Function|null} callback
+   * @param {Function|null} [failureCallback] - called if the file could not be loaded
    */
-  const requestJSONFile = ( path, callback ) => {
+  const requestJSONFile = ( path, callback, failureCallback = null ) => {
     remainingFilesToProcess++;
 
     const request = new XMLHttpRequest();
@@ -156,6 +157,9 @@
         }
         callback && callback( json );
       }
+      else {
+        failureCallback && failureCallback();
+      }
       if ( --remainingFilesToProcess === 0 ) {
         finishProcessing();
       }
@@ -165,6 +169,7 @@
       if ( !( localesQueryParam === '*' ) ) {
         console.log( `Could not load ${path}` );
       }
+      failureCallback && failureCallback();
       if ( --remainingFilesToProcess === 0 ) {
         finishProcessing();
       }
@@ -239,17 +244,26 @@
   //   phet.chipper.usedStringsEN = json;
   // } );
 
-  // Load locale data
-  remainingFilesToProcess++;
-  requestJSONFile( `${babelURL}/localeData.json`, json => {
-    phet.chipper.localeData = json;
+  // The locale data to use when babel is absent, which is enough to run in English.
+  const ENGLISH_ONLY_LOCALE_DATA = {
+    en: { locale3: 'eng', englishName: 'English', localizedName: 'English', direction: 'ltr', bcp47: 'en' }
+  };
+
+  /**
+   * Loads the strings, once the locale data is known.
+   *
+   * @param {Object} localeData
+   * @param {boolean} babelAvailable - whether the translated strings can be loaded from babel
+   */
+  const loadStrings = ( localeData, babelAvailable ) => {
+    phet.chipper.localeData = localeData;
 
     rtlLocales = Object.keys( phet.chipper.localeData ).filter( locale => {
       return phet.chipper.localeData[ locale ].direction === 'rtl';
     } );
 
     // Load the conglomerate files
-    requestJSONFile( `${babelURL}/_generated_development_strings/${ourRepo}_all.json`, json => {
+    babelAvailable && requestJSONFile( `${babelURL}/_generated_development_strings/${ourRepo}_all.json`, json => {
       processConglomerateStringFile( json, ourRequirejsNamespace );
       phet.chipper.stringRepos.forEach( stringRepoData => {
         const repo = stringRepoData.repo;
@@ -276,5 +290,14 @@
     } );
 
     remainingFilesToProcess--;
+  };
+
+  // Load locale data. Babel is a clone of its own, and a checkout may not have it, such as a checkout of SceneryStack
+  // alone. English strings are in each repo, so without babel everything still runs, in English only. See
+  // https://github.com/phetsims/totality/issues/838
+  remainingFilesToProcess++;
+  requestJSONFile( `${babelURL}/localeData.json`, json => loadStrings( json, true ), () => {
+    console.log( `babel was not found at ${babelURL}, so only English strings are available. For translated strings, clone https://github.com/phetsims/babel there.` );
+    loadStrings( ENGLISH_ONLY_LOCALE_DATA, false );
   } );
 } )();

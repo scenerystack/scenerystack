@@ -13,6 +13,9 @@ const qunitStart = () => {
   qunitStartImplementation( () => {
     if ( isPhetioEnabled ) {
 
+      // The engine is in the simstack project, which a checkout of SceneryStack alone does not have. The catch lets the
+      // tests be bundled without it, as for the same import in simLauncher.ts, so that they still run when PhET-iO is
+      // not enabled. See https://github.com/phetsims/totality/issues/838
       // eslint-disable-next-line phet/no-import-outside-scenerystack
       import( /* webpackMode: "eager" */ '../../../../../../simstack/phet-io/phet-io/js/phetioEngine.js' ).then( () => {
 
@@ -20,6 +23,8 @@ const qunitStart = () => {
         phet.tandem.Tandem.apiValidationEnabled = false;
         phet.phetio.phetioEngine.flushPhetioObjectBuffer();
         QUnit.start();
+      } ).catch( err => {
+        throw new Error( `Unit tests with PhET-iO enabled need the PhET-iO engine: ${err}` );
       } );
     }
     else {
