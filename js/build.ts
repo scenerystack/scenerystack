@@ -197,8 +197,19 @@ const copyAndPatch = async ( options: {
     wipeDir( `src/${repo}` );
   } );
 
-  fs.writeFileSync( './src/scenerystack/isProduction.ts', `export const isProduction = ${options.isProduction};` );
-  fs.writeFileSync( './src/scenerystack/isDevelopment.ts', `export const isDevelopment = ${!options.isProduction};` );
+  // The two flags are source files that hold the development values (stub-src/scenerystack/). Each variant gets its
+  // own values, written from the source text so the documentation stays. The check fails the build if the source
+  // stops declaring the flag in the form this expects.
+  const writeFlag = ( name: string, value: boolean ): void => {
+    const source = fs.readFileSync( path.join( PROJECT_DIRECTORY, `stub-src/scenerystack/${name}.ts` ), 'utf8' );
+    const declaration = new RegExp( `export const ${name} = (true|false);` );
+    if ( !declaration.test( source ) ) {
+      throw new Error( `stub-src/scenerystack/${name}.ts no longer declares ${name} as the build expects` );
+    }
+    fs.writeFileSync( `./src/scenerystack/${name}.ts`, source.replace( declaration, `export const ${name} = ${value};` ) );
+  };
+  writeFlag( 'isProduction', options.isProduction );
+  writeFlag( 'isDevelopment', !options.isProduction );
 
   const localeData = JSON.parse( fs.readFileSync( `${BABEL_DIRECTORY}/localeData.json`, 'utf8' ) );
 
