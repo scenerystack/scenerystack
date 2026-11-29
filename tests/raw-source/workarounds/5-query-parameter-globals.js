@@ -10,11 +10,11 @@
  * @author Sam Reid (PhET Interactive Simulations)
  */
 
-import { importAfterInit } from '../paths.js';
+import { importAtStartUp } from '../paths.js';
 
 export default () => ( {
   name: 'workaround-5-query-parameter-globals',
-  transform: ( code, id ) => importAfterInit( code, id, [
+  transform: ( code, id ) => importAtStartUp( code, id, [
     'import "scenerystack/query-string-machine/js/QueryStringMachine.js";',
     'import "scenerystack/chipper/js/browser/initialize-globals.js";'
   ] )

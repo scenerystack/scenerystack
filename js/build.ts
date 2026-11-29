@@ -681,12 +681,6 @@ type NumberLiteral = {
             }
           }
 
-          // Do not console.log assertions on production
-          // TODO: add flags for this instead
-          if ( removeAssertions && destPath.includes( `scenerystack${path.sep}assert.` ) ) {
-            modifiedContent = modifiedContent.replace( 'const assertConsoleLog = true;', 'const assertConsoleLog = false;' );
-          }
-
           // sceneryLog rewrite
           {
             if ( destPath.includes( `scenery${path.sep}js${path.sep}scenery.js` ) ) {
