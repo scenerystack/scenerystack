@@ -116,9 +116,6 @@ Features.tapHighlightColor = detectPrefix( div.style, 'tapHighlightColor' );
 
 Features.fontSmoothing = detectPrefix( div.style, 'fontSmoothing' );
 
-Features.requestAnimationFrame = detectPrefix( window, 'requestAnimationFrame' );
-Features.cancelAnimationFrame = detectPrefix( window, 'cancelAnimationFrame' );
-
 
 // e.g. Features.setStyle( domElement, Features.transform, '...' ), and doesn't set it if no 'transform' attribute (prefixed or no) is found
 Features.setStyle = ( domElement, optionalKey, value ) => {
