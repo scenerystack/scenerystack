@@ -48,7 +48,6 @@ import '../../sherpa/lib/game-up-camera-1.0.0.js';
 import animatedPanZoomSingleton from '../../scenery/js/listeners/animatedPanZoomSingleton.js';
 import Node from '../../scenery/js/nodes/Node.js';
 import Color from '../../scenery/js/util/Color.js';
-import Utils from '../../scenery/js/util/Utils.js';
 import { type PopupableNode } from '../../sun/js/Popupable.js';
 import soundManager from '../../tambo/js/soundManager.js';
 import isSettingPhetioStateProperty from '../../tandem/js/isSettingPhetioStateProperty.js';
@@ -982,9 +981,6 @@ export default class Sim extends PhetioObject {
           else {
             setTimeout( () => { // eslint-disable-line phet/bad-sim-text
               this.finishInit( this.screens );
-
-              // Make sure requestAnimationFrame is defined
-              Utils.polyfillRequestAnimationFrame();
 
               // Option for profiling
               // if true, prints screen initialization time (total, model, view) to the console and displays

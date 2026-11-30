@@ -14,5 +14,3 @@ import './main.js';
 if ( !window.hasOwnProperty( '_' ) ) {
   throw new Error( 'Underscore/Lodash not found: _' );
 }
-
-phet.scenery.Utils.polyfillRequestAnimationFrame();
