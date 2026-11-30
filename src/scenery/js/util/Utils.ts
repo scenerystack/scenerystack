@@ -76,6 +76,34 @@ const Utils = {
   },
 
   /**
+   * Ensures that window.requestAnimationFrame and window.cancelAnimationFrame use a native implementation if possible,
+   * otherwise using a simple setTimeout internally. See https://github.com/phetsims/scenery/issues/426
+   */
+  polyfillRequestAnimationFrame(): void {
+    if ( !window.requestAnimationFrame || !window.cancelAnimationFrame ) {
+      // Fallback implementation if no prefixed version is available
+      if ( !Features.requestAnimationFrame || !Features.cancelAnimationFrame ) {
+        window.requestAnimationFrame = callback => {
+          const timeAtStart = Date.now();
+
+          // NOTE: We don't want to rely on a common timer, so we're using the built-in form on purpose.
+          return window.setTimeout( () => { // eslint-disable-line phet/bad-sim-text
+            callback( Date.now() - timeAtStart );
+          }, 16 );
+        };
+        window.cancelAnimationFrame = clearTimeout;
+      }
+      // Fill in the non-prefixed names with the prefixed versions
+      else {
+        // @ts-expect-error
+        window.requestAnimationFrame = window[ Features.requestAnimationFrame ];
+        // @ts-expect-error
+        window.cancelAnimationFrame = window[ Features.cancelAnimationFrame ];
+      }
+    }
+  },
+
+  /**
    * Returns the relative size of the context's backing store compared to the actual Canvas. For example, if it's 2,
    * the backing store has 2x2 the amount of pixels (4 times total).
    *

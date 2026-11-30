@@ -43,6 +43,8 @@
   <!-- eslint-disable --> <!--TODO: fix lint https://github.com/phetsims/chipper/issues/1405-->
 
   <script type="text/javascript">
+    phet.scenery.Utils.polyfillRequestAnimationFrame();
+
     window.docExample = ( id, draw ) => {
       const container = document.getElementById( id );
       const scene = new phet.scenery.Node();
