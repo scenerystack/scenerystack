@@ -8,7 +8,12 @@
   "extends": "./tsconfig-core.json",
   "compilerOptions": {
     /* Allow accessing UMD globals from modules. */
-    "allowUmdGlobalAccess": true
+    "allowUmdGlobalAccess": true,
+
+    /* Lets type checking find an npm package that library source imports by name, such as 'flatqueue', the way the
+       bundlers do: in the node_modules above the importing file. The default for "module": "ES2020" does not look
+       there. Code served one file at a time gets the same packages through npmImports.ts. */
+    "moduleResolution": "bundler"
   },
   "files": [
     "../js/browser-and-node/phet-types.d.ts",

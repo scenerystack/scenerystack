@@ -18,6 +18,7 @@
  * @author Jonathan Olson (PhET Interactive Simulations)
  */
 
+import FlatQueue from 'flatqueue';
 import TinyEmitter from '../../axon/js/TinyEmitter.js';
 import Bounds2 from '../../dot/js/Bounds2.js';
 import dotRandom from '../../dot/js/dotRandom.js';
@@ -2649,8 +2650,7 @@ export class Graph {
 
     // Our queue will store entries of { start: boolean, edge: Edge }, representing a sweep line similar to the
     // Bentley-Ottmann approach. We'll track which edges are passing through the sweep line.
-    // @ts-expect-error because FlatQueue is not declared as a global
-    const queue: FlatQueue<{ start: boolean; edge: Edge }> = new window.FlatQueue(); // eslint-disable-line no-undef
+    const queue = new FlatQueue<{ start: boolean; edge: Edge }>();
 
     // Tracks which edges are through the sweep line, but in a graph structure like a segment/interval tree, so that we
     // can have fast lookup (what edges are in a certain range) and also fast inserts/removals.
@@ -2924,8 +2924,7 @@ export class Graph {
 
     // Our queue will store entries of { start: boolean, edge: Edge }, representing a sweep line similar to the
     // Bentley-Ottmann approach. We'll track which edges are passing through the sweep line.
-    // @ts-expect-error because FlatQueue is not declared as a global
-    const queue: FlatQueue<{ start: boolean; edge: Edge }> = new window.FlatQueue(); // eslint-disable-line no-undef
+    const queue = new FlatQueue<{ start: boolean; edge: Edge }>();
 
     // Tracks which edges are through the sweep line, but in a graph structure like a segment/interval tree, so that we
     // can have fast lookup (what edges are in a certain range) and also fast inserts/removals.
@@ -3137,8 +3136,7 @@ export class Graph {
 
     // Our queue will store entries of { start: boolean, vertex: Vertex }, representing a sweep line similar to the
     // Bentley-Ottmann approach. We'll track which edges are passing through the sweep line.
-    // @ts-expect-error because FlatQueue is not declared as a global
-    const queue: FlatQueue<{ start: boolean; vertex: Vertex }> = new window.FlatQueue(); // eslint-disable-line no-undef
+    const queue = new FlatQueue<{ start: boolean; vertex: Vertex }>();
 
     // Tracks which vertices are through the sweep line, but in a graph structure like a segment/interval tree, so that
     // we can have fast lookup (what vertices are in a certain range) and also fast inserts/removals.

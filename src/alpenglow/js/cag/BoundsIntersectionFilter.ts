@@ -6,13 +6,13 @@
  * @author Jonathan Olson (PhET Interactive Simulations)
  */
 
+import FlatQueue from 'flatqueue';
 import Bounds2 from '../../../dot/js/Bounds2.js';
 import SegmentTree from '../../../kite/js/ops/SegmentTree.js';
 import Orientation from '../../../phet-core/js/Orientation.js';
 import OrientationPair from '../../../phet-core/js/OrientationPair.js';
 import { alpenglow } from '../alpenglow.js';
 
-/* global FlatQueue */
 type Item = {
   bounds: Bounds2;
 };

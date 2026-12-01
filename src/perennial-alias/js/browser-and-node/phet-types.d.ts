@@ -67,25 +67,6 @@ declare global {
   }
 }
 
-// Adapted from https://github.com/mourner/flatqueue/blob/main/index.d.ts
-declare class FlatQueue<T> {
-  public readonly length: number;
-
-  public constructor();
-
-  public clear(): void;
-
-  public push( item: T, priority: number ): void;
-
-  public pop(): T | undefined;
-
-  public peek(): T | undefined;
-
-  public peekValue(): number | undefined;
-
-  public shrink(): void;
-}
-
 // Minimal typing for numeric-1.2.6.js preload, as it is used in energy-skate-park. These few lines seemed preferable to @types
 declare type NumericSpline = {
   x: number[];
