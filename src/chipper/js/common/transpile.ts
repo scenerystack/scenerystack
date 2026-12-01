@@ -8,6 +8,7 @@
  */
 
 import assert from 'assert';
+import esbuild from 'esbuild';
 import fs from 'fs';
 import _ from 'lodash';
 import path from 'path';
@@ -17,6 +18,8 @@ import execute from '../../../perennial-alias/js/common/execute.js';
 import { getActiveRepos } from '../../../perennial-alias/js/common/repos/getActiveRepos.js';
 import { getRepoDirectory, getRepoLocation } from '../../../perennial-alias/js/common/repos/getRepoDirectory.js';
 import getOption, { isOptionKeyProvided } from '../../../perennial-alias/js/common/getOption.js';
+import { bundleNpmImport, getNpmImportNames, rewriteNpmImports } from '../../../perennial-alias/js/common/npmImports.js';
+import { writeFileIfChanged } from '../../../perennial-alias/js/common/writeFileIfChanged.js';
 import { getProjectName } from '../../../perennial-alias/js/common/getProject.js';
 import optionize from '../../../phet-core/js/optionize.js';
 import { PROJECTS_ROOT } from '../../../perennial-alias/js/common/roots.js';
@@ -70,7 +73,27 @@ export default async function transpile( providedOptions?: TranspileOptions ): P
 
   !options.silent && console.log( `Transpiling code for ${repos.length} repositories, split into ${chunks.length} chunks...` );
 
-  await Promise.all( chunks.map( ( chunkedRepos: string[] ) => spawnTranspile( chunkedRepos, options.live, options.silent ) ) );
+  // After the clean, which would delete the bundles
+  const npmImportNames = await bundleNpmImports();
+
+  const swcProcesses = chunks.map( ( chunkedRepos: string[] ) => spawnTranspile( chunkedRepos, options.live, options.silent ) );
+
+  // Reads every source file, so it is done while swc is working
+  const npmImporters = getNpmImporters( repos, npmImportNames );
+
+  if ( options.live ) {
+
+    // swc does not exit in this mode, and it writes an output file again whenever its source changes. So rewrite each
+    // of these output files whenever it is written. A source file that starts to import an npm package while this is
+    // running is not noticed until the next run.
+    npmImporters.forEach( outputFile => {
+      fs.watchFile( path.join( PROJECTS_ROOT, outputFile ), { interval: 200 }, () => rewriteNpmImporter( outputFile, npmImportNames ) );
+    } );
+  }
+
+  await Promise.all( swcProcesses );
+
+  npmImporters.forEach( outputFile => rewriteNpmImporter( outputFile, npmImportNames ) );
 
   !options.silent && console.log( 'Finished initial transpilation in ' + ( Date.now() - start ) + 'ms' );
   !options.silent && options.live && console.log( 'Watching...' );
@@ -152,6 +175,104 @@ const getSubdirectories = ( repo: string ) => {
   repo === 'brand' && subdirs.push( ...getBrands() );
 
   return subdirs.map( subdir => `${getRepoLocation( repo )}/${subdir}/` );
+};
+
+/**
+ * npm packages in the transpiled output
+ *
+ * Library source may import an npm package by name, such as `import FlatQueue from 'flatqueue'`. swc prints that
+ * import as it is. A bundler resolves it, so sim builds, which start from chipper/dist/js, work. A browser cannot
+ * resolve it, and chipper/dist/js is also served to browsers as static files, by servers that do not rewrite it:
+ * withServer for the PhET-iO API, and continuous testing.
+ *
+ * So each package that the source may import is bundled into one ES module at chipper/dist/js/npm-imports/, and in
+ * each output file that imports one, the name is replaced by a relative path to that module. Every other output file
+ * is left exactly as swc wrote it. Sim builds then bundle the same module that a browser loads.
+ *
+ * See npmImports.ts for the servers that transpile one file at a time, which rewrite the import as they serve it.
+ * See https://github.com/phetsims/totality/issues/842
+ */
+
+// Where the npm packages are bundled, relative to the projects directory
+const NPM_IMPORTS_DIRECTORY = `${getRepoLocation( 'chipper' )}/dist/js/npm-imports`;
+
+const SOURCE_EXTENSION = /\.(ts|tsx|jsx|mts|js|mjs)$/;
+
+/**
+ * Bundles each npm package that the source may import into one ES module.
+ *
+ * @returns the names of the packages
+ */
+const bundleNpmImports = async (): Promise<string[]> => {
+  const sceneryStackProject = path.join( PROJECTS_ROOT, 'scenerystack' );
+  const names = getNpmImportNames( sceneryStackProject );
+
+  for ( const name of names ) {
+    let bundle: string;
+    try {
+      bundle = await bundleNpmImport( esbuild, name, sceneryStackProject );
+    }
+    catch( e ) {
+      throw new Error( `Could not bundle the npm package ${name}. Is it installed? Run npm ci in projects/simstack. ${e}` );
+    }
+    writeFileIfChanged( `${NPM_IMPORTS_DIRECTORY}/${name}.js`, bundle );
+  }
+  return names;
+};
+
+/**
+ * Finds the source files that import an npm package by name, and returns where swc writes each one.
+ *
+ * @returns output files, relative to the projects directory
+ */
+const getNpmImporters = ( repos: string[], npmImportNames: string[] ): string[] => {
+  const importers: string[] = [];
+
+  // A quick test that rules out nearly every file: a package name in quotes, or at the start of a quoted path
+  const escapedNames = npmImportNames.map( name => name.replace( /[.*+?^${}()|[\]\\/]/g, '\\$&' ) );
+  const quotedName = new RegExp( `['"](?:${escapedNames.join( '|' )})['"/]` );
+
+  for ( const directory of _.flatten( repos.map( repo => getSubdirectories( repo ) ) ) ) {
+    const absoluteDirectory = path.join( PROJECTS_ROOT, directory );
+    if ( !fs.existsSync( absoluteDirectory ) ) {
+      continue;
+    }
+
+    for ( const entry of fs.readdirSync( absoluteDirectory, { recursive: true, withFileTypes: true } ) ) {
+      if ( !entry.isFile() || !SOURCE_EXTENSION.test( entry.name ) ) {
+        continue;
+      }
+      const file = path.join( entry.parentPath, entry.name );
+      const code = fs.readFileSync( file, 'utf8' );
+
+      // See whether a rewrite would change the file
+      if ( quotedName.test( code ) && rewriteNpmImports( code, npmImportNames, () => '' ) !== code ) {
+        const outputFile = path.relative( PROJECTS_ROOT, file ).split( path.sep ).join( '/' ).replace( SOURCE_EXTENSION, '.js' );
+        importers.push( `${getRepoLocation( 'chipper' )}/dist/js/${outputFile}` );
+      }
+    }
+  }
+  return importers;
+};
+
+/**
+ * In one output file, replaces each npm package name in an import with a relative path to its bundle. A file that is
+ * already rewritten is not changed.
+ *
+ * @param outputFile - relative to the projects directory
+ */
+const rewriteNpmImporter = ( outputFile: string, npmImportNames: string[] ): void => {
+  const absoluteFile = path.join( PROJECTS_ROOT, outputFile );
+  if ( !fs.existsSync( absoluteFile ) ) {
+    return;
+  }
+  const code = fs.readFileSync( absoluteFile, 'utf8' );
+  const rewritten = rewriteNpmImports( code, npmImportNames, specifier => {
+    return path.posix.relative( path.posix.dirname( outputFile ), `${NPM_IMPORTS_DIRECTORY}/${specifier}.js` );
+  } );
+  if ( rewritten !== code ) {
+    fs.writeFileSync( absoluteFile, rewritten );
+  }
 };
 
 const spawnTranspile = ( repos: string[], live: boolean, silent: boolean ) => {
