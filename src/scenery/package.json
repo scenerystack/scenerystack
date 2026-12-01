@@ -16,8 +16,7 @@
     "buildStandalone": true,
     "requiresLodash": true,
     "preload": [
-      "scenerystack/src/sherpa/lib/linebreak-1.1.0.js",
-      "scenerystack/src/sherpa/lib/flatqueue-1.2.1.js"
+      "scenerystack/src/sherpa/lib/linebreak-1.1.0.js"
     ],
     "supportsOutputJS": true
   }

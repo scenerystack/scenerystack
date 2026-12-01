@@ -1,7 +1,7 @@
 // Copyright 2026, University of Colorado Boulder
 
 /**
- * Workaround 7: the raw source reads third-party libraries as globals (`_`, `window.FlatQueue`, ...), which PhET's
+ * Workaround 7: the raw source reads third-party libraries as globals (`_`, `paper`, ...), which PhET's
  * development HTML preloads from sherpa as classic scripts.
  *
  * Real fix: sherpa replaced by npm packages.
@@ -16,7 +16,6 @@ const LIBRARIES = [
   'lodash-4.17.4.js',
   'FileSaver-b8054a2.js',
   'linebreak-1.1.0.js',
-  'flatqueue-1.2.1.js',
   'paper-js-0.12.17.js',
   'he-1.1.1.js',
   'seedrandom-2.4.2.js',

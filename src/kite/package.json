@@ -19,9 +19,6 @@
     "requirejsNamespace": "KITE",
     "buildStandalone": true,
     "requiresLodash": true,
-    "preload": [
-      "scenerystack/src/sherpa/lib/flatqueue-1.2.1.js"
-    ],
     "supportsOutputJS": true
   }
 }

@@ -597,12 +597,6 @@ type NumberLiteral = {
               modifiedContent = modifiedContent.replace( 'lineBreaker[ Symbol.iterator ]', '// @ts-expect-error\nlineBreaker[ Symbol.iterator ]' );
               modifiedContent = modifiedContent.replace( 'for ( const brk of lineBreaker ) {', '// @ts-expect-error\nfor ( const brk of lineBreaker ) {' );
             }
-            if ( modifiedContent.includes( 'FlatQueue' ) ) {
-              insertImport( 'import FlatQueue from \'flatqueue\';' );
-
-              modifiedContent = modifiedContent.replaceAll( 'new window.FlatQueue()', 'new FlatQueue()' );
-              modifiedContent = modifiedContent.replaceAll( '// @ts-expect-error because FlatQueue is not declared as a global', '' );
-            }
             if ( modifiedContent.includes( 'fromByteArray(' ) ) {
               insertImport( 'import base64js from \'base64-js\';const fromByteArray = base64js.fromByteArray;' );
             }
