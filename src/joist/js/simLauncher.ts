@@ -23,12 +23,9 @@ let phetioEngine: TPhetioEngine | null = null;
 
 const unlockBrand = asyncLoader.createLock( { name: 'brand' } );
 
-// When running with ?esbuild, esbuild searches for the *.ts file rather than the *.js file, so we need to conditionally
-// import the correct file.
-const query = new URLSearchParams( window.location.search );
-const esbuild = query.has( 'esbuild' );
-
-import( /* webpackMode: "eager" */ `../../brand/${phet.chipper.brand}/js/Brand.${esbuild ? 'ts' : 'js'}` )
+// The development server rewrites this to Brand.ts, since esbuild matches a dynamic import's pattern against files on
+// disk, see simLauncherRewrite in dev-server.ts
+import( /* webpackMode: "eager" */ `../../brand/${phet.chipper.brand}/js/Brand.js` )
   .then( module => unlockBrand() )
   .catch( err => assert && assert( false, err ) );
 
