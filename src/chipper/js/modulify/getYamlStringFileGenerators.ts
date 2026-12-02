@@ -3,7 +3,8 @@
 /**
  * Lists the files that modulify derives from a repo's YAML strings, each with a function that generates its content
  * from the YAML without reading or writing any other generated file. Live modulification serves these from memory,
- * and the dev-server writes them to disk when a sim loads its strings.
+ * the dev-server writes them to disk when a sim loads its strings, and bin/check reports (or with --fix, rewrites) the
+ * ones that are out of date.
  *
  * @author Sam Reid (PhET Interactive Simulations)
  */
