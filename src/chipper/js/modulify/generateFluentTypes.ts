@@ -13,14 +13,14 @@ import path from 'path';
 import affirm from '../../../perennial-alias/js/browser-and-node/affirm.js';
 import { writeFileAndGitAdd } from '../../../perennial-alias/js/common/writeFileAndGitAdd.js';
 import IntentionalAny from '../../../phet-core/js/types/IntentionalAny.js';
-import FluentLibrary from '../browser-and-node/FluentLibrary.js';
+import FluentLibrary, { FluentParser } from '../browser-and-node/FluentLibrary.js';
 import ChipperStringUtils from '../common/ChipperStringUtils.js';
 import pascalCase from '../common/pascalCase.js';
 import getGeneratedImportPath from './getGeneratedImportPath.js';
 import getCopyrightLineFromFileContents from '../build-system/getCopyrightLineFromFileContents.js';
 import convertHoistedSelects from './convertHoistedSelects.js';
 import { safeLoadYaml } from './convertStringsYamlToJson.js';
-import { getFluentParamsFromIndex, NUMBER_LITERAL, ParamInfo, parseFluentToMap } from './getFluentParams.js';
+import { getFluentParamsFromIndex, indexFluentResource, NUMBER_LITERAL, ParamInfo } from './getFluentParams.js';
 import { ModulifiedFile } from './modulify.js';
 import { getRepoDirectory, getRepoLocation } from '../../../perennial-alias/js/common/repos/getRepoDirectory.js';
 
@@ -421,9 +421,10 @@ export const getFluentTypesFileContent = async ( repo: string ): Promise<Modulif
   } ).join( '\n' );
 
   // verify the fluent file to report syntax errors in the english content.
-  FluentLibrary.verifyFluentFile( ftlContent );
+  const resource = new FluentParser().parse( ftlContent );
+  FluentLibrary.verifyFluentResource( resource );
 
-  const entryIndex = parseFluentToMap( ftlContent );
+  const entryIndex = indexFluentResource( resource );
   const keyToTypeInfoMap = new Map<string, ParamInfo[]>();
   leaves.forEach( ( { pathArr } ) => {
     const fluentKey = createFluentKey( pathArr );

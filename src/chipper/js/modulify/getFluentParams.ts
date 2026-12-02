@@ -13,7 +13,7 @@
 
 import affirm from '../../../perennial-alias/js/browser-and-node/affirm.js';
 import IntentionalAny from '../../../phet-core/js/types/IntentionalAny.js';
-import { ASTEntry, FluentParser, FluentSyntaxPattern } from '../browser-and-node/FluentLibrary.js';
+import { ASTEntry, FluentSyntaxPattern, FluentSyntaxResource } from '../browser-and-node/FluentLibrary.js';
 
 /**
  * Information about a parameter in a Fluent message
@@ -35,13 +35,9 @@ const NUMERIC_KEYWORDS = [ 'zero', 'one', 'two', 'few', 'many', 'other' ];
 export const NUMBER_LITERAL = 'number';
 
 /**
- * Returns parameters and their variant options (if applicable) for a Fluent message.
- * Also detects if the message has any references to other messages.
+ * Indexes a parsed Fluent file by message id, and by term id with its leading dash.
  */
-export function parseFluentToMap( fluentFileFTL: string ): Map<string, ASTEntry> {
-  const parser = new FluentParser();
-  const resourceAst = parser.parse( fluentFileFTL );
-
+export function indexFluentResource( resourceAst: FluentSyntaxResource ): Map<string, ASTEntry> {
   const entryIndex = new Map<string, ASTEntry>(); // "id" | "-id" → Entry
   for ( const entry of resourceAst.body ) {
     if ( 'id' in entry ) {

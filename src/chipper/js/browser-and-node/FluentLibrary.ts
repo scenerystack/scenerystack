@@ -52,11 +52,16 @@ class FluentLibrary {
    *      placeables can be used like messages. This can be relaxed if needed in the future.
    */
   public static verifyFluentFile( fluentFileString: string ): void {
-    const parser = new FluentParser();
-    const resource = parser.parse( fluentFileString );
+    FluentLibrary.verifyFluentResource( new FluentParser().parse( fluentFileString ) );
+  }
+
+  /**
+   * The checks of verifyFluentFile, for a caller that has already parsed the file and also uses the parsed resource.
+   */
+  public static verifyFluentResource( resource: Resource ): void {
 
     // Collect all message keys. None of them should contain dashes.
-    const messages = FluentLibrary.getFluentMessageKeys( fluentFileString );
+    const messages = resource.body.filter( entry => entry.type === 'Message' ).map( entry => entry.id.name );
     const messagesWithDashes = messages.filter( key => key.includes( '-' ) );
     if ( messagesWithDashes.length > 0 ) {
       const messagesWithDashesFormatted = messagesWithDashes.join( ', ' );
