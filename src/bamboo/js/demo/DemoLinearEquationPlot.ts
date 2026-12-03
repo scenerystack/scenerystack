@@ -8,7 +8,9 @@
 
 import NumberProperty from '../../../axon/js/NumberProperty.js';
 import Range from '../../../dot/js/Range.js';
-import Utils from '../../../dot/js/Utils.js';
+import { roundSymmetric } from '../../../dot/js/util/roundSymmetric.js';
+import { roundToInterval } from '../../../dot/js/util/roundToInterval.js';
+import { toFixed } from '../../../dot/js/util/toFixed.js';
 import optionize, { EmptySelfOptions } from '../../../phet-core/js/optionize.js';
 import Orientation from '../../../phet-core/js/Orientation.js';
 import StrictOmit from '../../../phet-core/js/types/StrictOmit.js';
@@ -82,7 +84,7 @@ class DemoLinearEquationPlot extends Node {
       align: 'center'
     } );
     const mSlider = new VSlider( mProperty, mRange, {
-      constrainValue: ( value: number ) => Utils.roundToInterval( value, 0.1 ) // 1 decimal place
+      constrainValue: ( value: number ) => roundToInterval( value, 0.1 ) // 1 decimal place
     } );
     const mControl = new VBox( {
       spacing: 4,
@@ -97,7 +99,7 @@ class DemoLinearEquationPlot extends Node {
       align: 'center'
     } );
     const bSlider = new VSlider( bProperty, bRange, {
-      constrainValue: ( value: number ) => Utils.roundSymmetric( value )  // integers
+      constrainValue: ( value: number ) => roundSymmetric( value )  // integers
     } );
     const bControl = new VBox( {
       spacing: 4,
@@ -158,14 +160,14 @@ class DemoLinearEquationPlot extends Node {
     } );
     const xTickLabelSet = new TickLabelSet( chartTransform, Orientation.HORIZONTAL, tickXSpacing, {
       edge: 'min',
-      createLabel: ( value: number ) => new Text( Utils.toFixed( value, 0 ), { fontSize: 12 } )
+      createLabel: ( value: number ) => new Text( toFixed( value, 0 ), { fontSize: 12 } )
     } );
     const yTickMarkSet = new TickMarkSet( chartTransform, Orientation.VERTICAL, tickYSpacing, {
       edge: 'min'
     } );
     const yTickLabelSet = new TickLabelSet( chartTransform, Orientation.VERTICAL, tickYSpacing, {
       edge: 'min',
-      createLabel: ( value: number ) => new Text( Utils.toFixed( value, 0 ), { fontSize: 12 } )
+      createLabel: ( value: number ) => new Text( toFixed( value, 0 ), { fontSize: 12 } )
     } );
 
     // All the parts of the chart

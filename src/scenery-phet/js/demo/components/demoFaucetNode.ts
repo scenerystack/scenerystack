@@ -11,7 +11,7 @@ import NumberProperty from '../../../../axon/js/NumberProperty.js';
 import Property from '../../../../axon/js/Property.js';
 import Bounds2 from '../../../../dot/js/Bounds2.js';
 import Range from '../../../../dot/js/Range.js';
-import Utils from '../../../../dot/js/Utils.js';
+import { toFixed } from '../../../../dot/js/util/toFixed.js';
 import { combineOptions } from '../../../../phet-core/js/optionize.js';
 import PickOptional from '../../../../phet-core/js/types/PickOptional.js';
 import PickRequired from '../../../../phet-core/js/types/PickRequired.js';
@@ -133,7 +133,7 @@ class FaucetDemoPanel extends Panel {
     }
 
     const flowRateStringProperty = new DerivedProperty( [ flowRateProperty ],
-      flowRate => `flowRate=${Utils.toFixed( flowRate, 1 )}` );
+      flowRate => `flowRate=${toFixed( flowRate, 1 )}` );
     const flowRateDisplay = new Text( flowRateStringProperty, {
       font: FONT
     } );
