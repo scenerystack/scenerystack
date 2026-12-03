@@ -7,7 +7,8 @@
  */
 
 import DynamicProperty from '../../../axon/js/DynamicProperty.js';
-import localeProperty, { Locale } from '../../../joist/js/i18n/localeProperty.js';
+import localeProperty from '../../../joist/js/i18n/localeProperty.js';
+import { type Locale } from '../../../perennial-alias/js/browser-and-node/PerennialTypes.js';
 import Tandem from '../../../tandem/js/Tandem.js';
 import TandemConstants from '../../../tandem/js/TandemConstants.js';
 import StringIO from '../../../tandem/js/types/StringIO.js';

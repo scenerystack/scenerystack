@@ -18,7 +18,7 @@ import Text from '../../../scenery/js/nodes/Text.js';
 import Color from '../../../scenery/js/util/Color.js';
 import sharedSoundPlayers from '../../../tambo/js/sharedSoundPlayers.js';
 import Tandem from '../../../tandem/js/Tandem.js';
-import { type Locale } from '../i18n/localeProperty.js';
+import { type Locale } from '../../../perennial-alias/js/browser-and-node/PerennialTypes.js';
 import joist from '../joist.js';
 import JoistFluent from '../JoistFluent.js';
 import PreferencesDialogConstants from './PreferencesDialogConstants.js';

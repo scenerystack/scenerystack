@@ -869,7 +869,7 @@ type NumberLiteral = {
           const originalName = name;
           let exportedName = name === 'default' ? path.basename( destPath ).replace( /\.[jt]s$/g, '' ) : name;
 
-          if ( repo === 'perennial-alias' && [ 'Locale', 'StringMap', 'Sim' ].includes( exportedName ) ) {
+          if ( repo === 'perennial-alias' && [ 'StringMap', 'Sim' ].includes( exportedName ) ) {
             exportedName = `Perennial${exportedName}`;
           }
 
