@@ -545,6 +545,9 @@ export default class NumberControl extends WidthSizable( Node ) {
         let newValue = numberProperty.get() - options.delta;
         newValue = roundToInterval( newValue, options.delta ); // constrain to multiples of delta, see #384
         newValue = Math.max( newValue, getCurrentRange().min ); // constrain to range
+
+        // A press steps as the slider's keyboard steps do, so the slider's mapping of steps applies to it too.
+        newValue = this.slider.mapPropertyValue( newValue, oldValue );
         numberProperty.set( newValue );
         options.soundGenerator!.playSoundForValueChange( newValue, oldValue );
         this.slider.voicingOnEndResponse( oldValue );
@@ -562,6 +565,9 @@ export default class NumberControl extends WidthSizable( Node ) {
         let newValue = numberProperty.get() + options.delta;
         newValue = roundToInterval( newValue, options.delta ); // constrain to multiples of delta, see #384
         newValue = Math.min( newValue, getCurrentRange().max ); // constrain to range
+
+        // A press steps as the slider's keyboard steps do, so the slider's mapping of steps applies to it too.
+        newValue = this.slider.mapPropertyValue( newValue, oldValue );
         numberProperty.set( newValue );
         options.soundGenerator!.playSoundForValueChange( newValue, oldValue );
         this.slider.voicingOnEndResponse( oldValue );
