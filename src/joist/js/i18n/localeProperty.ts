@@ -14,6 +14,7 @@ import StringUtils from '../../../phetcommon/js/util/StringUtils.js';
 import globalKeyStateTracker from '../../../scenery/js/accessibility/globalKeyStateTracker.js';
 import KeyboardUtils from '../../../scenery/js/accessibility/KeyboardUtils.js';
 import Tandem from '../../../tandem/js/Tandem.js';
+import IOType from '../../../tandem/js/types/IOType.js';
 import StringIO from '../../../tandem/js/types/StringIO.js';
 import { type Locale } from '../../../perennial-alias/js/browser-and-node/PerennialTypes.js';
 import joist from '../joist.js';
@@ -72,8 +73,18 @@ export class LocaleProperty extends Property<Locale> {
   protected override toStateObject<StateType>(): ReadOnlyPropertyState<StateType> {
     const parentObject = super.toStateObject<StateType>();
 
-    // Provide via validValues without forcing validation assertions if a different value is set.
-    parentObject.validValues = [ ...this.availableRuntimeLocales ].sort() as StateType[];
+    if ( IOType.isGettingStateForAPI() ) {
+
+      // The available locales are the translations that exist today, which is not part of the design of a simulation,
+      // so they are left out of the PhET-iO API. Otherwise the API of every simulation would change each time a new
+      // locale is translated. See https://github.com/phetsims/totality/issues/863
+      delete ( parentObject as Partial<ReadOnlyPropertyState<StateType>> ).validValues;
+    }
+    else {
+
+      // Provide via validValues without forcing validation assertions if a different value is set.
+      parentObject.validValues = [ ...this.availableRuntimeLocales ].sort() as StateType[];
+    }
     return parentObject;
   }
 

@@ -17,7 +17,15 @@
 import IntentionalAny from '../../../phet-core/js/types/IntentionalAny.js';
 import { PhetioElementState } from '../../../tandem/js/phet-io-types.js';
 
-function areCompatible( groundTruthValue: IntentionalAny, testValue: IntentionalAny ): boolean {
+// The key of the values a Property can take. Its array is a set: order does not matter, and more values are compatible.
+const VALID_VALUES_KEY = 'validValues';
+
+/**
+ * @param groundTruthValue
+ * @param testValue
+ * @param key - the key that holds these values in their parent object, if they are in one
+ */
+function areCompatible( groundTruthValue: IntentionalAny, testValue: IntentionalAny, key?: string ): boolean {
   // If groundTruthValue is an array, handle array compatibility with ordered elements
   if ( Array.isArray( groundTruthValue ) ) {
     if ( !Array.isArray( testValue ) ) {
@@ -25,9 +33,13 @@ function areCompatible( groundTruthValue: IntentionalAny, testValue: Intentional
       return false;
     }
 
-    // The old array must have at least as many items as the new array
-    // TODO: Hard code something for validValues for supporting sets? https://github.com/phetsims/phet-io/issues/1999
-    //       key === 'validValues' -> treat as set
+    // The values a Property can take are a set. Every one in the ground truth must still be there, in any order, and
+    // more of them is an expansion that breaks nothing. See https://github.com/phetsims/totality/issues/863
+    if ( key === VALID_VALUES_KEY ) {
+      return groundTruthValue.every( groundTruthItem => testValue.some( testItem => areCompatible( groundTruthItem, testItem ) ) );
+    }
+
+    // Any other array must have the same number of items
     if ( testValue.length !== groundTruthValue.length ) {
       return false;
     }
@@ -63,7 +75,7 @@ function areCompatible( groundTruthValue: IntentionalAny, testValue: Intentional
         }
 
         // Recursively check compatibility for the nested key
-        if ( !areCompatible( groundTruthValue[ key ], testValue[ key ] ) ) {
+        if ( !areCompatible( groundTruthValue[ key ], testValue[ key ], key ) ) {
           return false;
         }
       }
@@ -86,8 +98,10 @@ function areCompatible( groundTruthValue: IntentionalAny, testValue: Intentional
  *
  * Compatibility cheat sheet:
  *   Extra key in the testState that isn't in the groundTruthState: ---- compatible
- *   Extra element in an array in testState: --------------------------- compatible
+ *   Extra element in an array in testState: --------------------------- NOT compatible
  *   One less element in an array in testState: ------------------------ NOT compatible
+ *   Extra value in validValues in testState, or a different order: ---- compatible
+ *   A value missing from validValues in testState: -------------------- NOT compatible
  *   Both have the same key and the same numeric value: ---------------- compatible
  *   Both have the same key but different numeric value: --------------- NOT Compatible
  */

@@ -559,6 +559,14 @@ export default class IOType<T = never, StateType extends SelfStateType = never, 
   }
 
   /**
+   * True while the state of a PhET-iO Element is being gathered for the PhET-iO API, see toStateObjectForAPI. A
+   * toStateObject implementation reads this to leave out state that says nothing about the design of the simulation.
+   */
+  public static isGettingStateForAPI(): boolean {
+    return GETTING_STATE_FOR_API;
+  }
+
+  /**
    * Get the state object for a PhET-iO Element, but only the entries that should be tracked by the PhET-iO API. See
    * StateSchema.apiStateKeys for details. This implementation sets a global to make sure that nested state also only
    * selects the apiStateKeys for api tracking (PropertyIO<RangeIO> could have validValues of PointIO that shouldn't
