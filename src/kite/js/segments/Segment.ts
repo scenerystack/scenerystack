@@ -102,7 +102,7 @@ export type PiecewiseLinearOptions = {
                KeysMatching<Arc, ( options: PiecewiseLinearOptions ) => Segment[]> |
                KeysMatching<Cubic, ( options: PiecewiseLinearOptions ) => Segment[]> |
                KeysMatching<EllipticalArc, ( options: PiecewiseLinearOptions ) => Segment[]> |
-               KeysMatching<Line, ( options: PiecewiseLinearOptions ) => Segment[]> |
+               KeysMatching<KiteLine, ( options: PiecewiseLinearOptions ) => Segment[]> |
                KeysMatching<Quadratic, ( options: PiecewiseLinearOptions ) => Segment[]>;
 };
 
@@ -415,7 +415,7 @@ export default abstract class Segment {
    * @param [start]
    * @param [end]
    */
-  public toPiecewiseLinearSegments( options: PiecewiseLinearOptions, minLevels?: number, maxLevels?: number, segments?: Line[], start?: Vector2, end?: Vector2 ): Line[] {
+  public toPiecewiseLinearSegments( options: PiecewiseLinearOptions, minLevels?: number, maxLevels?: number, segments?: KiteLine[], start?: Vector2, end?: Vector2 ): KiteLine[] {
     // for the first call, initialize min/max levels from our options
     minLevels = minLevels === undefined ? options.minLevels! : minLevels;
     maxLevels = maxLevels === undefined ? options.maxLevels! : maxLevels;
@@ -443,7 +443,7 @@ export default abstract class Segment {
     }
 
     if ( finished ) {
-      segments.push( new Line( start!, end! ) );
+      segments.push( new KiteLine( start!, end! ) );
     }
     else {
       const subdividedSegments = this.subdivided( 0.5 );
@@ -541,7 +541,7 @@ export default abstract class Segment {
 
     _.each( segments, ( segment: Segment ) => {
       // if we have an explicit computation for this segment, use it
-      if ( segment instanceof Line ) {
+      if ( segment instanceof KiteLine ) {
         const infos = segment.explicitClosestToPoint( point );
         _.each( infos, info => {
           if ( info.distanceSquared < bestDistanceSquared ) {
@@ -757,15 +757,15 @@ export default abstract class Segment {
    * Returns all the distinct (non-endpoint, non-finite) intersections between the two segments.
    */
   public static intersect( a: Segment, b: Segment ): SegmentIntersection[] {
-    if ( Line && a instanceof Line && b instanceof Line ) {
-      return Line.intersect( a, b );
+    if ( KiteLine && a instanceof KiteLine && b instanceof KiteLine ) {
+      return KiteLine.intersect( a, b );
     }
-    else if ( Line && a instanceof Line ) {
-      return Line.intersectOther( a, b );
+    else if ( KiteLine && a instanceof KiteLine ) {
+      return KiteLine.intersectOther( a, b );
     }
-    else if ( Line && b instanceof Line ) {
+    else if ( KiteLine && b instanceof KiteLine ) {
       // need to swap our intersections, since 'b' is the line
-      return Line.intersectOther( b, a ).map( swapSegmentIntersection );
+      return KiteLine.intersectOther( b, a ).map( swapSegmentIntersection );
     }
     else if ( Arc && a instanceof Arc && b instanceof Arc ) {
       return Arc.intersect( a, b );
@@ -798,12 +798,21 @@ export default abstract class Segment {
    * Returns a Segment from the serialized representation.
    */
   public static deserialize( obj: SerializedSegment ): Segment {
-    // TODO: just import them now that we have circular reference protection, and switch between https://github.com/phetsims/kite/issues/76
-    // @ts-expect-error TODO: namespacing https://github.com/phetsims/kite/issues/76
-    assert && assert( obj.type && kite[ obj.type ] && kite[ obj.type ].deserialize );
-
-    // @ts-expect-error TODO: namespacing https://github.com/phetsims/kite/issues/76
-    return kite[ obj.type ].deserialize( obj );
+    // The serialized type names are a data format, so KiteLine is still serialized as 'Line'.
+    switch( obj.type ) {
+      case 'Arc':
+        return Arc.deserialize( obj );
+      case 'EllipticalArc':
+        return EllipticalArc.deserialize( obj );
+      case 'Line':
+        return KiteLine.deserialize( obj );
+      case 'Quadratic':
+        return Quadratic.deserialize( obj );
+      case 'Cubic':
+        return Cubic.deserialize( obj );
+      default:
+        throw new Error( `Unrecognized segment type: ${( obj as { type: string } ).type}` );
+    }
   }
 
   /**
@@ -1888,7 +1897,7 @@ export class Arc extends Segment {
 
     // Close enough
     if ( center === null ) {
-      return new Line( startPoint, endPoint );
+      return new KiteLine( startPoint, endPoint );
     }
     else {
       const startDiff = startPoint.minus( center );
@@ -2563,7 +2572,7 @@ export class EllipticalArc extends Segment {
    * @param r - distance
    * @param reverse
    */
-  public offsetTo( r: number, reverse: boolean ): Line[] {
+  public offsetTo( r: number, reverse: boolean ): KiteLine[] {
     // how many segments to create (possibly make this more adaptive?)
     const quantity = 32;
 
@@ -2578,7 +2587,7 @@ export class EllipticalArc extends Segment {
 
       points.push( this.positionAtAngle( angle ).plus( this.tangentAtAngle( angle ).perpendicular.normalized().times( r ) ) );
       if ( i > 0 ) {
-        result.push( new Line( points[ i - 1 ], points[ i ] ) );
+        result.push( new KiteLine( points[ i - 1 ], points[ i ] ) );
       }
     }
 
@@ -2638,14 +2647,14 @@ export class EllipticalArc extends Segment {
   /**
    * Returns an array of straight lines  that will draw an offset on the logical left side.
    */
-  public strokeLeft( lineWidth: number ): Line[] {
+  public strokeLeft( lineWidth: number ): KiteLine[] {
     return this.offsetTo( -lineWidth / 2, false );
   }
 
   /**
    * Returns an array of straight lines that will draw an offset curve on the logical right side.
    */
-  public strokeRight( lineWidth: number ): Line[] {
+  public strokeRight( lineWidth: number ): KiteLine[] {
     return this.offsetTo( lineWidth / 2, true );
   }
 
@@ -2960,7 +2969,7 @@ export type SerializedLine = {
  *
  * @author Jonathan Olson (PhET Interactive Simulations)
  */
-export class Line extends Segment {
+export class KiteLine extends Segment {
 
   private _start: Vector2;
   private _end: Vector2;
@@ -3098,8 +3107,8 @@ export class Line extends Segment {
 
     const pt = this.positionAt( t );
     return [
-      new Line( this._start, pt ),
-      new Line( pt, this._end )
+      new KiteLine( this._start, pt ),
+      new KiteLine( pt, this._end )
     ];
   }
 
@@ -3206,17 +3215,17 @@ export class Line extends Segment {
   /**
    * Returns an array of Line that will draw an offset curve on the logical left side
    */
-  public strokeLeft( lineWidth: number ): Line[] {
+  public strokeLeft( lineWidth: number ): KiteLine[] {
     const offset = this.getEndTangent().perpendicular.negated().times( lineWidth / 2 );
-    return [ new Line( this._start.plus( offset ), this._end.plus( offset ) ) ];
+    return [ new KiteLine( this._start.plus( offset ), this._end.plus( offset ) ) ];
   }
 
   /**
    * Returns an array of Line that will draw an offset curve on the logical right side
    */
-  public strokeRight( lineWidth: number ): Line[] {
+  public strokeRight( lineWidth: number ): KiteLine[] {
     const offset = this.getStartTangent().perpendicular.times( lineWidth / 2 );
-    return [ new Line( this._end.plus( offset ), this._start.plus( offset ) ) ];
+    return [ new KiteLine( this._end.plus( offset ), this._start.plus( offset ) ) ];
   }
 
   /**
@@ -3300,8 +3309,8 @@ export class Line extends Segment {
   /**
    * Returns a new Line that represents this line after transformation by the matrix
    */
-  public transformed( matrix: Matrix3 ): Line {
-    return new Line( matrix.timesVector2( this._start ), matrix.timesVector2( this._end ) );
+  public transformed( matrix: Matrix3 ): KiteLine {
+    return new KiteLine( matrix.timesVector2( this._start ), matrix.timesVector2( this._end ) );
   }
 
   /**
@@ -3334,15 +3343,15 @@ export class Line extends Segment {
   /**
    * Given the current curve parameterized by t, will return a curve parameterized by x where t = a * x + b
    */
-  public reparameterized( a: number, b: number ): Line {
-    return new Line( this.positionAt( b ), this.positionAt( a + b ) );
+  public reparameterized( a: number, b: number ): KiteLine {
+    return new KiteLine( this.positionAt( b ), this.positionAt( a + b ) );
   }
 
   /**
    * Returns a reversed copy of this segment (mapping the parametrization from [0,1] => [1,0]).
    */
-  public reversed(): Line {
-    return new Line( this._end, this._start );
+  public reversed(): KiteLine {
+    return new KiteLine( this._end, this._start );
   }
 
   /**
@@ -3355,7 +3364,7 @@ export class Line extends Segment {
     // x represent an angle whereas y represent a radius
     if ( this._start.x === this._end.x ) {
       // angle is the same, we are still a line segment!
-      return [ new Line( Vector2.createPolar( this._start.y, this._start.x ), Vector2.createPolar( this._end.y, this._end.x ) ) ];
+      return [ new KiteLine( Vector2.createPolar( this._start.y, this._start.x ), Vector2.createPolar( this._end.y, this._end.x ) ) ];
     }
     else if ( this._start.y === this._end.y ) {
       // we have a constant radius, so we are a circular arc
@@ -3403,8 +3412,8 @@ export class Line extends Segment {
    * @returns - The solution, if there is one (and only one)
    */
   public getOverlaps( segment: Segment, epsilon = 1e-6 ): Overlap[] | null {
-    if ( segment instanceof Line ) {
-      return Line.getOverlaps( this, segment );
+    if ( segment instanceof KiteLine ) {
+      return KiteLine.getOverlaps( this, segment );
     }
 
     return null;
@@ -3438,10 +3447,10 @@ export class Line extends Segment {
   /**
    * Returns a Line from the serialized representation.
    */
-  public static override deserialize( obj: SerializedLine ): Line {
+  public static override deserialize( obj: SerializedLine ): KiteLine {
     assert && assert( obj.type === 'Line' );
 
-    return new Line( new Vector2( obj.startX, obj.startY ), new Vector2( obj.endX, obj.endY ) );
+    return new KiteLine( new Vector2( obj.startX, obj.startY ), new Vector2( obj.endX, obj.endY ) );
   }
 
   /**
@@ -3454,7 +3463,7 @@ export class Line extends Segment {
    *                             in one component.
    * @returns - The solution, if there is one (and only one)
    */
-  public static getOverlaps( line1: Line, line2: Line, epsilon = 1e-6 ): Overlap[] {
+  public static getOverlaps( line1: KiteLine, line2: KiteLine, epsilon = 1e-6 ): Overlap[] {
 
     /*
      * NOTE: For implementation details in this function, please see Cubic.getOverlaps. It goes over all of the
@@ -3530,7 +3539,7 @@ export class Line extends Segment {
   /**
    * Returns any (finite) intersection between the two line segments.
    */
-  public static override intersect( a: Line, b: Line ): SegmentIntersection[] {
+  public static override intersect( a: KiteLine, b: KiteLine ): SegmentIntersection[] {
 
     // TODO: look into numerically more accurate solutions? https://github.com/phetsims/kite/issues/98
 
@@ -3554,7 +3563,7 @@ export class Line extends Segment {
    *
    * This should be more optimized than the general intersection routine of arbitrary segments.
    */
-  public static intersectOther( line: Line, other: Segment ): SegmentIntersection[] {
+  public static intersectOther( line: KiteLine, other: Segment ): SegmentIntersection[] {
 
     // Set up a ray
     const delta = line.end.minus( line.start );
@@ -3578,7 +3587,7 @@ export class Line extends Segment {
   }
 }
 
-kite.register( 'Line', Line );
+kite.register( 'KiteLine', KiteLine );
 
 export type SerializedQuadratic = {
   type: 'Quadratic';
@@ -3890,8 +3899,8 @@ export class Quadratic extends Segment {
       // this is a special collinear case, we basically line out to the farthest point and back
       const halfPoint = this.positionAt( 0.5 );
       return [
-        new Line( start, halfPoint ),
-        new Line( halfPoint, end )
+        new KiteLine( start, halfPoint ),
+        new KiteLine( halfPoint, end )
       ];
     }
     else if ( arePointsCollinear( start, control, end ) ) {
@@ -3899,7 +3908,7 @@ export class Quadratic extends Segment {
       // also, start !== end (handled earlier)
       if ( startIsControl || endIsControl ) {
         // just a line segment!
-        return [ new Line( start, end ) ]; // no extra nondegenerate check since start !== end
+        return [ new KiteLine( start, end ) ]; // no extra nondegenerate check since start !== end
       }
       // now control point must be unique. we check to see if our rendered path will be outside of the start->end line segment
       const delta = end.minus( start );
@@ -3910,13 +3919,13 @@ export class Quadratic extends Segment {
         // we'll line to and from it
         const pt = this.positionAt( t );
         return _.flatten( [
-          new Line( start, pt ).getNondegenerateSegments(),
-          new Line( pt, end ).getNondegenerateSegments()
+          new KiteLine( start, pt ).getNondegenerateSegments(),
+          new KiteLine( pt, end ).getNondegenerateSegments()
         ] );
       }
       else {
         // just provide a line segment, our rendered path doesn't go outside of this
-        return [ new Line( start, end ) ]; // no extra nondegenerate check since start !== end
+        return [ new KiteLine( start, end ) ]; // no extra nondegenerate check since start !== end
       }
     }
     else {
@@ -4896,14 +4905,14 @@ export class Cubic extends Segment {
       const segments = [];
       let lastPoint = start;
       if ( extremaPoints.length ) {
-        segments.push( new Line( start, extremaPoints[ 0 ] ) );
+        segments.push( new KiteLine( start, extremaPoints[ 0 ] ) );
         lastPoint = extremaPoints[ 0 ];
       }
       for ( let i = 1; i < extremaPoints.length; i++ ) {
-        segments.push( new Line( extremaPoints[ i - 1 ], extremaPoints[ i ] ) );
+        segments.push( new KiteLine( extremaPoints[ i - 1 ], extremaPoints[ i ] ) );
         lastPoint = extremaPoints[ i ];
       }
-      segments.push( new Line( lastPoint, end ) );
+      segments.push( new KiteLine( lastPoint, end ) );
 
       return _.flatten( segments.map( segment => segment.getNondegenerateSegments() ) );
     }
@@ -4927,7 +4936,7 @@ export class Cubic extends Segment {
     return new Vector2( firstVector.dot( this.getR() ), firstVector.dot( this.getS() ) );
   }
 
-  public offsetTo( r: number, reverse: boolean ): Line[] {
+  public offsetTo( r: number, reverse: boolean ): KiteLine[] {
     // TODO: implement more accurate method at http://www.antigrain.com/research/adaptive_bezier/index.html https://github.com/phetsims/kite/issues/76
     // TODO: or more recently (and relevantly): http://www.cis.usouthal.edu/~hain/general/Publications/Bezier/BezierFlattening.pdf https://github.com/phetsims/kite/issues/76
 
@@ -4944,7 +4953,7 @@ export class Cubic extends Segment {
 
       points.push( this.positionAt( t ).plus( this.tangentAt( t ).perpendicular.normalized().times( r ) ) );
       if ( i > 0 ) {
-        result.push( new Line( points[ i - 1 ], points[ i ] ) );
+        result.push( new KiteLine( points[ i - 1 ], points[ i ] ) );
       }
     }
 
@@ -4977,14 +4986,14 @@ export class Cubic extends Segment {
   /**
    * Returns an array of lines that will draw an offset curve on the logical left side
    */
-  public strokeLeft( lineWidth: number ): Line[] {
+  public strokeLeft( lineWidth: number ): KiteLine[] {
     return this.offsetTo( -lineWidth / 2, false );
   }
 
   /**
    * Returns an array of lines that will draw an offset curve on the logical right side
    */
-  public strokeRight( lineWidth: number ): Line[] {
+  public strokeRight( lineWidth: number ): KiteLine[] {
     return this.offsetTo( lineWidth / 2, true );
   }
 

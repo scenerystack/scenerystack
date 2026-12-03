@@ -869,9 +869,6 @@ type NumberLiteral = {
           const originalName = name;
           let exportedName = name === 'default' ? path.basename( destPath ).replace( /\.[jt]s$/g, '' ) : name;
 
-          if ( repo === 'kite' && exportedName === 'Line' ) {
-            exportedName = 'KiteLine';
-          }
           if ( repo === 'dot' && exportedName === 'Utils' ) {
             exportedName = 'DotUtils';
           }

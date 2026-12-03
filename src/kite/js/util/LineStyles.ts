@@ -10,7 +10,7 @@
 
 import Vector2 from '../../../dot/js/Vector2.js';
 import merge from '../../../phet-core/js/merge.js';
-import Segment, { Line, Arc } from '../segments/Segment.js';
+import Segment, { KiteLine, Arc } from '../segments/Segment.js';
 import kite from '../kite.js';
 import { lineLineIntersection } from '../../../dot/js/util/lineLineIntersection.js';
 
@@ -146,7 +146,7 @@ export default class LineStyles {
     const fromPoint = center.plus( fromTangent.perpendicular.negated().times( this.lineWidth / 2 ) );
     const toPoint = center.plus( toTangent.perpendicular.negated().times( this.lineWidth / 2 ) );
 
-    const bevel = ( fromPoint.equals( toPoint ) ? [] : [ new Line( fromPoint, toPoint ) ] );
+    const bevel = ( fromPoint.equals( toPoint ) ? [] : [ new KiteLine( fromPoint, toPoint ) ] );
 
     let fromAngle;
     let toAngle;
@@ -168,13 +168,13 @@ export default class LineStyles {
             const miterPoint = lineLineIntersection( fromPoint, fromPoint.plus( fromTangent ), toPoint, toPoint.plus( toTangent ) );
             if ( miterPoint ) {
               return [
-                new Line( fromPoint, miterPoint ),
-                new Line( miterPoint, toPoint )
+                new KiteLine( fromPoint, miterPoint ),
+                new KiteLine( miterPoint, toPoint )
               ];
             }
             else {
               return [
-                new Line( fromPoint, toPoint )
+                new KiteLine( fromPoint, toPoint )
               ];
             }
           }
@@ -223,7 +223,7 @@ export default class LineStyles {
 
     switch( this.lineCap ) {
       case 'butt':
-        return [ new Line( fromPoint, toPoint ) ];
+        return [ new KiteLine( fromPoint, toPoint ) ];
       case 'round':
         tangentAngle = tangent.angle;
         return [ new Arc( center, this.lineWidth / 2, tangentAngle + Math.PI / 2, tangentAngle - Math.PI / 2, true ) ];
@@ -235,9 +235,9 @@ export default class LineStyles {
         left = center.plus( toLeft ).plus( toFront );
         right = center.plus( toRight ).plus( toFront );
         return [
-          new Line( fromPoint, left ),
-          new Line( left, right ),
-          new Line( right, toPoint )
+          new KiteLine( fromPoint, left ),
+          new KiteLine( left, right ),
+          new KiteLine( right, toPoint )
         ];
       default:
         throw new Error( `invalid lineCap: ${this.lineCap}` );
