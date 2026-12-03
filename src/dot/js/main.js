@@ -27,7 +27,7 @@ import './Random.js';
 import './Range.js';
 import './Ray2.js';
 import './Ray3.js';
-import './Rectangle.js';
+import './DotRectangle.js';
 import './Sphere3.js';
 import './Transform3.js';
 import './Transform4.js';

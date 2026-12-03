@@ -10,11 +10,11 @@
 import Bounds2 from './Bounds2.js';
 import dot from './dot.js';
 
-export default class Rectangle extends Bounds2 {
+export default class DotRectangle extends Bounds2 {
 
   public constructor( x: number, y: number, width: number, height: number ) {
     super( x, y, x + width, y + height );
   }
 }
 
-dot.register( 'Rectangle', Rectangle );
+dot.register( 'DotRectangle', DotRectangle );

@@ -872,9 +872,6 @@ type NumberLiteral = {
           if ( repo === 'dot' && exportedName === 'Utils' ) {
             exportedName = 'DotUtils';
           }
-          if ( repo === 'dot' && exportedName === 'Rectangle' ) {
-            exportedName = 'DotRectangle';
-          }
           if ( repo === 'perennial-alias' && [ 'Locale', 'StringMap', 'Sim' ].includes( exportedName ) ) {
             exportedName = `Perennial${exportedName}`;
           }
