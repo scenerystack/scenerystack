@@ -8,7 +8,7 @@
 
 import Range from '../../../dot/js/Range.js';
 import Vector2 from '../../../dot/js/Vector2.js';
-import { Line } from '../../../kite/js/segments/Segment.js';
+import { KiteLine } from '../../../kite/js/segments/Segment.js';
 import Shape from '../../../kite/js/Shape.js';
 import { alpenglow } from '../alpenglow.js';
 import { ClipSimplifier } from '../clip/ClipSimplifier.js';
@@ -134,7 +134,7 @@ export class LinearEdge {
         // See if the edges are collinear
         if ( arePointsCollinear( edge.startPoint, edge.endPoint, outputEdge.startPoint, epsilon ) &&
              arePointsCollinear( edge.startPoint, edge.endPoint, outputEdge.endPoint, epsilon ) ) {
-          const overlaps = Line.getOverlaps( new Line( edge.startPoint, edge.endPoint ), new Line( outputEdge.startPoint, outputEdge.endPoint ), epsilon );
+          const overlaps = KiteLine.getOverlaps( new KiteLine( edge.startPoint, edge.endPoint ), new KiteLine( outputEdge.startPoint, outputEdge.endPoint ), epsilon );
 
           if ( overlaps.length > 0 ) {
             // Lines will just have one potential overlap

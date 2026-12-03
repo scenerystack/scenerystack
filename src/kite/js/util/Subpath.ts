@@ -13,7 +13,7 @@ import TinyEmitter from '../../../axon/js/TinyEmitter.js';
 import Bounds2 from '../../../dot/js/Bounds2.js';
 import Matrix3 from '../../../dot/js/Matrix3.js';
 import Vector2 from '../../../dot/js/Vector2.js';
-import Segment, { Line, Arc, ClosestToPointResult, DashValues, PiecewiseLinearOptions, SerializedSegment } from '../segments/Segment.js';
+import Segment, { KiteLine, Arc, ClosestToPointResult, DashValues, PiecewiseLinearOptions, SerializedSegment } from '../segments/Segment.js';
 import LineStyles from './LineStyles.js';
 import kite from '../kite.js';
 import type Boundary from '../ops/Boundary.js';
@@ -284,9 +284,9 @@ class Subpath {
   /**
    * Returns a line that would close this subpath
    */
-  public getClosingSegment(): Line {
+  public getClosingSegment(): KiteLine {
     assert && assert( this.hasClosingSegment(), 'Implicit closing segment unnecessary on a fully closed path' );
-    return new Line( this.getLastPoint(), this.getFirstPoint() );
+    return new KiteLine( this.getLastPoint(), this.getFirstPoint() );
   }
 
   /**
@@ -308,7 +308,7 @@ class Subpath {
 
       // Omit an ending line segment if our path is closed.
       // see https://github.com/phetsims/ph-scale/issues/83#issuecomment-512663949
-      if ( this.closed && len >= 2 && this.segments[ len - 1 ] instanceof Line ) {
+      if ( this.closed && len >= 2 && this.segments[ len - 1 ] instanceof KiteLine ) {
         len--;
       }
 
@@ -450,7 +450,7 @@ class Subpath {
     // we don't need to insert an implicit closing segment if the start and end points are the same
     const alreadyClosed = lastSegment.end.equals( firstSegment.start );
     // if there is an implicit closing segment
-    const closingSegment = alreadyClosed ? null : new Line( this.segments[ this.segments.length - 1 ].end, this.segments[ 0 ].start );
+    const closingSegment = alreadyClosed ? null : new KiteLine( this.segments[ this.segments.length - 1 ].end, this.segments[ 0 ].start );
 
     // stroke the logical "left" side of our path
     for ( i = 0; i < this.segments.length; i++ ) {

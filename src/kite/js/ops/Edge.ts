@@ -9,7 +9,7 @@
 import Pool, { TPoolable } from '../../../phet-core/js/Pool.js';
 import HalfEdge, { SerializedHalfEdge } from './HalfEdge.js';
 import kite from '../kite.js';
-import Segment, { Line, SerializedSegment } from '../segments/Segment.js';
+import Segment, { KiteLine, SerializedSegment } from '../segments/Segment.js';
 import Vertex from './Vertex.js';
 import IntentionalAny from '../../../phet-core/js/types/IntentionalAny.js';
 
@@ -136,7 +136,7 @@ export default class Edge implements TPoolable {
     this.forwardHalf.updateReferences();
     this.reversedHalf.updateReferences();
 
-    assert && assert( !( this.segment instanceof Line ) || this.startVertex !== this.endVertex,
+    assert && assert( !( this.segment instanceof KiteLine ) || this.startVertex !== this.endVertex,
       'No line segments for same vertices' );
   }
 

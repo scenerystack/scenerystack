@@ -27,7 +27,7 @@ import Ray2 from '../../dot/js/Ray2.js';
 import Vector2 from '../../dot/js/Vector2.js';
 import optionize, { combineOptions } from '../../phet-core/js/optionize.js';
 import Subpath, { SerializedSubpath } from './util/Subpath.js';
-import Segment, { Line, Quadratic, Cubic, Arc, EllipticalArc, ClosestToPointResult, PiecewiseLinearOptions } from './segments/Segment.js';
+import Segment, { KiteLine, Quadratic, Cubic, Arc, EllipticalArc, ClosestToPointResult, PiecewiseLinearOptions } from './segments/Segment.js';
 import svgPath from './parser/svgPath.js';
 import svgNumber from './util/svgNumber.js';
 import RayIntersection from './util/RayIntersection.js';
@@ -303,7 +303,7 @@ class Shape implements CanApplyParsedSVG {
     if ( this.hasSubpaths() ) {
       const start = this.getLastSubpath().getLastPoint();
       const end = point;
-      const line = new Line( start, end );
+      const line = new KiteLine( start, end );
       this.getLastSubpath().addPoint( end );
       this.addSegmentAndBounds( line );
     }
@@ -627,7 +627,7 @@ class Shape implements CanApplyParsedSVG {
 
     // if there is already a point on the subpath, and it is different than our starting point, draw a line between them
     if ( this.hasSubpaths() && this.getLastSubpath().getLength() > 0 && !startPoint.equals( this.getLastSubpath().getLastPoint() ) ) {
-      this.addSegmentAndBounds( new Line( this.getLastSubpath().getLastPoint(), startPoint ) );
+      this.addSegmentAndBounds( new KiteLine( this.getLastSubpath().getLastPoint(), startPoint ) );
     }
 
     if ( !this.hasSubpaths() ) {
@@ -687,7 +687,7 @@ class Shape implements CanApplyParsedSVG {
 
     // if there is already a point on the subpath, and it is different than our starting point, draw a line between them
     if ( this.hasSubpaths() && this.getLastSubpath().getLength() > 0 && !startPoint.equals( this.getLastSubpath().getLastPoint() ) ) {
-      this.addSegmentAndBounds( new Line( this.getLastSubpath().getLastPoint(), startPoint ) );
+      this.addSegmentAndBounds( new KiteLine( this.getLastSubpath().getLastPoint(), startPoint ) );
     }
 
     if ( !this.hasSubpaths() ) {
@@ -928,9 +928,9 @@ class Shape implements CanApplyParsedSVG {
     subpath.addPoint( v( x + width, y ) );
     subpath.addPoint( v( x + width, y + height ) );
     subpath.addPoint( v( x, y + height ) );
-    this.addSegmentAndBounds( new Line( subpath.points[ 0 ], subpath.points[ 1 ] ) );
-    this.addSegmentAndBounds( new Line( subpath.points[ 1 ], subpath.points[ 2 ] ) );
-    this.addSegmentAndBounds( new Line( subpath.points[ 2 ], subpath.points[ 3 ] ) );
+    this.addSegmentAndBounds( new KiteLine( subpath.points[ 0 ], subpath.points[ 1 ] ) );
+    this.addSegmentAndBounds( new KiteLine( subpath.points[ 1 ], subpath.points[ 2 ] ) );
+    this.addSegmentAndBounds( new KiteLine( subpath.points[ 2 ], subpath.points[ 3 ] ) );
     subpath.close();
     this.addSubpath( new Subpath() );
     this.getLastSubpath().addPoint( v( x, y ) );
@@ -1149,7 +1149,7 @@ class Shape implements CanApplyParsedSVG {
   public polarToCartesian( options?: NonlinearTransformedOptions ): Shape {
     return this.nonlinearTransformed( combineOptions<NonlinearTransformedOptions>( {
       pointMap: p => Vector2.createPolar( p.y, p.x ),
-      methodName: 'polarToCartesian' // this will be called on Segments if it exists to do more optimized conversion (see Line)
+      methodName: 'polarToCartesian' // this will be called on Segments if it exists to do more optimized conversion (see KiteLine)
     }, options ) );
   }
 
@@ -2617,7 +2617,7 @@ export class Graph {
             bSegment = bSegment.reversed();
           }
 
-          if ( aSegment instanceof Line && bSegment instanceof Line ) {
+          if ( aSegment instanceof KiteLine && bSegment instanceof KiteLine ) {
             // See if the lines are collinear, so that we can combine them into one edge
             if ( aSegment.tangentAt( 0 ).normalized().distance( bSegment.tangentAt( 0 ).normalized() ) < 1e-6 ) {
               this.removeEdge( aEdge );
@@ -2627,7 +2627,7 @@ export class Graph {
               arrayRemove( this.vertices, vertex );
               vertex.dispose();
 
-              const newSegment = new Line( aVertex.point, bVertex.point );
+              const newSegment = new KiteLine( aVertex.point, bVertex.point );
               this.addEdge( new Edge( newSegment, aVertex, bVertex ) );
 
               needsLoop = true;

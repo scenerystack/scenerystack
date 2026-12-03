@@ -11,7 +11,7 @@ import Bounds2 from '../../dot/js/Bounds2.js';
 import Matrix3 from '../../dot/js/Matrix3.js';
 import Ray2 from '../../dot/js/Ray2.js';
 import Vector2 from '../../dot/js/Vector2.js';
-import { Arc, Cubic, EllipticalArc, Line, Quadratic } from './segments/Segment.js';
+import { Arc, Cubic, EllipticalArc, KiteLine, Quadratic } from './segments/Segment.js';
 import Shape from './Shape.js';
 import Subpath from './util/Subpath.js';
 
@@ -630,7 +630,7 @@ QUnit.test( 'Shared endpoint test', assert => {
 } );
 
 QUnit.test( 'Line segment winding', assert => {
-  const line = new Line( new Vector2( 0, 0 ), new Vector2( 2, 2 ) );
+  const line = new KiteLine( new Vector2( 0, 0 ), new Vector2( 2, 2 ) );
 
   assert.equal( line.windingIntersection( new Ray2( new Vector2( 0, 1 ), new Vector2( 1, 0 ) ) ), 1 );
   assert.equal( line.windingIntersection( new Ray2( new Vector2( 0, 5 ), new Vector2( 1, 0 ) ) ), 0 );
@@ -765,26 +765,26 @@ QUnit.test( 'Quadratic overlap', assert => {
 } );
 
 QUnit.test( 'Linear overlap', assert => {
-  const line = new Line( new Vector2( 0, 0 ), new Vector2( 10, 9 ) );
-  const otherLine = new Line( new Vector2( 10, 0 ), new Vector2( 10, 9 ) );
+  const line = new KiteLine( new Vector2( 0, 0 ), new Vector2( 10, 9 ) );
+  const otherLine = new KiteLine( new Vector2( 10, 0 ), new Vector2( 10, 9 ) );
 
-  const selfTest = Line.getOverlaps( line, line )[ 0 ];
+  const selfTest = KiteLine.getOverlaps( line, line )[ 0 ];
   assert.equal( selfTest.a, 1, 'selfTest.a' );
   assert.equal( selfTest.b, 0, 'selfTest.b' );
 
   const firstHalf = line.subdivided( 0.5 )[ 0 ];
-  const firstTest = Line.getOverlaps( line, firstHalf )[ 0 ];
+  const firstTest = KiteLine.getOverlaps( line, firstHalf )[ 0 ];
   assert.equal( firstTest.a, 2, 'firstTest.a' );
   assert.equal( firstTest.b, 0, 'firstTest.b' );
   assert.ok( line.positionAt( 0.25 ).distance( firstHalf.positionAt( 0.25 * firstTest.a + firstTest.b ) ) < 1e-6, 'firstHalf t=0.25 check' );
 
   const secondHalf = line.subdivided( 0.5 )[ 1 ];
-  const secondTest = Line.getOverlaps( line, secondHalf )[ 0 ];
+  const secondTest = KiteLine.getOverlaps( line, secondHalf )[ 0 ];
   assert.equal( secondTest.a, 2, 'secondTest.a' );
   assert.equal( secondTest.b, -1, 'secondTest.b' );
   assert.ok( line.positionAt( 0.75 ).distance( secondHalf.positionAt( 0.75 * secondTest.a + secondTest.b ) ) < 1e-6, 'secondHalf t=0.75 check' );
 
-  const negativeTest = Line.getOverlaps( line, otherLine );
+  const negativeTest = KiteLine.getOverlaps( line, otherLine );
   assert.equal( negativeTest.length, 0, 'negativeTest' );
 } );
 
@@ -819,10 +819,10 @@ QUnit.test( 'Circle-circle intersection', assert => {
 } );
 
 QUnit.test( 'Close linear overlap', assert => {
-  const a = new Line( new Vector2( 0, 0 ), new Vector2( 6.123233995736766e-16, -10 ) );
-  const b = new Line( new Vector2( -1.8369701987210296e-15, -10 ), new Vector2( 0, 0 ) );
+  const a = new KiteLine( new Vector2( 0, 0 ), new Vector2( 6.123233995736766e-16, -10 ) );
+  const b = new KiteLine( new Vector2( -1.8369701987210296e-15, -10 ), new Vector2( 0, 0 ) );
 
-  assert.ok( Line.getOverlaps( a, b ).length === 1, 'Should find one continuous overlap' );
+  assert.ok( KiteLine.getOverlaps( a, b ).length === 1, 'Should find one continuous overlap' );
 } );
 
 QUnit.test( 'Partial ellipse overlap union', assert => {

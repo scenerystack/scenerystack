@@ -12,7 +12,7 @@ import Vector2, { Vector2StateObject } from '../../../dot/js/Vector2.js';
 import cleanArray from '../../../phet-core/js/cleanArray.js';
 import Pool from '../../../phet-core/js/Pool.js';
 import kite from '../kite.js';
-import { Line } from '../segments/Segment.js';
+import { KiteLine } from '../segments/Segment.js';
 import type HalfEdge from './HalfEdge.js';
 import IntentionalAny from '../../../phet-core/js/types/IntentionalAny.js';
 
@@ -156,7 +156,7 @@ export default class Vertex {
     // If our angle is very small, we need to accept it still if we have two lines (since they will have the same
     // curvature).
     if ( Math.abs( angleA - angleB ) > 1e-5 ||
-         ( angleA !== angleB && ( halfEdgeA.edge.segment instanceof Line ) && ( halfEdgeB.edge.segment instanceof Line ) ) ) {
+         ( angleA !== angleB && ( halfEdgeA.edge.segment instanceof KiteLine ) && ( halfEdgeB.edge.segment instanceof KiteLine ) ) ) {
       return angleA < angleB ? -1 : 1;
     }
     else {
