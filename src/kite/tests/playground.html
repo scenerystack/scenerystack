@@ -45,7 +45,7 @@
 
   window.interTest = function() {
     window.a = new phet.kite.Cubic( phet.dot.v2( 0, 0 ), phet.dot.v2( 10, 0 ), phet.dot.v2( 10, 10 ), phet.dot.v2( 20, 10 ) );
-    window.b = new phet.kite.Line( phet.dot.v2( 0, -1 ), phet.dot.v2( 20, 11 ) );
+    window.b = new phet.kite.KiteLine( phet.dot.v2( 0, -1 ), phet.dot.v2( 20, 11 ) );
     setTimeout( function() {
       window.intersections = phet.kite.Segment.boundsBasedIntersect( a, b );
       console.log( window.intersections );
@@ -96,10 +96,10 @@
   };
 
   window.overlapTest = function() {
-    window.a = new phet.kite.Line( new phet.dot.Vector2( 0, 0 ), new phet.dot.Vector2( 6.123233995736766e-16, -10 ) );
-    window.b = new phet.kite.Line( new phet.dot.Vector2( -1.8369701987210296e-15, -10 ), new phet.dot.Vector2( 0, 0 ) );
+    window.a = new phet.kite.KiteLine( new phet.dot.Vector2( 0, 0 ), new phet.dot.Vector2( 6.123233995736766e-16, -10 ) );
+    window.b = new phet.kite.KiteLine( new phet.dot.Vector2( -1.8369701987210296e-15, -10 ), new phet.dot.Vector2( 0, 0 ) );
 
-    console.log( phet.kite.Line.getOverlaps( a, b ) );
+    console.log( phet.kite.KiteLine.getOverlaps( a, b ) );
   };
 
   window.initTest = function() {
