@@ -10,7 +10,7 @@
 // Every simulation is a runnable. Every runnable is a dependency. Every dependency is a directory.
 
 // Name of a "simulation" (internal name of a PhET publishable simulation), e.g. "acid-base-solutions"
-export type Sim = string;
+export type SimName = string;
 
 // Name of a "runnable" package (has a <runnable>_en.html and can by built/deployed), but it might be something internal
 // like "scenery-phet" where the output is meant for testing or showing features. All simulations are runnables.
@@ -184,7 +184,7 @@ export type SupportedBuildServerBrand = 'phet' | 'phet-io';
 // Items common to both the build request API and internal sim-deployment task objects
 export type BuildServerAPIData = {
   // lower case simulation name used for creating files/directories
-  simName: Sim;
+  simName: SimName;
 
   // sim version identifier string
   versionString: VersionString;
@@ -224,7 +224,7 @@ export type BuildServerSimTask = {
 export type BuildServerDeployImagesTask = {
   type: 'deployImages';
 
-  simName?: Sim;
+  simName?: SimName;
   versionString?: VersionString;
 };
 
