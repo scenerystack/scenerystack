@@ -54,7 +54,7 @@ export type LaunchpadOptions = {
   clientBuild?: string; // 'development' | 'production' | 'none' — front-end build produced at server startup
 };
 
-export type StringMap = Record<Locale, Record<FullStringKey, string>>;
+export type FlatStringMap = Record<Locale, Record<FullStringKey, string>>;
 export type InversedStringMap = Record<FullStringKey, Record<Locale, string>>;
 
 export type EnglishStringsJSONLeaf = {
