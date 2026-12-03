@@ -269,14 +269,7 @@ const phetioCompareAPIs = ( referenceAPI: PhetioAPI, proposedAPI: PhetioAPI, _: 
                 // Top level object comparison of the entire state (not a component piece)
                 if ( referencesInitialState === referenceState && proposedInitialState === proposedState ) {
 
-                  // The validValues of the localeProperty changes each time a new translation is submitted for a sim.
-                  if ( phetioID === trail[ 0 ] + '.general.model.localeProperty' ) {
-
-                    // We do not worry about the notion of "designing" available locales. For breaking changes: the sim
-                    // must have all expected locales, but it is acceptable to add new one without API error.
-                    return testDesigned || referenceState.validValues.every( ( validValue: IntentionalAny ) => proposedState.validValues.includes( validValue ) );
-                  }
-                  else if ( testDesigned ) {
+                  if ( testDesigned ) {
                     return undefined; // Meaning use the default lodash algorithm for comparison.
                   }
                   else {
