@@ -5,6 +5,7 @@
 ### Changed
 
 - **Breaking:** The `Locale` type is now an alias for `string` instead of a union of locale codes, and it is exported from `scenerystack/perennial` instead of `scenerystack/joist`. `PerennialLocale` is removed; use `Locale`.
+- **Breaking:** `PerennialStringMap` renamed to `FlatStringMap`.
 
 ## [3.0.0] - 2025-09-08
 
