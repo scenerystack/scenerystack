@@ -867,11 +867,7 @@ type NumberLiteral = {
         const addExportFor = ( name: string, isType: boolean ): void => {
 
           const originalName = name;
-          let exportedName = name === 'default' ? path.basename( destPath ).replace( /\.[jt]s$/g, '' ) : name;
-
-          if ( repo === 'perennial-alias' && exportedName === 'Sim' ) {
-            exportedName = `Perennial${exportedName}`;
-          }
+          const exportedName = name === 'default' ? path.basename( destPath ).replace( /\.[jt]s$/g, '' ) : name;
 
           let exportFile = repo;
 
