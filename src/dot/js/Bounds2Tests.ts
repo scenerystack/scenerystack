@@ -9,7 +9,7 @@
 
 import Bounds2 from './Bounds2.js';
 import Matrix3 from './Matrix3.js';
-import Rectangle from './Rectangle.js';
+import DotRectangle from './DotRectangle.js';
 import Vector2 from './Vector2.js';
 
 QUnit.module( 'Bounds2' );
@@ -24,7 +24,7 @@ function approximateBoundsEquals( assert: Assert, a: Bounds2, b: Bounds2, msg: s
 }
 
 QUnit.test( 'Rectangle', assert => {
-  assert.ok( new Bounds2( -2, -4, 2, 4 ).equals( new Rectangle( -2, -4, 4, 8 ) ), 'Bounds2-Rectangle equivalence' );
+  assert.ok( new Bounds2( -2, -4, 2, 4 ).equals( new DotRectangle( -2, -4, 4, 8 ) ), 'Bounds2-DotRectangle equivalence' );
 } );
 
 QUnit.test( 'Basic', assert => {
