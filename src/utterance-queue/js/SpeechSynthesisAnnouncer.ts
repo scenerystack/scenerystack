@@ -31,7 +31,7 @@ import { TReadOnlyProperty } from '../../axon/js/TReadOnlyProperty.js';
 import validate from '../../axon/js/validate.js';
 import Validation from '../../axon/js/Validation.js';
 import Range from '../../dot/js/Range.js';
-import type { Locale } from '../../joist/js/i18n/localeProperty.js';
+import { type Locale } from '../../perennial-alias/js/browser-and-node/PerennialTypes.js';
 import optionize, { optionize3, OptionizeDefaults } from '../../phet-core/js/optionize.js';
 import platform from '../../phet-core/js/platform.js';
 import stripEmbeddingMarks from '../../phet-core/js/stripEmbeddingMarks.js';
@@ -562,7 +562,6 @@ class SpeechSynthesisAnnouncer extends Announcer {
    * getPrioritizedVoicesForLocale().
    */
   public getEnglishPrioritizedVoices( maxLength?: number ): SpeechSynthesisVoice[] {
-    // @ts-expect-error - this exact string isn't in our list of babel locales, but it is best for this case.
     return this.getPrioritizedVoicesForLocale( 'en_US', maxLength );
   }
 

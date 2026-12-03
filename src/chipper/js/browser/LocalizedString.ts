@@ -8,7 +8,8 @@
 
 import TinyProperty from '../../../axon/js/TinyProperty.js';
 import TProperty from '../../../axon/js/TProperty.js';
-import localeProperty, { Locale } from '../../../joist/js/i18n/localeProperty.js';
+import localeProperty from '../../../joist/js/i18n/localeProperty.js';
+import { type Locale } from '../../../perennial-alias/js/browser-and-node/PerennialTypes.js';
 import arrayRemove from '../../../phet-core/js/arrayRemove.js';
 import { PhetioID } from '../../../tandem/js/phet-io-types.js';
 import Tandem from '../../../tandem/js/Tandem.js';
@@ -194,7 +195,7 @@ class LocalizedString {
   public setStateDelta( state: LocalizedStringStateDelta ): void {
 
     // Create potential new locales (since locale-specific Properties are lazily created as needed
-    Object.keys( state ).forEach( locale => this.getLocaleSpecificProperty( locale as Locale ) );
+    Object.keys( state ).forEach( locale => this.getLocaleSpecificProperty( locale ) );
 
     this.usedLocales.forEach( locale => {
       const localeSpecificProperty = this.getLocaleSpecificProperty( locale );
@@ -254,7 +255,7 @@ class LocalizedString {
   public static getLocaleFallbacks( locale: Locale = localeProperty.value ): Locale[] {
     const locales: Locale[] = [
       locale,
-      ...( ( getLocaleData()[ locale ].fallbackLocales || [] ) as Locale[] ),
+      ...( getLocaleData()[ locale ].fallbackLocales || [] ),
       FALLBACK_LOCALE
     ];
     return _.uniq( locales );
@@ -302,7 +303,7 @@ class LocalizedString {
    * @param stringData
    */
   public static getNestedStringProperties<StringData extends StringMap>( stringData: StringData ): ToStringPropertyMap<StringData> {
-    const locales = Object.keys( stringData ) as Locale[];
+    const locales = Object.keys( stringData );
 
     // We will stuff data into here.
     const result: ToStringPropertyMap<StringData> = {} as ToStringPropertyMap<StringData>;

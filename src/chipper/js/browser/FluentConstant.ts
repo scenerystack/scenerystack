@@ -12,7 +12,7 @@ import { DerivedProperty1 } from '../../../axon/js/DerivedProperty.js';
 import ReadOnlyProperty from '../../../axon/js/ReadOnlyProperty.js';
 import TProperty from '../../../axon/js/TProperty.js';
 import { FluentBundle } from '../../../chipper/js/browser-and-node/FluentLibrary.js';
-import { Locale } from '../../../joist/js/i18n/localeProperty.js';
+import { type Locale } from '../../../perennial-alias/js/browser-and-node/PerennialTypes.js';
 import affirm from '../../../perennial-alias/js/browser-and-node/affirm.js';
 import PhetioObject from '../../../tandem/js/PhetioObject.js';
 import LocalizedStringProperty from './LocalizedStringProperty.js';

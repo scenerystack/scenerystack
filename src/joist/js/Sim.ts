@@ -65,7 +65,7 @@ import Heartbeat from './Heartbeat.js';
 import Helper from './Helper.js';
 import HomeScreen from './HomeScreen.js';
 import HomeScreenView from './HomeScreenView.js';
-import { type Locale } from './i18n/localeProperty.js';
+import { type Locale } from '../../perennial-alias/js/browser-and-node/PerennialTypes.js';
 import joist from './joist.js';
 import JoistFluent from './JoistFluent.js';
 import launchCounter from './launchCounter.js';

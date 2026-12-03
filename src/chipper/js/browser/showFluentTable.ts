@@ -9,7 +9,8 @@
 import DerivedProperty from '../../../axon/js/DerivedProperty.js';
 import Property from '../../../axon/js/Property.js';
 import { TReadOnlyProperty } from '../../../axon/js/TReadOnlyProperty.js';
-import localeProperty, { Locale } from '../../../joist/js/i18n/localeProperty.js';
+import localeProperty from '../../../joist/js/i18n/localeProperty.js';
+import { type Locale } from '../../../perennial-alias/js/browser-and-node/PerennialTypes.js';
 import IntentionalAny from '../../../phet-core/js/types/IntentionalAny.js';
 import FluentConstant from './FluentConstant.js';
 import FluentPattern from './FluentPattern.js';
@@ -151,7 +152,7 @@ export default function showFluentTable( simFluent: Record<string, IntentionalAn
   const userSelectedLocaleProperty = new Property<Locale>( translationLocale );
 
   localeInput.addEventListener( 'change', () => {
-    userSelectedLocaleProperty.value = localeInput.value as Locale;
+    userSelectedLocaleProperty.value = localeInput.value;
   } );
 
   localeGroup.appendChild( localeLabel );

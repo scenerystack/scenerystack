@@ -14,7 +14,7 @@
  */
 
 import { TReadOnlyProperty } from '../../../axon/js/TReadOnlyProperty.js';
-import { Locale } from '../../../joist/js/i18n/localeProperty.js';
+import { type Locale } from '../../../perennial-alias/js/browser-and-node/PerennialTypes.js';
 import CouldNotYetDeserializeError from '../../../tandem/js/CouldNotYetDeserializeError.js';
 import { PhetioID } from '../../../tandem/js/phet-io-types.js';
 import PhetioObject from '../../../tandem/js/PhetioObject.js';
@@ -208,7 +208,7 @@ const getStringModule = ( requirejsNamespace: string ): object => {
       }
 
       const localeToTranslationMap: LocalizedStringStateDelta = {};
-      ( Object.keys( phet.chipper.strings ) as Locale[] ).forEach( ( locale: Locale ) => {
+      Object.keys( phet.chipper.strings ).forEach( ( locale: Locale ) => {
         const string: string = phet.chipper.strings[ locale ][ stringKey ];
 
         // Ignore zero-length strings, see https://github.com/phetsims/chipper/issues/1343
