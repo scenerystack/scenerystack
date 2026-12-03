@@ -22,6 +22,7 @@ import Node, { NodeOptions } from '../../scenery/js/nodes/Node.js';
 import Path from '../../scenery/js/nodes/Path.js';
 import Rectangle from '../../scenery/js/nodes/Rectangle.js';
 import TColor from '../../scenery/js/util/TColor.js';
+import isSettingPhetioStateProperty from '../../tandem/js/isSettingPhetioStateProperty.js';
 import Tandem from '../../tandem/js/Tandem.js';
 import Animation from '../../twixt/js/Animation.js';
 import Easing from '../../twixt/js/Easing.js';
@@ -270,7 +271,8 @@ export default class Drawer extends Node {
 
       open && options.beforeOpen && options.beforeOpen();
 
-      if ( this._animationEnabled ) {
+      // Setting PhET-iO state moves the drawer immediately.
+      if ( this._animationEnabled && !isSettingPhetioStateProperty.value ) {
 
         // Animate opening and closing of the drawer.
         animation = new Animation( {
