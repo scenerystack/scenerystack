@@ -9,7 +9,8 @@
 import NumberProperty from '../../../axon/js/NumberProperty.js';
 import Dimension2 from '../../../dot/js/Dimension2.js';
 import Range from '../../../dot/js/Range.js';
-import Utils from '../../../dot/js/Utils.js';
+import { toFixed } from '../../../dot/js/util/toFixed.js';
+import { toFixedNumber } from '../../../dot/js/util/toFixedNumber.js';
 import Vector2 from '../../../dot/js/Vector2.js';
 import optionize, { EmptySelfOptions } from '../../../phet-core/js/optionize.js';
 import Orientation from '../../../phet-core/js/Orientation.js';
@@ -81,7 +82,7 @@ export default class DemoAreaPlot extends Node {
 
     const tickLabelSetOptions: TickLabelSetOptions = {
       edge: 'min',
-      createLabel: ( value: number ) => new Text( Utils.toFixed( value, 0 ), {
+      createLabel: ( value: number ) => new Text( toFixed( value, 0 ), {
         fontSize: 12
       } )
     };
@@ -141,7 +142,7 @@ export default class DemoAreaPlot extends Node {
 
       // Snap to integer when thumb is released.
       endDrag: () => {
-        baselineProperty.value = Utils.toFixedNumber( baselineProperty.value, 0 );
+        baselineProperty.value = toFixedNumber( baselineProperty.value, 0 );
       },
       trackSize: new Dimension2( 5, chartRectangle.height ),
       majorTickStroke: 'gray',
@@ -160,7 +161,7 @@ export default class DemoAreaPlot extends Node {
 
     baselineProperty.link( baseline => {
       areaPlot.setBaseline( baseline );
-      baselineText.string = `baseline = ${Utils.toFixedNumber( baseline, 2 )}`;
+      baselineText.string = `baseline = ${toFixedNumber( baseline, 2 )}`;
     } );
 
     options.children = [ chartNode, baselineSlider, baselineText ];

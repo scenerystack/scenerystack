@@ -8,7 +8,8 @@
 
 import dotRandom from '../../../dot/js/dotRandom.js';
 import Range from '../../../dot/js/Range.js';
-import Utils from '../../../dot/js/Utils.js';
+import { linear } from '../../../dot/js/util/linear.js';
+import { toFixed } from '../../../dot/js/util/toFixed.js';
 import Vector2 from '../../../dot/js/Vector2.js';
 import Orientation from '../../../phet-core/js/Orientation.js';
 import MathSymbols from '../../../scenery-phet/js/MathSymbols.js';
@@ -59,7 +60,7 @@ class DemoBarPlot extends Node {
     // Anything you want clipped goes in here
     const barPlot = new BarPlot( chartTransform, dataSet, {
       pointToPaintableFields: ( point: Vector2 ) => {
-        const c = Utils.linear( 0, 24 * Math.PI, 0, 240, point.x );
+        const c = linear( 0, 24 * Math.PI, 0, 240, point.x );
         return { fill: new Color( c, c, c ) };
       }
     } );
@@ -95,13 +96,13 @@ class DemoBarPlot extends Node {
         new TickMarkSet( chartTransform, Orientation.VERTICAL, 0.05, { edge: 'min' } ),
         new TickLabelSet( chartTransform, Orientation.VERTICAL, 0.05, {
           edge: 'min',
-          createLabel: ( value: number ) => new Text( Utils.toFixed( value, 2 ), { fontSize: 12 } )
+          createLabel: ( value: number ) => new Text( toFixed( value, 2 ), { fontSize: 12 } )
         } ),
 
         new TickMarkSet( chartTransform, Orientation.HORIZONTAL, Math.PI * 2, { edge: 'min' } ),
         new TickLabelSet( chartTransform, Orientation.HORIZONTAL, Math.PI * 2, {
           edge: 'min',
-          createLabel: ( value: number ) => new Text( Utils.toFixed( value / Math.PI, 0 ) + MathSymbols.LOWER_PI, { fontSize: 12 } )
+          createLabel: ( value: number ) => new Text( toFixed( value / Math.PI, 0 ) + MathSymbols.LOWER_PI, { fontSize: 12 } )
         } )
       ]
     } );

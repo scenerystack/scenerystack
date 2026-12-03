@@ -11,7 +11,7 @@ import BooleanProperty from '../../../axon/js/BooleanProperty.js';
 import DerivedProperty from '../../../axon/js/DerivedProperty.js';
 import NumberProperty from '../../../axon/js/NumberProperty.js';
 import Range from '../../../dot/js/Range.js';
-import Utils from '../../../dot/js/Utils.js';
+import { roundSymmetric } from '../../../dot/js/util/roundSymmetric.js';
 import ScreenView from '../../../joist/js/ScreenView.js';
 import PhetFont from '../../../scenery-phet/js/PhetFont.js';
 import HBox from '../../../scenery/js/layout/nodes/HBox.js';
@@ -79,7 +79,7 @@ export default class FiniteChallengesScreenView extends ScreenView {
       children: [
         new Text( 'Level: ', { font: DEFAULT_FONT } ),
         new HSlider( levelNumberProperty, levelNumberProperty.range, {
-          constrainValue: value => Utils.roundSymmetric( value )
+          constrainValue: value => roundSymmetric( value )
         } )
       ]
     } );
@@ -88,7 +88,7 @@ export default class FiniteChallengesScreenView extends ScreenView {
       children: [
         new Text( 'Challenge: ', { font: DEFAULT_FONT } ),
         new HSlider( challengeNumberProperty, challengeNumberProperty.range, {
-          constrainValue: value => Utils.roundSymmetric( value )
+          constrainValue: value => roundSymmetric( value )
         } )
       ]
     } );
@@ -97,7 +97,7 @@ export default class FiniteChallengesScreenView extends ScreenView {
       children: [
         new Text( 'Number of challenges: ', { font: DEFAULT_FONT } ),
         new HSlider( numberOfChallengesProperty, numberOfChallengesProperty.range, {
-          constrainValue: value => Utils.roundSymmetric( value )
+          constrainValue: value => roundSymmetric( value )
         } )
       ]
     } );
@@ -106,7 +106,7 @@ export default class FiniteChallengesScreenView extends ScreenView {
       children: [
         new Text( 'Score: ', { font: DEFAULT_FONT } ),
         new HSlider( scoreProperty, scoreProperty.range, {
-          constrainValue: value => Utils.roundSymmetric( value )
+          constrainValue: value => roundSymmetric( value )
         } )
       ]
     } );
@@ -115,7 +115,7 @@ export default class FiniteChallengesScreenView extends ScreenView {
       children: [
         new Text( 'Elapsed time: ', { font: DEFAULT_FONT } ),
         new HSlider( elapsedTimeProperty, elapsedTimeProperty.range, {
-          constrainValue: value => Utils.roundSymmetric( value )
+          constrainValue: value => roundSymmetric( value )
         } )
       ]
     } );

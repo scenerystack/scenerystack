@@ -9,7 +9,8 @@
 
 import NumberProperty from '../../../../../axon/js/NumberProperty.js';
 import Range from '../../../../../dot/js/Range.js';
-import Utils from '../../../../../dot/js/Utils.js';
+import { roundSymmetric } from '../../../../../dot/js/util/roundSymmetric.js';
+import { roundToInterval } from '../../../../../dot/js/util/roundToInterval.js';
 import Vector2 from '../../../../../dot/js/Vector2.js';
 import HBox from '../../../../../scenery/js/layout/nodes/HBox.js';
 import VBox from '../../../../../scenery/js/layout/nodes/VBox.js';
@@ -40,7 +41,7 @@ class SliderSoundTestNode extends HBox {
         // discrete slider
         new Text( 'Discrete', { font: labelFont } ),
         new HSlider( new NumberProperty( 0 ), new Range( 0, 5 ), {
-          constrainValue: value => Utils.roundSymmetric( value ),
+          constrainValue: value => roundSymmetric( value ),
           keyboardStep: 1,
           thumbFill: 'green',
           thumbFillHighlighted: '#80ff80'
@@ -49,11 +50,11 @@ class SliderSoundTestNode extends HBox {
         // a discrete slider where the values lead to some floating point inaccuracies
         new Text( 'Discrete with Tricky Values', { font: labelFont } ),
         new HSlider( new NumberProperty( 0 ), new Range( 0, 0.7 ), {
-          constrainValue: value => Utils.roundToInterval( value, 0.05 ),
+          constrainValue: value => roundToInterval( value, 0.05 ),
           keyboardStep: 1,
           thumbFill: '#6600cc',
           thumbFillHighlighted: '#b366ff',
-          valueChangeSoundGeneratorOptions: { numberOfMiddleThresholds: Utils.roundSymmetric( 0.7 / 0.05 ) - 1 }
+          valueChangeSoundGeneratorOptions: { numberOfMiddleThresholds: roundSymmetric( 0.7 / 0.05 ) - 1 }
         } ),
 
         // slider with custom sound generation, intended to be a little "out there"
@@ -106,7 +107,7 @@ class SliderSoundTestNode extends HBox {
         // discrete slider
         new Text( 'Discrete Vertical', { font: labelFont } ),
         new VSlider( new NumberProperty( 0 ), new Range( 0, 5 ), {
-          constrainValue: value => Utils.roundSymmetric( value ),
+          constrainValue: value => roundSymmetric( value ),
           keyboardStep: 1,
           thumbFill: '#9999FF',
           thumbFillHighlighted: '#CCCCFF'

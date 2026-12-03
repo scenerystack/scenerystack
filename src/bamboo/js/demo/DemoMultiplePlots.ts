@@ -11,7 +11,7 @@ import Bounds2 from '../../../dot/js/Bounds2.js';
 import dotRandom from '../../../dot/js/dotRandom.js';
 import Range from '../../../dot/js/Range.js';
 import Transform1 from '../../../dot/js/Transform1.js';
-import Utils from '../../../dot/js/Utils.js';
+import { toFixed } from '../../../dot/js/util/toFixed.js';
 import Vector2 from '../../../dot/js/Vector2.js';
 import Orientation from '../../../phet-core/js/Orientation.js';
 import SceneryEvent from '../../../scenery/js/input/SceneryEvent.js';
@@ -126,7 +126,7 @@ class DemoMultiplePlots extends VBox {
       const constrainedParentPoint = new Bounds2( 0, 0, chartTransform.viewWidth, chartTransform.viewHeight ).closestPointTo( parentPoint );
       const modelPt = chartTransform.viewToModelPosition( constrainedParentPoint );
 
-      readout.string = `x: ${Utils.toFixed( modelPt.x, 1 )}, y: ${Utils.toFixed( modelPt.y, 1 )}`;
+      readout.string = `x: ${toFixed( modelPt.x, 1 )}, y: ${toFixed( modelPt.y, 1 )}`;
     };
     chartRectangle.addInputListener( new DragListener( {
       press: update,

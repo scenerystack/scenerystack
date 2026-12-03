@@ -88,8 +88,6 @@ export const excludedSourcePaths = [
   // is for eslint with PhET config
   'webGPUEslintGlobals.',
 
-  'dot/js/Utils.',
-
   'scenery/js/layout/LayoutTestUtils.',
 
   // deprecated and unused internally

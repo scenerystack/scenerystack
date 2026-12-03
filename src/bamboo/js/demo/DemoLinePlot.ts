@@ -9,7 +9,7 @@
 import NumberProperty from '../../../axon/js/NumberProperty.js';
 import SpanNode from '../../../bamboo/js/SpanNode.js';
 import Range from '../../../dot/js/Range.js';
-import Utils from '../../../dot/js/Utils.js';
+import { toFixed } from '../../../dot/js/util/toFixed.js';
 import Vector2 from '../../../dot/js/Vector2.js';
 import Orientation from '../../../phet-core/js/Orientation.js';
 import MathSymbols from '../../../scenery-phet/js/MathSymbols.js';
@@ -111,7 +111,7 @@ class DemoLinePlot extends Node {
       new TickMarkSet( chartTransform, Orientation.HORIZONTAL, Math.PI / 8, { edge: 'min' } ),
       new TickLabelSet( chartTransform, Orientation.HORIZONTAL, Math.PI / 8, {
         edge: 'min',
-        createLabel: ( value: number ) => new Text( Math.abs( value ) < 1E-6 ? Utils.toFixed( value, 0 ) : Utils.toFixed( value, 2 ), {
+        createLabel: ( value: number ) => new Text( Math.abs( value ) < 1E-6 ? toFixed( value, 0 ) : toFixed( value, 2 ), {
           fontSize: 12
         } )
       } ),

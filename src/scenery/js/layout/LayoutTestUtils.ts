@@ -5,7 +5,7 @@
  * @author Jesse Greenberg (PhET Interactive Simulations)
  */
 
-import Utils from '../../../dot/js/Utils.js';
+import { equalsEpsilon } from '../../../dot/js/util/equalsEpsilon.js';
 import Rectangle from '../nodes/Rectangle.js';
 import type { RectangleOptions } from '../nodes/Rectangle.js';
 
@@ -29,7 +29,7 @@ const LayoutTestUtils = {
    * errors, so this method is useful for comparing two numbers that should be equal within a small epsilon.
    */
   aboutEqual( a: number, b: number, epsilon = 0.0001 ): boolean {
-    return Utils.equalsEpsilon( a, b, epsilon );
+    return equalsEpsilon( a, b, epsilon );
   }
 };
 
