@@ -14,7 +14,7 @@ const ChipperConstants = {
   FALLBACK_LOCALE: 'en',
 
   // Media types, also the directory names where the media files live
-  MEDIA_TYPES: [ 'sounds', 'images', 'mipmaps' ],
+  MEDIA_TYPES: [ 'sounds', 'images', 'mipmaps' ] as const,
 
   // Used to fill in sim.html, the sim template
   START_THIRD_PARTY_LICENSE_ENTRIES: '### START THIRD PARTY LICENSE ENTRIES ###',
@@ -31,5 +31,7 @@ const ChipperConstants = {
   // Where temporary build output will go in chipper, see https://github.com/phetsims/chipper/issues/900
   BUILD_DIR: 'build'
 };
+
+export type MediaType = typeof ChipperConstants.MEDIA_TYPES[number];
 
 export default ChipperConstants;

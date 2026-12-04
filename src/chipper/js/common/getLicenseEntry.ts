@@ -21,9 +21,20 @@ import fs from 'fs';
 
 export type LicenseEntry = {
   text: string[];
-  projectURL: string;
   license: string;
-  notes: string;
+
+  // Some media entries in the wild omit these
+  projectURL?: string;
+  notes?: string;
+  exception?: string;
+};
+
+/**
+ * An entry from sherpa/lib/license.json, after getThirdPartyLibEntries has attached the text of the license file.
+ */
+export type LibLicenseEntry = LicenseEntry & {
+  dependencies?: string[];
+  licenseText: string[];
 };
 
 /**
