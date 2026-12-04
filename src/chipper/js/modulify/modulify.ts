@@ -179,7 +179,7 @@ const getModulifiedSound = async ( repo: string, relativePath: string ): Promise
   // channel can identify sounds automatically — see tambo/js/soundEventEmitter.ts.
   const soundName = `${repo}/${convertSuffix( toForwardSlashes( relativePath ), '' )}`;
 
-  // output the contents of the file that will define the sound in JS format
+  // output the contents of the file that will define the sound in TS format
   return {
     content: `${HEADER}
 import asyncLoader from '${getGeneratedImportPath( repo, relativePath, 'phet-core', 'js/asyncLoader.js' )}';
@@ -201,18 +201,18 @@ const safeUnlock = () => {
   }
 };
 
-const onDecodeSuccess = decodedAudio => {
+const onDecodeSuccess = ( decodedAudio: AudioBuffer ) => {
   if ( wrappedAudioBuffer.audioBufferProperty.value === null ) {
     wrappedAudioBuffer.audioBufferProperty.set( decodedAudio );
     safeUnlock();
   }
 };
-const onDecodeError = decodeError => {
+const onDecodeError = ( decodeError: DOMException ) => {
   console.warn( 'decode of audio data failed, using stubbed sound, error: ' + decodeError );
   wrappedAudioBuffer.audioBufferProperty.set( phetAudioContext.createBuffer( 1, 1, phetAudioContext.sampleRate ) );
   safeUnlock();
 };
-const decodePromise = phetAudioContext.decodeAudioData( soundByteArray.buffer, onDecodeSuccess, onDecodeError );
+const decodePromise = phetAudioContext.decodeAudioData( soundByteArray.buffer as ArrayBuffer, onDecodeSuccess, onDecodeError );
 if ( decodePromise ) {
   decodePromise
     .then( decodedAudio => {
@@ -367,15 +367,15 @@ const modulifyMipmap = async ( repo: string, relativePath: string ) => {
 const modulifySound = async ( repo: string, relativePath: string ) => {
   const contents = ( await getModulifiedSound( repo, relativePath ) ).content;
 
-  const jsFilename = convertSuffix( relativePath, '.js' );
-  await writeFileAndGitAdd( `${getRepoLocation( repo )}/${jsFilename}`, contents );
+  const tsFilename = convertSuffix( relativePath, '.ts' );
+  await writeFileAndGitAdd( `${getRepoLocation( repo )}/${tsFilename}`, contents );
 };
 
 /**
- * Convert .png => _png_mipmap.js, etc.
+ * Convert .png => _png.ts, etc.
  *
  * @param abspath - file name with a suffix or a path to it
- * @param suffix - the new suffix, such as '.js'
+ * @param suffix - the new suffix, such as '.ts'
  */
 const convertSuffix = ( abspath: string, suffix: string ) => {
   const lastDotIndex = abspath.lastIndexOf( '.' );
@@ -401,7 +401,7 @@ const createImageModule = async ( repo: string, supportedRegionsAndCultures: str
 };
 
 /**
- * Entry point for modulify, which transforms all the resources in a repo to *.js files.
+ * Entry point for modulify, which transforms all the resources in a repo to *.ts files.
  *
  * @param repo - the name of a repo, such as 'joist'
  * @param targets - the targets to process, or null for all
@@ -520,10 +520,10 @@ export const getModulifiedFileString = async ( relativePath: string ): Promise<M
   // Sound module files
   for ( const dir of SOUND_DIRECTORIES ) {
     if ( relativePath.startsWith( `${repoLocation}/${dir}/` ) ) {
-      const soundSuffix = `.${relativePath.match( /_(\w+)\.js$/ )?.[ 1 ] ?? ''}`;
+      const soundSuffix = `.${relativePath.match( /_(\w+)\.ts$/ )?.[ 1 ] ?? ''}`;
 
       if ( SOUND_SUFFIXES.includes( soundSuffix ) ) {
-        return getModulifiedSound( repo, pathWithSuffix( soundSuffix, '.js' ) );
+        return getModulifiedSound( repo, pathWithSuffix( soundSuffix, '.ts' ) );
       }
     }
   }
