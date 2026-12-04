@@ -56,6 +56,10 @@ type SelfOptions = {
   // Must contain SunConstants.VALUE_NAMED_PLACEHOLDER or SunConstants.VALUE_NUMBERED_PLACEHOLDER.
   valuePattern?: ValuePattern;
 
+  // Whether the units of numberProperty are shown with the value. False for a display that shows its units in a
+  // separate label, so the Property can keep its units for PhET-iO.
+  showUnits?: boolean;
+
   // The number of decimal places to show. If null, the full value is displayed.
   // We attempted to change the default to null, but there were too many usages that relied on the 0 default.
   // See https://github.com/phetsims/scenery-phet/issues/511
@@ -143,6 +147,7 @@ export default class NumberDisplay extends Node {
     const options = optionize<NumberDisplayOptions, SelfOptions, NodeOptions>()( {
       align: 'right',
       valuePattern: SunConstants.VALUE_NAMED_PLACEHOLDER,
+      showUnits: true,
       decimalPlaces: DEFAULT_DECIMAL_PLACES,
       numberFormatter: null,
       numberFormatterDependencies: [],
@@ -217,6 +222,7 @@ export default class NumberDisplay extends Node {
       numberFormatter = options.numberFormatter;
     }
     else if (
+      options.showUnits &&
       numberProperty instanceof ReadOnlyProperty &&
       numberProperty.units !== null &&
       typeof numberProperty.units !== 'string' &&
