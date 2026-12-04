@@ -21,9 +21,8 @@ const initialProfileName = _.hasIn( window, 'phet.chipper.queryParameters.colorP
                            SceneryConstants.DEFAULT_COLOR_PROFILE;
 
 // List of all supported colorProfiles for this simulation
-const colorProfiles = _.hasIn( window, 'phet.chipper.colorProfiles' ) ? phet.chipper.colorProfiles : [ SceneryConstants.DEFAULT_COLOR_PROFILE ];
+const colorProfiles: string[] = _.hasIn( window, 'phet.chipper.colorProfiles' ) ? phet.chipper.colorProfiles : [ SceneryConstants.DEFAULT_COLOR_PROFILE ];
 
-// @public {Property.<string>}
 // The current profile name. Change this Property's value to change which profile is currently active.
 const colorProfileProperty = new StringProperty( initialProfileName, {
   tandem: Tandem.GENERAL_VIEW.createTandem( 'colorProfileProperty' ),
