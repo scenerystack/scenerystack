@@ -6,6 +6,7 @@
  * @author Chris Malley (PixelZoom, Inc.)
  */
 
+import EnabledProperty from '../../../../axon/js/EnabledProperty.js';
 import Property from '../../../../axon/js/Property.js';
 import type Bounds2 from '../../../../dot/js/Bounds2.js';
 import Range from '../../../../dot/js/Range.js';
@@ -21,7 +22,7 @@ export default function demoNumberSpinner( layoutBounds: Bounds2 ): Node {
 
   const valueProperty = new Property( 0 );
   const valueRangeProperty = new Property( new Range( -5, 5 ) );
-  const enabledProperty = new Property( true );
+  const enabledProperty = new EnabledProperty( true );
 
   // options for all spinners
   const spinnerOptions: NumberSpinnerOptions = {

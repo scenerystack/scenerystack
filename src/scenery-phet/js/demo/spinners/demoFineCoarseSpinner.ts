@@ -6,7 +6,7 @@
  * @author Chris Malley (PixelZoom, Inc.)
  */
 
-import BooleanProperty from '../../../../axon/js/BooleanProperty.js';
+import EnabledProperty from '../../../../axon/js/EnabledProperty.js';
 import NumberProperty from '../../../../axon/js/NumberProperty.js';
 import Bounds2 from '../../../../dot/js/Bounds2.js';
 import Range from '../../../../dot/js/Range.js';
@@ -25,8 +25,9 @@ export default function demoFineCoarseSpinner( layoutBounds: Bounds2, options?: 
     tandem: options?.tandem?.createTandem( 'numberProperty' )
   } );
 
-  const enabledProperty = new BooleanProperty( true, {
-    tandem: options?.tandem?.createTandem( 'enabledProperty' )
+  const enabledProperty = new EnabledProperty( true, {
+    tandem: options?.tandem?.createTandem( EnabledProperty.TANDEM_NAME ),
+    phetioFeatured: false
   } );
 
   const spinner = new FineCoarseSpinner( numberProperty, {

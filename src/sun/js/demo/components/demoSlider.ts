@@ -6,6 +6,7 @@
  * @author Chris Malley (PixelZoom, Inc.)
  */
 
+import EnabledProperty from '../../../../axon/js/EnabledProperty.js';
 import BooleanProperty from '../../../../axon/js/BooleanProperty.js';
 import Property from '../../../../axon/js/Property.js';
 import stepTimer from '../../../../axon/js/stepTimer.js';
@@ -77,7 +78,7 @@ function demoSlider( layoutBounds: Bounds2, orientation: 'horizontal' | 'vertica
   }
 
   // Settable
-  const enabledProperty = new BooleanProperty( true );
+  const enabledProperty = new EnabledProperty( true );
   slider.enabledProperty = enabledProperty;
 
   // major ticks

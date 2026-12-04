@@ -6,7 +6,7 @@
  * @author Chris Malley (PixelZoom, Inc.)
  */
 
-import BooleanProperty from '../../../../axon/js/BooleanProperty.js';
+import EnabledProperty from '../../../../axon/js/EnabledProperty.js';
 import Property from '../../../../axon/js/Property.js';
 import type Bounds2 from '../../../../dot/js/Bounds2.js';
 import VBox from '../../../../scenery/js/layout/nodes/VBox.js';
@@ -33,7 +33,7 @@ export default function demoComboBox( layoutBounds: Bounds2 ): Node {
 
   const listParent = new Node();
 
-  const enabledProperty = new BooleanProperty( true );
+  const enabledProperty = new EnabledProperty( true );
 
   const comboBox = new ComboBox( selectedItemProperty, items, listParent, {
     highlightFill: 'yellow',

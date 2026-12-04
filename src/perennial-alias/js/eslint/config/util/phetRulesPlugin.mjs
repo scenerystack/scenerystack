@@ -18,6 +18,7 @@ import importStatementExtensionJs from '../../phet-rules/import-statement-extens
 import importStatementExtension from '../../phet-rules/import-statement-extension.js';
 import jsxTextElementsContainMatchingClass from '../../phet-rules/jsx-text-elements-contain-matching-class.js';
 import namespaceMatch from '../../phet-rules/namespace-match.js';
+import noBooleanPropertyForEnabledProperty from '../../phet-rules/no-boolean-property-for-enabled-property.js';
 import noHtmlConstructors from '../../phet-rules/no-html-constructors.js';
 import noImportFromTasks from '../../phet-rules/no-import-from-tasks.js';
 import noImportFromSpecs from '../../phet-rules/no-import-from-specs.js';
@@ -113,6 +114,9 @@ export default {
 
     // Use DerivedStringProperty for its PhET-iO benefits and consistency, see https://github.com/phetsims/phet-io/issues/1943
     'prefer-derived-string-property': preferDerivedStringProperty,
+
+    // A Property with the tandem name 'enabledProperty' should be an EnabledProperty, see https://github.com/phetsims/totality/issues/873
+    'no-boolean-property-for-enabled-property': noBooleanPropertyForEnabledProperty,
 
     // A variable or attribute name should generally match the tandem name.
     'tandem-name-should-match': tandemNameShouldMatch,

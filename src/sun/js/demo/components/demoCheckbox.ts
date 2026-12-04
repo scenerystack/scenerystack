@@ -6,6 +6,7 @@
  * @author Chris Malley (PixelZoom, Inc.)
  */
 
+import EnabledProperty from '../../../../axon/js/EnabledProperty.js';
 import BooleanProperty from '../../../../axon/js/BooleanProperty.js';
 import type Bounds2 from '../../../../dot/js/Bounds2.js';
 import VBox from '../../../../scenery/js/layout/nodes/VBox.js';
@@ -17,7 +18,7 @@ import Checkbox from '../../Checkbox.js';
 export default function demoCheckbox( layoutBounds: Bounds2 ): Node {
 
   const property = new BooleanProperty( true );
-  const enabledProperty = new BooleanProperty( true, { phetioFeatured: true } );
+  const enabledProperty = new EnabledProperty( true );
 
   const checkbox = new Checkbox( property, new Text( 'My Awesome Checkbox', {
     font: new Font( { size: 30 } )

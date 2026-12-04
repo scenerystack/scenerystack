@@ -6,6 +6,7 @@
  * @author Chris Malley (PixelZoom, Inc.)
  */
 
+import EnabledProperty from '../../../../axon/js/EnabledProperty.js';
 import Property from '../../../../axon/js/Property.js';
 import Bounds2 from '../../../../dot/js/Bounds2.js';
 import Dimension2 from '../../../../dot/js/Dimension2.js';
@@ -26,7 +27,7 @@ export default function demoNumberControl( layoutBounds: Bounds2 ): Node {
 
   // all NumberControls will be synchronized with these Properties
   const weightProperty = new Property( weightRange.defaultValue );
-  const enabledProperty = new Property( true );
+  const enabledProperty = new EnabledProperty( true );
 
   // A thinner track and smaller thumb than the defaults, so that all of the NumberControls fit on the screen
   const trackSize = new Dimension2( 180, 2 );

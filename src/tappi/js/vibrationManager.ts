@@ -22,6 +22,7 @@ import BooleanProperty from '../../axon/js/BooleanProperty.js';
 import EnumerationProperty from '../../axon/js/EnumerationProperty.js';
 import Multilink from '../../axon/js/Multilink.js';
 import stepTimer from '../../axon/js/stepTimer.js';
+import EnabledProperty from '../../axon/js/EnabledProperty.js';
 import { TimerListener } from '../../axon/js/Timer.js';
 import { TReadOnlyProperty } from '../../axon/js/TReadOnlyProperty.js';
 import Enumeration from '../../phet-core/js/Enumeration.js';
@@ -48,7 +49,7 @@ const DEFAULT_VIBRATION_PATTERN = [ Number.MAX_SAFE_INTEGER ];
 
 class VibrationManager {
 
-  private readonly enabledProperty = new BooleanProperty( true );
+  private readonly enabledProperty = new EnabledProperty( true );
 
   // Indicates whether the motor should be vibrating. This accurately reflects whether the motor is running during
   // uptime/downtime during a vibration pattern.

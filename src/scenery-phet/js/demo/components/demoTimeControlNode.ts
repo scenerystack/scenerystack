@@ -6,6 +6,7 @@
  * @author Jesse Greenberg
  */
 
+import EnabledProperty from '../../../../axon/js/EnabledProperty.js';
 import BooleanProperty from '../../../../axon/js/BooleanProperty.js';
 import EnumerationProperty from '../../../../axon/js/EnumerationProperty.js';
 import Bounds2 from '../../../../dot/js/Bounds2.js';
@@ -42,7 +43,7 @@ export default function demoTimeControlNode( layoutBounds: Bounds2 ): Node {
     }
   } );
 
-  const enabledProperty = new BooleanProperty( true );
+  const enabledProperty = new EnabledProperty( true );
 
   // a TimeControlNode with swapped layout for radio buttons with radio buttons wrapped in a panel
   const customTimeControlNode = new TimeControlNode( new BooleanProperty( true ), {

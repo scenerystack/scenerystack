@@ -6,7 +6,7 @@
  * @author Chris Malley (PixelZoom, Inc.)
  */
 
-import BooleanProperty from '../../../../axon/js/BooleanProperty.js';
+import EnabledProperty from '../../../../axon/js/EnabledProperty.js';
 import Property from '../../../../axon/js/Property.js';
 import type Bounds2 from '../../../../dot/js/Bounds2.js';
 import Range from '../../../../dot/js/Range.js';
@@ -19,7 +19,7 @@ import NumberPicker from '../../NumberPicker.js';
 
 export default function demoNumberPicker( layoutBounds: Bounds2 ): Node {
 
-  const enabledProperty = new BooleanProperty( true );
+  const enabledProperty = new EnabledProperty( true );
 
   const numberPicker = new NumberPicker( new Property( 0 ), new Property( new Range( -10, 10 ) ), {
     font: new Font( { size: 40 } ),

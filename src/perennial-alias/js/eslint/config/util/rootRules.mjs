@@ -951,6 +951,10 @@ export default {
   // Use DerivedStringProperty for its PhET-iO benefits and consistency, see https://github.com/phetsims/phet-io/issues/1943
   'phet/prefer-derived-string-property': 'error',
 
+  // A Property with the tandem name 'enabledProperty' should be an EnabledProperty, not a BooleanProperty or a
+  // Property<boolean>. See https://github.com/phetsims/totality/issues/873
+  'phet/no-boolean-property-for-enabled-property': 'error',
+
   // The build includes only the strings it finds as whole string-module chains, so an alias of a group of strings
   // fails only once the sim is built. See no-partial-string-path.js.
   'phet/no-partial-string-path': 'error',

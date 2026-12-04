@@ -6,6 +6,7 @@
  * @author Sam Reid (PhET Interactive Simulations)
  */
 
+import EnabledProperty from '../../../axon/js/EnabledProperty.js';
 import BooleanProperty from '../../../axon/js/BooleanProperty.js';
 import TProperty from '../../../axon/js/TProperty.js';
 import Bounds2 from '../../../dot/js/Bounds2.js';
@@ -192,7 +193,7 @@ QUnit.test( 'Mutually exclusive options', assert => {
     } );
   }, 'pickable and pickableProperty values do not match' );
 
-  const enabledProperty = new BooleanProperty( true );
+  const enabledProperty = new EnabledProperty( true );
   window.assert && assert.throws( () => {
     return new Node( {
       enabled: false,

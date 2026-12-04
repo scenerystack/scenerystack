@@ -17,6 +17,7 @@
 
 import BooleanProperty from '../../axon/js/BooleanProperty.js';
 import createObservableArray, { ObservableArray } from '../../axon/js/createObservableArray.js';
+import EnabledProperty from '../../axon/js/EnabledProperty.js';
 import Multilink from '../../axon/js/Multilink.js';
 import { TReadOnlyProperty, PropertyLinkListener } from '../../axon/js/TReadOnlyProperty.js';
 import { toFixed } from '../../dot/js/util/toFixed.js';
@@ -107,10 +108,11 @@ class SoundManager extends PhetioObject {
                            'its children can be ignored.'
     } );
 
-    this.enabledProperty = new BooleanProperty( window.phet?.chipper?.queryParameters?.supportsSound || false, {
-      tandem: tandem?.createTandem( 'enabledProperty' ),
+    this.enabledProperty = new EnabledProperty( window.phet?.chipper?.queryParameters?.supportsSound || false, {
+      tandem: tandem?.createTandem( EnabledProperty.TANDEM_NAME ),
       phetioState: false, // This is a preference, global sound control is handled by the audioManager
-      phetioDocumentation: 'Determines whether sound is enabled. Supported only if this sim supportsSound=true.'
+      phetioDocumentation: 'Determines whether sound is enabled. Supported only if this sim supportsSound=true.',
+      phetioFeatured: false
     } );
 
     this.extraSoundEnabledProperty = new BooleanProperty( window.phet?.chipper?.queryParameters?.extraSoundInitiallyEnabled || false, {
