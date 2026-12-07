@@ -13,10 +13,10 @@ import { TReadOnlyEmitter } from '../../axon/js/TEmitter.js';
 import Dimension2 from '../../dot/js/Dimension2.js';
 import Shape from '../../kite/js/Shape.js';
 import InstanceRegistry from '../../phet-core/js/documentation/InstanceRegistry.js';
-import optionize from '../../phet-core/js/optionize.js';
+import optionize, { combineOptions } from '../../phet-core/js/optionize.js';
 import StrictOmit from '../../phet-core/js/types/StrictOmit.js';
 import { PDOMValueType } from '../../scenery/js/accessibility/pdom/ParallelDOM.js';
-import InteractiveHighlightingPath from '../../scenery/js/accessibility/voicing/nodes/InteractiveHighlightingPath.js';
+import InteractiveHighlightingPath, { InteractiveHighlightingPathOptions } from '../../scenery/js/accessibility/voicing/nodes/InteractiveHighlightingPath.js';
 import PressListener from '../../scenery/js/listeners/PressListener.js';
 import Node, { NodeOptions } from '../../scenery/js/nodes/Node.js';
 import Path from '../../scenery/js/nodes/Path.js';
@@ -50,6 +50,10 @@ type SelfOptions = {
   handleTouchAreaYDilation?: number;
   handleMouseAreaXDilation?: number;
   handleMouseAreaYDilation?: number;
+
+  // Options for the handle, instrumented as 'handleNode'. Hiding it (for example through PhET-iO) leaves the drawer in
+  // whatever state its openProperty says, with no way for the user to open or close it.
+  handleNodeOptions?: StrictOmit<InteractiveHighlightingPathOptions, 'cursor' | 'fill' | 'stroke' | 'tagName' | 'accessibleName'>;
 
   // !null: the handle is a button in the PDOM with this accessible name, so it can be pressed from the keyboard.
   handleAccessibleName?: PDOMValueType;
@@ -122,6 +126,7 @@ export default class Drawer extends Node {
       handleTouchAreaYDilation: 0,
       handleMouseAreaXDilation: 0,
       handleMouseAreaYDilation: 0,
+      handleNodeOptions: {},
       handleAccessibleName: null,
       handleAccessibleHelpTextClosed: null,
       grippyDotRadius: 1,
@@ -137,7 +142,10 @@ export default class Drawer extends Node {
       stepEmitter: stepTimer,
       bobbleDistance: 8,
       bobbleCount: 3,
-      bobbleDuration: 1.2
+      bobbleDuration: 1.2,
+
+      // NodeOptions
+      tandem: Tandem.OPTIONAL
     }, provideOptions );
 
     // size of contents, adjusted for margins
@@ -175,13 +183,15 @@ export default class Drawer extends Node {
       bottomRight: options.handleCornerRadius
     };
     const handleShape = Shape.roundedRectangleWithRadii( 0, 0, options.handleSize.width, options.handleSize.height, HANDLE_RADII );
-    const handleNode = new InteractiveHighlightingPath( handleShape, {
+    const handleNode = new InteractiveHighlightingPath( handleShape, combineOptions<InteractiveHighlightingPathOptions>( {
       cursor: 'pointer',
       fill: options.handleFill,
       stroke: 'black',
       tagName: options.handleAccessibleName === null ? null : 'button',
-      accessibleName: options.handleAccessibleName
-    } );
+      accessibleName: options.handleAccessibleName,
+      tandem: options.tandem.createTandem( 'handleNode' ),
+      phetioDocumentation: 'The handle that opens and closes the drawer. Hide it to keep the drawer open or closed.'
+    }, options.handleNodeOptions ) );
 
     // grippy dots on the handle
     const grippyDotsShape = new Shape();
