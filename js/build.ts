@@ -119,7 +119,7 @@ const findBabelDirectory = (): string => {
 const BABEL_DIRECTORY = path.relative( BUILD_DIRECTORY, findBabelDirectory() ).replaceAll( path.sep, '/' );
 
 // Files of the project that the build directory needs a copy of, to be built and published as the package
-const PACKAGE_FILES = [ 'package.json', 'tsconfig.dev.json', 'rollup.config.mjs', '.madgerc', 'README.md', 'LICENSE', 'CHANGELOG.md' ];
+const PACKAGE_FILES = [ 'package.json', 'tsconfig.dev.json', 'rollup.config.mjs', '.madgerc', 'README.md', 'LICENSE', 'CHANGELOG.md', 'bin/scenerystack.js' ];
 
 /**
  * Makes the build directory ready and moves into it: the package's own files, the hand-written sources that the
@@ -129,6 +129,7 @@ const enterBuildDirectory = (): void => {
   fs.mkdirSync( BUILD_DIRECTORY, { recursive: true } );
 
   for ( const file of PACKAGE_FILES ) {
+    fs.mkdirSync( path.dirname( path.join( BUILD_DIRECTORY, file ) ), { recursive: true } );
     fs.copyFileSync( path.join( PROJECT_DIRECTORY, file ), path.join( BUILD_DIRECTORY, file ) );
   }
 
