@@ -178,7 +178,7 @@ const repoLocations: Record<string, string> = {
   'quantum-bound-states': 'simstack/sims/quantum-bound-states',
   'quantum-coin-toss': 'simstack/sims/quantum-coin-toss',
   'quantum-measurement': 'simstack/sims/quantum-measurement',
-  'quantum-tunneling-and-wave-packets': 'simstack/sims/quantum-tunneling-and-wave-packets',
+  'quantum-tunneling': 'simstack/sims/quantum-tunneling',
   'quantum-wave-interference': 'simstack/sims/quantum-wave-interference',
   'query-string-machine': 'scenerystack/src/query-string-machine',
   'radioactive-dating': 'simstack/sims/radioactive-dating',
