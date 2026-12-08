@@ -945,6 +945,14 @@ export default {
   // PhET-iO. Files outside the project are not checked. See https://github.com/phetsims/totality/issues/831
   'phet/no-import-outside-scenerystack': 'error',
 
+  // A file of a SceneryStack library may not import from 'scenerystack', the barrel that is made from the libraries.
+  // Files outside the libraries are not checked. See https://github.com/phetsims/totality/issues/849
+  'phet/no-scenerystack-barrel-in-library': 'error',
+
+  // Code outside the SceneryStack project imports from 'scenerystack' by name: import { A, B } from 'scenerystack'.
+  // The barrel is never loaded, and no other form can be replaced by imports of the files the names come from.
+  'phet/scenerystack-barrel-import-form': 'error',
+
   // Class names should match filename when exported.
   'phet/default-export-match-filename': 'error',
 

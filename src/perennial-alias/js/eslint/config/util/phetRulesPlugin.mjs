@@ -25,6 +25,8 @@ import noImportFromSpecs from '../../phet-rules/no-import-from-specs.js';
 import noImportOutsideScenerystack from '../../phet-rules/no-import-outside-scenerystack.js';
 import noImplementationImportInSpecs from '../../phet-rules/no-implementation-import-in-specs.js';
 import noInstanceofArray from '../../phet-rules/no-instanceof-array.js';
+import noScenerystackBarrelInLibrary from '../../phet-rules/no-scenerystack-barrel-in-library.js';
+import scenerystackBarrelImportForm from '../../phet-rules/scenerystack-barrel-import-form.js';
 import noObjectSpreadOnNonLiterals from '../../phet-rules/no-object-spread-on-non-literals.js';
 import noPropertyInRequireStatement from '../../phet-rules/no-property-in-require-statement.js';
 import noSimpleTypeCheckingAssertions from '../../phet-rules/no-simple-type-checking-assertions.js';
@@ -136,6 +138,12 @@ export default {
 
     // SceneryStack is published and mirrored on its own, so it cannot depend on sims, sim-common code or PhET-iO.
     'no-import-outside-scenerystack': noImportOutsideScenerystack,
+
+    // A SceneryStack library file imports other library files by path, and not from the barrel made from them.
+    'no-scenerystack-barrel-in-library': noScenerystackBarrelInLibrary,
+
+    // Code outside the SceneryStack project imports from the barrel by name, the one form that can be replaced.
+    'scenerystack-barrel-import-form': scenerystackBarrelImportForm,
 
     // The build finds a sim's strings by reading whole string-module chains as text.
     'no-partial-string-path': noPartialStringPath,

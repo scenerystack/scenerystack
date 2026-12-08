@@ -37,6 +37,7 @@
     "CHANGELOG.md"
   ],
   "sideEffects": [
+    "./src/barrelGuard.ts",
     "./dist/prod/init.js",
     "./dist/dev/init.js",
     "./dist/prod/splash.js",

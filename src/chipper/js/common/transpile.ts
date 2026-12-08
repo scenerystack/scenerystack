@@ -7,18 +7,20 @@
  * @author Michael Kauzmann (PhET Interactive Simulations)
  */
 
+import { transform, transformFile } from '@swc/core';
 import assert from 'assert';
 import esbuild from 'esbuild';
 import fs from 'fs';
 import _ from 'lodash';
+import os from 'os';
 import path from 'path';
 import { Dependency } from '../../../perennial-alias/js/browser-and-node/PerennialTypes.js';
 import dirname from '../../../perennial-alias/js/common/dirname.js';
-import execute from '../../../perennial-alias/js/common/execute.js';
 import { getActiveRepos } from '../../../perennial-alias/js/common/repos/getActiveRepos.js';
 import { getRepoDirectory, getRepoLocation } from '../../../perennial-alias/js/common/repos/getRepoDirectory.js';
 import getOption, { isOptionKeyProvided } from '../../../perennial-alias/js/common/getOption.js';
 import { bundleNpmImport, getNpmImportNames, rewriteNpmImports } from '../../../perennial-alias/js/common/npmImports.js';
+import { resolveBarrelImportsInSourceFile } from '../../../perennial-alias/js/common/sceneryStackImports.js';
 import { writeFileIfChanged } from '../../../perennial-alias/js/common/writeFileIfChanged.js';
 import { getProjectName } from '../../../perennial-alias/js/common/getProject.js';
 import optionize from '../../../phet-core/js/optionize.js';
@@ -35,9 +37,6 @@ export type TranspileOptions = {
   // Delete of the output directory before transpiling
   clean?: boolean;
 
-  // Continue watching all directories and transpile on detected changes.
-  live?: boolean;
-
   // List of repos to transpile, if not doing all
   repos?: Dependency[];
 
@@ -52,7 +51,6 @@ export default async function transpile( providedOptions?: TranspileOptions ): P
     all: false,
     silent: false,
     clean: false,
-    live: false,
     repos: []
   }, providedOptions );
 
@@ -67,36 +65,18 @@ export default async function transpile( providedOptions?: TranspileOptions ): P
     }
   }
 
-  // Each chunk becomes one swc command, which must stay under the Windows command line limit.
-  // See https://github.com/phetsims/totality/issues/781
-  const chunks = _.chunk( repos, 30 );
-
-  !options.silent && console.log( `Transpiling code for ${repos.length} repositories, split into ${chunks.length} chunks...` );
+  !options.silent && console.log( `Transpiling code for ${repos.length} repositories...` );
 
   // After the clean, which would delete the bundles
   const npmImportNames = await bundleNpmImports();
 
-  const swcProcesses = chunks.map( ( chunkedRepos: string[] ) => spawnTranspile( chunkedRepos, options.live, options.silent ) );
-
-  // Reads every source file, so it is done while swc is working
-  const npmImporters = getNpmImporters( repos, npmImportNames );
-
-  if ( options.live ) {
-
-    // swc does not exit in this mode, and it writes an output file again whenever its source changes. So rewrite each
-    // of these output files whenever it is written. A source file that starts to import an npm package while this is
-    // running is not noticed until the next run.
-    npmImporters.forEach( outputFile => {
-      fs.watchFile( path.join( PROJECTS_ROOT, outputFile ), { interval: 200 }, () => rewriteNpmImporter( outputFile, npmImportNames ) );
-    } );
+  const files = getSourceFiles( repos );
+  const failures = await transpileFiles( files, npmImportNames );
+  if ( failures.length > 0 ) {
+    throw new Error( `Failed to transpile ${failures.length} of ${files.length} files:\n${failures.join( '\n' )}` );
   }
 
-  await Promise.all( swcProcesses );
-
-  npmImporters.forEach( outputFile => rewriteNpmImporter( outputFile, npmImportNames ) );
-
-  !options.silent && console.log( 'Finished initial transpilation in ' + ( Date.now() - start ) + 'ms' );
-  !options.silent && options.live && console.log( 'Watching...' );
+  !options.silent && console.log( `Transpiled ${files.length} files in ${Date.now() - start}ms` );
 }
 
 // Parse command line options into an object for the module
@@ -119,13 +99,10 @@ export function getTranspileCLIOptions(): TranspileOptions {
     transpileOptions.all = getOption( 'all' );
   }
 
-  if ( isOptionKeyProvided( 'watch' ) ) {
-    transpileOptions.live = getOption( 'watch' );
-    console.log( '--watch is deprecated, use --live instead' );
-  }
-
-  if ( isOptionKeyProvided( 'live' ) ) {
-    transpileOptions.live = getOption( 'live' );
+  // The development server transpiles on request, so nothing needs a transpiler that keeps running.
+  // See https://github.com/phetsims/totality/issues/860
+  if ( isOptionKeyProvided( 'live' ) || isOptionKeyProvided( 'watch' ) ) {
+    throw new Error( 'transpile no longer has --live. Use the development server, which transpiles on request, or run transpile again.' );
   }
 
   if ( isOptionKeyProvided( 'clean' ) ) {
@@ -139,13 +116,8 @@ export function getTranspileCLIOptions(): TranspileOptions {
   return transpileOptions;
 }
 
-// Construct the command string with brace expansion
-const runnable = process.platform.startsWith( 'win' ) ? 'swc.cmd' : 'swc';
-const runnablePath = path.join( `${getRepoLocation( 'chipper' )}/node_modules/.bin/${runnable}` );
-
 /**
  * Identify the brands that are available in the brand directory.
- * NOTE: Adding a new brand requires restarting the watch process
  */
 function getBrands(): string[] {
   const pathForBrand = getRepoDirectory( 'brand' );
@@ -162,7 +134,6 @@ function getBrands(): string[] {
 }
 
 // Directories in a sim repo that may contain things for transpilation
-// This is used for a top-down search in the initial transpilation and for filtering relevant files in the watch process
 const getSubdirectories = ( repo: string ) => {
 
   const subdirs = [ 'js', 'images', 'mipmaps', 'sounds', 'strings' ];
@@ -187,7 +158,7 @@ const getSubdirectories = ( repo: string ) => {
  *
  * So each package that the source may import is bundled into one ES module at chipper/dist/js/npm-imports/, and in
  * each output file that imports one, the name is replaced by a relative path to that module. Every other output file
- * is left exactly as swc wrote it. Sim builds then bundle the same module that a browser loads.
+ * is exactly what swc returned. Sim builds then bundle the same module that a browser loads.
  *
  * See npmImports.ts for the servers that transpile one file at a time, which rewrite the import as they serve it.
  * See https://github.com/phetsims/totality/issues/842
@@ -196,7 +167,14 @@ const getSubdirectories = ( repo: string ) => {
 // Where the npm packages are bundled, relative to the projects directory
 const NPM_IMPORTS_DIRECTORY = `${getRepoLocation( 'chipper' )}/dist/js/npm-imports`;
 
-const SOURCE_EXTENSION = /\.(ts|tsx|jsx|mts|js|mjs)$/;
+// The SceneryStack project, which holds the barrel and the npm packages
+const SCENERYSTACK_PROJECT = path.join( PROJECTS_ROOT, 'scenerystack' );
+
+// Where the output goes, relative to the projects directory. A source file's output has the same path under it.
+const OUTPUT_DIRECTORY = `${getRepoLocation( 'chipper' )}/dist/js`;
+
+// The files that are transpiled. Every one becomes a .js file.
+const SOURCE_EXTENSION = /\.(js|jsx|es6|es|mjs|ts|tsx|cts|mts)$/;
 
 /**
  * Bundles each npm package that the source may import into one ES module.
@@ -204,13 +182,12 @@ const SOURCE_EXTENSION = /\.(ts|tsx|jsx|mts|js|mjs)$/;
  * @returns the names of the packages
  */
 const bundleNpmImports = async (): Promise<string[]> => {
-  const sceneryStackProject = path.join( PROJECTS_ROOT, 'scenerystack' );
-  const names = getNpmImportNames( sceneryStackProject );
+  const names = getNpmImportNames( SCENERYSTACK_PROJECT );
 
   for ( const name of names ) {
     let bundle: string;
     try {
-      bundle = await bundleNpmImport( esbuild, name, sceneryStackProject );
+      bundle = await bundleNpmImport( esbuild, name, SCENERYSTACK_PROJECT );
     }
     catch( e ) {
       throw new Error( `Could not bundle the npm package ${name}. Is it installed? Run npm ci in projects/simstack. ${e}` );
@@ -221,76 +198,98 @@ const bundleNpmImports = async (): Promise<string[]> => {
 };
 
 /**
- * Finds the source files that import an npm package by name, and returns where swc writes each one.
+ * Finds the source files of repos.
  *
- * @returns output files, relative to the projects directory
+ * @returns files, relative to the projects directory, with forward slashes
  */
-const getNpmImporters = ( repos: string[], npmImportNames: string[] ): string[] => {
-  const importers: string[] = [];
-
-  // A quick test that rules out nearly every file: a package name in quotes, or at the start of a quoted path
-  const escapedNames = npmImportNames.map( name => name.replace( /[.*+?^${}()|[\]\\/]/g, '\\$&' ) );
-  const quotedName = new RegExp( `['"](?:${escapedNames.join( '|' )})['"/]` );
-
+const getSourceFiles = ( repos: string[] ): string[] => {
+  const files: string[] = [];
   for ( const directory of _.flatten( repos.map( repo => getSubdirectories( repo ) ) ) ) {
     const absoluteDirectory = path.join( PROJECTS_ROOT, directory );
     if ( !fs.existsSync( absoluteDirectory ) ) {
       continue;
     }
-
     for ( const entry of fs.readdirSync( absoluteDirectory, { recursive: true, withFileTypes: true } ) ) {
-      if ( !entry.isFile() || !SOURCE_EXTENSION.test( entry.name ) ) {
-        continue;
-      }
-      const file = path.join( entry.parentPath, entry.name );
-      const code = fs.readFileSync( file, 'utf8' );
+      const file = path.relative( PROJECTS_ROOT, path.join( entry.parentPath, entry.name ) ).split( path.sep ).join( '/' );
 
-      // See whether a rewrite would change the file
-      if ( quotedName.test( code ) && rewriteNpmImports( code, npmImportNames, () => '' ) !== code ) {
-        const outputFile = path.relative( PROJECTS_ROOT, file ).split( path.sep ).join( '/' ).replace( SOURCE_EXTENSION, '.js' );
-        importers.push( `${getRepoLocation( 'chipper' )}/dist/js/${outputFile}` );
+      // Nothing that is hidden, or in a hidden directory
+      if ( entry.isFile() && SOURCE_EXTENSION.test( entry.name ) && !file.split( '/' ).some( part => part.startsWith( '.' ) ) ) {
+        files.push( file );
       }
     }
   }
-  return importers;
+  return files;
 };
 
 /**
- * In one output file, replaces each npm package name in an import with a relative path to its bundle. A file that is
- * already rewritten is not changed.
+ * Transpiles one source file to its output file, in three steps:
  *
- * @param outputFile - relative to the projects directory
+ * 1. In the source, each import from the SceneryStack barrel is replaced by imports of the files that the names come
+ *    from, because the barrel is never loaded. The output of a file is at the same path under the output directory as
+ *    its source is under the projects directory, so the relative paths that suit the source also suit the output.
+ *    See sceneryStackImports.ts
+ * 2. swc transpiles it.
+ * 3. In the output, each npm package name in an import is replaced by a relative path to its bundle.
+ *
+ * @param file - relative to the projects directory, with forward slashes
+ * @param npmImportNames - from bundleNpmImports
+ * @param quotedNpmImportName - a quick test that rules out nearly every file for step 3
  */
-const rewriteNpmImporter = ( outputFile: string, npmImportNames: string[] ): void => {
-  const absoluteFile = path.join( PROJECTS_ROOT, outputFile );
-  if ( !fs.existsSync( absoluteFile ) ) {
-    return;
-  }
-  const code = fs.readFileSync( absoluteFile, 'utf8' );
-  const rewritten = rewriteNpmImports( code, npmImportNames, specifier => {
+const transpileFile = async ( file: string, npmImportNames: string[], quotedNpmImportName: RegExp ): Promise<void> => {
+  const absoluteFile = path.join( PROJECTS_ROOT, file );
+  const outputFile = `${OUTPUT_DIRECTORY}/${file.replace( SOURCE_EXTENSION, '.js' )}`;
+  const absoluteOutputFile = path.join( PROJECTS_ROOT, outputFile );
+
+  const source = await fs.promises.readFile( absoluteFile, 'utf8' );
+  const resolved = resolveBarrelImportsInSourceFile( source, absoluteFile, SCENERYSTACK_PROJECT );
+
+  const swcOptions = {
+    filename: file,
+    cwd: PROJECTS_ROOT,
+    configFile: path.join( PROJECTS_ROOT, getRepoLocation( 'chipper' ), '.swcrc' ),
+
+    // The source, as the inline source map names it: relative to the output file
+    sourceFileName: path.posix.relative( path.posix.dirname( outputFile ), file ),
+    outputPath: absoluteOutputFile
+  };
+
+  // A file with nothing replaced is read by swc itself, as the swc command line does
+  const output = resolved === source ? await transformFile( absoluteFile, swcOptions ) : await transform( resolved, swcOptions );
+
+  const code = quotedNpmImportName.test( output.code ) ? rewriteNpmImports( output.code, npmImportNames, specifier => {
     return path.posix.relative( path.posix.dirname( outputFile ), `${NPM_IMPORTS_DIRECTORY}/${specifier}.js` );
-  } );
-  if ( rewritten !== code ) {
-    fs.writeFileSync( absoluteFile, rewritten );
-  }
+  } ) : output.code;
+
+  await fs.promises.mkdir( path.dirname( absoluteOutputFile ), { recursive: true } );
+  await fs.promises.writeFile( absoluteOutputFile, code );
 };
 
-const spawnTranspile = ( repos: string[], live: boolean, silent: boolean ) => {
-  const argsString = [
-    '--config-file', `${getRepoLocation( 'chipper' )}/.swcrc`,
-    ..._.flatten( repos.map( repo => getSubdirectories( repo ) ) ),
-    '-d', `${getRepoLocation( 'chipper' )}/dist/js/`
-  ];
+/**
+ * Transpiles source files, several at a time.
+ *
+ * @param files - relative to the projects directory, with forward slashes
+ * @param npmImportNames - from bundleNpmImports
+ * @returns a description of each file that failed
+ */
+const transpileFiles = async ( files: string[], npmImportNames: string[] ): Promise<string[]> => {
 
-  // This occurrence of "--watch" is accurate, since it is the terminology used by swc
-  live && argsString.push( '--watch' );
+  // A package name in quotes, or at the start of a quoted path
+  const escapedNames = npmImportNames.map( name => name.replace( /[.*+?^${}()|[\]\\/]/g, '\\$&' ) );
+  const quotedNpmImportName = new RegExp( `['"](?:${escapedNames.join( '|' )})['"/]` );
 
-  silent && argsString.push( '--quiet' );
-
-  const cwd = PROJECTS_ROOT;
-  return execute( runnablePath, argsString, cwd, {
-    childProcessOptions: {
-      stdio: 'inherit'
+  const failures: string[] = [];
+  let next = 0;
+  const work = async (): Promise<void> => {
+    while ( next < files.length ) {
+      const file = files[ next++ ];
+      try {
+        await transpileFile( file, npmImportNames, quotedNpmImportName );
+      }
+      catch( e ) {
+        failures.push( `${file}: ${e instanceof Error ? e.message : e}` );
+      }
     }
-  } );
+  };
+  await Promise.all( _.times( Math.max( 2, os.cpus().length ), () => work() ) );
+  return failures;
 };

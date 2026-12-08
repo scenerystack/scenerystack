@@ -59,7 +59,20 @@
     "../../../tambo/sounds/**/*",
     "../../../tandem/js/**/*",
     "../../../twixt/js/**/*",
-    "../../../utterance-queue/js/**/*"
+    "../../../utterance-queue/js/**/*",
+
+    // The barrel, 'scenerystack', re-exports every public name of every library, so this project also lists the
+    // libraries that are not entry points of a simulation. See https://github.com/phetsims/totality/issues/849
+    "../../../index.ts",
+    "../../../barrelGuard.ts",
+    "../../../alpenglow/js/**/*",
+    "../../../bamboo/js/**/*",
+    "../../../mobius/js/**/*",
+    "../../../nitroglycerin/js/**/*",
+    "../../../tappi/js/**/*",
+    "../../../vegas/images/**/*",
+    "../../../vegas/js/**/*",
+    "../../../vegas/sounds/**/*"
   ],
   "exclude": [
     "../../../*/Gruntfile.cjs",
