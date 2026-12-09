@@ -6,6 +6,7 @@
  * @author Chris Malley (PixelZoom, Inc.)
  */
 
+import StringUtils from '../../phetcommon/js/util/StringUtils.js';
 import Element from './Element.js';
 
 const ChemUtils = {
@@ -124,9 +125,9 @@ const ChemUtils = {
       sub = false;
     }
 
-    // embedding in a span with dir="ltr" to prevent the
-    // subscript from being rendered in the wrong direction when the locale is right-to-left
-    return `<span dir="ltr">${outString}</span>`;
+    // LTR embedding marks keep the formula from rendering in the wrong direction in right-to-left locales.
+    // RichText turns these into a span with dir="ltr", and the PDOM strips them.
+    return StringUtils.wrapLTR( outString );
 
   },
 
