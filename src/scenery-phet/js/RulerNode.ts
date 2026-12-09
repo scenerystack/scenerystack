@@ -158,8 +158,8 @@ class RulerNode extends Node {
         // Only add a major tick at leftmost or rightmost end if the insetsWidth is nonzero
         if ( options.insetsWidth !== 0 || ( i !== 0 && i !== numberOfTicks - 1 ) ) {
 
-          // label, only added as a child if it's non-empty (and non-null)
-          if ( majorTickLabel ) {
+          // Label, added unless it is an empty string. A numeric 0 is a real label, so this is not a truthiness check.
+          if ( majorTickLabel !== '' ) {
             this.addChild( majorTickLabelNode );
           }
 
