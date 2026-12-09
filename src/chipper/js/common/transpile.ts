@@ -19,7 +19,7 @@ import dirname from '../../../perennial-alias/js/common/dirname.js';
 import { getActiveRepos } from '../../../perennial-alias/js/common/repos/getActiveRepos.js';
 import { getRepoDirectory, getRepoLocation } from '../../../perennial-alias/js/common/repos/getRepoDirectory.js';
 import getOption, { isOptionKeyProvided } from '../../../perennial-alias/js/common/getOption.js';
-import { bundleNpmImport, getNpmImportNames, rewriteNpmImports } from '../../../perennial-alias/js/common/npmImports.js';
+import { bundleNpmImport, getNpmImportNames, getNpmImportPackagesFile, NPM_IMPORTS_DIRECTORY, rewriteNpmImports } from '../../../perennial-alias/js/common/npmImports.js';
 import { resolveBarrelImportsInSourceFile } from '../../../perennial-alias/js/common/sceneryStackImports.js';
 import { writeFileIfChanged } from '../../../perennial-alias/js/common/writeFileIfChanged.js';
 import { getProjectName } from '../../../perennial-alias/js/common/getProject.js';
@@ -164,9 +164,6 @@ const getSubdirectories = ( repo: string ) => {
  * See https://github.com/phetsims/totality/issues/842
  */
 
-// Where the npm packages are bundled, relative to the projects directory
-const NPM_IMPORTS_DIRECTORY = `${getRepoLocation( 'chipper' )}/dist/js/npm-imports`;
-
 // The SceneryStack project, which holds the barrel and the npm packages
 const SCENERYSTACK_PROJECT = path.join( PROJECTS_ROOT, 'scenerystack' );
 
@@ -185,14 +182,16 @@ const bundleNpmImports = async (): Promise<string[]> => {
   const names = getNpmImportNames( SCENERYSTACK_PROJECT );
 
   for ( const name of names ) {
-    let bundle: string;
+    let bundle: Awaited<ReturnType<typeof bundleNpmImport>>;
     try {
       bundle = await bundleNpmImport( esbuild, name, SCENERYSTACK_PROJECT );
     }
     catch( e ) {
       throw new Error( `Could not bundle the npm package ${name}. Is it installed? Run npm ci in projects/simstack. ${e}` );
     }
-    writeFileIfChanged( `${NPM_IMPORTS_DIRECTORY}/${name}.js`, bundle );
+    const bundleFile = `${NPM_IMPORTS_DIRECTORY}/${name}.js`;
+    writeFileIfChanged( bundleFile, bundle.text );
+    writeFileIfChanged( getNpmImportPackagesFile( bundleFile ), JSON.stringify( bundle.packages, null, 2 ) );
   }
   return names;
 };

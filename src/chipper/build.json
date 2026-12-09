@@ -45,8 +45,7 @@
       "pegjs-0.7.0.js",
       "fluent-bundle-0.18.0",
       "lit-core-3.3.1",
-      "big-6.2.1.mjs",
-      "flatqueue-2.0.3"
+      "big-6.2.1.mjs"
     ]
   },
   "phet-io": {
