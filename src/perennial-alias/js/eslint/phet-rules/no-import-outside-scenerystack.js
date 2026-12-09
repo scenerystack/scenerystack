@@ -26,7 +26,7 @@ const path = require( 'path' );
 // The directory of the SceneryStack project, which contains src/perennial-alias/js/eslint/phet-rules/
 const DEFAULT_PROJECT_DIRECTORY = path.resolve( __dirname, '../../../../..' );
 
-// TODO: Also check names that resolve to another project, once imports by name exist, see https://github.com/phetsims/totality/issues/832
+// TODO: Also check names that resolve to another project, once imports by name exist, see https://github.com/phetsims/totality/issues/887
 const isRelative = specifier => specifier === '.' || specifier === '..' || specifier.startsWith( './' ) || specifier.startsWith( '../' );
 
 const isInside = ( directory, file ) => {
