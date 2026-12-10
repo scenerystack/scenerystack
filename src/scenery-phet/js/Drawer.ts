@@ -23,6 +23,8 @@ import Path from '../../scenery/js/nodes/Path.js';
 import Rectangle from '../../scenery/js/nodes/Rectangle.js';
 import TColor from '../../scenery/js/util/TColor.js';
 import isSettingPhetioStateProperty from '../../tandem/js/isSettingPhetioStateProperty.js';
+import nullSoundPlayer from '../../tambo/js/nullSoundPlayer.js';
+import type TSoundPlayer from '../../tambo/js/TSoundPlayer.js';
 import Tandem from '../../tandem/js/Tandem.js';
 import Animation from '../../twixt/js/Animation.js';
 import Easing from '../../twixt/js/Easing.js';
@@ -60,6 +62,10 @@ type SelfOptions = {
 
   // The handle's help text while the drawer is closed, saying what opening it shows. Requires handleAccessibleName.
   handleAccessibleHelpTextClosed?: PDOMValueType;
+
+  // sounds played when the user opens or closes the drawer with its handle, but not when openProperty is set otherwise
+  openedSoundPlayer?: TSoundPlayer;
+  closedSoundPlayer?: TSoundPlayer;
 
   // grippy dots on handle
   grippyDotRadius?: number;
@@ -129,6 +135,8 @@ export default class Drawer extends Node {
       handleNodeOptions: {},
       handleAccessibleName: null,
       handleAccessibleHelpTextClosed: null,
+      openedSoundPlayer: nullSoundPlayer,
+      closedSoundPlayer: nullSoundPlayer,
       grippyDotRadius: 1,
       grippyDotColor: 'black',
       grippyDotRows: 2,
@@ -262,7 +270,10 @@ export default class Drawer extends Node {
 
     // click on the handle to toggle between open and closed. The open state is the client's to instrument.
     handleNode.addInputListener( new PressListener( {
-      press: ( event, trail ) => this.openProperty.set( !this.openProperty.get() ),
+      press: ( event, trail ) => {
+        this.openProperty.set( !this.openProperty.get() );
+        ( this.openProperty.get() ? options.openedSoundPlayer : options.closedSoundPlayer ).play();
+      },
       tandem: Tandem.OPT_OUT
     } ) );
 
