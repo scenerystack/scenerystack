@@ -155,14 +155,10 @@ export default class SimDisplay extends Display {
     globalDescriptionQueue.initialize( this.domElement );
 
     if ( phet.chipper.queryParameters.sceneryLog ) {
-
-      // @ts-expect-error - until scenery.js is converted to typescript, which is non-trivial (I tried)
       scenery.enableLogging( phet.chipper.queryParameters.sceneryLog );
     }
 
     if ( phet.chipper.queryParameters.sceneryStringLog ) {
-
-      // @ts-expect-error - until scenery.js is converted to typescript, which is non-trivial (I tried)
       scenery.switchLogToString();
     }
 

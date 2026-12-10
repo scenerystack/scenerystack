@@ -654,9 +654,14 @@ type NumberLiteral = {
 
           // sceneryLog rewrite
           {
-            if ( destPath.includes( `scenery${path.sep}js${path.sep}scenery.js` ) ) {
-              // use export let
-              modifiedContent = modifiedContent.replace( 'window.sceneryLog = null;', `/** @type {( Record<string, ( ob: any, style?: any ) => void ) & { pop: () => void; push: () => void; getDepth: () => number }> | null} */${os.EOL}export let sceneryLog = null;` );
+            if ( destPath.includes( `scenery${path.sep}js${path.sep}scenery.ts` ) ) {
+
+              // The global becomes a module export, which every other file that uses it imports
+              const globalDeclaration = 'window.sceneryLog = null;';
+              if ( !modifiedContent.includes( globalDeclaration ) ) {
+                throw new Error( `scenery.ts no longer contains "${globalDeclaration}"; update the sceneryLog rewrite` );
+              }
+              modifiedContent = modifiedContent.replace( globalDeclaration, 'export let sceneryLog: SceneryLog | null = null;' );
 
               modifiedContent = modifiedContent.replaceAll( 'self.sceneryLog', 'sceneryLog' );
             }

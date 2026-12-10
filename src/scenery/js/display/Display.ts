@@ -612,7 +612,6 @@ export default class Display {
    * Updates the display's DOM element with the current visual state of the attached root node and its descendants
    */
   public updateDisplay(): void {
-    // @ts-expect-error scenery namespace
     if ( sceneryLog && scenery.isLoggingPerformance() ) {
       this.perfSyncTreeCount = 0;
       this.perfStitchCount = 0;
@@ -675,7 +674,6 @@ export default class Display {
     sceneryLog && sceneryLog.Display && sceneryLog.push();
     while ( this._drawablesToChangeBlock.length ) {
       const changed = this._drawablesToChangeBlock.pop()!.updateBlock();
-      // @ts-expect-error scenery namespace
       if ( sceneryLog && scenery.isLoggingPerformance() && changed ) {
         this.perfDrawableBlockChangeCount!++;
       }
@@ -756,7 +754,6 @@ export default class Display {
 
     this._frameId++;
 
-    // @ts-expect-error TODO scenery namespace https://github.com/phetsims/scenery/issues/1581
     if ( sceneryLog && scenery.isLoggingPerformance() ) {
       const syncTreeMessage = `syncTree count: ${this.perfSyncTreeCount}`;
       if ( this.perfSyncTreeCount! > 500 ) {

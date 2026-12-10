@@ -8,38 +8,45 @@
  * dependencies. Please use the 'main' module for that purpose if all of Scenery is desired.
  *
  * @author Jonathan Olson (PhET Interactive Simulations)
- *
- * TODO: When converting to TypeScript, please see ts-expect-error in SimDisplay https://github.com/phetsims/scenery/issues/1581
  */
 
-import extend from '../../phet-core/js/extend.js';
 import Namespace from '../../phet-core/js/Namespace.js';
+import IntentionalAny from '../../phet-core/js/types/IntentionalAny.js';
 
-// @public (scenery-internal)
+// The global logger while logging is enabled. Written out rather than taken from the global's type, because the
+// SceneryStack build turns the global into a module variable of this type.
+type SceneryLog = Record<string, ( ob: IntentionalAny, style?: string ) => void> & {
+  push(): void;
+  pop(): void;
+  getDepth(): number;
+};
+
+type LogFunction = ( ...args: IntentionalAny[] ) => void;
+
+// scenery-internal
 window.sceneryLog = null;
 
 let logPadding = '';
 
-const scenery = new Namespace( 'scenery' );
-
 /*---------------------------------------------------------------------------*
  * Logging
- * TODO: Move this out of scenery.js if possible https://github.com/phetsims/scenery/issues/1581
+ * TODO: Move this out of scenery.ts if possible https://github.com/phetsims/scenery/issues/1581
  *---------------------------------------------------------------------------*/
 
-// @private - Scenery internal log function to be used to log to scenery.logString (does not include color/css)
-function stringLogFunction( message ) {
+// Scenery internal log function to be used to log to scenery.logString (does not include color/css)
+const stringLogFunction = ( message: string ): void => {
   scenery.logString += `${message.replace( /%c/g, '' )}\n`;
-}
+};
 
-// @private - Scenery internal log function to be used to log to the console.
-function consoleLogFunction( ...args ) {
+// Scenery internal log function to be used to log to the console.
+const consoleLogFunction: LogFunction = ( ...args ) => {
+
   // allow for the console to not exist
-  window.console && window.console.log && window.console.log( ...Array.prototype.slice.call( args, 0 ) );
-}
+  window.console && window.console.log && window.console.log( ...args );
+};
 
-// @private - List of Scenery's loggers, with their display name and (if using console) the display style.
-const logProperties = {
+// List of Scenery's loggers, with their display name and (if using console) the display style.
+const logProperties: Record<string, { name: string; style: string }> = {
   dirty: { name: 'dirty', style: 'color: #888;' },
   bounds: { name: 'bounds', style: 'color: #888;' },
   hitTest: { name: 'hitTest', style: 'color: #888;' },
@@ -92,30 +99,43 @@ const logProperties = {
   EventPath: { name: 'EventPath', style: '' } // User-readable form for whenever an event is dispatched
 };
 
-// will be filled in by other modules
-extend( scenery, {
-  // @public - Scenery log string (accumulated if switchLogToString() is used).
-  logString: '',
+/**
+ * The scenery namespace, with Scenery's logging controls. Other modules register themselves on it.
+ */
+class SceneryNamespace extends Namespace {
 
-  // @private - Scenery internal log function (switchable implementation, the main reference)
-  logFunction: function( ...args ) {
-    // allow for the console to not exist
-    window.console && window.console.log && window.console.log( ...Array.prototype.slice.call( args, 0 ) );
-  },
+  // Scenery log string (accumulated if switchLogToString() is used).
+  public logString = '';
 
-  // @public - Switches Scenery's logging to print to the developer console.
-  switchLogToConsole: function() {
-    scenery.logFunction = consoleLogFunction;
-  },
+  // scenery-internal - The log function in use, switched between the console and the log string
+  public logFunction: LogFunction = consoleLogFunction;
 
-  // @public - Switches Scenery's logging to append to scenery.logString
-  switchLogToString: function() {
+  public constructor() {
+    super( 'scenery' );
+  }
+
+  /**
+   * Switches Scenery's logging to print to the developer console.
+   */
+  public switchLogToConsole(): void {
+    this.logFunction = consoleLogFunction;
+  }
+
+  /**
+   * Switches Scenery's logging to append to the log string.
+   */
+  public switchLogToString(): void {
     window.console && window.console.log( 'switching to string log' );
-    scenery.logFunction = stringLogFunction;
-  },
+    this.logFunction = stringLogFunction;
+  }
 
-  // @public - Enables a specific single logger, OR a composite logger ('stitch'/'perf')
-  enableIndividualLog: function( name ) {
+  /**
+   * Enables a specific single logger, OR a composite logger ('stitch', 'perf', 'input', 'a11y' or 'pdom'). Logging
+   * must already be enabled.
+   *
+   * @param name - a key of logProperties, or a composite logger name
+   */
+  public enableIndividualLog( name: string ): void {
     if ( name === 'stitch' ) {
       this.enableIndividualLog( 'Stitch' );
       this.enableIndividualLog( 'StitchDrawables' );
@@ -154,57 +174,64 @@ extend( scenery, {
       assert && assert( logProperties[ name ],
         `Unknown logger: ${name}, please use periods (.) to separate different log names` );
 
-      window.sceneryLog[ name ] = window.sceneryLog[ name ] || function( ob, styleOverride ) {
+      const log = window.sceneryLog as SceneryLog;
+      log[ name ] = log[ name ] || ( ( ob: IntentionalAny, styleOverride?: string ) => {
         const data = logProperties[ name ];
 
         const prefix = data.name ? `[${data.name}] ` : '';
         const padStyle = 'color: #ddd;';
-        scenery.logFunction( `%c${logPadding}%c${prefix}${ob}`, padStyle, styleOverride ? styleOverride : data.style );
-      };
+        this.logFunction( `%c${logPadding}%c${prefix}${ob}`, padStyle, styleOverride ? styleOverride : data.style );
+      } );
     }
-  },
+  }
 
-  // @public - Disables a specific log. TODO: handle stitch and perf composite loggers https://github.com/phetsims/scenery/issues/1581
-  disableIndividualLog: function( name ) {
+  /**
+   * Disables a specific log. TODO: handle stitch and perf composite loggers https://github.com/phetsims/scenery/issues/1581
+   */
+  public disableIndividualLog( name: string ): void {
     if ( name ) {
-      delete window.sceneryLog[ name ];
+      delete ( window.sceneryLog as SceneryLog )[ name ];
     }
-  },
+  }
 
   /**
    * Enables multiple loggers.
-   * @public
    *
-   * @param {Array.<string>} logNames - keys from logProperties
+   * @param logNames - keys from logProperties, or composite logger names
    */
-  enableLogging: function( logNames ) {
-    window.sceneryLog = function( ob ) { scenery.logFunction( ob ); };
+  public enableLogging( logNames: string[] ): void {
+    const log = ( ob: IntentionalAny ) => { this.logFunction( ob ); };
 
-    window.sceneryLog.push = function() {
-      logPadding += '| ';
-    };
-    window.sceneryLog.pop = function() {
-      logPadding = logPadding.slice( 0, -2 );
-    };
-    window.sceneryLog.getDepth = function() {
-      return logPadding.length / 2;
-    };
+    window.sceneryLog = Object.assign( log, {
+      push: () => {
+        logPadding += '| ';
+      },
+      pop: () => {
+        logPadding = logPadding.slice( 0, -2 );
+      },
+      getDepth: () => logPadding.length / 2
+    } ) as unknown as SceneryLog;
 
-    for ( let i = 0; i < logNames.length; i++ ) {
-      this.enableIndividualLog( logNames[ i ] );
-    }
-  },
-
-  // @public - Disables Scenery logging
-  disableLogging: function() {
-    window.sceneryLog = null;
-  },
-
-  // @public (scenery-internal) - Whether performance logging is active (may actually reduce performance)
-  isLoggingPerformance: function() {
-    return window.sceneryLog.PerfCritical || window.sceneryLog.PerfMajor ||
-           window.sceneryLog.PerfMinor || window.sceneryLog.PerfVerbose;
+    logNames.forEach( logName => this.enableIndividualLog( logName ) );
   }
-} );
+
+  /**
+   * Disables Scenery logging.
+   */
+  public disableLogging(): void {
+    window.sceneryLog = null;
+  }
+
+  /**
+   * scenery-internal - Whether performance logging is active (may actually reduce performance). Logging must already
+   * be enabled.
+   */
+  public isLoggingPerformance(): boolean {
+    const log = window.sceneryLog as SceneryLog;
+    return !!( log.PerfCritical || log.PerfMajor || log.PerfMinor || log.PerfVerbose );
+  }
+}
+
+const scenery = new SceneryNamespace();
 
 export default scenery;
