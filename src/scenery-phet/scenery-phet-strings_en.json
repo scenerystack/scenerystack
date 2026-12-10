@@ -1144,6 +1144,86 @@
       "symbolPattern": {
         "value": "{{value}} V/nm"
       }
+    },
+    "feet": {
+      "symbol": {
+        "value": "ft"
+      },
+      "symbolPattern": {
+        "value": "{{value}} ft"
+      }
+    },
+    "feetPerSecond": {
+      "symbol": {
+        "value": "ft/s"
+      },
+      "symbolPattern": {
+        "value": "{{value}} ft/s"
+      }
+    },
+    "feetPerSecondSquared": {
+      "symbol": {
+        "value": "ft/s<sup>2</sup>"
+      },
+      "symbolPattern": {
+        "value": "{{value}} ft/s<sup>2</sup>"
+      }
+    },
+    "feetSquared": {
+      "symbol": {
+        "value": "ft<sup>2</sup>"
+      },
+      "symbolPattern": {
+        "value": "{{value}} ft<sup>2</sup>"
+      }
+    },
+    "cubicFeetPerSecond": {
+      "symbol": {
+        "value": "ft<sup>3</sup>/s"
+      },
+      "symbolPattern": {
+        "value": "{{value}} ft<sup>3</sup>/s"
+      }
+    },
+    "cubicFeetPerSecondPerFootSquared": {
+      "symbol": {
+        "value": "ft<sup>3</sup>/(ft<sup>2</sup>·s)"
+      },
+      "symbolPattern": {
+        "value": "{{value}} ft<sup>3</sup>/(ft<sup>2</sup>·s)"
+      }
+    },
+    "litersPerSecondPerMeterSquared": {
+      "symbol": {
+        "value": "L/(m<sup>2</sup>·s)"
+      },
+      "symbolPattern": {
+        "value": "{{value}} L/(m<sup>2</sup>·s)"
+      }
+    },
+    "metersSquared": {
+      "symbol": {
+        "value": "m<sup>2</sup>"
+      },
+      "symbolPattern": {
+        "value": "{{value}} m<sup>2</sup>"
+      }
+    },
+    "poundsPerCubicFoot": {
+      "symbol": {
+        "value": "lb/ft<sup>3</sup>"
+      },
+      "symbolPattern": {
+        "value": "{{value}} lb/ft<sup>3</sup>"
+      }
+    },
+    "poundsPerSquareInch": {
+      "symbol": {
+        "value": "psi"
+      },
+      "symbolPattern": {
+        "value": "{{value}} psi"
+      }
     }
   },
   "numberField": {
@@ -2261,6 +2341,86 @@
         },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } volt per nanometer\n  *[other] { $value } volts per nanometer\n}"
+        }
+      },
+      "feet": {
+        "symbol": {
+          "value": "feet"
+        },
+        "pattern": {
+          "value": "{ $value ->\n  [one] { $value } foot\n  *[other] { $value } feet\n}"
+        }
+      },
+      "feetPerSecond": {
+        "symbol": {
+          "value": "feet per second"
+        },
+        "pattern": {
+          "value": "{ $value ->\n  [one] { $value } foot per second\n  *[other] { $value } feet per second\n}"
+        }
+      },
+      "feetPerSecondSquared": {
+        "symbol": {
+          "value": "feet per second squared"
+        },
+        "pattern": {
+          "value": "{ $value ->\n  [one] { $value } foot per second squared\n  *[other] { $value } feet per second squared\n}"
+        }
+      },
+      "feetSquared": {
+        "symbol": {
+          "value": "square feet"
+        },
+        "pattern": {
+          "value": "{ $value ->\n  [one] { $value } square foot\n  *[other] { $value } square feet\n}"
+        }
+      },
+      "cubicFeetPerSecond": {
+        "symbol": {
+          "value": "cubic feet per second"
+        },
+        "pattern": {
+          "value": "{ $value ->\n  [one] { $value } cubic foot per second\n  *[other] { $value } cubic feet per second\n}"
+        }
+      },
+      "cubicFeetPerSecondPerFootSquared": {
+        "symbol": {
+          "value": "cubic feet per second per square foot"
+        },
+        "pattern": {
+          "value": "{ $value ->\n  [one] { $value } cubic foot per second per square foot\n  *[other] { $value } cubic feet per second per square foot\n}"
+        }
+      },
+      "litersPerSecondPerMeterSquared": {
+        "symbol": {
+          "value": "liters per second per square meter"
+        },
+        "pattern": {
+          "value": "{ $value ->\n  [one] { $value } liter per second per square meter\n  *[other] { $value } liters per second per square meter\n}"
+        }
+      },
+      "metersSquared": {
+        "symbol": {
+          "value": "square meters"
+        },
+        "pattern": {
+          "value": "{ $value ->\n  [one] { $value } square meter\n  *[other] { $value } square meters\n}"
+        }
+      },
+      "poundsPerCubicFoot": {
+        "symbol": {
+          "value": "pounds per cubic foot"
+        },
+        "pattern": {
+          "value": "{ $value ->\n  [one] { $value } pound per cubic foot\n  *[other] { $value } pounds per cubic foot\n}"
+        }
+      },
+      "poundsPerSquareInch": {
+        "symbol": {
+          "value": "pounds per square inch"
+        },
+        "pattern": {
+          "value": "{ $value ->\n  [one] { $value } pound per square inch\n  *[other] { $value } pounds per square inch\n}"
         }
       }
     },

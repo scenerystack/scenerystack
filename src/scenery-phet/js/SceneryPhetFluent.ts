@@ -252,6 +252,16 @@ addToMapIfDefined( 'units_inverseFemtoseconds_symbol', 'units.inverseFemtosecond
 addToMapIfDefined( 'units_inverseNanometers_symbol', 'units.inverseNanometers.symbolStringProperty' );
 addToMapIfDefined( 'units_inverseSquareRootNanometers_symbol', 'units.inverseSquareRootNanometers.symbolStringProperty' );
 addToMapIfDefined( 'units_voltsPerNanometer_symbol', 'units.voltsPerNanometer.symbolStringProperty' );
+addToMapIfDefined( 'units_feet_symbol', 'units.feet.symbolStringProperty' );
+addToMapIfDefined( 'units_feetPerSecond_symbol', 'units.feetPerSecond.symbolStringProperty' );
+addToMapIfDefined( 'units_feetPerSecondSquared_symbol', 'units.feetPerSecondSquared.symbolStringProperty' );
+addToMapIfDefined( 'units_feetSquared_symbol', 'units.feetSquared.symbolStringProperty' );
+addToMapIfDefined( 'units_cubicFeetPerSecond_symbol', 'units.cubicFeetPerSecond.symbolStringProperty' );
+addToMapIfDefined( 'units_cubicFeetPerSecondPerFootSquared_symbol', 'units.cubicFeetPerSecondPerFootSquared.symbolStringProperty' );
+addToMapIfDefined( 'units_litersPerSecondPerMeterSquared_symbol', 'units.litersPerSecondPerMeterSquared.symbolStringProperty' );
+addToMapIfDefined( 'units_metersSquared_symbol', 'units.metersSquared.symbolStringProperty' );
+addToMapIfDefined( 'units_poundsPerCubicFoot_symbol', 'units.poundsPerCubicFoot.symbolStringProperty' );
+addToMapIfDefined( 'units_poundsPerSquareInch_symbol', 'units.poundsPerSquareInch.symbolStringProperty' );
 addToMapIfDefined( 'numberField_keypad_enter', 'numberField.keypad.enterStringProperty' );
 addToMapIfDefined( 'a11y_simSection_screenSummary_keyboardShortcutsHint', 'a11y.simSection.screenSummary.keyboardShortcutsHintStringProperty' );
 addToMapIfDefined( 'a11y_simSection_playArea', 'a11y.simSection.playAreaStringProperty' );
@@ -526,6 +536,26 @@ addToMapIfDefined( 'a11y_units_inverseSquareRootNanometers_symbol', 'a11y.units.
 addToMapIfDefined( 'a11y_units_inverseSquareRootNanometers_pattern', 'a11y.units.inverseSquareRootNanometers.patternStringProperty' );
 addToMapIfDefined( 'a11y_units_voltsPerNanometer_symbol', 'a11y.units.voltsPerNanometer.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_voltsPerNanometer_pattern', 'a11y.units.voltsPerNanometer.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_feet_symbol', 'a11y.units.feet.symbolStringProperty' );
+addToMapIfDefined( 'a11y_units_feet_pattern', 'a11y.units.feet.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_feetPerSecond_symbol', 'a11y.units.feetPerSecond.symbolStringProperty' );
+addToMapIfDefined( 'a11y_units_feetPerSecond_pattern', 'a11y.units.feetPerSecond.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_feetPerSecondSquared_symbol', 'a11y.units.feetPerSecondSquared.symbolStringProperty' );
+addToMapIfDefined( 'a11y_units_feetPerSecondSquared_pattern', 'a11y.units.feetPerSecondSquared.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_feetSquared_symbol', 'a11y.units.feetSquared.symbolStringProperty' );
+addToMapIfDefined( 'a11y_units_feetSquared_pattern', 'a11y.units.feetSquared.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_cubicFeetPerSecond_symbol', 'a11y.units.cubicFeetPerSecond.symbolStringProperty' );
+addToMapIfDefined( 'a11y_units_cubicFeetPerSecond_pattern', 'a11y.units.cubicFeetPerSecond.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_cubicFeetPerSecondPerFootSquared_symbol', 'a11y.units.cubicFeetPerSecondPerFootSquared.symbolStringProperty' );
+addToMapIfDefined( 'a11y_units_cubicFeetPerSecondPerFootSquared_pattern', 'a11y.units.cubicFeetPerSecondPerFootSquared.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_litersPerSecondPerMeterSquared_symbol', 'a11y.units.litersPerSecondPerMeterSquared.symbolStringProperty' );
+addToMapIfDefined( 'a11y_units_litersPerSecondPerMeterSquared_pattern', 'a11y.units.litersPerSecondPerMeterSquared.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_metersSquared_symbol', 'a11y.units.metersSquared.symbolStringProperty' );
+addToMapIfDefined( 'a11y_units_metersSquared_pattern', 'a11y.units.metersSquared.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_poundsPerCubicFoot_symbol', 'a11y.units.poundsPerCubicFoot.symbolStringProperty' );
+addToMapIfDefined( 'a11y_units_poundsPerCubicFoot_pattern', 'a11y.units.poundsPerCubicFoot.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_poundsPerSquareInch_symbol', 'a11y.units.poundsPerSquareInch.symbolStringProperty' );
+addToMapIfDefined( 'a11y_units_poundsPerSquareInch_pattern', 'a11y.units.poundsPerSquareInch.patternStringProperty' );
 addToMapIfDefined( 'a11y_numberField_accessibleRoleDescription', 'a11y.numberField.accessibleRoleDescriptionStringProperty' );
 addToMapIfDefined( 'a11y_numberField_invalidEntryContextResponse', 'a11y.numberField.invalidEntryContextResponseStringProperty' );
 addToMapIfDefined( 'a11y_numberField_rejectedEntryContextResponse', 'a11y.numberField.rejectedEntryContextResponseStringProperty' );
@@ -1063,6 +1093,46 @@ const SceneryPhetFluent = {
     voltsPerNanometer: {
       symbolStringProperty: _.get( SceneryPhetStrings, 'units.voltsPerNanometer.symbolStringProperty' ),
       symbolPatternStringProperty: _.get( SceneryPhetStrings, 'units.voltsPerNanometer.symbolPatternStringProperty' )
+    },
+    feet: {
+      symbolStringProperty: _.get( SceneryPhetStrings, 'units.feet.symbolStringProperty' ),
+      symbolPatternStringProperty: _.get( SceneryPhetStrings, 'units.feet.symbolPatternStringProperty' )
+    },
+    feetPerSecond: {
+      symbolStringProperty: _.get( SceneryPhetStrings, 'units.feetPerSecond.symbolStringProperty' ),
+      symbolPatternStringProperty: _.get( SceneryPhetStrings, 'units.feetPerSecond.symbolPatternStringProperty' )
+    },
+    feetPerSecondSquared: {
+      symbolStringProperty: _.get( SceneryPhetStrings, 'units.feetPerSecondSquared.symbolStringProperty' ),
+      symbolPatternStringProperty: _.get( SceneryPhetStrings, 'units.feetPerSecondSquared.symbolPatternStringProperty' )
+    },
+    feetSquared: {
+      symbolStringProperty: _.get( SceneryPhetStrings, 'units.feetSquared.symbolStringProperty' ),
+      symbolPatternStringProperty: _.get( SceneryPhetStrings, 'units.feetSquared.symbolPatternStringProperty' )
+    },
+    cubicFeetPerSecond: {
+      symbolStringProperty: _.get( SceneryPhetStrings, 'units.cubicFeetPerSecond.symbolStringProperty' ),
+      symbolPatternStringProperty: _.get( SceneryPhetStrings, 'units.cubicFeetPerSecond.symbolPatternStringProperty' )
+    },
+    cubicFeetPerSecondPerFootSquared: {
+      symbolStringProperty: _.get( SceneryPhetStrings, 'units.cubicFeetPerSecondPerFootSquared.symbolStringProperty' ),
+      symbolPatternStringProperty: _.get( SceneryPhetStrings, 'units.cubicFeetPerSecondPerFootSquared.symbolPatternStringProperty' )
+    },
+    litersPerSecondPerMeterSquared: {
+      symbolStringProperty: _.get( SceneryPhetStrings, 'units.litersPerSecondPerMeterSquared.symbolStringProperty' ),
+      symbolPatternStringProperty: _.get( SceneryPhetStrings, 'units.litersPerSecondPerMeterSquared.symbolPatternStringProperty' )
+    },
+    metersSquared: {
+      symbolStringProperty: _.get( SceneryPhetStrings, 'units.metersSquared.symbolStringProperty' ),
+      symbolPatternStringProperty: _.get( SceneryPhetStrings, 'units.metersSquared.symbolPatternStringProperty' )
+    },
+    poundsPerCubicFoot: {
+      symbolStringProperty: _.get( SceneryPhetStrings, 'units.poundsPerCubicFoot.symbolStringProperty' ),
+      symbolPatternStringProperty: _.get( SceneryPhetStrings, 'units.poundsPerCubicFoot.symbolPatternStringProperty' )
+    },
+    poundsPerSquareInch: {
+      symbolStringProperty: _.get( SceneryPhetStrings, 'units.poundsPerSquareInch.symbolStringProperty' ),
+      symbolPatternStringProperty: _.get( SceneryPhetStrings, 'units.poundsPerSquareInch.symbolPatternStringProperty' )
     }
   },
   _comment_0: new FluentComment( {"comment":"NumberField's role description replaces the screen reader's \"edit text\" and hints that arrow keys step.","associatedKey":"numberField"} ),
@@ -1632,6 +1702,46 @@ const SceneryPhetFluent = {
       voltsPerNanometer: {
         symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_voltsPerNanometer_symbol', _.get( SceneryPhetStrings, 'a11y.units.voltsPerNanometer.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_voltsPerNanometer_pattern', _.get( SceneryPhetStrings, 'a11y.units.voltsPerNanometer.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
+      },
+      feet: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_feet_symbol', _.get( SceneryPhetStrings, 'a11y.units.feet.symbolStringProperty' ) ),
+        pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_feet_pattern', _.get( SceneryPhetStrings, 'a11y.units.feet.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
+      },
+      feetPerSecond: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_feetPerSecond_symbol', _.get( SceneryPhetStrings, 'a11y.units.feetPerSecond.symbolStringProperty' ) ),
+        pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_feetPerSecond_pattern', _.get( SceneryPhetStrings, 'a11y.units.feetPerSecond.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
+      },
+      feetPerSecondSquared: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_feetPerSecondSquared_symbol', _.get( SceneryPhetStrings, 'a11y.units.feetPerSecondSquared.symbolStringProperty' ) ),
+        pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_feetPerSecondSquared_pattern', _.get( SceneryPhetStrings, 'a11y.units.feetPerSecondSquared.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
+      },
+      feetSquared: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_feetSquared_symbol', _.get( SceneryPhetStrings, 'a11y.units.feetSquared.symbolStringProperty' ) ),
+        pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_feetSquared_pattern', _.get( SceneryPhetStrings, 'a11y.units.feetSquared.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
+      },
+      cubicFeetPerSecond: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_cubicFeetPerSecond_symbol', _.get( SceneryPhetStrings, 'a11y.units.cubicFeetPerSecond.symbolStringProperty' ) ),
+        pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_cubicFeetPerSecond_pattern', _.get( SceneryPhetStrings, 'a11y.units.cubicFeetPerSecond.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
+      },
+      cubicFeetPerSecondPerFootSquared: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_cubicFeetPerSecondPerFootSquared_symbol', _.get( SceneryPhetStrings, 'a11y.units.cubicFeetPerSecondPerFootSquared.symbolStringProperty' ) ),
+        pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_cubicFeetPerSecondPerFootSquared_pattern', _.get( SceneryPhetStrings, 'a11y.units.cubicFeetPerSecondPerFootSquared.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
+      },
+      litersPerSecondPerMeterSquared: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_litersPerSecondPerMeterSquared_symbol', _.get( SceneryPhetStrings, 'a11y.units.litersPerSecondPerMeterSquared.symbolStringProperty' ) ),
+        pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_litersPerSecondPerMeterSquared_pattern', _.get( SceneryPhetStrings, 'a11y.units.litersPerSecondPerMeterSquared.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
+      },
+      metersSquared: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_metersSquared_symbol', _.get( SceneryPhetStrings, 'a11y.units.metersSquared.symbolStringProperty' ) ),
+        pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_metersSquared_pattern', _.get( SceneryPhetStrings, 'a11y.units.metersSquared.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
+      },
+      poundsPerCubicFoot: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_poundsPerCubicFoot_symbol', _.get( SceneryPhetStrings, 'a11y.units.poundsPerCubicFoot.symbolStringProperty' ) ),
+        pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_poundsPerCubicFoot_pattern', _.get( SceneryPhetStrings, 'a11y.units.poundsPerCubicFoot.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
+      },
+      poundsPerSquareInch: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_poundsPerSquareInch_symbol', _.get( SceneryPhetStrings, 'a11y.units.poundsPerSquareInch.symbolStringProperty' ) ),
+        pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_poundsPerSquareInch_pattern', _.get( SceneryPhetStrings, 'a11y.units.poundsPerSquareInch.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       }
     },
     _comment_0: new FluentComment( {"comment":"NumberField's role description replaces the screen reader's \"edit text\" and hints that arrow keys step.","associatedKey":"numberField"} ),

@@ -31,6 +31,12 @@ const UnitsValues = [
   'fs', // femtoseconds
   'fs^-1', // inverse femtoseconds
   '\u00B0F', // °F, degrees Fahrenheit
+  'ft', // feet
+  'ft/s', // feet/second
+  'ft/s^2', // feet/second squared
+  'ft^2', // feet squared
+  'ft^3/(ft^2\u00b7s)', // ft^3/(ft^2·s), cubic feet/second per foot squared
+  'ft^3/s', // cubic feet/second
   'g', // grams
   'G', // gauss
   'Hz', // hertz
@@ -43,8 +49,11 @@ const UnitsValues = [
   'km/s',
   'kPa', // kilopascals
   'L',
+  'L/(m^2\u00b7s)', // L/(m^2·s), liters/second per meter squared
   'L/s',
+  'lb/ft^3', // pounds/cubic foot
   'm', // meters
+  'm^2', // meters squared
   'm^3', // cubic meter
   'm/s', // meters/second
   'm/s/s', // meters/second/second
@@ -77,6 +86,7 @@ const UnitsValues = [
   'pm/s^2', // picometers/second-squared
   'pm^3', // picometers cubed
   'ps', // picoseconds
+  'psi', // pounds/square inch
   'radians', // radians - note this has the same abbreviation as the radiation term "rad" so we use the full term
   'radians/s', // radians/second
   'radians/s^2', // radians/second^2

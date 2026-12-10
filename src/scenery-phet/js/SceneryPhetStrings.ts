@@ -511,6 +511,46 @@ type StringsType = {
     'voltsPerNanometer': {
       'symbolStringProperty': LocalizedStringProperty;
       'symbolPatternStringProperty': LocalizedStringProperty;
+    };
+    'feet': {
+      'symbolStringProperty': LocalizedStringProperty;
+      'symbolPatternStringProperty': LocalizedStringProperty;
+    };
+    'feetPerSecond': {
+      'symbolStringProperty': LocalizedStringProperty;
+      'symbolPatternStringProperty': LocalizedStringProperty;
+    };
+    'feetPerSecondSquared': {
+      'symbolStringProperty': LocalizedStringProperty;
+      'symbolPatternStringProperty': LocalizedStringProperty;
+    };
+    'feetSquared': {
+      'symbolStringProperty': LocalizedStringProperty;
+      'symbolPatternStringProperty': LocalizedStringProperty;
+    };
+    'cubicFeetPerSecond': {
+      'symbolStringProperty': LocalizedStringProperty;
+      'symbolPatternStringProperty': LocalizedStringProperty;
+    };
+    'cubicFeetPerSecondPerFootSquared': {
+      'symbolStringProperty': LocalizedStringProperty;
+      'symbolPatternStringProperty': LocalizedStringProperty;
+    };
+    'litersPerSecondPerMeterSquared': {
+      'symbolStringProperty': LocalizedStringProperty;
+      'symbolPatternStringProperty': LocalizedStringProperty;
+    };
+    'metersSquared': {
+      'symbolStringProperty': LocalizedStringProperty;
+      'symbolPatternStringProperty': LocalizedStringProperty;
+    };
+    'poundsPerCubicFoot': {
+      'symbolStringProperty': LocalizedStringProperty;
+      'symbolPatternStringProperty': LocalizedStringProperty;
+    };
+    'poundsPerSquareInch': {
+      'symbolStringProperty': LocalizedStringProperty;
+      'symbolPatternStringProperty': LocalizedStringProperty;
     }
   };
   'numberField': {
@@ -1053,6 +1093,46 @@ type StringsType = {
         'patternStringProperty': LocalizedStringProperty;
       };
       'voltsPerNanometer': {
+        'symbolStringProperty': LocalizedStringProperty;
+        'patternStringProperty': LocalizedStringProperty;
+      };
+      'feet': {
+        'symbolStringProperty': LocalizedStringProperty;
+        'patternStringProperty': LocalizedStringProperty;
+      };
+      'feetPerSecond': {
+        'symbolStringProperty': LocalizedStringProperty;
+        'patternStringProperty': LocalizedStringProperty;
+      };
+      'feetPerSecondSquared': {
+        'symbolStringProperty': LocalizedStringProperty;
+        'patternStringProperty': LocalizedStringProperty;
+      };
+      'feetSquared': {
+        'symbolStringProperty': LocalizedStringProperty;
+        'patternStringProperty': LocalizedStringProperty;
+      };
+      'cubicFeetPerSecond': {
+        'symbolStringProperty': LocalizedStringProperty;
+        'patternStringProperty': LocalizedStringProperty;
+      };
+      'cubicFeetPerSecondPerFootSquared': {
+        'symbolStringProperty': LocalizedStringProperty;
+        'patternStringProperty': LocalizedStringProperty;
+      };
+      'litersPerSecondPerMeterSquared': {
+        'symbolStringProperty': LocalizedStringProperty;
+        'patternStringProperty': LocalizedStringProperty;
+      };
+      'metersSquared': {
+        'symbolStringProperty': LocalizedStringProperty;
+        'patternStringProperty': LocalizedStringProperty;
+      };
+      'poundsPerCubicFoot': {
+        'symbolStringProperty': LocalizedStringProperty;
+        'patternStringProperty': LocalizedStringProperty;
+      };
+      'poundsPerSquareInch': {
         'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       }

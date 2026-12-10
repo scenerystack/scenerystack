@@ -415,6 +415,36 @@ units:
   voltsPerNanometer:
     symbol:        V/nm
     symbolPattern: '{{value}} V/nm'
+  feet:
+    symbol:        ft
+    symbolPattern: '{{value}} ft'
+  feetPerSecond:
+    symbol:        ft/s
+    symbolPattern: '{{value}} ft/s'
+  feetPerSecondSquared:
+    symbol:        ft/s<sup>2</sup>
+    symbolPattern: '{{value}} ft/s<sup>2</sup>'
+  feetSquared:
+    symbol:        ft<sup>2</sup>
+    symbolPattern: '{{value}} ft<sup>2</sup>'
+  cubicFeetPerSecond:
+    symbol:        ft<sup>3</sup>/s
+    symbolPattern: '{{value}} ft<sup>3</sup>/s'
+  cubicFeetPerSecondPerFootSquared:
+    symbol:        ft<sup>3</sup>/(ft<sup>2</sup>·s)
+    symbolPattern: '{{value}} ft<sup>3</sup>/(ft<sup>2</sup>·s)'
+  litersPerSecondPerMeterSquared:
+    symbol:        L/(m<sup>2</sup>·s)
+    symbolPattern: '{{value}} L/(m<sup>2</sup>·s)'
+  metersSquared:
+    symbol:        m<sup>2</sup>
+    symbolPattern: '{{value}} m<sup>2</sup>'
+  poundsPerCubicFoot:
+    symbol:        lb/ft<sup>3</sup>
+    symbolPattern: '{{value}} lb/ft<sup>3</sup>'
+  poundsPerSquareInch:
+    symbol:        psi
+    symbolPattern: '{{value}} psi'
 
 numberField:
 
@@ -1190,6 +1220,76 @@ a11y:
                { $value ->
                  [one] { $value } volt per nanometer
                  *[other] { $value } volts per nanometer
+               }
+    feet:
+      symbol: feet
+      pattern: |-
+               { $value ->
+                 [one] { $value } foot
+                 *[other] { $value } feet
+               }
+    feetPerSecond:
+      symbol: feet per second
+      pattern: |-
+               { $value ->
+                 [one] { $value } foot per second
+                 *[other] { $value } feet per second
+               }
+    feetPerSecondSquared:
+      symbol: feet per second squared
+      pattern: |-
+               { $value ->
+                 [one] { $value } foot per second squared
+                 *[other] { $value } feet per second squared
+               }
+    feetSquared:
+      symbol: square feet
+      pattern: |-
+               { $value ->
+                 [one] { $value } square foot
+                 *[other] { $value } square feet
+               }
+    cubicFeetPerSecond:
+      symbol: cubic feet per second
+      pattern: |-
+               { $value ->
+                 [one] { $value } cubic foot per second
+                 *[other] { $value } cubic feet per second
+               }
+    cubicFeetPerSecondPerFootSquared:
+      symbol: cubic feet per second per square foot
+      pattern: |-
+               { $value ->
+                 [one] { $value } cubic foot per second per square foot
+                 *[other] { $value } cubic feet per second per square foot
+               }
+    litersPerSecondPerMeterSquared:
+      symbol: liters per second per square meter
+      pattern: |-
+               { $value ->
+                 [one] { $value } liter per second per square meter
+                 *[other] { $value } liters per second per square meter
+               }
+    metersSquared:
+      symbol: square meters
+      pattern: |-
+               { $value ->
+                 [one] { $value } square meter
+                 *[other] { $value } square meters
+               }
+    poundsPerCubicFoot:
+      symbol: pounds per cubic foot
+      pattern: |-
+               { $value ->
+                 [one] { $value } pound per cubic foot
+                 *[other] { $value } pounds per cubic foot
+               }
+    poundsPerSquareInch:
+      symbol: pounds per square inch
+      pattern: |-
+               { $value ->
+                 [one] { $value } pound per square inch
+                 *[other] { $value } pounds per square inch
                }
 
   # NumberField's role description replaces the screen reader's "edit text" and hints that arrow keys step.
