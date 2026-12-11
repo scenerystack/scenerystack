@@ -133,7 +133,7 @@ export type PhetioElementMetadata = {
   // changes to a designed API.  A phetioDesigned:true PhetioObject (or any of its tandem descendants) will throw
   // assertion errors on CT (or when running with ?phetioCompareAPI) when the following are true:
   // (a) its package.json lists compareDesignedAPIChanges:true in the "phet-io" section
-  // (b) the simulation is listed in perennial/data/phet-io-api-stable
+  // (b) the simulation is listed in sim-tooling/catalog/data/phet-io-api-stable
   // (c) any of its metadata values deviate from the reference API
   phetioDesigned: boolean;
 

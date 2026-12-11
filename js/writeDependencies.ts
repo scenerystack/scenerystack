@@ -7,8 +7,11 @@
  */
 
 import fs from 'fs';
-import execute from '../src/perennial-alias/js/common/execute.js';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { scenerystackRepos } from './data/scenerystackRepos.js';
+
+const execFileAsync = promisify( execFile );
 
 /**
  * @param sourceDirectory - the directory that holds the repos, relative to the working directory
@@ -29,8 +32,8 @@ export const writeDependencies = async ( sourceDirectory: string ): Promise<void
       let branch = null;
 
       try {
-        sha = ( await execute( 'git', [ 'rev-parse', 'HEAD' ], `${sourceDirectory}/${repo}` ) ).trim();
-        branch = ( await execute( 'git', [ 'rev-parse', '--abbrev-ref', 'HEAD' ], `${sourceDirectory}/${repo}` ) ).trim();
+        sha = ( await execFileAsync( 'git', [ 'rev-parse', 'HEAD' ], { cwd: `${sourceDirectory}/${repo}` } ) ).stdout.trim();
+        branch = ( await execFileAsync( 'git', [ 'rev-parse', '--abbrev-ref', 'HEAD' ], { cwd: `${sourceDirectory}/${repo}` } ) ).stdout.trim();
       }
       catch( e ) {
         // We support repos that are not git repositories, see https://github.com/phetsims/chipper/issues/1011

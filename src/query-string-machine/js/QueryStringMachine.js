@@ -1,6 +1,6 @@
 // Copyright 2025-2026, University of Colorado Boulder
 // @author Michael Kauzmann (PhET Interactive Simulations)
-// AUTO GENERATED: DO NOT EDIT!!!! See QueryStringMachineModule.ts and chipper/js/scripts/build-qsm.ts
+// AUTO GENERATED: DO NOT EDIT!!!! See QueryStringMachineModule.ts and sim-tooling/build-tools/js/scripts/build-qsm.ts
 /* eslint-disable */
 
 "use strict";

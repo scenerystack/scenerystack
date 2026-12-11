@@ -94,12 +94,12 @@ an UI and Display made for visual testing and debugging.
 
 <script type="module">
   /*eslint-disable*/ // TODO: fix lint https://github.com/phetsims/chipper/issues/1405
-  import '../../chipper/dist/js/scenerystack/src/scenery/js/main.js';
-  import '../../chipper/dist/js/scenerystack/src/phet-core/js/main.js';
-  import '../../chipper/dist/js/scenerystack/src/axon/js/main.js';
-  import '../../chipper/dist/js/scenerystack/src/dot/js/main.js';
-  import '../../chipper/dist/js/scenerystack/src/kite/js/main.js';
-  import '../../chipper/dist/js/scenerystack/src/utterance-queue/js/main.js';
+  import '../../../../simstack/dist/js/scenerystack/src/scenery/js/main.js';
+  import '../../../../simstack/dist/js/scenerystack/src/phet-core/js/main.js';
+  import '../../../../simstack/dist/js/scenerystack/src/axon/js/main.js';
+  import '../../../../simstack/dist/js/scenerystack/src/dot/js/main.js';
+  import '../../../../simstack/dist/js/scenerystack/src/kite/js/main.js';
+  import '../../../../simstack/dist/js/scenerystack/src/utterance-queue/js/main.js';
 
   console.log( 'loaded' );
 
@@ -352,9 +352,9 @@ an UI and Display made for visual testing and debugging.
 
   window.displayTest = function() {
     setTimeout( async function() {
-      const GridBox = ( await import( '../../chipper/dist/js/scenerystack/src/scenery/js/layout/nodes/GridBox.js' ) ).default;
-      const Rectangle = ( await import( '../../chipper/dist/js/scenerystack/src/scenery/js/nodes/Rectangle.js' ) ).default;
-      const Color = ( await import( '../../chipper/dist/js/scenerystack/src/scenery/js/util/Color.js' ) ).default;
+      const GridBox = ( await import( '../../../../simstack/dist/js/scenerystack/src/scenery/js/layout/nodes/GridBox.js' ) ).default;
+      const Rectangle = ( await import( '../../../../simstack/dist/js/scenerystack/src/scenery/js/nodes/Rectangle.js' ) ).default;
+      const Color = ( await import( '../../../../simstack/dist/js/scenerystack/src/scenery/js/util/Color.js' ) ).default;
 
       const colors = [
         new Color( 62, 171, 3 ),
@@ -601,11 +601,11 @@ an UI and Display made for visual testing and debugging.
 
 
   window.snapshot = async () => {
-    await import( '../../chipper/dist/js/scenerystack/src/scenery/js/main.js' );
-    const scenery = ( await import( '../../chipper/dist/js/scenerystack/src/scenery/js/scenery.js' ) ).default;
+    await import( '../../../../simstack/dist/js/scenerystack/src/scenery/js/main.js' );
+    const scenery = ( await import( '../../../../simstack/dist/js/scenerystack/src/scenery/js/scenery.js' ) ).default;
 
-    const Bounds2 = ( await import( '../../chipper/dist/js/scenerystack/src/dot/js/Bounds2.js' ) ).default;
-    const Vector2 = ( await import( '../../chipper/dist/js/scenerystack/src/dot/js/Vector2.js' ) ).default;
+    const Bounds2 = ( await import( '../../../../simstack/dist/js/scenerystack/src/dot/js/Bounds2.js' ) ).default;
+    const Vector2 = ( await import( '../../../../simstack/dist/js/scenerystack/src/dot/js/Vector2.js' ) ).default;
 
     const PDOMFuzzer = scenery.PDOMFuzzer;
     const PDOMInstance = scenery.PDOMInstance;

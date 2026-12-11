@@ -15,10 +15,13 @@ import os from 'os';
 import path from 'path';
 import { rimraf } from 'rimraf';
 import ts from 'typescript';
-import execute from '../../src/perennial-alias/js/common/execute.js';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { docToMarkdown } from './docToMarkdown.js';
 import { Documentation, extractDoc } from './extractDoc.js';
 import { externalDocumentationURLs } from '../data/externalDocumentationURLs.js';
+
+const execFileAsync = promisify( execFile );
 
 // NOTE: This is the order of entry points in documentation
 const entryPoints = [
@@ -396,9 +399,9 @@ export const generateSceneryStackDocumentation = async (): Promise<void> => {
     fs.writeFileSync( '../community/docs/snippets/api-reference-snippets.md', apiSnippetsMarkdown );
 
     // Add these changed files
-    await execute( 'git', [ 'add', 'mkdocs.yml' ], '../community' );
-    await execute( 'git', [ 'add', 'docs/reference/api' ], '../community' );
-    await execute( 'git', [ 'add', 'docs/snippets/api-reference-snippets.md' ], '../community' );
+    await execFileAsync( 'git', [ 'add', 'mkdocs.yml' ], { cwd: '../community' } );
+    await execFileAsync( 'git', [ 'add', 'docs/reference/api' ], { cwd: '../community' } );
+    await execFileAsync( 'git', [ 'add', 'docs/snippets/api-reference-snippets.md' ], { cwd: '../community' } );
   }
 
   console.log( 'complete' );

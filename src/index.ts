@@ -18,7 +18,7 @@
  * Nothing loads this file when code runs, because that would load every file of every library. A tool that transpiles
  * or bundles source replaces each import from 'scenerystack' with imports of the files the names come from. A file of
  * a library does not import from here; it imports the other library file by relative path.
- * See perennial-alias/js/common/sceneryStackImports.ts and https://github.com/phetsims/totality/issues/849
+ * See sim-tooling/build-tools/js/common/sceneryStackImports.ts and https://github.com/phetsims/totality/issues/849
  *
  * @author Jonathan Olson (PhET Interactive Simulations)
  * @author Sam Reid (PhET Interactive Simulations)
@@ -921,10 +921,9 @@ export { default as SO3Node } from './nitroglycerin/js/nodes/SO3Node.js';
 export type { SO3NodeOptions } from './nitroglycerin/js/nodes/SO3Node.js';
 
 // perennial
-export type { SimName, Runnable, Dependency, Project, NonTotalityRepo, Repo, SHA, Branch, BranchVersion, BranchOrSHA, BuildServerTarget, VersionString, FullStringKey, PartialStringKey, Locale, LocalesStringSpecifier, IntentionalPerennialAny, LaunchpadOptions, FlatStringMap, InversedStringMap, EnglishStringsJSONLeaf, EnglishStringsJSON, LocaleData, PackageJSON, BuildInfoJSON, BuildLocalJSON, SupportedBuildServerVersion, SupportedBuildServerBrand, BuildServerAPIData, BuildServerSimTask, BuildServerDeployImagesTask, BuildServerTask, BuildServerRequest3_0, BuildServerRequest } from './perennial-alias/js/browser-and-node/PerennialTypes.js';
+export type { BranchVersion, Locale, IntentionalPerennialAny, LocaleData } from './perennial-alias/js/browser-and-node/PerennialTypes.js';
 export { default as SimVersion } from './perennial-alias/js/browser-and-node/SimVersion.js';
 export { isAffirmEnabled, default as affirm, affirmCallback, addAffirmationHook, setAffirmationDebuggerMode } from './perennial-alias/js/browser-and-node/affirm.js';
-export { getRepoLocation, default as repoLocations } from './perennial-alias/js/browser-and-node/repoLocations.js';
 
 // phet-core
 export { default as Enumeration } from './phet-core/js/Enumeration.js';

@@ -1,6 +1,6 @@
 {
   "extends": "../tsconfig-browser.json",
-  // Entry points from build.json, see chipper/build.json
+  // Entry points from build.json, see sim-tooling/build-tools/build.json
   "include": [
     "../../../axon/js/**/*",
     "../../../brand/adapted-from-phet/images/**/*",
@@ -40,6 +40,7 @@
     "../../../../../simstack/phet-io/phet-io/js/phetioDevSaveLoad.ts",
     "../../../../../simstack/phet-io/phet-io/js/phetioEngine.ts",
     "../../../phetcommon/js/**/*",
+    "../../../../../simstack/sim-tooling/catalog/js/repoLocations.ts",
     "../../../../../simstack/sim-tooling/phetmarks/js/**/*",
     "../../../scenery-phet/images/**/*",
     "../../../scenery-phet/js/**/*",

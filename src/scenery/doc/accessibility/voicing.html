@@ -33,33 +33,9 @@
           src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.1/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
 
   <!-- Our code, in either the concatenated 'with comments' version or the minified version -->
-  <script src="../../dist/scenery.min.js"></script>
 
 
   <!-- eslint-disable --> <!--TODO: fix lint https://github.com/phetsims/chipper/issues/1405-->
-  <script type="text/javascript">
-    phet.scenery.Utils.polyfillRequestAnimationFrame();
-
-    window.docExample = ( id, draw ) => {
-      const container = document.getElementById( id );
-      const scene = new phet.scenery.Node();
-      const display = new phet.scenery.Display( scene, {
-        width: container.offsetWidth,
-        height: container.offsetHeight,
-
-        // input should not be attached to window so input for documentation is not interrupted
-        listenToOnlyElement: true
-      } );
-      container.appendChild( display.domElement );
-      draw( scene, display );
-      display.updateDisplay();
-
-      const code = document.createElement( 'pre' );
-      code.className = 'brush: js';
-      code.textContent = draw.toString().match( /\/\*START\*\/((.|\n)*)\/\*END\*\// )[ 1 ];
-      container.parentNode.insertBefore( code, container.nextSibling );
-    }
-  </script>
 
   <style type="text/css">
 
@@ -124,6 +100,45 @@
 </head>
 
 <body>
+
+<!-- SceneryStack, from the published npm package. It is loaded here rather than in the head because it needs document.body -->
+<script src="https://unpkg.com/scenerystack@3.0.0/dist/scenerystack.umd.min.js"></script>
+<script>
+  // This page uses the namespaces of the older standalone builds
+  window.phet = window.phet || {};
+  [ 'scenery', 'dot', 'kite', 'axon', 'phetCore' ].forEach( name => { window.phet[ name ] = window.scenerystack; } );
+
+  // The older builds turned assertions on and off through this global
+  window.assertions = window.assertions || {
+    enableAssert: window.scenerystack.enableAssert,
+    disableAssert: window.scenerystack.disableAssert,
+    enableAssertSlow: window.scenerystack.enableAssertSlow,
+    disableAssertSlow: window.scenerystack.disableAssertSlow
+  };
+</script>
+<script type="text/javascript">
+  phet.scenery.Utils.polyfillRequestAnimationFrame();
+
+  window.docExample = ( id, draw ) => {
+    const container = document.getElementById( id );
+    const scene = new phet.scenery.Node();
+    const display = new phet.scenery.Display( scene, {
+      width: container.offsetWidth,
+      height: container.offsetHeight,
+
+      // input should not be attached to window so input for documentation is not interrupted
+      listenToOnlyElement: true
+    } );
+    container.appendChild( display.domElement );
+    draw( scene, display );
+    display.updateDisplay();
+
+    const code = document.createElement( 'pre' );
+    code.className = 'brush: js';
+    code.textContent = draw.toString().match( /\/\*START\*\/((.|\n)*)\/\*END\*\// )[ 1 ];
+    container.parentNode.insertBefore( code, container.nextSibling );
+  }
+</script>
 <div class="navbar navbar-inverse navbar-static-top">
   <div class="navbar-inner">
     <a class="brand" href="/scenery">Scenery</a>

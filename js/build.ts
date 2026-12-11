@@ -46,12 +46,13 @@
 // TODO: we should be able to split this file into modules
 
 import fs from 'fs';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import _ from 'lodash';
 import os from 'os';
 import path from 'path';
 import ts from 'typescript';
 import pascalCase from '../src/chipper/js/common/pascalCase.js';
-import execute from '../src/perennial-alias/js/common/execute.js';
 import { allowedNamespaces } from './data/allowedNamespaces.js';
 import { exportedNamespaces } from './data/exportedNamespaces.js';
 import { scenerystackRepos } from './data/scenerystackRepos.js';
@@ -1538,6 +1539,31 @@ const conditionalError = ( string: string ) => {
   }
 };
 
+const execFileAsync = promisify( execFile );
+
+/**
+ * Runs a command in the current directory, logging its output. If it fails, logs the message and exits.
+ */
+const runOrExit = async ( cmd: string, args: string[], failureMessage: string ): Promise<void> => {
+  try {
+    const result = await execFileAsync( cmd, args, {
+      maxBuffer: 1024 * 1024 * 256,
+
+      // npx is a .cmd script on Windows, which needs a shell
+      shell: cmd === 'npx' && process.platform === 'win32'
+    } );
+    conditionalLog( result.stdout );
+    conditionalError( result.stderr );
+  }
+  catch( e ) {
+    const result = e as { stdout?: string; stderr?: string };
+    conditionalLog( result.stdout ?? '' );
+    conditionalError( result.stderr ?? '' );
+    console.error( failureMessage );
+    process.exit( 1 );
+  }
+};
+
 const tscRun = async ( production: boolean ): Promise<void> => {
   console.log( `running tsc (${production ? 'prod' : 'dev'})` );
 
@@ -1551,42 +1577,21 @@ const tscRun = async ( production: boolean ): Promise<void> => {
     }
   }
 
-  const tscResult = await execute( 'node', [
+  await runOrExit( 'node', [
     `${SOURCE_DIRECTORY}/perennial-alias/node_modules/typescript/bin/tsc`,
     ...( production ? [] : [ '--project', 'tsconfig.dev.json' ] )
-  ], '.', { errors: 'resolve' } );
-
-  conditionalLog( tscResult.stdout );
-  conditionalError( tscResult.stderr );
-  if ( tscResult.code !== 0 ) {
-    console.error( 'tsc failed' );
-    process.exit( 1 );
-  }
+  ], 'tsc failed' );
 };
 
 const rollupRun = async () => {
   // Use rollup for bundles
   console.log( 'running rollup' );
-  const rollupResult = await execute( 'npx', [ 'rollup', '-c' ], '.', { errors: 'resolve' } );
-
-  conditionalLog( rollupResult.stdout );
-  conditionalError( rollupResult.stderr );
-  if ( rollupResult.code !== 0 ) {
-    console.error( 'rollup failed' );
-    process.exit( 1 );
-  }
+  await runOrExit( 'npx', [ 'rollup', '-c' ], 'rollup failed' );
 };
 
 const madgeRun = async () => {
   console.log( 'running madge' );
-  const madgeResult = await execute( 'npx', [ 'madge', '--warning', '--circular', './src' ], '.', { errors: 'resolve' } );
-
-  conditionalLog( madgeResult.stdout );
-  conditionalError( madgeResult.stderr );
-  if ( madgeResult.code !== 0 ) {
-    console.error( 'madge failed - likely has circular dependencies' );
-    process.exit( 1 );
-  }
+  await runOrExit( 'npx', [ 'madge', '--warning', '--circular', './src' ], 'madge failed - likely has circular dependencies' );
 };
 
 ( async () => {

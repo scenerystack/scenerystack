@@ -14,7 +14,7 @@ const issueShorthandRegex = /#(\d+)/;
 const githubURLRegex = /https:\/\/github.com\/phetsims\/[-\w]+\/issues\/\d+/;
 const shortcutURLRegex = /https:\/\/app.shortcut.com\/phetsims\/story\/\d+/;
 const filename = 'issuesFromTODOs.txt';
-const todoIssuesFilepath = path.resolve( __dirname, `../../../../chipper/dist/eslint/${filename}` );
+const todoIssuesFilepath = path.resolve( __dirname, `../../../../../../simstack/dist/eslint/${filename}` );
 
 // Match a comment line containing a TO-DO
 const containsTODO = string => string.includes( 'TODO' );

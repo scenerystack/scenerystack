@@ -39,38 +39,8 @@
   <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.1/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
 
   <!-- Our code, in either the concatenated 'with comments' version or the minified version -->
-  <script src="../dist/scenery.min.js"></script>
   <!-- eslint-disable --> <!--TODO: fix lint https://github.com/phetsims/chipper/issues/1405-->
 
-  <script type="text/javascript">
-    phet.scenery.Utils.polyfillRequestAnimationFrame();
-
-    window.docExample = ( id, draw ) => {
-      const container = document.getElementById( id );
-      const scene = new phet.scenery.Node();
-      const display = new phet.scenery.Display( scene, {
-        width: container.clientWidth,
-        height: container.clientHeight,
-        accessibility: false,
-
-        // We want to allow text selection, and currently this is needed to allow it
-        allowCSSHacks: false,
-
-        // so Display input does not interfere with documentation links
-        listenToOnlyElement: true
-      } );
-      container.classList.add( 'exampleScene' );
-      container.appendChild( display.domElement );
-      draw( scene, display );
-      display.updateDisplay();
-
-      // Insert the code snippet after the container
-      const snippet = getCodeSnippet( draw );
-      if ( container.parentNode ) {
-        container.parentNode.insertBefore( snippet, container.nextSibling );
-      }
-    }
-  </script>
 
   <style type="text/css">
 
@@ -106,6 +76,51 @@
 </head>
 
 <body>
+
+<!-- SceneryStack, from the published npm package. It is loaded here rather than in the head because it needs document.body -->
+<script src="https://unpkg.com/scenerystack@3.0.0/dist/scenerystack.umd.min.js"></script>
+<script>
+  // This page uses the namespaces of the older standalone builds
+  window.phet = window.phet || {};
+  [ 'scenery', 'dot', 'kite', 'axon', 'phetCore' ].forEach( name => { window.phet[ name ] = window.scenerystack; } );
+
+  // The older builds turned assertions on and off through this global
+  window.assertions = window.assertions || {
+    enableAssert: window.scenerystack.enableAssert,
+    disableAssert: window.scenerystack.disableAssert,
+    enableAssertSlow: window.scenerystack.enableAssertSlow,
+    disableAssertSlow: window.scenerystack.disableAssertSlow
+  };
+</script>
+<script type="text/javascript">
+  phet.scenery.Utils.polyfillRequestAnimationFrame();
+
+  window.docExample = ( id, draw ) => {
+    const container = document.getElementById( id );
+    const scene = new phet.scenery.Node();
+    const display = new phet.scenery.Display( scene, {
+      width: container.clientWidth,
+      height: container.clientHeight,
+      accessibility: false,
+
+      // We want to allow text selection, and currently this is needed to allow it
+      allowCSSHacks: false,
+
+      // so Display input does not interfere with documentation links
+      listenToOnlyElement: true
+    } );
+    container.classList.add( 'exampleScene' );
+    container.appendChild( display.domElement );
+    draw( scene, display );
+    display.updateDisplay();
+
+    // Insert the code snippet after the container
+    const snippet = getCodeSnippet( draw );
+    if ( container.parentNode ) {
+      container.parentNode.insertBefore( snippet, container.nextSibling );
+    }
+  }
+</script>
 <div class="navbar navbar-inverse navbar-static-top">
   <div class="navbar-inner">
     <a class="brand" href="../">Scenery</a>

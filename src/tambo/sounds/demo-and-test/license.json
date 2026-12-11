@@ -39,14 +39,6 @@
     "license": "contact phethelp@colorado.edu",
     "notes": "created by Ashton Morris (PhET Interactive Simulations)"
   },
-  "thunder.mp3": {
-    "text": [
-      "CC-BY"
-    ],
-    "projectURL": "https://phet.colorado.edu",
-    "license": "contact phethelp@colorado.edu",
-    "notes": "see https://freesound.org/people/InspectorJ/sounds/360328/, note that author says no need to credit for non-commercial projects"
-  },
   "windsLoopC3Oscilloscope.mp3": {
     "text": [
       "Copyright 2019 University of Colorado Boulder"

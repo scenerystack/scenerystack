@@ -42,7 +42,7 @@ npm install
 
 # Start transpilation watch process (skip --live to just run once, if not can Ctrl-C out as desired).
 cd ../chipper
-bash ../perennial-alias/bin/sage run js/tasks/transpile.ts --all --live
+bash ../common/bin/sage run js/tasks/transpile.ts --all --live
 ```
 
 ### Viewing Plan and Documentation

@@ -44,6 +44,7 @@ module.exports = {
 
       // Prevent accidental importing of files from the TypeScript build output directory
       'chipper/dist',
+      'simstack/dist',
 
       // Relying on these in sim code can break PhET-iO playback, instead use Sim.dimensionProperty, see https://github.com/phetsims/joist/issues/768
       'window.innerWidth',

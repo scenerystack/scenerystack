@@ -26,7 +26,6 @@
   <script src="../../sherpa/lib/stats-r12.js"></script>
 
   <!-- Our code, in either the concatenated 'with comments' version or the minified version -->
-  <script src="../dist/scenery.min.js"></script>
 
 
   <style type="text/css">
@@ -54,6 +53,22 @@
 </head>
 
 <body>
+
+<!-- SceneryStack, from the published npm package. It is loaded here rather than in the head because it needs document.body -->
+<script src="https://unpkg.com/scenerystack@3.0.0/dist/scenerystack.umd.min.js"></script>
+<script>
+  // This page uses the namespaces of the older standalone builds
+  window.phet = window.phet || {};
+  [ 'scenery', 'dot', 'kite', 'axon', 'phetCore' ].forEach( name => { window.phet[ name ] = window.scenerystack; } );
+
+  // The older builds turned assertions on and off through this global
+  window.assertions = window.assertions || {
+    enableAssert: window.scenerystack.enableAssert,
+    disableAssert: window.scenerystack.disableAssert,
+    enableAssertSlow: window.scenerystack.enableAssertSlow,
+    disableAssertSlow: window.scenerystack.disableAssertSlow
+  };
+</script>
 
 <!-- our scene graph will be in this div -->
 <div id="main">

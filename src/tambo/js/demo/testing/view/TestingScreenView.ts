@@ -29,7 +29,7 @@ import lightning_png from '../../../../images/lightning_png.js';
 import checkboxChecked_mp3 from '../../../../sounds/checkboxChecked_mp3.js';
 import loonCall_mp3 from '../../../../sounds/demo-and-test/loonCall_mp3.js';
 import rhodesChord_mp3 from '../../../../sounds/demo-and-test/rhodesChord_mp3.js';
-import thunder_mp3 from '../../../../sounds/demo-and-test/thunder_mp3.js';
+import birdCall_mp3 from '../../../../sounds/demo-and-test/birdCall_mp3.js';
 import emptyApartmentBedroom06Resampled_mp3 from '../../../../sounds/emptyApartmentBedroom06Resampled_mp3.js';
 import nullSoundPlayer from '../../../nullSoundPlayer.js';
 import phetAudioContext from '../../../phetAudioContext.js';
@@ -271,7 +271,7 @@ class LongSoundTestPanel extends Node {
       lightningBoltVisibleTimeout = null;
     };
 
-    // button that will trigger thunder and lightning
+    // button that will trigger lightning and its sound
     const fireLightningButton = new TextPushButton( 'Lightning', {
       font: FONT,
       listener: () => {
@@ -287,47 +287,47 @@ class LongSoundTestPanel extends Node {
       fireLightningButton.enabled = !lightningBoltVisible;
     } );
 
-    const thunderSoundEnabledProperty = new BooleanProperty( true );
+    const lightningSoundEnabledProperty = new BooleanProperty( true );
 
-    // sound generator for thunder
-    const thunderSoundClip = new SoundClip( thunder_mp3, {
-      enabledProperty: thunderSoundEnabledProperty,
+    // sound generator for the sound that plays with the lightning
+    const lightningSoundClip = new SoundClip( birdCall_mp3, {
+      enabledProperty: lightningSoundEnabledProperty,
       initiateWhenDisabled: true,
       associatedViewNode: fireLightningButton
     } );
-    soundManager.addSoundGenerator( thunderSoundClip );
+    soundManager.addSoundGenerator( lightningSoundClip );
     lightningBoltVisibleProperty.link( visible => {
       if ( visible ) {
-        thunderSoundClip.play();
+        lightningSoundClip.play();
       }
     } );
 
-    // check box that controls whether the thunderSoundClip sound is locally enabled
-    const thunderEnabledCheckbox = new Checkbox(
-      thunderSoundEnabledProperty,
+    // check box that controls whether the lightningSoundClip sound is locally enabled
+    const lightningSoundEnabledCheckbox = new Checkbox(
+      lightningSoundEnabledProperty,
       new Text( 'Enabled', { font: FONT } ),
       { boxWidth: CHECKBOX_SIZE }
     );
 
-    // check box that controls whether the thunderSoundClip sound can be initiated when disabled
-    const initiateThunderWhenDisabledProperty = new BooleanProperty( thunderSoundClip.initiateWhenDisabled );
-    initiateThunderWhenDisabledProperty.linkAttribute( thunderSoundClip, 'initiateWhenDisabled' );
-    const initiateThunderWhenDisabledCheckbox = new Checkbox( initiateThunderWhenDisabledProperty, new Text( 'Initiate when disabled', { font: FONT } ), { boxWidth: CHECKBOX_SIZE } );
+    // check box that controls whether the lightningSoundClip sound can be initiated when disabled
+    const initiateLightningSoundWhenDisabledProperty = new BooleanProperty( lightningSoundClip.initiateWhenDisabled );
+    initiateLightningSoundWhenDisabledProperty.linkAttribute( lightningSoundClip, 'initiateWhenDisabled' );
+    const initiateLightningSoundWhenDisabledCheckbox = new Checkbox( initiateLightningSoundWhenDisabledProperty, new Text( 'Initiate when disabled', { font: FONT } ), { boxWidth: CHECKBOX_SIZE } );
 
-    // lay out the set of controls for the thunderSoundClip
-    const thunderControl = new VBox( {
+    // lay out the set of controls for the lightningSoundClip
+    const lightningSoundControl = new VBox( {
       children: [
-        new Text( 'Thunder: ', { font: new PhetFont( 16 ) } ),
-        thunderEnabledCheckbox,
-        initiateThunderWhenDisabledCheckbox
+        new Text( 'Lightning sound: ', { font: new PhetFont( 16 ) } ),
+        lightningSoundEnabledCheckbox,
+        initiateLightningSoundWhenDisabledCheckbox
       ],
       align: 'left',
       spacing: 8
     } );
 
-    // panel where thunderSoundClip and lightning are controlled
+    // panel where lightningSoundClip and lightning are controlled
     const lightningControlPanel = new Panel(
-      new HBox( { children: [ fireLightningButton, thunderControl ], spacing: 14, align: 'top' } ),
+      new HBox( { children: [ fireLightningButton, lightningSoundControl ], spacing: 14, align: 'top' } ),
       {
         xMargin: 10,
         yMargin: 8,
@@ -356,7 +356,7 @@ class LongSoundTestPanel extends Node {
     // dispose function
     this.disposeLongSoundTestPanel = () => {
       isResettingAllProperty.unlink( resetHandler );
-      soundManager.removeSoundGenerator( thunderSoundClip );
+      soundManager.removeSoundGenerator( lightningSoundClip );
       lightningBoltVisibleTimeout && stepTimer.clearTimeout( lightningBoltVisibleTimeout );
     };
   }

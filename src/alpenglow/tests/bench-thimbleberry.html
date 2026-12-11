@@ -35,13 +35,15 @@
 <body>
 
 <script type="module">
-  import '../../chipper/dist/js/scenerystack/src/scenery/js/main.js';
-  import '../../chipper/dist/js/scenerystack/src/alpenglow/js/main.js';
-  import '../../chipper/dist/js/scenerystack/src/phet-core/js/main.js';
-  import '../../chipper/dist/js/scenerystack/src/axon/js/main.js';
-  import '../../chipper/dist/js/scenerystack/src/dot/js/main.js';
-  import '../../chipper/dist/js/scenerystack/src/kite/js/main.js';
-  import '../../chipper/dist/js/scenerystack/src/utterance-queue/js/main.js';
+  // This page loads transpiled code from the simstack project's dist/, so it only works inside totality. See https://github.com/phetsims/totality/issues/880
+  /* eslint-disable phet/no-import-outside-scenerystack */
+  import '../../../../simstack/dist/js/scenerystack/src/scenery/js/main.js';
+  import '../../../../simstack/dist/js/scenerystack/src/alpenglow/js/main.js';
+  import '../../../../simstack/dist/js/scenerystack/src/phet-core/js/main.js';
+  import '../../../../simstack/dist/js/scenerystack/src/axon/js/main.js';
+  import '../../../../simstack/dist/js/scenerystack/src/dot/js/main.js';
+  import '../../../../simstack/dist/js/scenerystack/src/kite/js/main.js';
+  import '../../../../simstack/dist/js/scenerystack/src/utterance-queue/js/main.js';
   import { // eslint-disable-line phet/single-line-import
     benchRunner,
     gpuTiming
@@ -57,7 +59,7 @@
     Routine,
     Procedure,
     DeviceContext
-  } from '../../chipper/dist/js/scenerystack/src/alpenglow/js/imports.js';
+  } from '../../../../simstack/dist/js/scenerystack/src/alpenglow/js/imports.js';
 
   console.log( 'loaded' );
 

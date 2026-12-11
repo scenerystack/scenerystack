@@ -30,15 +30,17 @@ Unlike all the other tests, this test runs in unbuilt mode, and uses ES6 modules
 <body>
 <div id="example-scene"></div>
 <script type="module">
+  // This page loads transpiled code from the simstack project's dist/, so it only works inside totality. See https://github.com/phetsims/totality/issues/880
+  /* eslint-disable phet/no-import-outside-scenerystack */
 
-  import Node from '../../chipper/dist/js/scenerystack/src/scenery/js/nodes/Node.js';
-  import Path from '../../chipper/dist/js/scenerystack/src/scenery/js/nodes/Path.js';
-  import HBox from '../../chipper/dist/js/scenerystack/src/scenery/js/layout/nodes/HBox.js';
-  import VBox from '../../chipper/dist/js/scenerystack/src/scenery/js/layout/nodes/VBox.js';
-  import Display from '../../chipper/dist/js/scenerystack/src/scenery/js/display/Display.js';
-  import AlignGroup from '../../chipper/dist/js/scenerystack/src/scenery/js/layout/constraints/AlignGroup.js';
+  import Node from '../../../../simstack/dist/js/scenerystack/src/scenery/js/nodes/Node.js';
+  import Path from '../../../../simstack/dist/js/scenerystack/src/scenery/js/nodes/Path.js';
+  import HBox from '../../../../simstack/dist/js/scenerystack/src/scenery/js/layout/nodes/HBox.js';
+  import VBox from '../../../../simstack/dist/js/scenerystack/src/scenery/js/layout/nodes/VBox.js';
+  import Display from '../../../../simstack/dist/js/scenerystack/src/scenery/js/display/Display.js';
+  import AlignGroup from '../../../../simstack/dist/js/scenerystack/src/scenery/js/layout/constraints/AlignGroup.js';
 
-  import iconList from '../../chipper/dist/js/scenerystack/src/sherpa/js/fontawesome-5/iconList.js';
+  import iconList from '../../../../simstack/dist/js/scenerystack/src/sherpa/js/fontawesome-5/iconList.js';
 
   // Create a scene graph over the block-level element. Everything inside is replaced
   const scene = new Node();

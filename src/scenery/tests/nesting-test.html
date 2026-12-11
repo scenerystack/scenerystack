@@ -14,7 +14,6 @@
   <script src="../../sherpa/lib/canvg-1.3.js"></script>
 
   <!-- Our code, in either the concatenated 'with comments' version or the minified version -->
-  <script src="../dist/scenery.min.js"></script>
 
 
   <style type="text/css">
@@ -35,10 +34,38 @@
 
 <body>
 
+<!-- SceneryStack, from the published npm package. It is loaded here rather than in the head because it needs document.body -->
+<script src="https://unpkg.com/scenerystack@3.0.0/dist/scenerystack.umd.min.js"></script>
+<script>
+  // This page uses the namespaces of the older standalone builds
+  window.phet = window.phet || {};
+  [ 'scenery', 'dot', 'kite', 'axon', 'phetCore' ].forEach( name => { window.phet[ name ] = window.scenerystack; } );
+
+  // The older builds turned assertions on and off through this global
+  window.assertions = window.assertions || {
+    enableAssert: window.scenerystack.enableAssert,
+    disableAssert: window.scenerystack.disableAssert,
+    enableAssertSlow: window.scenerystack.enableAssertSlow,
+    disableAssertSlow: window.scenerystack.disableAssertSlow
+  };
+</script>
+
 <div id="main" style="width: 512px; height: 512px;" class="scene"></div>
 <script>
+  // Scene was removed from Scenery. This makes a root Node shown by a Display in the element, with the methods these
+  // tests called on a Scene.
+  const createScene = element => {
+    const scene = new phet.scenery.Node();
+    const display = new phet.scenery.Display( scene, { container: element } );
+    scene.updateScene = () => display.updateDisplay();
+    scene.initializeEvents = () => display.initializeEvents();
+    scene.resizeOnWindowResize = () => display.resizeOnWindowResize();
+    scene.updateOnRequestAnimationFrame = () => display.updateOnRequestAnimationFrame();
+    return scene;
+  };
 
-  const mainScene = new phet.scenery.Scene( document.getElementById( 'main' ) );
+
+  const mainScene = createScene( document.getElementById( 'main' ) );
   mainScene.addChild( new phet.scenery.Path( phet.kite.Shape.rectangle( 0, 0, 512, 512 ), {
     fill: '#ffffaa'
   } ) );
@@ -46,7 +73,7 @@
   const div = document.createElement( 'div' );
   div.style.width = '256px';
   div.style.height = '256px';
-  const nestedScene = new phet.scenery.Scene( div );
+  const nestedScene = createScene( div );
   nestedScene.addChild( new phet.scenery.Path( phet.kite.Shape.rectangle( 0, 0, 256, 256 ), {
     fill: '#aaffff'
   } ) );

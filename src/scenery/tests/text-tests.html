@@ -14,7 +14,6 @@
   <script src="../../sherpa/lib/canvg-1.3.js"></script>
 
   <!-- Our code, in either the concatenated 'with comments' version or the minified version -->
-  <script src="../dist/scenery.min.js"></script>
 
 
   <style type="text/css">
@@ -51,6 +50,22 @@
 
 <body>
 
+<!-- SceneryStack, from the published npm package. It is loaded here rather than in the head because it needs document.body -->
+<script src="https://unpkg.com/scenerystack@3.0.0/dist/scenerystack.umd.min.js"></script>
+<script>
+  // This page uses the namespaces of the older standalone builds
+  window.phet = window.phet || {};
+  [ 'scenery', 'dot', 'kite', 'axon', 'phetCore' ].forEach( name => { window.phet[ name ] = window.scenerystack; } );
+
+  // The older builds turned assertions on and off through this global
+  window.assertions = window.assertions || {
+    enableAssert: window.scenerystack.enableAssert,
+    disableAssert: window.scenerystack.disableAssert,
+    enableAssertSlow: window.scenerystack.enableAssertSlow,
+    disableAssertSlow: window.scenerystack.disableAssertSlow
+  };
+</script>
+
 <div id="bounds" class="scene"></div>
 
 <svg width="1024px" height="1024px" xmlns="http://www.w3.org/2000/svg" version="1.1">
@@ -81,6 +96,18 @@
 <div id="main" class="scene"></div>
 
 <script>
+  // Scene was removed from Scenery. This makes a root Node shown by a Display in the element, with the methods these
+  // tests called on a Scene.
+  const createScene = element => {
+    const scene = new phet.scenery.Node();
+    const display = new phet.scenery.Display( scene, { container: element } );
+    scene.updateScene = () => display.updateDisplay();
+    scene.initializeEvents = () => display.initializeEvents();
+    scene.resizeOnWindowResize = () => display.resizeOnWindowResize();
+    scene.updateOnRequestAnimationFrame = () => display.updateOnRequestAnimationFrame();
+    return scene;
+  };
+
 
   /*eslint-disable*/ // TODO: fix lint https://github.com/phetsims/chipper/issues/1405
 
@@ -111,9 +138,7 @@
    *----------------------------------------------------------------------------*/
 
   // initialize our scene
-  var scene = new phet.scenery.Scene( main, {
-    // preferredSceneLayerType: phet.scenery.SVGDefaultLayerType
-  } );
+  var scene = createScene( main );
 
   var textA = new phet.scenery.Text( str, {
     x: 50,
@@ -170,7 +195,7 @@
    * Displays of bounds for accuracy
    *----------------------------------------------------------------------------*/
 
-  var boundsScene = new phet.scenery.Scene( document.getElementById( 'bounds' ) );
+  var boundsScene = createScene( document.getElementById( 'bounds' ) );
   boundsScene.addChild( new phet.scenery.Path( phet.kite.Shape.bounds( svgBoundsA ), {
     fill: 'rgba(255,0,0,0.1)'
   } ) );

@@ -26,7 +26,7 @@ const isModelScreenViewFolder = /[\\/]model[\\/]view[\\/]/; // for the rare case
 const DEFAULT_PROJECT_DIRECTORY = path.resolve( __dirname, '../../../../..' );
 
 // The name that code imports the barrel by, and where the barrel is in the SceneryStack project. These repeat
-// BARREL_NAME and BARREL_FILE of sceneryStackImports.ts in perennial-alias/js/common, which a lint rule cannot import,
+// BARREL_NAME and BARREL_FILE of sceneryStackImports.ts in simstack's sim-tooling/build-tools/js/common, which a lint rule cannot import,
 // since the editor runs lint rules without a TypeScript loader.
 const BARREL = 'scenerystack';
 const BARREL_FILE = 'src/index.ts';

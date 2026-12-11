@@ -5,7 +5,7 @@
  * to name a whole string, never a group of strings.
  *
  * A build includes only the strings a sim uses, and finds them by reading its source as text for chains such as
- * `MySimFluent.a11y.speed.headingStringProperty` (see chipper/js/build-system/getStringMap.ts). A chain that stops at a group,
+ * `MySimFluent.a11y.speed.headingStringProperty` (see sim-tooling/build-tools/js/build-system/getStringMap.ts). A chain that stops at a group,
  * as in `const a11y = MySimFluent.a11y`, hides the rest of the path from that scan: the strings reached through the
  * alias are left out of the build, and the built sim fails with "no value for string". The unbuilt sim loads the whole
  * strings file, so nothing else notices. See https://github.com/phetsims/chipper/issues/1661 for why the build does

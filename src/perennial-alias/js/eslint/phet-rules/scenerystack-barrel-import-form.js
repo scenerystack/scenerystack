@@ -10,7 +10,7 @@
  *
  * The barrel is never loaded. A tool that transpiles or bundles source replaces each import from it with imports of
  * the files the names come from, so each name has to be written out. That replacement fails on any other form, and
- * this rule says so in the editor first. See sceneryStackImports.ts in perennial-alias/js/common and
+ * this rule says so in the editor first. See sceneryStackImports.ts in simstack's sim-tooling/build-tools/js/common and
  * https://github.com/phetsims/totality/issues/849
  *
  * Only files outside the SceneryStack project are checked. The project's libraries may not import the barrel at all,

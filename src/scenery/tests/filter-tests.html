@@ -33,14 +33,16 @@
 <body>
 
 <script type="module">
+  // This page loads transpiled code from the simstack project's dist/, so it only works inside totality. See https://github.com/phetsims/totality/issues/880
+  /* eslint-disable phet/no-import-outside-scenerystack */
 
-import Node from '../../chipper/dist/js/scenerystack/src/scenery/js/nodes/Node.js';
-import HBox from '../../chipper/dist/js/scenerystack/src/scenery/js/layout/nodes/HBox.js';
-import Rectangle from '../../chipper/dist/js/scenerystack/src/scenery/js/nodes/Rectangle.js';
-import Text from '../../chipper/dist/js/scenerystack/src/scenery/js/nodes/Text.js';
-import Display from '../../chipper/dist/js/scenerystack/src/scenery/js/display/Display.js';
-import Grayscale from '../../chipper/dist/js/scenerystack/src/scenery/js/filters/Grayscale.js';
-import LinearGradient from '../../chipper/dist/js/scenerystack/src/scenery/js/util/LinearGradient.js';
+import Node from '../../../../simstack/dist/js/scenerystack/src/scenery/js/nodes/Node.js';
+import HBox from '../../../../simstack/dist/js/scenerystack/src/scenery/js/layout/nodes/HBox.js';
+import Rectangle from '../../../../simstack/dist/js/scenerystack/src/scenery/js/nodes/Rectangle.js';
+import Text from '../../../../simstack/dist/js/scenerystack/src/scenery/js/nodes/Text.js';
+import Display from '../../../../simstack/dist/js/scenerystack/src/scenery/js/display/Display.js';
+import Grayscale from '../../../../simstack/dist/js/scenerystack/src/scenery/js/filters/Grayscale.js';
+import LinearGradient from '../../../../simstack/dist/js/scenerystack/src/scenery/js/util/LinearGradient.js';
 
 const scene = new Node();
 const display = new Display( scene, {
