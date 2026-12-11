@@ -3,8 +3,6 @@
 /**
  * Hooks for `npm create scenerystack@latest`.
  *
- * NOTE: if testing locally, do something like `npx --prefix ../git/scenerystack scenerystack checkout`
- *
  * @author Jonathan Olson (PhET Interactive Simulations)
  */
 

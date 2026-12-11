@@ -120,7 +120,7 @@ const findBabelDirectory = (): string => {
 const BABEL_DIRECTORY = path.relative( BUILD_DIRECTORY, findBabelDirectory() ).replaceAll( path.sep, '/' );
 
 // Files of the project that the build directory needs a copy of, to be built and published as the package
-const PACKAGE_FILES = [ 'package.json', 'tsconfig.dev.json', 'rollup.config.mjs', '.madgerc', 'README.md', 'LICENSE', 'CHANGELOG.md', 'bin/scenerystack.js' ];
+const PACKAGE_FILES = [ 'package.json', 'tsconfig.dev.json', 'rollup.config.mjs', '.madgerc', 'README.md', 'LICENSE', 'CHANGELOG.md' ];
 
 /**
  * Makes the build directory ready and moves into it: the package's own files, the hand-written sources that the

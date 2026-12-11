@@ -11,35 +11,25 @@ See [scenerystack.org](https://scenerystack.org) for more information.
 npm install scenerystack
 ```
 
-## Building Latest Sources
+## Building from Source
 
-In an empty directory, run:
-
-```bash
-npx scenerystack checkout
-```
-
-This will clone all of the needed SceneryStack repositories into the current directory. If run multiple times, it will update the checkout with newer sources.
-
-To build, then run:
+All of SceneryStack is in this repository, with each library under `src/`. Clone it, along with
+[babel](https://github.com/phetsims/babel), which holds the translated strings, and build:
 
 ```bash
-npx scenerystack build
+git clone https://github.com/scenerystack/scenerystack.git
+cd scenerystack
+git clone https://github.com/phetsims/babel.git babel
+npm ci
+npm run build
 ```
 
-The build version of scenerystack will be available under `./scenerystack`. You can refer to this built copy in your package.json's dependencies with `"scenerystack": "file:../scenerystack""` (or equivalent path).
-
-## Building Specific Versions
-
-Alternatively if you want to make modifications to a specific version of the scenerystack package, you can check out a specific version and build:
-
-```bash
-npx scenerystack checkout 0.0.14
-npx scenerystack build
-```
+The built package is in `build/`. Refer to it in your package.json's dependencies with
+`"scenerystack": "file:../scenerystack/build"` (or the equivalent path).
 
 ## Modifying SceneryStack
 
-SceneryStack code is split across multiple repositories. All of these repositories will be cloned into the current directory when you run `npx scenerystack checkout`. You can make modifications to any of these repositories, and then run `npx scenerystack build` to build the entire stack.
+Each library's source is in `src/<library>/js/`, such as `src/scenery/js/`. Make your changes there, then run
+`npm run build` again.
 
-[scenerystack.org](https://scenerystack.org) has more information about each repository. All of the repositories are hosted at https://github.com/phetsims/, e.g. https://github.com/phetsims/scenery.
+[scenerystack.org](https://scenerystack.org) has more information about each library.

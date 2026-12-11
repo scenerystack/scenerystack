@@ -54,9 +54,9 @@ Contributing is streamlined with the following steps:
 
 ### 2. Checkout SceneryStack and Make Changes
 
-1. Get the latest code for SceneryStack and checkout each SceneryStack repository (See [Modifying SceneryStack](learn/modifying-scenerystack.md#getting-the-latest-code) for more details or for checking out specific versions:
+1. Get the latest code for SceneryStack (see [Modifying SceneryStack](learn/modifying-scenerystack.md#getting-the-code) for more details):
         ```sh
-        npx scenerystack checkout
+        git clone https://github.com/scenerystack/scenerystack.git
         ```
 2. Make your changes in the appropriate repository.
 3. Ensure that your changes are in sync with the latest changes in the `main` branch.
