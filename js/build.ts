@@ -309,7 +309,6 @@ export default stringRepos;` );
   const removedNamespacePatterns: string[] = [];
   const exportEntries: Record<string, ExportEntry[]> = {
     // Our main export points are listed below.
-    'adapted-from-phet': [],
     alpenglow: [],
     assert: [],
     axon: [],
@@ -890,8 +889,9 @@ type NumberLiteral = {
           if ( repo === 'joist' && destPath.includes( 'splash.' ) ) {
             exportFile = 'splash';
           }
-          if ( destPath.includes( 'adapted-from-phet' ) && repo === 'brand' ) {
-            exportFile = 'adapted-from-phet';
+          // joist holds the brand namespace and its type, which apps use to register their own brand
+          if ( repo === 'joist' && /^(brand|TBrand)\.[jt]s$/.test( path.basename( destPath ) ) ) {
+            exportFile = 'brand';
           }
           if ( repo === 'scenerystack' ) {
             // ENSURE it gets mapped

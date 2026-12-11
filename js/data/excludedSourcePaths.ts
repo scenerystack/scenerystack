@@ -9,8 +9,6 @@
 export const excludedSourcePaths = [
   'eslint.config.mjs',
   'alpenglow/tests',
-  'brand/phet',
-  'brand/phet-io',
   'chipper/data',
   'chipper/js/common',
   'chipper/js/data',
@@ -63,9 +61,6 @@ export const excludedSourcePaths = [
   'tappi/doc',
   'vegas/assets',
   'load-unbuilt-strings.',
-
-  // we will create our own brand when needed.
-  'brand/adapted-from-phet/js/Brand.',
 
   // tappi's demo and entry point, and the chart that only the demo uses.
   'tappi/js/demo/patterns/PatternsScreen',

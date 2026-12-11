@@ -132,7 +132,7 @@
      */
     brand: {
       type: 'string',
-      defaultValue: 'adapted-from-phet'
+      defaultValue: 'phet'
     },
 
     /**
@@ -1099,7 +1099,7 @@
      * See https://github.com/phetsims/brand/issues/11
      * @returns {string}
      */
-    window.phet.chipper.brand = window.phet.chipper.brand || phet.chipper.queryParameters.brand || 'adapted-from-phet';
+    window.phet.chipper.brand = window.phet.chipper.brand || phet.chipper.queryParameters.brand || 'phet';
 
     // {string|null} - See documentation of stringTest query parameter - we need to support this during build, where
     //                 there aren't any query parameters.

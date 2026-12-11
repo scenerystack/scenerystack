@@ -23,9 +23,11 @@ let phetioEngine: TPhetioEngine | null = null;
 
 const unlockBrand = asyncLoader.createLock( { name: 'brand' } );
 
-// The development server rewrites this to Brand.ts, since esbuild matches a dynamic import's pattern against files on
-// disk, see simLauncherRewrite in dev-server.ts
-import( /* webpackMode: "eager" */ `../../brand/${phet.chipper.brand}/js/Brand.js` )
+// PhET's brands are in SimStack, since they are part of PhET's sims. This file is not part of the SceneryStack package,
+// whose apps register their own brand. The development server rewrites this to Brand.ts, since esbuild matches a dynamic
+// import's pattern against files on disk, see simLauncherRewrite in dev-server.ts
+// eslint-disable-next-line phet/no-import-outside-scenerystack
+import( /* webpackMode: "eager" */ `../../../../simstack/sim-common/brand/${phet.chipper.brand}/js/Brand.js` )
   .then( module => unlockBrand() )
   .catch( err => assert && assert( false, err ) );
 

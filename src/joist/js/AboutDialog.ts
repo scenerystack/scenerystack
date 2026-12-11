@@ -11,7 +11,7 @@ import DerivedStringProperty from '../../axon/js/DerivedStringProperty.js';
 import stepTimer from '../../axon/js/stepTimer.js';
 import TinyProperty from '../../axon/js/TinyProperty.js';
 import type { TReadOnlyProperty } from '../../axon/js/TReadOnlyProperty.js';
-import type TBrand from '../../brand/js/TBrand.js';
+import type TBrand from './TBrand.js';
 import optionize, { type EmptySelfOptions } from '../../phet-core/js/optionize.js';
 import StringUtils from '../../phetcommon/js/util/StringUtils.js';
 import PhetFont from '../../scenery-phet/js/PhetFont.js';

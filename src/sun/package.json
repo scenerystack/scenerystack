@@ -20,7 +20,6 @@
     },
     "supportedBrands": [
       "phet",
-      "adapted-from-phet",
       "phet-io"
     ],
     "phet-io": {

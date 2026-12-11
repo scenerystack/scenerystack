@@ -37,9 +37,9 @@ See the [PhET website page regarding simulation development](https://phet.colora
 
 ### "How do I create my own brand for my simulation project?"
 
-Instructions for creating your own brand can be found in the [`brand` repository README](https://github.com/phetsims/brand?tab=readme-ov-file#readme).
+Each sim template sets its brand in two files. `src/brand.ts` registers a `TBrand` object with `brand.register( 'Brand', Brand )`, both from `scenerystack/brand`: change its `id`, name, links and logos to your own. `src/init.ts` passes the same `id` to `init` as `brand`, and your splash image as `splashDataURI`.
 
-Note: The "phet" and "phet-io" brands are reserved for use by PhET Interactive Simulations only. The PhET logo is a registered trademark and is only permitted for use by the PhET team at the University of Colorado. The "adapted-from-phet" brand is encouraged for usage in simulations with minor modifications. It provides a black-and-white "Adapted from PhET" logo. This brand can also be used for new simulations based on the PhET libraries, but another option is to create your own brand, which will allow you to easily integrate your own splash screen, company logo and other features.
+Note: The "phet" and "phet-io" brands are reserved for use by PhET Interactive Simulations only, and are not part of SceneryStack. The PhET logo is a registered trademark and is only permitted for use by the PhET team at the University of Colorado.
 
 ### "Do I have to brand my SceneryStack projects with PhET?"
 

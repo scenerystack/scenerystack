@@ -36,7 +36,6 @@
   "include": [
     /* actual entry points (barrel files mostly) */
     "src/index.ts",
-    "src/adapted-from-phet.ts",
     "src/alpenglow.ts",
     "src/assert.ts",
     "src/axon.ts",
@@ -81,7 +80,6 @@
     "src/axon/js/**/*",
     "src/babel/**/*",
     "src/bamboo/js/**/*",
-    "src/brand/js/**/*",
     "src/chipper/js/**/*",
     "src/dot/js/**/*",
     "src/joist/js/**/*",
@@ -109,7 +107,6 @@
     "src/vegas/sounds/**/*",
 
     /* Images */
-    "src/brand/adapted-from-phet/images/**/*",
     "src/joist/images/**/*",
     "src/scenery-phet/images/**/*",
     "src/scenery-phet/mipmaps/**/*",

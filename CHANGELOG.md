@@ -4,6 +4,8 @@
 
 ### Changed
 
+- **Breaking:** The `scenerystack/adapted-from-phet` entry point is removed, with its `logo_png`, `logoOnWhite_png` and `splash_svg`, and so is `getLinks` from `scenerystack/brand`, which returned PhET's own links. PhET's brands are not part of SceneryStack. Register your own brand instead, as the sim templates do in `src/brand.ts`.
+- `TBrand` now has a `LinkObject` type for the links its `getLinks` returns, also exported from `scenerystack/brand`.
 - **Breaking:** The `Locale` type is now an alias for `string` instead of a union of locale codes, and it is exported from `scenerystack/perennial` instead of `scenerystack/joist`. `PerennialLocale` is removed; use `Locale`.
 - **Breaking:** `PerennialStringMap` renamed to `FlatStringMap`.
 - **Breaking:** `PerennialSim` renamed to `SimName`.

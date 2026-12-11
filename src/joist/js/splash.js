@@ -213,11 +213,11 @@
   }
   else {
 
-    // Identify the brand (assume generated brand if not provided with query parameters)
+    // Identify the brand, phet if not given with a query parameter
     const brandMatch = location.search.match( /brand=([^&]+)/ );
-    const brand = brandMatch ? decodeURIComponent( brandMatch[ 1 ] ) : 'adapted-from-phet';
-    splashImage.src = scriptURL ? new URL( `../../brand/${brand}/images/splash.svg`, scriptURL ).href :
-                      `../brand/${brand}/images/splash.svg`;
+    const brand = brandMatch ? decodeURIComponent( brandMatch[ 1 ] ) : 'phet';
+    splashImage.src = scriptURL ? new URL( `../../../../simstack/sim-common/brand/${brand}/images/splash.svg`, scriptURL ).href :
+                      `../../../simstack/sim-common/brand/${brand}/images/splash.svg`;
   }
 
   // Do not allow zoom from input on the splash screen.

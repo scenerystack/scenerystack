@@ -11,8 +11,7 @@
     "requirejsNamespace": "VEGAS",
     "runnable": true,
     "supportedBrands": [
-      "phet",
-      "adapted-from-phet"
+      "phet"
     ],
     "simFeatures": {
       "supportsSound": true,

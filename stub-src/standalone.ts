@@ -4,7 +4,7 @@
  * Imports everything (excluding sim), and returns the global 'phet' object.
  * @author Jonathan Olson (PhET Interactive Simulations)
  *
- * Not including adapted-from-phet/brand/sim/splash for "standalone"
+ * Not including brand/sim/splash for "standalone"
  */
 
 // eslint-disable-next-line phet/bad-typescript-text

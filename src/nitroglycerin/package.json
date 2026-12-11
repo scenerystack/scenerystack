@@ -10,8 +10,7 @@
     "requirejsNamespace": "NITROGLYCERIN",
     "runnable": true,
     "supportedBrands": [
-      "phet",
-      "adapted-from-phet"
+      "phet"
     ],
     "supportsOutputJS": true,
     "simFeatures": {

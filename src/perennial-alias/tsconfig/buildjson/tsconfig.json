@@ -3,15 +3,6 @@
   // Entry points from build.json, see sim-tooling/build-tools/build.json
   "include": [
     "../../../axon/js/**/*",
-    "../../../brand/adapted-from-phet/images/**/*",
-    "../../../brand/adapted-from-phet/js/Brand.ts",
-    "../../../brand/js/TBrand.ts",
-    "../../../brand/js/brand.ts",
-    "../../../brand/js/getLinks.ts",
-    "../../../brand/phet-io/images/**/*",
-    "../../../brand/phet-io/js/Brand.ts",
-    "../../../brand/phet/images/**/*",
-    "../../../brand/phet/js/Brand.ts",
     "../../../chipper/js/LocalizedString.ts",
     "../../../chipper/js/LocalizedStringProperty.ts",
     "../../../chipper/js/browser/FluentUtils.ts",

@@ -33,8 +33,7 @@
         "requirejsNamespace": "NITROGLYCERIN",
         "runnable": true,
         "supportedBrands": [
-          "phet",
-          "adapted-from-phet"
+          "phet"
         ],
         "supportsOutputJS": true,
         "simFeatures": {
@@ -77,9 +76,9 @@
     ];
   window.phet.chipper.allowLocaleSwitching = true;
 
-  // Identify the brand (assume generated brand if not provided with query parameters)
+  // Identify the brand, phet if not given with a query parameter
   const brandMatch = location.search.match( /brand=([^&]+)/ );
-  const brand = brandMatch ? decodeURIComponent( brandMatch[ 1 ] ) : 'adapted-from-phet';
+  const brand = brandMatch ? decodeURIComponent( brandMatch[ 1 ] ) : 'phet';
 
   // Preloads, with more included for phet-io brand
   let preloads = [

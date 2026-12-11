@@ -11,7 +11,6 @@ export const scenerystackRepos = [
   'alpenglow',
   'axon',
   'bamboo',
-  'brand',
   'chipper',
   'dot',
   'joist',

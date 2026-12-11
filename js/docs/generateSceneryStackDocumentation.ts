@@ -25,7 +25,6 @@ const execFileAsync = promisify( execFile );
 
 // NOTE: This is the order of entry points in documentation
 const entryPoints = [
-  'adapted-from-phet',
   'alpenglow',
   'axon',
   'assert',

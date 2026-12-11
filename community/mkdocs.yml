@@ -188,10 +188,6 @@ nav:
     - Supported Browsers: reference/supported-browsers.md
     - API:
 ### AUTO-GENERATE BELOW
-      - adapted-from-phet:
-        - logo_png: reference/api/adapted-from-phet/logo_png.md
-        - logoOnWhite_png: reference/api/adapted-from-phet/logoOnWhite_png.md
-        - splash_svg: reference/api/adapted-from-phet/splash_svg.md
       - alpenglow:
         - abs_i64WGSL: reference/api/alpenglow/abs_i64WGSL.md
         - add_i64_i64WGSL: reference/api/alpenglow/add_i64_i64WGSL.md
@@ -606,7 +602,6 @@ nav:
         - UpDownArrowPlot: reference/api/bamboo/UpDownArrowPlot.md
       - brand:
         - brand: reference/api/brand/brand.md
-        - getLinks: reference/api/brand/getLinks.md
         - madeWithSceneryStackOnDark: reference/api/brand/madeWithSceneryStackOnDark.md
         - madeWithSceneryStackOnDarkDataURI: reference/api/brand/madeWithSceneryStackOnDarkDataURI.md
         - madeWithSceneryStackOnDarkSVG: reference/api/brand/madeWithSceneryStackOnDarkSVG.md

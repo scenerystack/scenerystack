@@ -8,8 +8,7 @@
   },
   "phet": {
     "supportedBrands": [
-      "phet",
-      "adapted-from-phet"
+      "phet"
     ],
     "generatedUnitTests": true,
     "requirejsNamespace": "SCENERY",

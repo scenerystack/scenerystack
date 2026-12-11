@@ -11,8 +11,7 @@
     "requirejsNamespace": "TWIXT",
     "runnable": true,
     "supportedBrands": [
-      "phet",
-      "adapted-from-phet"
+      "phet"
     ],
     "supportsOutputJS": true,
     "simFeatures": {

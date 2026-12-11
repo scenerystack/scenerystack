@@ -10,7 +10,7 @@
 
 import Multilink from '../../axon/js/Multilink.js';
 import type { TReadOnlyProperty } from '../../axon/js/TReadOnlyProperty.js';
-import type TBrand from '../../brand/js/TBrand.js';
+import type TBrand from './TBrand.js';
 import IntentionalAny from '../../phet-core/js/types/IntentionalAny.js';
 import AriaHasPopUpMutator from '../../scenery/js/accessibility/pdom/AriaHasPopUpMutator.js';
 import Image from '../../scenery/js/nodes/Image.js';
@@ -33,7 +33,7 @@ import UpdateState from './UpdateState.js';
 // The primary logo is 108px high and we have been scaling it at 0.28 to make it look good even on higher resolution
 // displays.  The logo will be scaled up to 108px high so the rest of the layout code will work smoothly
 // Scale to the same height as the PhET logo, so that layout code works correctly.
-// height of the PhET logo, brand/phet/images/logo.png or brand/adapted-from-phet/images/logo.png
+// height of the PhET logo, simstack/sim-common/brand/phet/images/logo.png
 const PHET_LOGO_HEIGHT = 108;
 const PHET_LOGO_SCALE = 0.28; // scale applied to the PhET logo
 
@@ -57,7 +57,7 @@ class PhetButton extends JoistButton {
     // These PhET logos have atypical alignment, relying on the whitespace at the top of the image to center the logo,
     // and aligning the kebab menu with the BOTTOM of the image, not the center.
     // If this is false, we'll just center-align things.
-    const hasCustomAlignment = Brand.id === 'phet' || Brand.id === 'phet-io' || Brand.id === 'adapted-from-phet';
+    const hasCustomAlignment = Brand.id === 'phet' || Brand.id === 'phet-io';
 
     // The logo images are loaded from the brand which is selected via query parameter (during unbuilt mode)
     // or a grunt option (during the build), please see initialize-globals.js window.phet.chipper.brand for more

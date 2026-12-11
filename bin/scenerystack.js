@@ -146,7 +146,6 @@ const ExecuteError = class ExecuteError extends Error {
     'axon',
     'babel',
     'bamboo',
-    'brand',
     'chipper',
     'dot',
     'joist',
