@@ -27,6 +27,7 @@ import ButtonNode, { type ButtonNodeOptions } from './ButtonNode.js';
 import type RadioButtonInteractionState from './RadioButtonInteractionState.js';
 import { type TButtonAppearanceStrategyOptions } from './TButtonAppearanceStrategy.js';
 import type TButtonAppearanceStrategy from './TButtonAppearanceStrategy.js';
+import { omit, pick } from 'lodash-es';
 
 // constants
 const HIGHLIGHT_GRADIENT_LENGTH = 5; // In screen coords, which are roughly pixels.
@@ -110,8 +111,8 @@ export default class RoundButton extends ButtonNode {
     // Create the circular part of the button.
     const buttonBackground = new Circle( 1 );
 
-    const boundsRequiredOptionKeys = _.pick( options, Node.REQUIRES_BOUNDS_OPTION_KEYS );
-    options = _.omit( options, Node.REQUIRES_BOUNDS_OPTION_KEYS ) as typeof options;
+    const boundsRequiredOptionKeys = pick( options, Node.REQUIRES_BOUNDS_OPTION_KEYS );
+    options = omit( options, Node.REQUIRES_BOUNDS_OPTION_KEYS ) as typeof options;
 
     super( buttonModel, buttonBackground, interactionStateProperty, options );
 

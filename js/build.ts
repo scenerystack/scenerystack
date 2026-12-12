@@ -399,8 +399,7 @@ export default stringRepos;` );
         {
           const isQueryStringMachineFile = destPath.includes( `query-string-machine${path.sep}js${path.sep}QueryStringMachineModule.` );
 
-          // TODO: remove this
-          if ( repo !== 'sherpa' ) {
+          {
 
             // update QueryStringMachine reference
             if ( !isQueryStringMachineFile && modifiedContent.includes( 'QueryStringMachine' ) ) {
@@ -455,159 +454,12 @@ export default stringRepos;` );
               insertImport( `import '${getImportPath( 'src/babel/babel-stringRepos.js' )}';` );
             }
 
-            // Add lodash import if it is not imported
-            if ( modifiedContent.includes( '_.' ) && !modifiedContent.includes( 'import _ ' ) ) {
-              insertImport( 'import _ from \'lodash\';' );
-            }
+            // Library source imports its third-party libraries from their npm packages, so those imports need no rewriting
+            // here. three.js is the exception.
 
-            // Replace lodash sherpa import
-            const lodashImportRegex = /import _ from '[^'\n]*sherpa\/js\/lodash\.js';/g;
-            if ( modifiedContent.match( lodashImportRegex ) ) {
-              modifiedContent = modifiedContent.replace( lodashImportRegex, 'import _ from \'lodash\';' );
-            }
-
-            // Replace fluent sherpa imports
-            // e.g.
-            // input: '../../../sherpa/lib/fluent/fluent-bundle-0.18.0/src/bundle.js';
-            // output: 'fluent-bundle'
-            const fluentImportRegex = /import (.+) from '[^'\n]*sherpa\/lib\/fluent\/fluent-(\w+)-[^'\n]*';/g;
-            while ( modifiedContent.match( fluentImportRegex ) ) {
-              modifiedContent = modifiedContent.replace( fluentImportRegex, 'import $1 from \'@fluent/$2\';' );
-            }
-
-            // Replace lit-core imports
-            const litCoreImportRegex = /import (.+) from '[^'\n]*sherpa\/lib\/lit-core-3\.3\.1\.min\.js';/g;
-            while ( modifiedContent.match( litCoreImportRegex ) ) {
-              modifiedContent = modifiedContent.replace( litCoreImportRegex, 'import $1 from \'lit\';' );
-            }
-
-            // Replace big.js import
-            const bigImportRegex = /import Big from '[^'\n]*sherpa\/lib\/big-6\.2\.1\.js';/g;
-            if ( modifiedContent.match( bigImportRegex ) ) {
-              modifiedContent = modifiedContent.replace( bigImportRegex, 'import Big from \'big.js\';' );
-            }
-
-            // Replace himalaya import + smooth things over
-            if ( modifiedContent.includes( 'sherpa/lib/himalaya-1.1.0.js' ) ) {
-              // RichText, basically
-
-              // remove import line
-              modifiedContent = modifiedContent.replace( `${os.EOL}import '../../../sherpa/lib/himalaya-1.1.0.js';`, '' );
-
-              // remove remapping of variables
-              modifiedContent = modifiedContent.replace( `${os.EOL}// @ts-expect-error - Since himalaya isn't in tsconfig`, '' );
-              modifiedContent = modifiedContent.replace( `${os.EOL}const himalayaVar = himalaya;`, '' );
-              modifiedContent = modifiedContent.replace( `${os.EOL}assert && assert( himalayaVar, 'himalaya dependency needed for RichText.' );`, '' );
-
-              // insert import
-              insertImport( 'import { parse as himalayaParse } from \'himalaya\';' );
-
-              // replace usages
-              modifiedContent = modifiedContent.replaceAll( /himalayaVar\.parse/g, 'himalayaParse' );
-            }
-
-            // Remove game-up-camera imports (since it is 3rd-party)
-            if ( modifiedContent.includes( 'game-up-camera' ) ) {
-              const gameUpCameraImportRegex = /import '[^'\n]*sherpa\/lib\/game-up-camera-1\.0\.0\.js';/g;
-
-              modifiedContent = modifiedContent.replace( gameUpCameraImportRegex, '' );
-            }
-
-            if ( modifiedContent.includes( 'import { Pattern } from \'@fluent/bundle\';' ) ) {
-              modifiedContent = modifiedContent.replace( 'import { Pattern } from \'@fluent/bundle\';', '' );
-              modifiedContent = modifiedContent.replace( 'Set<Pattern>', 'Set<FluentBundlePattern>' );
-              modifiedContent = modifiedContent.replace( 'export type { Pattern as FluentBundlePattern };', `export type FluentBundlePattern = string | ComplexPattern;
-type ComplexPattern = Array<PatternElement>;
-type PatternElement = string | Expression;
-type Expression = SelectExpression | VariableReference | TermReference | MessageReference | FunctionReference | Literal;
-type SelectExpression = {
-  type: "select";
-  selector: Expression;
-  variants: Array<Variant>;
-  star: number;
-};
-type VariableReference = {
-  type: "var";
-  name: string;
-};
-type TermReference = {
-  type: "term";
-  name: string;
-  attr: string | null;
-  args: Array<Expression | NamedArgument>;
-};
-type MessageReference = {
-  type: "mesg";
-  name: string;
-  attr: string | null;
-};
-type FunctionReference = {
-  type: "func";
-  name: string;
-  args: Array<Expression | NamedArgument>;
-};
-type Variant = {
-  key: Literal;
-  value: FluentBundlePattern;
-};
-type NamedArgument = {
-  type: "narg";
-  name: string;
-  value: Literal;
-};
-type Literal = StringLiteral | NumberLiteral;
-type StringLiteral = {
-  type: "str";
-  value: string;
-};
-type NumberLiteral = {
-  type: "num";
-  value: number;
-  precision: number;
-};
-` );
-            }
-
-            if ( modifiedContent.includes( 'paper.' ) ) {
-              insertImport( 'import paper from \'paper\';' );
-            }
-            if ( modifiedContent.includes( 'he.decode' ) ) {
-              insertImport( 'import he from \'he\';' );
-            }
-            if ( modifiedContent.includes( 'Math.seedrandom' ) ) {
-              insertImport( 'import \'seedrandom\';' );
-
-              modifiedContent = modifiedContent.replaceAll( /\/\/ @ts-expect-error\s+assert && assert\( Math\.seedrandom/g, 'assert && assert( Math.seedrandom' );
-              modifiedContent = modifiedContent.replaceAll( /\/\/ @ts-expect-error\s+this\.seedrandom = Math\.seedrandom/g, 'this.seedrandom = Math.seedrandom' );
-            }
-            if ( modifiedContent.includes( 'window.saveAs( blob, filename )' ) ) {
-              insertImport( 'import saveAs from \'file-saver\';' );
-
-              modifiedContent = modifiedContent.replaceAll( /\/\/ @ts-expect-error when typescript knows anything about window\. \. \.\.\s+window\.saveAs\( blob, filename \);/g, 'saveAs( blob, filename );' );
-
-              // // @ts-expect-error when typescript knows anything about window. . ..
-              // window.saveAs( blob, filename );
-
-            }
             if ( modifiedContent.match( /THREE[^:]/g ) ) {
               insertImport( 'import * as THREE from \'three\';' );
             }
-            if ( modifiedContent.includes( 'LineBreaker' ) ) {
-              insertImport( 'import { LineBreaker } from \'linebreak-ts\';' );
-
-              modifiedContent = modifiedContent.replace( 'lineBreaker[ Symbol.iterator ]', '// @ts-expect-error\nlineBreaker[ Symbol.iterator ]' );
-              modifiedContent = modifiedContent.replace( 'for ( const brk of lineBreaker ) {', '// @ts-expect-error\nfor ( const brk of lineBreaker ) {' );
-            }
-            if ( modifiedContent.includes( 'fromByteArray(' ) ) {
-              insertImport( 'import base64js from \'base64-js\';const fromByteArray = base64js.fromByteArray;' );
-            }
-            if ( modifiedContent.includes( 'TextEncoderLite' ) ) {
-              insertImport( 'import TextEncoder from \'text-encoder-lite\';' );
-
-              modifiedContent = modifiedContent.replace( '// @ts-expect-error - fromByteArray Exterior lib', '' );
-              modifiedContent = modifiedContent.replace( 'new TextEncoderLite', 'new TextEncoder.TextEncoderLite' );
-            }
-
             // NOTE: keep last, so it will be up top
             insertImport( `import '${getImportPath( 'src/globals.js' )}';` );
 
@@ -1185,7 +1037,7 @@ ${assertModuleImport}${exportLines.join( os.EOL )}`;
   for ( const stringRepo of Object.keys( usedFluentStrings ).sort() ) {
     const fluentRawStringKeys = usedFluentStrings[ stringRepo ].sort();
     if ( fluentRawStringKeys.length ) {
-      const fluentLines = fs.readFileSync( `${SOURCE_DIRECTORY}/${stringRepo}/js/${pascalCase( stringRepo )}Fluent.ts`, 'utf8' ).split( '\n' ).map( line => line.trim() ).filter( line => line.includes( '_.get' ) );
+      const fluentLines = fs.readFileSync( `${SOURCE_DIRECTORY}/${stringRepo}/js/${pascalCase( stringRepo )}Fluent.ts`, 'utf8' ).split( '\n' ).map( line => line.trim() ).filter( line => /\bget\( /.test( line ) );
 
       // raw key => fluent key dependencies (so we can figure out what to import and listen to)
       const fluentStringDependenciesMap: Record<string, Set<string>> = {};

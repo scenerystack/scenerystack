@@ -6,6 +6,8 @@
  * @author Sam Reid (PhET Interactive Simulations)
  */
 
+import { each } from 'lodash-es';
+
 QUnit.module( 'Miscellaneous' );
 
 const includeBleedingEdgeCanvasTests = false;
@@ -42,7 +44,7 @@ if ( includeBleedingEdgeCanvasTests ) {
       'resetClip',
       'resetTransform'
     ];
-    _.each( neededMethods, method => {
+    each( neededMethods, method => {
       assert.ok( context[ method ] !== undefined, `context.${method}` );
     } );
   } );
@@ -55,7 +57,7 @@ if ( includeBleedingEdgeCanvasTests ) {
     const canvas = document.createElement( 'canvas' );
     const context = canvas.getContext( '2d' );
     const metrics = context.measureText( 'Hello World' );
-    _.each( [ 'actualBoundingBoxLeft', 'actualBoundingBoxRight', 'actualBoundingBoxAscent', 'actualBoundingBoxDescent' ], method => {
+    each( [ 'actualBoundingBoxLeft', 'actualBoundingBoxRight', 'actualBoundingBoxAscent', 'actualBoundingBoxDescent' ], method => {
       assert.ok( metrics[ method ] !== undefined, `metrics.${method}` );
     } );
   } );

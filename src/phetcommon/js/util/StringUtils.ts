@@ -10,6 +10,7 @@ import getLocaleData from '../../../chipper/js/browser/getLocaleData.js';
 import { toFixed } from '../../../dot/js/util/toFixed.js';
 import { toFixedNumber } from '../../../dot/js/util/toFixedNumber.js';
 import affirm from '../../../perennial-alias/js/browser-and-node/affirm.js';
+import { first } from 'lodash-es';
 
 // Unicode embedding marks that we use.
 const LTR = '\u202a';
@@ -281,7 +282,7 @@ const StringUtils = {
       affirm( typeof limit === 'number' );
 
       // @ts-expect-error
-      result = _.first( result, limit );
+      result = first( result, limit );
     }
 
     return result;

@@ -15,15 +15,16 @@ import Multilink from './Multilink.js';
 import NumberProperty from './NumberProperty.js';
 import Property from './Property.js';
 import type { TReadOnlyProperty } from './TReadOnlyProperty.js';
+import { isEqual, noop } from 'lodash-es';
 
 QUnit.module( 'Property' );
 
 QUnit.test( 'Test unlink', assert => {
   const property = new Property( 1 );
   const startingPListenerCount = property[ 'getListenerCount' ]();
-  const a = function( a: unknown ) { _.noop; };
-  const b = function( b: unknown ) { _.noop; };
-  const c = function( c: unknown ) { _.noop; };
+  const a = function( a: unknown ) { noop; };
+  const b = function( b: unknown ) { noop; };
+  const c = function( c: unknown ) { noop; };
   property.link( a );
   property.link( b );
   property.link( c );
@@ -135,7 +136,7 @@ QUnit.test( 'Property value validation', assert => {
 
   // Type that is specific to valueType tests
   class TestType {
-    public constructor() { _.noop(); }
+    public constructor() { noop(); }
   }
 
   let property: IntentionalAny = null;
@@ -259,7 +260,7 @@ QUnit.test( 'do not recurse in merge for non *Options', assert => {
   };
 
   let newObject = merge( {}, original );
-  assert.ok( _.isEqual( original, newObject ), 'should be equal from reference equality' );
+  assert.ok( isEqual( original, newObject ), 'should be equal from reference equality' );
   assert.ok( original.prop === newObject.prop, 'same Property' );
   assert.ok( original.enum === newObject.enum, 'same EnumerationDeprecated' );
 
@@ -269,7 +270,7 @@ QUnit.test( 'do not recurse in merge for non *Options', assert => {
     enum: TestEnumeration2,
     someOptions: { nestedProp: testSecondProperty }
   }, original );
-  assert.ok( _.isEqual( original, newObject ), 'should be equal' );
+  assert.ok( isEqual( original, newObject ), 'should be equal' );
   assert.ok( original.prop === newObject.prop, 'same Property, ignore default' );
   assert.ok( original.enum === newObject.enum, 'same EnumerationDeprecated, ignore default' );
 } );

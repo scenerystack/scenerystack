@@ -11,13 +11,14 @@ import tandemNamespace from '../tandemNamespace.js';
 import IOType from './IOType.js';
 import StateSchema from './StateSchema.js';
 import ValueIO from './ValueIO.js';
+import { identity } from 'lodash-es';
 
 const StringIO = new IOType<string, string>( 'StringIO', {
   supertype: ValueIO,
   valueType: 'string',
   documentation: 'PhET-iO Type for Javascript\'s string primitive type',
   stateSchema: StateSchema.asValue<string, string>( 'string', { valueType: 'string' } ),
-  toStateObject: _.identity
+  toStateObject: identity
 } );
 
 tandemNamespace.register( 'StringIO', StringIO );

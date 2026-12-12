@@ -9,6 +9,8 @@
  */
 
 // type definition for audio context state change listeners
+import { clone } from 'lodash-es';
+
 type AudioContextStateChangeListener = ( ( state: AudioContextState ) => void );
 
 // A list of the audio contexts being monitored. In the code below, contexts should only be added, never deleted, and
@@ -40,7 +42,7 @@ const audioContextStateChangeMonitor = {
 
       // hook up a function that will fire all listeners on a state change
       audioContext.onstatechange = () => {
-        _.clone( listenerArray ).forEach( listener => {
+        clone( listenerArray ).forEach( listener => {
           listener( audioContext.state );
         } );
       };

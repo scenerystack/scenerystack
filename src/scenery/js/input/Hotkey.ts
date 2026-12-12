@@ -44,6 +44,7 @@ import hotkeyManager from '../input/hotkeyManager.js';
 import type { AllowedKeysString, OneKeyStroke } from '../input/KeyDescriptor.js';
 import KeyDescriptor from '../input/KeyDescriptor.js';
 import scenery from '../scenery.js';
+import { noop, uniq } from 'lodash-es';
 
 export type HotkeyFireOnHoldTiming = 'browser' | 'custom';
 
@@ -153,9 +154,9 @@ export default class Hotkey extends EnabledComponent {
       'Cannot specify fireOnHoldCustomDelay / fireOnHoldCustomInterval if fireOnHoldTiming is not custom' );
 
     const options = optionize<HotkeyOptions, SelfOptions, EnabledComponentOptions>()( {
-      fire: _.noop,
-      press: _.noop,
-      release: _.noop,
+      fire: noop,
+      press: noop,
+      release: noop,
       fireOnDown: true,
       fireOnHold: false,
       fireOnHoldTiming: 'browser',
@@ -189,7 +190,7 @@ export default class Hotkey extends EnabledComponent {
     } );
 
     this.keysProperty = new DerivedProperty( [ this.keyDescriptorProperty ], ( keyDescriptor: KeyDescriptor ) => {
-      const keys = _.uniq( [ keyDescriptor.key, ...keyDescriptor.modifierKeys ] );
+      const keys = uniq( [ keyDescriptor.key, ...keyDescriptor.modifierKeys ] );
 
       // Make sure that every key has an entry in the EnglishStringToCodeMap
       for ( const key of keys ) {

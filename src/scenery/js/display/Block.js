@@ -11,6 +11,7 @@
 import cleanArray from '../../../phet-core/js/cleanArray.js';
 import Drawable from '../display/Drawable.js';
 import scenery from '../scenery.js';
+import { indexOf } from 'lodash-es';
 
 class Block extends Drawable {
   /**
@@ -89,7 +90,7 @@ class Block extends Drawable {
     this.markDirtyDrawable( drawable );
 
     if ( assertSlow ) {
-      const idx = _.indexOf( this.drawableList, drawable );
+      const idx = indexOf( this.drawableList, drawable );
       assertSlow && assertSlow( idx === -1, 'Drawable should not be added when it has not been removed' );
       this.drawableList.push( drawable );
 
@@ -108,7 +109,7 @@ class Block extends Drawable {
     this.markDirty();
 
     if ( assertSlow ) {
-      const idx = _.indexOf( this.drawableList, drawable );
+      const idx = indexOf( this.drawableList, drawable );
       assertSlow && assertSlow( idx !== -1, 'Drawable should be already added when it is removed' );
       this.drawableList.splice( idx, 1 );
 
@@ -186,7 +187,7 @@ class Block extends Drawable {
           for ( let d = this.firstDrawable; d !== null; d = d.nextDrawable ) {
             assertSlow && assertSlow( d.renderer === this.renderer, 'Renderers should match' );
             assertSlow && assertSlow( d.parentDrawable === this, 'This block should be this drawable\'s parent' );
-            assertSlow && assertSlow( _.indexOf( this.drawableList, d ) >= 0 );
+            assertSlow && assertSlow( indexOf( this.drawableList, d ) >= 0 );
             if ( d === this.lastDrawable ) { break; }
           }
         }

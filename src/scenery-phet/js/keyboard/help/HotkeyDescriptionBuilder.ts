@@ -22,6 +22,7 @@ import SceneryPhetFluent from '../../SceneryPhetFluent.js';
 import KeyDisplayRegistry from '../KeyDisplayRegistry.js';
 import TextKeyNode from '../TextKeyNode.js';
 import HotkeySetDefinitions, { HotkeySetVariant } from './HotkeySetDefinitions.js';
+import { uniq } from 'lodash-es';
 
 // Represents a collection of descriptor keys that share the same modifier combination.
 type ModifierGroup = {
@@ -77,7 +78,7 @@ export default class HotkeyDescriptionBuilder {
     // Additional dependency strings that are used in the derivation that may change with language. For this
     // implementation, it is easier to list them all here and create one derivation than to use createProperty()
     // with every pattern up front.
-    const usedStringDependencies = _.uniq( [
+    const usedStringDependencies = uniq( [
       ...SceneryPhetFluent.a11y.keyboard.helpPatterns.actionStatement.getDependentProperties(),
       ...SceneryPhetFluent.a11y.keyboard.helpPatterns.actionWithKeys.getDependentProperties(),
       ...SceneryPhetFluent.a11y.keyboard.helpPatterns.modifiersPlusKeys.getDependentProperties(),

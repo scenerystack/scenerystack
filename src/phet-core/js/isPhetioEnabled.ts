@@ -4,7 +4,7 @@
  * @author Sam Reid (PhET Interactive Simulations)
  */
 
-import _ from '../../sherpa/js/lodash.js';
+import { hasIn } from 'lodash-es';
 
-const isPhetioEnabled = _.hasIn( window, 'phet.preloads.phetio' );
+const isPhetioEnabled = hasIn( window, 'phet.preloads.phetio' );
 export default isPhetioEnabled;

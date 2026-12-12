@@ -11,6 +11,7 @@ import type { PipelineBlueprint } from './PipelineBlueprint.js';
 import type { ExecutionContext } from './ExecutionContext.js';
 import type { ResourceSlot } from './ResourceSlot.js';
 import { BufferSlot } from './BufferSlot.js';
+import { uniq } from 'lodash-es';
 
 export class Module<T> {
   public constructor(
@@ -29,7 +30,7 @@ export class Module<T> {
   }
 
   public getTopLevelResourceSlots( sharedBufferSlots: BufferSlot[] ): ResourceSlot[] {
-    const slots = _.uniq( [
+    const slots = uniq( [
       ...this.getResourceSlots(),
       ...sharedBufferSlots
     ] );

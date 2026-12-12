@@ -15,6 +15,7 @@ import { binaryExpressionStatementWGSL } from './binaryExpressionStatementWGSL.j
 import { commentWGSL } from './commentWGSL.js';
 import { logValueWGSL } from './logValueWGSL.js';
 import { unrollWGSL } from './unrollWGSL.js';
+import { identity } from 'lodash-es';
 
 export type reduceWGSLOptions<T> = {
   // the "input" and "output" variable name
@@ -48,7 +49,7 @@ export type reduceWGSLOptions<T> = {
 } & WorkgroupSizable & LocalIndexable;
 
 export const REDUCE_DEFAULTS = {
-  mapScratchIndex: _.identity,
+  mapScratchIndex: identity,
   convergent: false,
   scratchPreloaded: false,
   valuePreloaded: true,

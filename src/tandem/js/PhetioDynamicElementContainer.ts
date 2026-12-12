@@ -32,6 +32,7 @@ import Tandem, { DYNAMIC_ARCHETYPE_NAME } from './Tandem.js';
 import tandemNamespace from './tandemNamespace.js';
 import { AnyIOType } from './types/IOType.js';
 import StringIO from './types/StringIO.js';
+import { hasIn } from 'lodash-es';
 
 export type ClearOptions = {
   phetioState?: PhetioState | null;
@@ -182,7 +183,7 @@ abstract class PhetioDynamicElementContainer<T extends PhetioObject, CreateEleme
          // don't clear archetypes because they are static.
          !this.phetioIsArchetype && this.isPhetioInstrumented() ) {
 
-      assert && assert( _.hasIn( window, 'phet.phetio.phetioEngine.phetioStateEngine' ),
+      assert && assert( hasIn( window, 'phet.phetio.phetioEngine.phetioStateEngine' ),
         'PhetioDynamicElementContainers must be created once phetioEngine has been constructed' );
 
       const phetioStateEngine = phet.phetio.phetioEngine.phetioStateEngine;
@@ -259,7 +260,7 @@ abstract class PhetioDynamicElementContainer<T extends PhetioObject, CreateEleme
   ): T | null {
 
     // Once the sim has started, any archetypes being created are likely done so because they are nested PhetioGroups.
-    if ( _.hasIn( window, 'phet.joist.sim' ) && phet.joist.sim.isConstructionCompleteProperty.value ) {
+    if ( hasIn( window, 'phet.joist.sim' ) && phet.joist.sim.isConstructionCompleteProperty.value ) {
       assert && assert( false, 'nested DynamicElementContainers are not currently supported' );
       return null;
     }
@@ -374,7 +375,7 @@ abstract class PhetioDynamicElementContainer<T extends PhetioObject, CreateEleme
   protected disposeElement( element: T ): void {
     element.dispose();
 
-    assert && this.supportsDynamicState && _.hasIn( window, 'phet.joist.sim' ) && assert(
+    assert && this.supportsDynamicState && hasIn( window, 'phet.joist.sim' ) && assert(
       // We do not want to be disposing dynamic elements when state setting EXCEPT when we are clearing all dynamic
       // elements (which is ok and expected to do at the beginning of setting state).
       !( isSettingPhetioStateProperty.value && !isClearingPhetioDynamicElementsProperty ),

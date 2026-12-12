@@ -10,6 +10,7 @@
 import Range from '../../../dot/js/Range.js';
 import optionize from '../../../phet-core/js/optionize.js';
 import SoundGenerator, { SoundGeneratorOptions } from './SoundGenerator.js';
+import { times } from 'lodash-es';
 
 type SelfOptions = {
 
@@ -64,7 +65,7 @@ class PitchedPopGenerator extends SoundGenerator {
 
     // Create the sound sources - several are created so that pops can be played in rapid succession if desired.
     this.soundSources = [];
-    _.times( options.numPopGenerators, () => {
+    times( options.numPopGenerators, () => {
 
       const oscillator = this.audioContext.createOscillator();
       const now = this.audioContext.currentTime;

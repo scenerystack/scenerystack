@@ -21,6 +21,7 @@ import type TSoundPlayer from '../../tambo/js/TSoundPlayer.js';
 import generalBoundaryBoop_mp3 from '../../tambo/sounds/generalBoundaryBoop_mp3.js';
 import sceneryPhet from './sceneryPhet.js';
 import SceneryPhetFluent from './SceneryPhetFluent.js';
+import { noop } from 'lodash-es';
 
 // Same as the min and max sound defaults for Slider.
 const MAX_SOUND_PLAYER = sharedSoundPlayers.get( 'generalBoundaryBoop' );
@@ -80,8 +81,8 @@ export default class HomeEndKeyboardListener extends KeyboardListener<OneKeyStro
     const options = optionize<HomeEndKeyboardListenerOptions, SelfOptions, ParentOptions>()( {
 
       // SelfOptions
-      homeCallback: _.noop,
-      endCallback: _.noop,
+      homeCallback: noop,
+      endCallback: noop,
       homeSoundPlayer: MIN_SOUND_PLAYER,
       endSoundPlayer: MAX_SOUND_PLAYER,
 

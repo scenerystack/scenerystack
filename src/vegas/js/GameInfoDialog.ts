@@ -21,6 +21,7 @@ import Text, { TextOptions } from '../../scenery/js/nodes/Text.js';
 import Dialog, { DialogOptions } from '../../sun/js/Dialog.js';
 import Tandem from '../../tandem/js/Tandem.js';
 import VegasFluent from './VegasFluent.js';
+import { every } from 'lodash-es';
 
 const DEFAULT_DESCRIPTION_TEXT_FONT = new PhetFont( 24 );
 const DEFAULT_TITLE_TEXT_FONT = new PhetFont( { size: 32, weight: 'bold' } );
@@ -112,7 +113,7 @@ export default class GameInfoDialog extends Dialog {
     // We must still create these Nodes so that the PhET-iO API is not changed.
     // While options.gameLevels is required, this guard is provided for .js sims that do not comply.
     if ( options.gameLevels ) {
-      assert && assert( _.every( options.gameLevels, gameLevel => ( Number.isInteger( gameLevel ) && gameLevel > 0 ) ),
+      assert && assert( every( options.gameLevels, gameLevel => ( Number.isInteger( gameLevel ) && gameLevel > 0 ) ),
         'gameLevels must be positive integers' );
       descriptionNodes.forEach( ( node, index ) => {
         node.visible = options.gameLevels.includes( index + 1 );

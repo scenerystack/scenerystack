@@ -73,7 +73,12 @@ import RequiredOption from '../../../phet-core/js/types/RequiredOption.js';
 import StringUtils from '../../../phetcommon/js/util/StringUtils.js';
 import { QueryStringMachine } from '../../../query-string-machine/js/QueryStringMachineModule.js';
 import phetioElementSelectionProperty from '../../../tandem/js/phetioElementSelectionProperty.js';
-import '../../../sherpa/lib/himalaya-1.1.0.js';
+
+// himalaya has no type declarations. Use ignore rather than expect-error, since the package build supplies declarations.
+// eslint-disable-next-line @typescript-eslint/prefer-ts-expect-error
+// @ts-ignore
+import { parse as himalayaParse } from 'himalaya';
+
 import PhetioObject, { PhetioObjectOptions } from '../../../tandem/js/PhetioObject.js';
 import Tandem from '../../../tandem/js/Tandem.js';
 import IOType, { AnyIOType } from '../../../tandem/js/types/IOType.js';
@@ -98,10 +103,7 @@ import RichTextNode from '../util/rich-text/RichTextNode.js';
 import RichTextUtils, { HimalayaNode, isHimalayaElementNode, isHimalayaTextNode } from '../util/rich-text/RichTextUtils.js';
 import RichTextVerticalSpacer from '../util/rich-text/RichTextVerticalSpacer.js';
 import TPaint from '../util/TPaint.js';
-
-// @ts-expect-error - Since himalaya isn't in tsconfig
-const himalayaVar = himalaya;
-assert && assert( himalayaVar, 'himalaya dependency needed for RichText.' );
+import { includes } from 'lodash-es';
 
 // Options that can be used in the constructor, with mutate(), or directly as setters/getters
 // each of these options has an associated setter, see setter methods for more documentation
@@ -577,14 +579,14 @@ export default class RichText extends WidthSizable( Node ) {
 
     // Start appending all top-level elements
     try {
-      rootElements = himalayaVar.parse( mappedText );
+      rootElements = himalayaParse( mappedText );
     }
     catch( e ) {
       // If we error out, don't kill the sim. Instead, replace the string with something that looks obviously like an
       // error. See https://github.com/phetsims/chipper/issues/1361 (we don't want translations to error out our
       // build process).
 
-      rootElements = himalayaVar.parse( 'INVALID TRANSLATION' );
+      rootElements = himalayaParse( 'INVALID TRANSLATION' );
     }
 
     // Clear out link items, as we'll need to reconstruct them later
@@ -953,7 +955,7 @@ export default class RichText extends WidthSizable( Node ) {
       if ( styleAttributeString ) {
         const css = RichTextUtils.himalayaStyleStringToMap( styleAttributeString );
         assert && Object.keys( css ).forEach( key => {
-          assert!( _.includes( STYLE_KEYS, key ), 'See supported style CSS keys' );
+          assert!( includes( STYLE_KEYS, key ), 'See supported style CSS keys' );
         } );
 
         // Fill
@@ -1797,7 +1799,7 @@ export default class RichText extends WidthSizable( Node ) {
         content = StringUtils.wrapDirection( content, dir );
       }
 
-      if ( keepFormattingTags && _.includes( ACCESSIBLE_TAGS, element.tagName ) ) {
+      if ( keepFormattingTags && includes( ACCESSIBLE_TAGS, element.tagName ) ) {
         return `<${element.tagName}>${content}</${element.tagName}>`;
       }
       else {
@@ -1822,7 +1824,7 @@ export default class RichText extends WidthSizable( Node ) {
    */
   public static getAccessibleStringProperty( stringProperty: TReadOnlyProperty<string>, keepFormattingTags = true ): TReadOnlyProperty<string> {
     return new DerivedStringProperty( [ stringProperty ], string => {
-      const rootElements: HimalayaNode[] = himalayaVar.parse( string );
+      const rootElements: HimalayaNode[] = himalayaParse( string );
 
       let accessibleString = '';
       rootElements.forEach( element => {

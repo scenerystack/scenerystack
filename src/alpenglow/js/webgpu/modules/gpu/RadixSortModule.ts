@@ -18,6 +18,7 @@ import type { PipelineBlueprintOptions } from '../../compute/PipelineBlueprint.j
 import { CompositeModule } from '../../compute/CompositeModule.js';
 import { ceilDivideConstantDivisorWGSL } from '../../wgsl/gpu/ceilDivideConstantDivisorWGSL.js';
 import type { ExecutionContext } from '../../compute/ExecutionContext.js';
+import { range } from 'lodash-es';
 
 type SelfOptions<T> = {
   // NOTE: Can be in-place of input and output point to the same slot
@@ -212,7 +213,7 @@ export class RadixSortModule<T> extends CompositeModule<number> {
       }
     }
 
-    const histogramModules = _.range( 0, iterationCount ).map( i => {
+    const histogramModules = range( 0, iterationCount ).map( i => {
       const bufferSlot = iterationBufferPairs[ i ].input;
 
       return new MainRadixHistogramModule( combineOptions<MainRadixHistogramModuleOptions<T>>( {
@@ -233,7 +234,7 @@ export class RadixSortModule<T> extends CompositeModule<number> {
       }, options.mainRadixHistogramModuleOptions ) );
     } );
 
-    const scatterModules = _.range( 0, iterationCount ).map( i => {
+    const scatterModules = range( 0, iterationCount ).map( i => {
       const bufferPair = iterationBufferPairs[ i ];
 
       return new MainRadixScatterModule( combineOptions<MainRadixScatterModuleOptions<T>>( {
@@ -273,7 +274,7 @@ export class RadixSortModule<T> extends CompositeModule<number> {
       grainSize: options.scanGrainSize
     }, options.scanModuleOptions ) );
 
-    super( _.range( 0, iterationCount ).flatMap( i => [
+    super( range( 0, iterationCount ).flatMap( i => [
       histogramModules[ i ],
       scanModule,
       scatterModules[ i ]

@@ -8,11 +8,13 @@
  */
 
 import browserEslintConfig from '../src/perennial-alias/js/eslint/config/browser.eslint.config.mjs';
+import noLodashGlobalEslintConfig from '../src/perennial-alias/js/eslint/config/no-lodash-global.eslint.config.mjs';
 import { mutateForNestedConfig } from '../src/perennial-alias/js/eslint/config/root.eslint.config.mjs';
 
 
 export default [
   ...mutateForNestedConfig( browserEslintConfig ),
+  ...mutateForNestedConfig( noLodashGlobalEslintConfig ),
   {
     rules: {
 

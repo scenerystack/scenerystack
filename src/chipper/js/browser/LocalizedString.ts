@@ -16,6 +16,7 @@ import Tandem from '../../../tandem/js/Tandem.js';
 import getLocaleData from './getLocaleData.js';
 import LocalizedStringProperty from './LocalizedStringProperty.js';
 import localizedStrings from './localizedStrings.js';
+import { set, sortBy, uniq } from 'lodash-es';
 
 // constants
 const FALLBACK_LOCALE = 'en';
@@ -258,7 +259,7 @@ class LocalizedString {
       ...( getLocaleData()[ locale ].fallbackLocales || [] ),
       FALLBACK_LOCALE
     ];
-    return _.uniq( locales );
+    return uniq( locales );
   }
 
   /**
@@ -327,7 +328,7 @@ class LocalizedString {
     const recur = ( keys: string[] ) => {
       // All potential keys of the next level.
       // Some will be for strings, some will be for nested objects.
-      const potentialKeys = _.sortBy( _.uniq( locales.map( locale => {
+      const potentialKeys = sortBy( uniq( locales.map( locale => {
         const object = lookupWithLocale( keys, locale );
 
         return object ? Object.keys( object ) : [];
@@ -375,7 +376,7 @@ class LocalizedString {
             Tandem.OPT_OUT
           );
 
-          _.set( result, [ ...keys, `${key}StringProperty` ], stringProperty );
+          set( result, [ ...keys, `${key}StringProperty` ], stringProperty );
         }
         else {
           recur( nextKeys );

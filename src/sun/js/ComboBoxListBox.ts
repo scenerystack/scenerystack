@@ -31,6 +31,7 @@ import { TAlertable } from '../../utterance-queue/js/Utterance.js';
 import { type ComboBoxItemNoNode } from './ComboBox.js';
 import ComboBoxListItemNode, { type ComboBoxListItemNodeOptions } from './ComboBoxListItemNode.js';
 import Panel, { type PanelOptions } from './Panel.js';
+import { find, flatten } from 'lodash-es';
 
 type SelfOptions = {
 
@@ -383,7 +384,7 @@ export default class ComboBoxListBox<T> extends Panel {
    * Gets the ComboBoxListItemNode that corresponds to a specified value. Assumes that values are unique.
    */
   private getListItemNode( value: T ): ComboBoxListItemNode<T> {
-    const listItemNode = _.find( this.getAllListItemNodes(), ( listItemNode: ComboBoxListItemNode<T> ) => listItemNode.item.value === value )!;
+    const listItemNode = find( this.getAllListItemNodes(), ( listItemNode: ComboBoxListItemNode<T> ) => listItemNode.item.value === value )!;
     assert && assert( listItemNode, `no item found for value: ${value}` );
     assert && assert( listItemNode instanceof ComboBoxListItemNode, 'invalid listItemNode' ); // eslint-disable-line phet/no-simple-type-checking-assertions
     return listItemNode;
@@ -393,7 +394,7 @@ export default class ComboBoxListBox<T> extends Panel {
    * Gets the item in the ComboBox that currently has focus.
    */
   private getFocusedItemNode(): ComboBoxListItemNode<T> {
-    const listItemNode = _.find( this.getAllListItemNodes(), ( listItemNode: ComboBoxListItemNode<T> ) => listItemNode.focused )!;
+    const listItemNode = find( this.getAllListItemNodes(), ( listItemNode: ComboBoxListItemNode<T> ) => listItemNode.focused )!;
     assert && assert( listItemNode, 'no item found that has focus' );
     assert && assert( listItemNode instanceof ComboBoxListItemNode, 'invalid listItemNode' ); // eslint-disable-line phet/no-simple-type-checking-assertions
     return listItemNode;
@@ -408,7 +409,7 @@ export default class ComboBoxListBox<T> extends Panel {
 
     // If the item Node is not visible, just place focus on the first available item.
     if ( !listItemNode.visible ) {
-      listItemNode = _.find( this.getAllListItemNodes(), ( listItemNode: ComboBoxListItemNode<T> ) => listItemNode.visible );
+      listItemNode = find( this.getAllListItemNodes(), ( listItemNode: ComboBoxListItemNode<T> ) => listItemNode.visible );
     }
 
     if ( listItemNode ) {
@@ -439,7 +440,7 @@ export default class ComboBoxListBox<T> extends Panel {
   }
 
   public static getMaxItemWidthProperty( nodes: Node[] ): TReadOnlyProperty<number> {
-    const widthProperties = _.flatten( nodes.map( node => {
+    const widthProperties = flatten( nodes.map( node => {
       const properties: TReadOnlyProperty<IntentionalAny>[] = [ node.boundsProperty ];
       if ( extendsWidthSizable( node ) ) {
         properties.push( node.isWidthResizableProperty );

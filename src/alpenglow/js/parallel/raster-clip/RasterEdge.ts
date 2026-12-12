@@ -11,6 +11,7 @@
 import Vector2 from '../../../../dot/js/Vector2.js';
 import { alpenglow } from '../../alpenglow.js';
 import type { ByteEncoder } from '../../webgpu/compute/ByteEncoder.js';
+import { range } from 'lodash-es';
 
 export class RasterEdge {
   public constructor(
@@ -65,7 +66,7 @@ export class RasterEdge {
   public static fromArrayBuffer( arrayBuffer: ArrayBuffer ): RasterEdge[] {
     assert && assert( arrayBuffer.byteLength % RasterEdge.ENCODING_BYTE_LENGTH === 0 );
 
-    return _.range( 0, arrayBuffer.byteLength / RasterEdge.ENCODING_BYTE_LENGTH ).map( i => {
+    return range( 0, arrayBuffer.byteLength / RasterEdge.ENCODING_BYTE_LENGTH ).map( i => {
       return RasterEdge.readEncoding( arrayBuffer, i * RasterEdge.ENCODING_BYTE_LENGTH );
     } );
   }

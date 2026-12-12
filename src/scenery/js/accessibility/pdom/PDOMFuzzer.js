@@ -13,6 +13,7 @@ import Node from '../../nodes/Node.js';
 import scenery from '../../scenery.js';
 import Display from '../../display/Display.js';
 import PDOMTree from './PDOMTree.js';
+import { every, includes, range, uniq } from 'lodash-es';
 
 class PDOMFuzzer {
   /**
@@ -32,7 +33,7 @@ class PDOMFuzzer {
     this.logToConsole = logToConsole;
 
     // @private {Array.<Node>}
-    this.nodes = _.range( 0, nodeCount ).map( () => new Node() );
+    this.nodes = range( 0, nodeCount ).map( () => new Node() );
 
     // @private {Display}
     this.display = new Display( this.nodes[ 0 ] );
@@ -112,7 +113,7 @@ class PDOMFuzzer {
 
       this.nodes.forEach( b => {
         if ( this.isAddChildLegal( a, b ) ) {
-          _.range( 0, a.children.length + 1 ).forEach( i => {
+          range( 0, a.children.length + 1 ).forEach( i => {
             actions.push( {
               text: `#${a.id}.insertChild(${i},#${b.id})`,
               execute: () => {
@@ -176,8 +177,8 @@ class PDOMFuzzer {
     if ( order === null ) { order = []; }
     order = order.filter( n => n !== null );
 
-    if ( _.includes( order, node ) ||
-         _.uniq( order ).length < order.length ) {
+    if ( includes( order, node ) ||
+         uniq( order ).length < order.length ) {
       return false;
     }
 
@@ -190,15 +191,15 @@ class PDOMFuzzer {
 
     const hasConnection = ( a, b ) => {
       if ( a === node ) {
-        return a.hasChild( b ) || _.includes( order, b );
+        return a.hasChild( b ) || includes( order, b );
       }
       else {
-        return a.hasChild( b ) || ( !!a.pdomOrder && _.includes( a.pdomOrder, b ) );
+        return a.hasChild( b ) || ( !!a.pdomOrder && includes( a.pdomOrder, b ) );
       }
     };
 
     const effectiveChildren = node.children.concat( order );
-    return _.every( effectiveChildren, child => this.isAcyclic( node, child, hasConnection ) );
+    return every( effectiveChildren, child => this.isAcyclic( node, child, hasConnection ) );
   }
 
   /**

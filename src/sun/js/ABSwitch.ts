@@ -27,6 +27,7 @@ import SceneryConstants from '../../scenery/js/SceneryConstants.js';
 import Tandem from '../../tandem/js/Tandem.js';
 import SunStrings from './SunStrings.js';
 import ToggleSwitch, { type ToggleSwitchOptions } from './ToggleSwitch.js';
+import { noop } from 'lodash-es';
 
 // constants
 
@@ -94,7 +95,7 @@ export default class ABSwitch<T> extends HBox {
           phetioFeatured: false // ABSwitch has an enabledProperty that is preferred to the sub-component's
         }
       },
-      setLabelEnabled: _.noop,
+      setLabelEnabled: noop,
       centerOnSwitch: false,
       valueAAccessibleName: null,
       valueBAccessibleName: null,

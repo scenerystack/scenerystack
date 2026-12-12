@@ -18,6 +18,7 @@ import SVGBlock from '../display/SVGBlock.js';
 import SVGRadialGradient from '../display/SVGRadialGradient.js';
 import TColor from '../util/TColor.js';
 import { scratchContext } from './scratches.js';
+import { each } from 'lodash-es';
 
 export default class RadialGradient extends Gradient {
 
@@ -153,7 +154,7 @@ export default class RadialGradient extends Gradient {
   public override toString(): string {
     let result = `RadialGradient( ${this.start.x}, ${this.start.y}, ${this.startRadius}, ${this.end.x}, ${this.end.y}, ${this.endRadius} )`;
 
-    _.each( this.stops, stop => {
+    each( this.stops, stop => {
       result += `.addColorStop( ${stop.ratio}, ${ColorDef.scenerySerialize( stop.color )} )`;
     } );
 

@@ -34,6 +34,7 @@ import IntentionalAny from '../../../phet-core/js/types/IntentionalAny.js';
 import type { NodeOptions } from '../nodes/Node.js';
 import Node from '../nodes/Node.js';
 import scenery from '../scenery.js';
+import { omit, pick } from 'lodash-es';
 
 /**
  * @param name - A unique name for each call, which customizes the internal key names used to track state
@@ -75,10 +76,10 @@ const DelayedMutate = <SuperType extends Constructor<Node>>( name: string, keys:
       if ( options && !this[ isConstructedKey ] ) {
         // Store delayed options. If we've provided the same option before, we'll want to use the most recent
         // (so a merge makes sense).
-        this[ pendingOptionsKey ] = combineOptions<NodeOptions>( this[ pendingOptionsKey ] || {}, _.pick( options, keys ) );
+        this[ pendingOptionsKey ] = combineOptions<NodeOptions>( this[ pendingOptionsKey ] || {}, pick( options, keys ) );
 
         // We'll still want to mutate with the non-delayed options
-        options = _.omit( options, keys );
+        options = omit( options, keys );
       }
 
       return super.mutate( options );

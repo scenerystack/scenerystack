@@ -14,6 +14,7 @@ import Node from '../../../../../scenery/js/nodes/Node.js';
 import Rectangle from '../../../../../scenery/js/nodes/Rectangle.js';
 import sceneryPhet from '../../../sceneryPhet.js';
 import TriangleNode, { TriangleNodeOptions } from '../../../TriangleNode.js';
+import { times } from 'lodash-es';
 
 type SelfOptions = {
   numberOfDashes: number;
@@ -51,7 +52,7 @@ export default class SortCueArrowNode extends HBox {
 
     const dashes: Node[] = [];
 
-    _.times( options.numberOfDashes, () => {
+    times( options.numberOfDashes, () => {
       dashes.push( new Rectangle( 0, 0, options.dashWidth, options.dashHeight, { fill: 'black' } ) );
     } );
 

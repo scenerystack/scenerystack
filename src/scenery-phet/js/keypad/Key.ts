@@ -12,6 +12,7 @@ import { OneKeyStroke } from '../../../scenery/js/input/KeyDescriptor.js';
 import Node from '../../../scenery/js/nodes/Node.js';
 import sceneryPhet from '../sceneryPhet.js';
 import { KeyIDValue } from './KeyID.js';
+import { camelCase } from 'lodash-es';
 
 type SelfOptions = {
   horizontalSpan?: number;
@@ -55,7 +56,7 @@ class Key {
     this.verticalSpan = options.verticalSpan;
     this.keyboardIDs = options.keyboardIDs;
 
-    this.buttonTandemName = `${_.camelCase( this.keyID )}Button`;
+    this.buttonTandemName = `${camelCase( this.keyID )}Button`;
   }
 }
 

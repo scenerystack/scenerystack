@@ -38,6 +38,7 @@ import Pointer from '../input/Pointer.js';
 import scenery from '../scenery.js';
 import SceneryEvent from '../input/SceneryEvent.js';
 import type TInputListener from '../input/TInputListener.js';
+import { includes, some } from 'lodash-es';
 
 // constants
 // pointer must move this much to initiate a move interruption for panning, in the global coordinate frame
@@ -302,7 +303,7 @@ class MultiListener implements TInputListener {
    * we want to avoid adding a press again in those cases.
    */
   private hasPress( press: MultiListenerPress ): boolean {
-    return _.some( this._presses.concat( this._backgroundPresses ), existingPress => {
+    return some( this._presses.concat( this._backgroundPresses ), existingPress => {
       return existingPress.pointer === press.pointer;
     } );
   }
@@ -337,7 +338,7 @@ class MultiListener implements TInputListener {
     this._interrupted = false;
 
     let pressTrail;
-    if ( !_.includes( event.trail.nodes, this._targetNode ) ) {
+    if ( !includes( event.trail.nodes, this._targetNode ) ) {
 
       // if the target Node is not in the event trail, we assume that the event went to the
       // Display or the root Node of the scene graph - this will throw an assertion if
@@ -347,7 +348,7 @@ class MultiListener implements TInputListener {
     else {
       pressTrail = event.trail.subtrailTo( this._targetNode, false );
     }
-    assert && assert( _.includes( pressTrail.nodes, this._targetNode ), 'targetNode must be in the Trail for Press' );
+    assert && assert( includes( pressTrail.nodes, this._targetNode ), 'targetNode must be in the Trail for Press' );
 
     sceneryLog && sceneryLog.InputListener && sceneryLog.push();
     const press = new MultiListenerPress( event.pointer, pressTrail );

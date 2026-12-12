@@ -15,6 +15,7 @@ import type { NodeOptions } from '../../nodes/Node.js';
 import scenery from '../../scenery.js';
 import Sizable from '../../layout/Sizable.js';
 import type { SizableOptions } from '../../layout/Sizable.js';
+import { isEqual } from 'lodash-es';
 
 type SelfOptions = {
   // Controls whether the layout container will re-trigger layout automatically after the "first" layout during
@@ -75,7 +76,7 @@ export default abstract class LayoutNode<Constraint extends NodeLayoutConstraint
 
     // Determine if the children array has changed. We'll gain a performance benefit by not triggering layout when
     // the children haven't changed.
-    if ( !_.isEqual( oldChildren, children ) ) {
+    if ( !isEqual( oldChildren, children ) ) {
       this.constraint.updateLayoutAutomatically();
     }
 

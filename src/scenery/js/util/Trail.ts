@@ -22,6 +22,7 @@ import Vector2 from '../../../dot/js/Vector2.js';
 import type Node from '../nodes/Node.js';
 import scenery from '../scenery.js';
 import { PDOM_UNIQUE_ID_SEPARATOR } from '../accessibility/pdom/PDOM_UNIQUE_ID_SEPARATOR.js';
+import { includes, indexOf, map, some } from 'lodash-es';
 
 // constants
 const ID_SEPARATOR = PDOM_UNIQUE_ID_SEPARATOR;
@@ -160,10 +161,10 @@ export default class Trail {
    */
   public isPickable(): boolean {
     // it won't be if it or any ancestor is pickable: false, or is invisible
-    if ( _.some( this.nodes, node => node.pickable === false || !node.visible ) ) { return false; }
+    if ( some( this.nodes, node => node.pickable === false || !node.visible ) ) { return false; }
 
     // if there is any listener or pickable: true, it will be pickable
-    if ( _.some( this.nodes, node => node._inputListeners.length > 0 || node.pickableProperty.value === true ) ) { return true; }
+    if ( some( this.nodes, node => node._inputListeners.length > 0 || node.pickableProperty.value === true ) ) { return true; }
 
     // no listeners or pickable: true, so it will be pruned
     return false;
@@ -187,7 +188,7 @@ export default class Trail {
    * TODO: consider renaming to subtrailToExcluding and subtrailToIncluding? https://github.com/phetsims/scenery/issues/1581
    */
   public subtrailTo( node: Node, excludeNode = false ): Trail {
-    return this.slice( 0, _.indexOf( this.nodes, node ) + ( excludeNode ? 0 : 1 ) );
+    return this.slice( 0, indexOf( this.nodes, node ) + ( excludeNode ? 0 : 1 ) );
   }
 
   public isEmpty(): boolean {
@@ -274,7 +275,7 @@ export default class Trail {
 
     if ( this.nodes.length ) {
       const oldRoot = this.nodes[ 0 ];
-      this.indices.unshift( index === undefined ? _.indexOf( node._children, oldRoot ) : index );
+      this.indices.unshift( index === undefined ? indexOf( node._children, oldRoot ) : index );
     }
     this.nodes.unshift( node );
 
@@ -307,7 +308,7 @@ export default class Trail {
 
     if ( this.nodes.length ) {
       const parent = this.lastNode();
-      this.indices.push( index === undefined ? _.indexOf( parent._children, node ) : index );
+      this.indices.push( index === undefined ? indexOf( parent._children, node ) : index );
     }
     this.nodes.push( node );
 
@@ -363,7 +364,7 @@ export default class Trail {
       const baseNode = this.nodes[ i - 1 ];
 
       if ( baseNode._children[ currentIndex ] !== this.nodes[ i ] ) {
-        this.indices[ i - 1 ] = _.indexOf( baseNode._children, this.nodes[ i ] );
+        this.indices[ i - 1 ] = indexOf( baseNode._children, this.nodes[ i ] );
       }
     }
   }
@@ -418,9 +419,9 @@ export default class Trail {
    * Returns a new Trail from the root up to the parameter node.
    */
   public upToNode( node: Node ): Trail {
-    const nodeIndex = _.indexOf( this.nodes, node );
+    const nodeIndex = indexOf( this.nodes, node );
     assert && assert( nodeIndex >= 0, 'Trail does not contain the node' );
-    return this.slice( 0, _.indexOf( this.nodes, node ) + 1 );
+    return this.slice( 0, indexOf( this.nodes, node ) + 1 );
   }
 
   /**
@@ -447,7 +448,7 @@ export default class Trail {
    * Returns whether a given node is contained in the trail.
    */
   public containsNode( node: Node ): boolean {
-    return _.includes( this.nodes, node );
+    return includes( this.nodes, node );
   }
 
   /**
@@ -555,7 +556,7 @@ export default class Trail {
     const top = this.nodeFromTop( 0 );
     const parent = this.nodeFromTop( 1 );
 
-    const parentIndex = _.indexOf( parent._children, top );
+    const parentIndex = indexOf( parent._children, top );
     assert && assert( parentIndex !== -1 );
     const arr = this.nodes.slice( 0, this.nodes.length - 1 );
     if ( parentIndex === 0 ) {
@@ -609,7 +610,7 @@ export default class Trail {
 
         arr.pop(); // take off the node so we can add the next sibling if it exists
 
-        const index = _.indexOf( parent._children, node );
+        const index = indexOf( parent._children, node );
         if ( index !== parent._children.length - 1 ) {
           // there is another (later) sibling. use that!
           arr.push( parent._children[ index + 1 ] );
@@ -760,7 +761,7 @@ export default class Trail {
    * Cleaner string form which will show class names. Not optimized by any means, meant for debugging.
    */
   public toPathString(): string {
-    return _.map( this.nodes, n => {
+    return map( this.nodes, n => {
       let string = n.constructor.name;
       if ( string === 'Node' ) {
         string = '.';

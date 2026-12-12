@@ -18,6 +18,7 @@ import { RenderableFace } from '../raster/RenderableFace.js';
 import { ClippableFace } from '../cag/ClippableFace.js';
 import { RenderColor } from './RenderColor.js';
 import { RenderStack } from './RenderStack.js';
+import { every, some, sortBy } from 'lodash-es';
 
 const toProgram = ( item: RenderPlanar ): RenderProgram => item.program;
 
@@ -30,8 +31,8 @@ export class RenderDepthSort extends RenderProgram {
 
     super(
       children,
-      _.every( children, RenderProgram.closureIsFullyTransparent ),
-      _.some( children, RenderProgram.closureIsFullyOpaque ),
+      every( children, RenderProgram.closureIsFullyTransparent ),
+      some( children, RenderProgram.closureIsFullyOpaque ),
       false,
       false,
       true // NOTE: If we have this (unsplit), we'll want the centroid
@@ -95,7 +96,7 @@ export class RenderDepthSort extends RenderProgram {
     assert && assert( context.hasCentroid() );
 
     // Negative, so that our highest-depth things are first
-    const sortedItems = _.sortBy( this.items, item => -item.getDepth( context.centroid.x, context.centroid.y ) );
+    const sortedItems = sortBy( this.items, item => -item.getDepth( context.centroid.x, context.centroid.y ) );
 
     const color = Vector4.ZERO.copy(); // we will mutate it
 

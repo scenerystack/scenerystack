@@ -12,6 +12,7 @@ import cleanArray from '../../../phet-core/js/cleanArray.js';
 import Poolable from '../../../phet-core/js/Poolable.js';
 import scenery from '../scenery.js';
 import svgns from '../util/svgns.js';
+import { indexOf } from 'lodash-es';
 
 let globalId = 1;
 let clipGlobalId = 1;
@@ -169,7 +170,7 @@ class SVGGroup {
     this.markOrderDirty();
 
     group.parent = null;
-    this.children.splice( _.indexOf( this.children, group ), 1 );
+    this.children.splice( indexOf( this.children, group ), 1 );
     this.svgGroup.removeChild( group.svgGroup );
   }
 
@@ -415,7 +416,7 @@ class SVGGroup {
             svgGroup.insertBefore( group.svgGroup, idx + 1 >= this.children.length ? null : this.children[ idx + 1 ].svgGroup );
 
             // then in our children array
-            const oldIndex = _.indexOf( this.children, group );
+            const oldIndex = indexOf( this.children, group );
             assert && assert( oldIndex < idx, 'The item we are moving backwards to location [idx] should not have an index greater than that' );
             this.children.splice( oldIndex, 1 );
             this.children.splice( idx, 0, group );

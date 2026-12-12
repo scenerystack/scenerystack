@@ -23,6 +23,7 @@ import { propertyStateHandlerSingleton } from './PropertyStateHandler.js';
 import PropertyStatePhase from './PropertyStatePhase.js';
 import ReadOnlyProperty, { ReadOnlyPropertyState } from './ReadOnlyProperty.js';
 import { isTReadOnlyProperty, TReadOnlyProperty } from './TReadOnlyProperty.js';
+import { identity, noop, reduce, uniq } from 'lodash-es';
 
 const DERIVED_PROPERTY_IO_PREFIX = 'DerivedPropertyIO';
 
@@ -89,8 +90,8 @@ export default class DerivedProperty<T, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10,
       phetioLinkDependencies: true
     }, providedOptions );
 
-    assert && assert( dependencies.every( _.identity ), 'dependencies should all be truthy' );
-    assert && assert( dependencies.length === _.uniq( dependencies ).length, 'duplicate dependencies' );
+    assert && assert( dependencies.every( identity ), 'dependencies should all be truthy' );
+    assert && assert( dependencies.length === uniq( dependencies ).length, 'duplicate dependencies' );
     assert && assert( options.phetioReadOnly, 'DerivedProperty must be read-only' );
 
     const initialValue = getDerivedValue( derivation, dependencies );
@@ -252,7 +253,7 @@ export default class DerivedProperty<T, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10,
   public static and( properties: TReadOnlyProperty<boolean>[], options?: PropertyOptions<boolean> ): UnknownDerivedProperty<boolean> {
     assert && assert( properties.length > 0, 'must provide a dependency' );
 
-    return DerivedProperty.deriveAny( properties, () => _.reduce( properties, andFunction, true ), options );
+    return DerivedProperty.deriveAny( properties, () => reduce( properties, andFunction, true ), options );
   }
 
   /**
@@ -261,7 +262,7 @@ export default class DerivedProperty<T, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10,
   public static or( properties: TReadOnlyProperty<boolean>[], options?: PropertyOptions<boolean> ): UnknownDerivedProperty<boolean> {
     assert && assert( properties.length > 0, 'must provide a dependency' );
 
-    return DerivedProperty.deriveAny( properties, () => _.reduce( properties, orFunction, false ), options );
+    return DerivedProperty.deriveAny( properties, () => reduce( properties, orFunction, false ), options );
   }
 
   /**
@@ -270,7 +271,7 @@ export default class DerivedProperty<T, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10,
   public static multiply( properties: TReadOnlyProperty<number>[], options?: PropertyOptions<number> ): UnknownDerivedProperty<number> {
     assert && assert( properties.length > 0, 'must provide a dependency' );
 
-    return DerivedProperty.deriveAny( properties, () => _.reduce( properties, multiplyFunction, 1 ), options );
+    return DerivedProperty.deriveAny( properties, () => reduce( properties, multiplyFunction, 1 ), options );
   }
 
   /**
@@ -279,7 +280,7 @@ export default class DerivedProperty<T, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10,
   public static add( properties: TReadOnlyProperty<number>[], options?: PropertyOptions<number> ): UnknownDerivedProperty<number> {
     assert && assert( properties.length > 0, 'must provide a dependency' );
 
-    return DerivedProperty.deriveAny( properties, () => _.reduce( properties, addFunction, 0 ), options );
+    return DerivedProperty.deriveAny( properties, () => reduce( properties, addFunction, 0 ), options );
   }
 
   /**
@@ -375,7 +376,7 @@ DerivedProperty.DerivedPropertyIO = (
 
         // Override the parent implementation as a no-op.  DerivedProperty values appear in the state, but should not be set
         // back into a running simulation. See https://github.com/phetsims/phet-io/issues/1292
-        applyState: _.noop,
+        applyState: noop,
         methods: {
           setValue: {
             returnType: VoidIO,

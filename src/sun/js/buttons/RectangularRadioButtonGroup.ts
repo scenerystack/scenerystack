@@ -33,6 +33,7 @@ import RadioButtonGroupFocusListener from '../RadioButtonGroupFocusListener.js';
 import SunUtil from '../SunUtil.js';
 import RectangularRadioButton, { type RectangularRadioButtonOptions } from './RectangularRadioButton.js';
 import type TContentAppearanceStrategy from './TContentAppearanceStrategy.js';
+import { every, find, maxBy, uniqBy } from 'lodash-es';
 
 // pdom - Unique ID for each instance of RectangularRadioButtonGroup. Used to create the 'name' option that is passed
 // to each RectangularRadioButton in the group. All buttons in the group must have the same 'name', and that name
@@ -118,9 +119,9 @@ export default class RectangularRadioButtonGroup<T> extends FlowBox {
                       items: RectangularRadioButtonGroupItem<T>[],
                       providedOptions?: RectangularRadioButtonGroupOptions ) {
 
-    assert && assert( _.uniqBy( items, item => item.value ).length === items.length,
+    assert && assert( uniqBy( items, item => item.value ).length === items.length,
       'items must have unique values' );
-    assert && assert( _.find( items, item => ( item.value === property.value ) ),
+    assert && assert( find( items, item => ( item.value === property.value ) ),
       'one radio button must be associated with property.value' );
 
     const options = optionize<RectangularRadioButtonGroupOptions, SelfOptions, FlowBoxOptions>()( {
@@ -195,13 +196,13 @@ export default class RectangularRadioButtonGroup<T> extends FlowBox {
     const radioButtonMap = new Map<T, RectangularRadioButton<T>>();
 
     const nodes = getGroupItemNodes( items, options.tandem );
-    assert && assert( _.every( nodes, node => !node.hasPDOMContent ),
+    assert && assert( every( nodes, node => !node.hasPDOMContent ),
       'Accessibility is provided by RectangularRadioButton and accessibleName in RectangularRadioButtonGroupItem options. ' +
       'Additional PDOM content in the provided Node could break accessibility.' );
 
     // Calculate the maximum width and height of the content, so we can make all radio buttons the same size.
-    const widestContentWidth = _.maxBy( nodes, node => node.width )!.width;
-    const tallestContentHeight = _.maxBy( nodes, node => node.height )!.height;
+    const widestContentWidth = maxBy( nodes, node => node.width )!.width;
+    const tallestContentHeight = maxBy( nodes, node => node.height )!.height;
 
     // Populated for each radio button in for loop
     const buttons: Array<RectangularRadioButton<T> | FlowBox> = [];

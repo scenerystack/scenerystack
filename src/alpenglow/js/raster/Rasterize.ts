@@ -39,6 +39,7 @@ import { RationalBoundary } from '../cag/RationalBoundary.js';
 import { FaceConversion } from '../cag/FaceConversion.js';
 import { RenderColor } from '../render-program/RenderColor.js';
 import { RenderPathBoolean } from '../render-program/RenderPathBoolean.js';
+import { shuffle } from 'lodash-es'; // eslint-disable-line phet/bad-sim-text
 
 type RenderExecutionMethod = 'evaluation' | 'instructions';
 
@@ -1089,8 +1090,7 @@ export class Rasterize {
         }
         else if ( options.edgeIntersectionSortMethod === 'random' ) {
           // NOTE: This is NOT designed for performance (it's for testing)
-          // eslint-disable-next-line phet/bad-sim-text
-          const shuffled = _.shuffle( integerEdges );
+          const shuffled = shuffle( integerEdges );
           integerEdges.length = 0;
           integerEdges.push( ...shuffled );
         }

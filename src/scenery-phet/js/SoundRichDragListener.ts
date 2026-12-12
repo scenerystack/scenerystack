@@ -13,6 +13,7 @@ import RichDragListener, { RichDragListenerOptions } from '../../scenery/js/list
 import sharedSoundPlayers from '../../tambo/js/sharedSoundPlayers.js';
 import TSoundPlayer from '../../tambo/js/TSoundPlayer.js';
 import sceneryPhet from './sceneryPhet.js';
+import { assignIn } from 'lodash-es';
 
 // Options for drag listeners that are specific to sound.
 export type RichDragListenerSoundOptions = {
@@ -40,7 +41,7 @@ const DEFAULT_SOUND_OPTIONS = {
 } as const;
 
 // Factored out of optionize for readability.
-const SOUND_RICH_DRAG_LISTENER_DEFAULTS = _.assignIn( {
+const SOUND_RICH_DRAG_LISTENER_DEFAULTS = assignIn( {
   keyboardDragListenerSoundOptions: {},
   dragListenerSoundOptions: {}
 }, DEFAULT_SOUND_OPTIONS );

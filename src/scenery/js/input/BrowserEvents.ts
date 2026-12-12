@@ -16,6 +16,7 @@ import EventContext from '../input/EventContext.js';
 import scenery from '../scenery.js';
 import Features from '../util/Features.js';
 import DisplayGlobals from '../display/DisplayGlobals.js';
+import { includes } from 'lodash-es';
 
 // Sometimes we need to add a listener that does absolutely nothing
 const noop = () => {
@@ -49,7 +50,7 @@ export default class BrowserEvents {
     attachToWindow: boolean,
     passiveEvents: boolean | null
   ): void {
-    assert && assert( !_.includes( BrowserEvents.attachedDisplays, display ),
+    assert && assert( !includes( BrowserEvents.attachedDisplays, display ),
       'A display cannot be concurrently attached to events more than one time' );
 
     // Always first please
@@ -89,7 +90,7 @@ export default class BrowserEvents {
     attachToWindow: boolean,
     passiveEvents: boolean | null
   ): void {
-    assert && assert( _.includes( BrowserEvents.attachedDisplays, display ),
+    assert && assert( includes( BrowserEvents.attachedDisplays, display ),
       'This display was not already attached to listen for window events' );
 
     arrayRemove( BrowserEvents.attachedDisplays, display );

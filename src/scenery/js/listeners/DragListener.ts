@@ -91,6 +91,7 @@ import PressListener from '../listeners/PressListener.js';
 import Node from '../nodes/Node.js';
 import scenery from '../scenery.js';
 import TransformTracker from '../util/TransformTracker.js';
+import { noop } from 'lodash-es';
 
 // Scratch vectors used to prevent allocations
 const scratchVector2A = new Vector2( 0, 0 );
@@ -211,7 +212,7 @@ export default class DragListener extends PressListener implements TInputListene
       // end is preferred over passing release(), as the drag start hasn't been fully processed at that point.
       end: null,
 
-      drag: _.noop,
+      drag: noop,
       transform: null,
       dragBoundsProperty: null,
       allowTouchSnag: true,

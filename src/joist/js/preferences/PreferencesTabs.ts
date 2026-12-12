@@ -21,6 +21,7 @@ import joist from '../joist.js';
 import JoistFluent from '../JoistFluent.js';
 import PreferencesTab from './PreferencesTab.js';
 import PreferencesType from './PreferencesType.js';
+import { find, includes } from 'lodash-es';
 
 type SelfOptions = EmptySelfOptions;
 
@@ -52,7 +53,7 @@ class PreferencesTabs extends HBox {
 
     this.selectedPanelProperty = selectedPanelProperty;
 
-    const isTabSupported = ( preferencesType: PreferencesType ) => _.includes( supportedTabs, preferencesType );
+    const isTabSupported = ( preferencesType: PreferencesType ) => includes( supportedTabs, preferencesType );
 
     // A dilation of the pointer areas makes it so that highlights that sorround the tabs are flush against eachother
     // which looks better, see https://github.com/phetsims/joist/issues/932
@@ -171,7 +172,7 @@ class PreferencesTabs extends HBox {
    * if the Tab becomes invisible (mostly needed for PhET-iO).
    */
   public getTabVisibleProperty( preferencesType: PreferencesType ): TReadOnlyProperty<boolean> {
-    const tab = _.find( this.content, content => content.value === preferencesType );
+    const tab = find( this.content, content => content.value === preferencesType );
     assert && assert( tab, `tab not found for PreferencesType, ${preferencesType.name}` );
     return tab!.visibleProperty;
   }

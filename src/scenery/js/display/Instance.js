@@ -36,6 +36,7 @@ import scenery from '../scenery.js';
 import SharedCanvasCacheDrawable from '../display/SharedCanvasCacheDrawable.js';
 import Trail from '../util/Trail.js';
 import Utils from '../util/Utils.js';
+import { indexOf, reduce } from 'lodash-es';
 
 // This fixes how Typescript recognizes the "Display" type, used this pattern in javascript files we can't convert to
 // TypeScript right now.
@@ -1272,7 +1273,7 @@ class Instance {
    * @param {Instance} instance
    */
   removeInstance( instance ) {
-    this.removeInstanceWithIndex( instance, _.indexOf( this.children, instance ) );
+    this.removeInstanceWithIndex( instance, indexOf( this.children, instance ) );
   }
 
   /**
@@ -1918,7 +1919,7 @@ class Instance {
       assertSlow( visible === trailVisible, 'Trail visibility failure' );
       assertSlow( visible === this.visible, 'Visible flag failure' );
 
-      assertSlow( this.voicingVisible === _.reduce( this.trail.nodes, ( value, node ) => value && node.voicingVisibleProperty.value, true ),
+      assertSlow( this.voicingVisible === reduce( this.trail.nodes, ( value, node ) => value && node.voicingVisibleProperty.value, true ),
         'When this Instance is voicingVisible: true, all Trail Nodes must also be voicingVisible: true' );
 
       // validate the subtree

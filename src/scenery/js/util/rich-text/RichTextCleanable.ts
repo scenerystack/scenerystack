@@ -12,6 +12,7 @@ import { TPoolable } from '../../../../phet-core/js/Pool.js';
 import Constructor from '../../../../phet-core/js/types/Constructor.js';
 import Node from '../../nodes/Node.js';
 import scenery from '../../scenery.js';
+import { includes } from 'lodash-es';
 
 type TRichTextCleanable = {
   readonly isCleanable: boolean;
@@ -19,7 +20,7 @@ type TRichTextCleanable = {
 };
 
 const RichTextCleanable = memoize( <SuperType extends Constructor>( type: SuperType ): SuperType & Constructor<TRichTextCleanable> => {
-  assert && assert( _.includes( inheritance( type ), Node ), 'Only Node subtypes should mix Paintable' );
+  assert && assert( includes( inheritance( type ), Node ), 'Only Node subtypes should mix Paintable' );
 
   return class RichTextCleanableMixin extends type implements TRichTextCleanable {
     public get isCleanable(): boolean {

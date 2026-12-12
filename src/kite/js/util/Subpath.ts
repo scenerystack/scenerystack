@@ -18,6 +18,7 @@ import LineStyles from './LineStyles.js';
 import kite from '../kite.js';
 import type Boundary from '../ops/Boundary.js';
 import type Loop from '../ops/Loop.js';
+import { each, first, flatten, last, map } from 'lodash-es';
 
 type DashItem = DashValues & {
   hasLeftFilled: boolean;
@@ -60,7 +61,7 @@ class Subpath {
    */
   public constructor( segments?: Segment[], points?: Vector2[], closed?: boolean ) {
     // recombine points if necessary, based off of start points of segments + the end point of the last segment
-    this.points = points || ( ( segments && segments.length ) ? _.map( segments, segment => segment.start ).concat( segments[ segments.length - 1 ].end ) : [] );
+    this.points = points || ( ( segments && segments.length ) ? map( segments, segment => segment.start ).concat( segments[ segments.length - 1 ].end ) : [] );
 
     this.closed = !!closed;
 
@@ -69,7 +70,7 @@ class Subpath {
     // Add all segments directly (hooks up invalidation listeners properly)
     if ( segments ) {
       for ( let i = 0; i < segments.length; i++ ) {
-        _.each( segments[ i ].getNondegenerateSegments(), segment => {
+        each( segments[ i ].getNondegenerateSegments(), segment => {
           this.addSegmentDirectly( segment );
         } );
       }
@@ -82,7 +83,7 @@ class Subpath {
   public getBounds(): Bounds2 {
     if ( this._bounds === null ) {
       const bounds = Bounds2.NOTHING.copy();
-      _.each( this.segments, segment => {
+      each( this.segments, segment => {
         bounds.includeBounds( segment.getBounds() );
       } );
       this._bounds = bounds;
@@ -219,7 +220,7 @@ class Subpath {
   public getFirstPoint(): Vector2 {
     assert && assert( this.points.length );
 
-    return _.first( this.points )!;
+    return first( this.points )!;
   }
 
   /**
@@ -228,7 +229,7 @@ class Subpath {
   public getLastPoint(): Vector2 {
     assert && assert( this.points.length );
 
-    return _.last( this.points )!;
+    return last( this.points )!;
   }
 
   /**
@@ -237,7 +238,7 @@ class Subpath {
   public getFirstSegment(): Segment {
     assert && assert( this.segments.length );
 
-    return _.first( this.segments )!;
+    return first( this.segments )!;
   }
 
   /**
@@ -246,7 +247,7 @@ class Subpath {
   public getLastSegment(): Segment {
     assert && assert( this.segments.length );
 
-    return _.last( this.segments )!;
+    return last( this.segments )!;
   }
 
   /**
@@ -293,7 +294,7 @@ class Subpath {
    * Returns an array of potential closest points on the subpath to the given point.
    */
   public getClosestPoints( point: Vector2 ): ClosestToPointResult[] {
-    return Segment.filterClosestToPointResult( _.flatten( this.segments.map( segment => segment.getClosestPoints( point ) ) ) );
+    return Segment.filterClosestToPointResult( flatten( this.segments.map( segment => segment.getClosestPoints( point ) ) ) );
   }
 
   /**
@@ -327,7 +328,7 @@ class Subpath {
    */
   public toPiecewiseLinear( options: PiecewiseLinearOptions ): Subpath {
     assert && assert( !options.pointMap, 'For use with pointMap, please use nonlinearTransformed' );
-    return new Subpath( _.flatten( _.map( this.segments, segment => segment.toPiecewiseLinearSegments( options ) ) ), undefined, this.closed );
+    return new Subpath( flatten( map( this.segments, segment => segment.toPiecewiseLinearSegments( options ) ) ), undefined, this.closed );
   }
 
   /**
@@ -335,8 +336,8 @@ class Subpath {
    */
   public transformed( matrix: Matrix3 ): Subpath {
     return new Subpath(
-      _.map( this.segments, segment => segment.transformed( matrix ) ),
-      _.map( this.points, point => matrix.timesVector2( point ) ),
+      map( this.segments, segment => segment.transformed( matrix ) ),
+      map( this.points, point => matrix.timesVector2( point ) ),
       this.closed
     );
   }
@@ -346,7 +347,7 @@ class Subpath {
    * transformation applied.
    */
   public nonlinearTransformed( options: PiecewiseLinearOptions ): Subpath {
-    return new Subpath( _.flatten( _.map( this.segments, segment => {
+    return new Subpath( flatten( map( this.segments, segment => {
       // check for this segment's support for the specific transform or discretization being applied
       // @ts-expect-error We don't need it to exist on segments, but we do want it to exist on some segments
       if ( options.methodName && segment[ options.methodName ] ) {
@@ -530,7 +531,7 @@ class Subpath {
       if ( !leftItem.hasRightFilled || !rightItem.hasLeftFilled ) {
         return false;
       }
-      const leftSegment = _.last( _.last( leftItem.segmentArrays ) )!;
+      const leftSegment = last( last( leftItem.segmentArrays ) )!;
       const rightSegment = rightItem.segmentArrays[ 0 ][ 0 ];
       return leftSegment.end.distance( rightSegment.start ) < 1e-5;
     };
@@ -591,7 +592,7 @@ class Subpath {
     }
 
     // Convert to subpaths
-    return _.flatten( dashItems.map( dashItem => dashItem.segmentArrays ) ).map( segments => new Subpath( segments ) );
+    return flatten( dashItems.map( dashItem => dashItem.segmentArrays ) ).map( segments => new Subpath( segments ) );
   }
 
   public static fromBoundary( boundary: Boundary ): Subpath {

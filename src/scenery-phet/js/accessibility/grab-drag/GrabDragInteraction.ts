@@ -78,6 +78,7 @@ import SceneryPhetFluent from '../../SceneryPhetFluent.js';
 import GrabReleaseCueNode from '../nodes/GrabReleaseCueNode.js';
 import GrabDragModel, { GrabDragInteractionState, GrabDragModelOptions, InputType } from './GrabDragModel.js';
 import GrabDragUsageTracker from './GrabDragUsageTracker.js';
+import { noop } from 'lodash-es';
 
 // constants
 const grabPatternStringStringProperty = SceneryPhetFluent.a11y.grabDrag.grabPatternStringProperty;
@@ -272,8 +273,8 @@ export default class GrabDragInteraction extends Disposable {
       StrictOmit<SelfOptions, 'gestureHelpText' | 'shouldAddAriaDescribedby'>, GrabDragModelOptions>()( {
       objectToGrabString: defaultObjectToGrabStringProperty,
       idleStateAccessibleName: null,
-      onGrab: _.noop,
-      onRelease: _.noop,
+      onGrab: noop,
+      onRelease: noop,
       idleStateOptions: {},
       grabCueOptions: {},
       grabCuePosition: 'bottom',
@@ -552,7 +553,7 @@ export default class GrabDragInteraction extends Disposable {
     this.pressReleaseListener = new DragListener( {
       press: event => {
         if ( !event.isFromPDOM() ) {
-          this.grabDragModel.grab( _.noop, 'pointer' );
+          this.grabDragModel.grab( noop, 'pointer' );
         }
       },
       release: event => {

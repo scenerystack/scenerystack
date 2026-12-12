@@ -9,10 +9,6 @@
   "phet": {
     "generatedUnitTests": true,
     "requirejsNamespace": "SCENERY_PHET",
-    "preload": [
-      "scenerystack/src/sherpa/lib/katex-0.11.0-css-all.js",
-      "scenerystack/src/sherpa/lib/katex-0.11.0.min.js"
-    ],
     "phetLibs": [
       "twixt"
     ],

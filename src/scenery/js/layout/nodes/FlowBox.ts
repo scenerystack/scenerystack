@@ -56,6 +56,7 @@ import { SIZABLE_OPTION_KEYS } from '../../layout/Sizable.js';
 import Node, { REQUIRES_BOUNDS_OPTION_KEYS } from '../../nodes/Node.js';
 import scenery from '../../scenery.js';
 import SceneryConstants from '../../SceneryConstants.js';
+import { omit, pick } from 'lodash-es';
 
 // FlowBox-specific options that can be passed in the constructor or mutate() call.
 const FLOWBOX_OPTION_KEYS = [
@@ -150,8 +151,8 @@ export default class FlowBox extends LayoutNode<FlowConstraint> {
     this.childrenReorderedEmitter.addListener( this.onChildrenReordered );
     this.childrenChangedEmitter.addListener( this.onChildrenChanged );
 
-    const nonBoundsOptions = _.omit( options, REQUIRES_BOUNDS_OPTION_KEYS ) as LayoutNodeOptions;
-    const boundsOptions = _.pick( options, REQUIRES_BOUNDS_OPTION_KEYS ) as LayoutNodeOptions;
+    const nonBoundsOptions = omit( options, REQUIRES_BOUNDS_OPTION_KEYS ) as LayoutNodeOptions;
+    const boundsOptions = pick( options, REQUIRES_BOUNDS_OPTION_KEYS ) as LayoutNodeOptions;
 
     // Before we do layout, do non-bounds-related changes (in case we have resize:false), and prevent layout for
     // performance gains.

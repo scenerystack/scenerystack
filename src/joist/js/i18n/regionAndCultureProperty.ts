@@ -25,6 +25,7 @@ import Tandem from '../../../tandem/js/Tandem.js';
 import StringIO from '../../../tandem/js/types/StringIO.js';
 import joist from '../joist.js';
 import packageJSON from '../packageJSON.js';
+import { every, uniq } from 'lodash-es';
 
 export const DEFAULT_REGION_AND_CULTURE = 'usa';
 
@@ -59,12 +60,12 @@ const RegionAndCultureValues = [
 export type RegionAndCulture = typeof RegionAndCultureValues[ number ];
 
 // The subset of RegionAndCultureValues that is supported by the sim, specified via "supportedRegionsAndCultures" in package.json.
-export const supportedRegionAndCultureValues: RegionAndCulture[] = _.uniq( [
+export const supportedRegionAndCultureValues: RegionAndCulture[] = uniq( [
   DEFAULT_REGION_AND_CULTURE, // Always supported, since it is our fallback.
   ...( packageJSON?.phet?.simFeatures?.supportedRegionsAndCultures || [] )
 ] );
 
-assert && assert( _.every( supportedRegionAndCultureValues, value => RegionAndCultureValues.includes( value ) ),
+assert && assert( every( supportedRegionAndCultureValues, value => RegionAndCultureValues.includes( value ) ),
   `unsupported value in packageJSON supportedRegionsAndCultures: ${supportedRegionAndCultureValues}` );
 
 // Is the specified regionAndCulture supported at runtime?

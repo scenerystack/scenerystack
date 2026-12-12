@@ -51,6 +51,7 @@ import Utterance from '../../../utterance-queue/js/Utterance.js';
 import type UtteranceQueue from '../../../utterance-queue/js/UtteranceQueue.js';
 import sunQueryParameters from '../sunQueryParameters.js';
 import AccessibleValueHandlerHotkeyDataCollection from './AccessibleValueHandlerHotkeyDataCollection.js';
+import { debounce, every, find, identity, noop, uniq } from 'lodash-es';
 
 // constants
 const DEFAULT_TAG_NAME = 'input';
@@ -340,11 +341,11 @@ const AccessibleValueHandler = <SuperType extends Constructor<Node>>( Type: Supe
     class AccessibleValueHandler extends Voicing( Type ) implements TAccessibleValueHandler {
       private readonly _valueProperty: TProperty<number>;
       private _enabledRangeProperty: TReadOnlyProperty<Range>;
-      private _startInput: SceneryListenerFunction = _.noop;
-      private _onInput: OnInputFunction = _.noop;
-      private _endInput: ( ( event: SceneryEvent | null ) => void ) = _.noop;
-      private _constrainValue: ( ( value: number ) => number ) = _.identity;
-      private _mapPropertyValue: ( ( newValue: number, previousValue: number ) => number ) = _.identity;
+      private _startInput: SceneryListenerFunction = noop;
+      private _onInput: OnInputFunction = noop;
+      private _endInput: ( ( event: SceneryEvent | null ) => void ) = noop;
+      private _constrainValue: ( ( value: number ) => number ) = identity;
+      private _mapPropertyValue: ( ( newValue: number, previousValue: number ) => number ) = identity;
       private _panTargetNode: Node | null = null;
       declare private _keyboardStep: number; // will be initialized based on the enabled range
       declare private _shiftKeyboardStep: number; // will be initialized based on the enabled range
@@ -398,7 +399,7 @@ const AccessibleValueHandler = <SuperType extends Constructor<Node>>( Type: Supe
 
       // key is the event.code for the range key, value is whether it is down
       private _rangeKeysDown: Record<string, boolean> = {};
-      private _mapPDOMValue: ( ( value: number ) => number ) = _.identity;
+      private _mapPDOMValue: ( ( value: number ) => number ) = identity;
       private _createAriaValueText: CreateTextFunction<number | null> = toString; // by default make sure it returns a string
       private _dependenciesMultilink: UnknownMultilink | null = null;
       private _repeatEqualValueText = true;
@@ -480,7 +481,7 @@ const AccessibleValueHandler = <SuperType extends Constructor<Node>>( Type: Supe
         this._enabledRangeProperty = enabledRangeProperty;
 
         this._pdomValueTextUpdateListener = this.invalidateAriaValueText.bind( this );
-        this._debouncedSetAriaValueText = _.debounce( this._setAriaValueTextImmediate.bind( this ), ARIA_VALUE_TEXT_DEBOUNCE_DELAY );
+        this._debouncedSetAriaValueText = debounce( this._setAriaValueTextImmediate.bind( this ), ARIA_VALUE_TEXT_DEBOUNCE_DELAY );
 
         // initialized with setters that validate
         this.keyboardStep = ( enabledRangeProperty.get().max - enabledRangeProperty.get().min ) / 20;
@@ -1269,7 +1270,7 @@ const AccessibleValueHandler = <SuperType extends Constructor<Node>>( Type: Supe
        * Returns true if all range keys are currently up (not held down).
        */
       private _allKeysUp(): boolean {
-        return _.every( this._rangeKeysDown, entry => !entry );
+        return every( this._rangeKeysDown, entry => !entry );
       }
 
       /**
@@ -1277,7 +1278,7 @@ const AccessibleValueHandler = <SuperType extends Constructor<Node>>( Type: Supe
        * startDrag or endDrag based on interaction.
        */
       private _anyKeysDown(): boolean {
-        return !!_.find( this._rangeKeysDown, entry => entry );
+        return !!find( this._rangeKeysDown, entry => entry );
       }
 
       /**
@@ -1387,7 +1388,7 @@ const AccessibleValueHandler = <SuperType extends Constructor<Node>>( Type: Supe
    */
   AccessibleValueHandlerClass.prototype._mutatorKeys = ACCESSIBLE_VALUE_HANDLER_OPTIONS.concat( AccessibleValueHandlerClass.prototype._mutatorKeys );
 
-  assert && assert( AccessibleValueHandlerClass.prototype._mutatorKeys.length === _.uniq( AccessibleValueHandlerClass.prototype._mutatorKeys ).length, 'duplicate mutator keys in AccessibleValueHandler' );
+  assert && assert( AccessibleValueHandlerClass.prototype._mutatorKeys.length === uniq( AccessibleValueHandlerClass.prototype._mutatorKeys ).length, 'duplicate mutator keys in AccessibleValueHandler' );
 
   return AccessibleValueHandlerClass;
 };

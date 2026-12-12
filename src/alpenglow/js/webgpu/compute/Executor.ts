@@ -15,6 +15,7 @@ import type { TypedBuffer } from './TypedBuffer.js';
 import { webgpu } from '../WebGPUAPI.js';
 import { ConsoleLogger } from './ConsoleLogger.js';
 import { roundSymmetric } from '../../../../dot/js/util/roundSymmetric.js';
+import { constant } from 'lodash-es';
 
 export type ExecutorOptions = {
   getTimestampWrites?: ( name: string ) => GPUComputePassTimestampWrites | null;
@@ -22,7 +23,7 @@ export type ExecutorOptions = {
 };
 
 const EXECUTOR_DEFAULT_OPTIONS = {
-  getTimestampWrites: _.constant( null ),
+  getTimestampWrites: constant( null ),
   logBuffer: null
 } as const;
 

@@ -105,6 +105,7 @@ import Renderer from '../display/Renderer.js';
 import scenery from '../scenery.js';
 import SVGBlock from '../display/SVGBlock.js';
 import WebGLBlock from '../display/WebGLBlock.js';
+import { each, every, indexOf, map, some, zip } from 'lodash-es';
 
 class Stitcher {
   /**
@@ -505,7 +506,7 @@ class Stitcher {
     sceneryLog && sceneryLog.Stitch && sceneryLog.Stitch( `removing block: ${block.toString()}` );
 
     // remove the block from our internal list
-    const blockIndex = _.indexOf( this.backbone.blocks, block );
+    const blockIndex = indexOf( this.backbone.blocks, block );
     assert && assert( blockIndex >= 0, `Cannot remove block, not attached: ${block.toString()}` );
     this.backbone.blocks.splice( blockIndex, 1 );
 
@@ -556,60 +557,60 @@ class Stitcher {
       assertSlow( this.reindexed || blocks.length === 0 ||
                   // array equality of previousBlocks and blocks
                   ( previousBlocks.length === blocks.length &&
-                    _.every( _.zip( previousBlocks, blocks ), arr => arr[ 0 ] === arr[ 1 ] ) ),
+                    every( zip( previousBlocks, blocks ), arr => arr[ 0 ] === arr[ 1 ] ) ),
         'Did not reindex on a block change where we are left with blocks' );
 
       // all created blocks had intervals notified
-      _.each( this.createdBlocks, blockData => {
-        assertSlow( _.some( this.intervalsNotified, intervalData => blockData.block === intervalData.block ), `Created block does not seem to have an interval notified: ${blockData.block.toString()}` );
+      each( this.createdBlocks, blockData => {
+        assertSlow( some( this.intervalsNotified, intervalData => blockData.block === intervalData.block ), `Created block does not seem to have an interval notified: ${blockData.block.toString()}` );
       } );
 
       // no disposed blocks had intervals notified
-      _.each( this.disposedBlocks, blockData => {
-        assertSlow( !_.some( this.intervalsNotified, intervalData => blockData.block === intervalData.block ), `Removed block seems to have an interval notified: ${blockData.block.toString()}` );
+      each( this.disposedBlocks, blockData => {
+        assertSlow( !some( this.intervalsNotified, intervalData => blockData.block === intervalData.block ), `Removed block seems to have an interval notified: ${blockData.block.toString()}` );
       } );
 
       // all drawables for disposed blocks have been marked as pending removal (or moved)
-      _.each( this.disposedBlocks, blockData => {
+      each( this.disposedBlocks, blockData => {
         const block = blockData.block;
-        _.each( Drawable.oldListToArray( block.firstDrawable, block.lastDrawable ), drawable => {
-          assertSlow( _.some( this.pendingRemovals, removalData => removalData.drawable === drawable ) || _.some( this.pendingMoves, moveData => moveData.drawable === drawable ), `Drawable ${drawable.toString()} originally listed for disposed block ${block.toString()
+        each( Drawable.oldListToArray( block.firstDrawable, block.lastDrawable ), drawable => {
+          assertSlow( some( this.pendingRemovals, removalData => removalData.drawable === drawable ) || some( this.pendingMoves, moveData => moveData.drawable === drawable ), `Drawable ${drawable.toString()} originally listed for disposed block ${block.toString()
           } does not seem to be marked for pending removal or move!` );
         } );
       } );
 
       // all drawables for created blocks have been marked as pending addition or moved for our block
-      _.each( this.createdBlocks, blockData => {
+      each( this.createdBlocks, blockData => {
         const block = blockData.block;
-        _.each( Drawable.listToArray( block.pendingFirstDrawable, block.pendingLastDrawable ), drawable => {
-          assertSlow( _.some( this.pendingAdditions, additionData => additionData.drawable === drawable && additionData.block === block ) || _.some( this.pendingMoves, moveData => moveData.drawable === drawable && moveData.block === block ), `Drawable ${drawable.toString()} now listed for created block ${block.toString()
+        each( Drawable.listToArray( block.pendingFirstDrawable, block.pendingLastDrawable ), drawable => {
+          assertSlow( some( this.pendingAdditions, additionData => additionData.drawable === drawable && additionData.block === block ) || some( this.pendingMoves, moveData => moveData.drawable === drawable && moveData.block === block ), `Drawable ${drawable.toString()} now listed for created block ${block.toString()
           } does not seem to be marked for pending addition or move!` );
         } );
       } );
 
       // all disposed blocks should have been removed
-      _.each( this.disposedBlocks, blockData => {
-        const blockIdx = _.indexOf( blocks, blockData.block );
+      each( this.disposedBlocks, blockData => {
+        const blockIdx = indexOf( blocks, blockData.block );
         assertSlow( blockIdx < 0, `Disposed block ${blockData.block.toString()} still present at index ${blockIdx}` );
       } );
 
       // all created blocks should have been added
-      _.each( this.createdBlocks, blockData => {
-        const blockIdx = _.indexOf( blocks, blockData.block );
+      each( this.createdBlocks, blockData => {
+        const blockIdx = indexOf( blocks, blockData.block );
         assertSlow( blockIdx >= 0, `Created block ${blockData.block.toString()} is not in the blocks array` );
       } );
 
       // all current blocks should be marked as used
-      _.each( blocks, block => {
+      each( blocks, block => {
         assertSlow( block.used, 'All current blocks should be marked as used' );
       } );
 
       assertSlow( blocks.length - previousBlocks.length === this.createdBlocks.length - this.disposedBlocks.length,
         `${'The count of unmodified blocks should be constant (equal differences):\n' +
-        'created: '}${_.map( this.createdBlocks, n => n.block.id ).join( ',' )}\n` +
-        `disposed: ${_.map( this.disposedBlocks, n => n.block.id ).join( ',' )}\n` +
-        `before: ${_.map( previousBlocks, n => n.id ).join( ',' )}\n` +
-        `after: ${_.map( blocks, n => n.id ).join( ',' )}` );
+        'created: '}${map( this.createdBlocks, n => n.block.id ).join( ',' )}\n` +
+        `disposed: ${map( this.disposedBlocks, n => n.block.id ).join( ',' )}\n` +
+        `before: ${map( previousBlocks, n => n.id ).join( ',' )}\n` +
+        `after: ${map( blocks, n => n.id ).join( ',' )}` );
 
       assertSlow( this.touchedBlocks.length === 0,
         'If we marked any blocks for changes, we should have called updateBlockIntervals' );

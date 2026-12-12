@@ -10,6 +10,7 @@ import FluentConstant from '../../chipper/js/browser/FluentConstant.js';
 import FluentContainer from '../../chipper/js/browser/FluentContainer.js';
 import joist from './joist.js';
 import JoistStrings from './JoistStrings.js';
+import { get } from 'lodash-es';
 
 // This map is used to create the fluent file and link to all StringProperties.
 // Accessing StringProperties is also critical for including them in the built sim.
@@ -18,7 +19,7 @@ import JoistStrings from './JoistStrings.js';
 const fluentKeyToStringPropertyMap = new Map();
 
 const addToMapIfDefined = ( key: string, path: string ) => {
-  const sp = _.get( JoistStrings, path );
+  const sp = get( JoistStrings, path );
   if ( sp ) {
     fluentKeyToStringPropertyMap.set( key, sp );
   }
@@ -240,396 +241,396 @@ const fluentSupport = new FluentContainer( createFluentFile, Array.from(fluentKe
 
 const JoistFluent = {
   joist: {
-    titleStringProperty: _.get( JoistStrings, 'joist.titleStringProperty' )
+    titleStringProperty: get( JoistStrings, 'joist.titleStringProperty' )
   },
-  doneStringProperty: _.get( JoistStrings, 'doneStringProperty' ),
+  doneStringProperty: get( JoistStrings, 'doneStringProperty' ),
   menuItem: {
-    optionsStringProperty: _.get( JoistStrings, 'menuItem.optionsStringProperty' ),
-    aboutStringProperty: _.get( JoistStrings, 'menuItem.aboutStringProperty' ),
-    outputLogStringProperty: _.get( JoistStrings, 'menuItem.outputLogStringProperty' ),
-    phetWebsiteStringProperty: _.get( JoistStrings, 'menuItem.phetWebsiteStringProperty' ),
-    phetAccessibilityStringProperty: _.get( JoistStrings, 'menuItem.phetAccessibilityStringProperty' ),
-    reportAProblemStringProperty: _.get( JoistStrings, 'menuItem.reportAProblemStringProperty' ),
-    screenshotStringProperty: _.get( JoistStrings, 'menuItem.screenshotStringProperty' ),
-    fullscreenStringProperty: _.get( JoistStrings, 'menuItem.fullscreenStringProperty' ),
-    getUpdateStringProperty: _.get( JoistStrings, 'menuItem.getUpdateStringProperty' ),
-    enhancedSoundStringProperty: _.get( JoistStrings, 'menuItem.enhancedSoundStringProperty' ),
-    mailInputEventsLogStringProperty: _.get( JoistStrings, 'menuItem.mailInputEventsLogStringProperty' ),
-    mailInputEventsLog__deprecatedStringProperty: _.get( JoistStrings, 'menuItem.mailInputEventsLog__deprecatedStringProperty' ),
-    outputInputEventsLogStringProperty: _.get( JoistStrings, 'menuItem.outputInputEventsLogStringProperty' ),
-    outputInputEventsLog__deprecatedStringProperty: _.get( JoistStrings, 'menuItem.outputInputEventsLog__deprecatedStringProperty' ),
-    submitInputEventsLogStringProperty: _.get( JoistStrings, 'menuItem.submitInputEventsLogStringProperty' ),
-    submitInputEventsLog__deprecatedStringProperty: _.get( JoistStrings, 'menuItem.submitInputEventsLog__deprecatedStringProperty' ),
-    settingsStringProperty: _.get( JoistStrings, 'menuItem.settingsStringProperty' ),
-    settings__deprecatedStringProperty: _.get( JoistStrings, 'menuItem.settings__deprecatedStringProperty' )
+    optionsStringProperty: get( JoistStrings, 'menuItem.optionsStringProperty' ),
+    aboutStringProperty: get( JoistStrings, 'menuItem.aboutStringProperty' ),
+    outputLogStringProperty: get( JoistStrings, 'menuItem.outputLogStringProperty' ),
+    phetWebsiteStringProperty: get( JoistStrings, 'menuItem.phetWebsiteStringProperty' ),
+    phetAccessibilityStringProperty: get( JoistStrings, 'menuItem.phetAccessibilityStringProperty' ),
+    reportAProblemStringProperty: get( JoistStrings, 'menuItem.reportAProblemStringProperty' ),
+    screenshotStringProperty: get( JoistStrings, 'menuItem.screenshotStringProperty' ),
+    fullscreenStringProperty: get( JoistStrings, 'menuItem.fullscreenStringProperty' ),
+    getUpdateStringProperty: get( JoistStrings, 'menuItem.getUpdateStringProperty' ),
+    enhancedSoundStringProperty: get( JoistStrings, 'menuItem.enhancedSoundStringProperty' ),
+    mailInputEventsLogStringProperty: get( JoistStrings, 'menuItem.mailInputEventsLogStringProperty' ),
+    mailInputEventsLog__deprecatedStringProperty: get( JoistStrings, 'menuItem.mailInputEventsLog__deprecatedStringProperty' ),
+    outputInputEventsLogStringProperty: get( JoistStrings, 'menuItem.outputInputEventsLogStringProperty' ),
+    outputInputEventsLog__deprecatedStringProperty: get( JoistStrings, 'menuItem.outputInputEventsLog__deprecatedStringProperty' ),
+    submitInputEventsLogStringProperty: get( JoistStrings, 'menuItem.submitInputEventsLogStringProperty' ),
+    submitInputEventsLog__deprecatedStringProperty: get( JoistStrings, 'menuItem.submitInputEventsLog__deprecatedStringProperty' ),
+    settingsStringProperty: get( JoistStrings, 'menuItem.settingsStringProperty' ),
+    settings__deprecatedStringProperty: get( JoistStrings, 'menuItem.settings__deprecatedStringProperty' )
   },
   title: {
-    settingsStringProperty: _.get( JoistStrings, 'title.settingsStringProperty' )
+    settingsStringProperty: get( JoistStrings, 'title.settingsStringProperty' )
   },
-  showPointersStringProperty: _.get( JoistStrings, 'showPointersStringProperty' ),
-  termsPrivacyAndLicensingStringProperty: _.get( JoistStrings, 'termsPrivacyAndLicensingStringProperty' ),
+  showPointersStringProperty: get( JoistStrings, 'showPointersStringProperty' ),
+  termsPrivacyAndLicensingStringProperty: get( JoistStrings, 'termsPrivacyAndLicensingStringProperty' ),
   termsPrivacyAndLicensing__simMetadata: {
-    phetioReadOnlyStringProperty: _.get( JoistStrings, 'termsPrivacyAndLicensing__simMetadata.phetioReadOnlyStringProperty' )
+    phetioReadOnlyStringProperty: get( JoistStrings, 'termsPrivacyAndLicensing__simMetadata.phetioReadOnlyStringProperty' )
   },
-  privacyPolicyStringProperty: _.get( JoistStrings, 'privacyPolicyStringProperty' ),
+  privacyPolicyStringProperty: get( JoistStrings, 'privacyPolicyStringProperty' ),
   privacyPolicy__simMetadata: {
-    phetioReadOnlyStringProperty: _.get( JoistStrings, 'privacyPolicy__simMetadata.phetioReadOnlyStringProperty' )
+    phetioReadOnlyStringProperty: get( JoistStrings, 'privacyPolicy__simMetadata.phetioReadOnlyStringProperty' )
   },
-  donateToPhetStringProperty: _.get( JoistStrings, 'donateToPhetStringProperty' ),
+  donateToPhetStringProperty: get( JoistStrings, 'donateToPhetStringProperty' ),
   donateToPhet__simMetadata: {
-    phetioReadOnlyStringProperty: _.get( JoistStrings, 'donateToPhet__simMetadata.phetioReadOnlyStringProperty' )
+    phetioReadOnlyStringProperty: get( JoistStrings, 'donateToPhet__simMetadata.phetioReadOnlyStringProperty' )
   },
   license: {
-    titleStringProperty: _.get( JoistStrings, 'license.titleStringProperty' ),
+    titleStringProperty: get( JoistStrings, 'license.titleStringProperty' ),
     title__simMetadata: {
-      phetioReadOnlyStringProperty: _.get( JoistStrings, 'license.title__simMetadata.phetioReadOnlyStringProperty' )
+      phetioReadOnlyStringProperty: get( JoistStrings, 'license.title__simMetadata.phetioReadOnlyStringProperty' )
     }
   },
   credits: {
-    titleStringProperty: _.get( JoistStrings, 'credits.titleStringProperty' ),
+    titleStringProperty: get( JoistStrings, 'credits.titleStringProperty' ),
     title__simMetadata: {
-      phetioReadOnlyStringProperty: _.get( JoistStrings, 'credits.title__simMetadata.phetioReadOnlyStringProperty' )
+      phetioReadOnlyStringProperty: get( JoistStrings, 'credits.title__simMetadata.phetioReadOnlyStringProperty' )
     },
-    leadDesignStringProperty: _.get( JoistStrings, 'credits.leadDesignStringProperty' ),
+    leadDesignStringProperty: get( JoistStrings, 'credits.leadDesignStringProperty' ),
     leadDesign__simMetadata: {
-      phetioReadOnlyStringProperty: _.get( JoistStrings, 'credits.leadDesign__simMetadata.phetioReadOnlyStringProperty' )
+      phetioReadOnlyStringProperty: get( JoistStrings, 'credits.leadDesign__simMetadata.phetioReadOnlyStringProperty' )
     },
-    softwareDevelopmentStringProperty: _.get( JoistStrings, 'credits.softwareDevelopmentStringProperty' ),
+    softwareDevelopmentStringProperty: get( JoistStrings, 'credits.softwareDevelopmentStringProperty' ),
     softwareDevelopment__simMetadata: {
-      phetioReadOnlyStringProperty: _.get( JoistStrings, 'credits.softwareDevelopment__simMetadata.phetioReadOnlyStringProperty' )
+      phetioReadOnlyStringProperty: get( JoistStrings, 'credits.softwareDevelopment__simMetadata.phetioReadOnlyStringProperty' )
     },
-    teamStringProperty: _.get( JoistStrings, 'credits.teamStringProperty' ),
+    teamStringProperty: get( JoistStrings, 'credits.teamStringProperty' ),
     team__simMetadata: {
-      phetioReadOnlyStringProperty: _.get( JoistStrings, 'credits.team__simMetadata.phetioReadOnlyStringProperty' )
+      phetioReadOnlyStringProperty: get( JoistStrings, 'credits.team__simMetadata.phetioReadOnlyStringProperty' )
     },
-    contributorsStringProperty: _.get( JoistStrings, 'credits.contributorsStringProperty' ),
+    contributorsStringProperty: get( JoistStrings, 'credits.contributorsStringProperty' ),
     contributors__simMetadata: {
-      phetioReadOnlyStringProperty: _.get( JoistStrings, 'credits.contributors__simMetadata.phetioReadOnlyStringProperty' )
+      phetioReadOnlyStringProperty: get( JoistStrings, 'credits.contributors__simMetadata.phetioReadOnlyStringProperty' )
     },
-    qualityAssuranceStringProperty: _.get( JoistStrings, 'credits.qualityAssuranceStringProperty' ),
+    qualityAssuranceStringProperty: get( JoistStrings, 'credits.qualityAssuranceStringProperty' ),
     qualityAssurance__simMetadata: {
-      phetioReadOnlyStringProperty: _.get( JoistStrings, 'credits.qualityAssurance__simMetadata.phetioReadOnlyStringProperty' )
+      phetioReadOnlyStringProperty: get( JoistStrings, 'credits.qualityAssurance__simMetadata.phetioReadOnlyStringProperty' )
     },
-    graphicArtsStringProperty: _.get( JoistStrings, 'credits.graphicArtsStringProperty' ),
+    graphicArtsStringProperty: get( JoistStrings, 'credits.graphicArtsStringProperty' ),
     graphicArts__simMetadata: {
-      phetioReadOnlyStringProperty: _.get( JoistStrings, 'credits.graphicArts__simMetadata.phetioReadOnlyStringProperty' )
+      phetioReadOnlyStringProperty: get( JoistStrings, 'credits.graphicArts__simMetadata.phetioReadOnlyStringProperty' )
     },
-    soundDesignStringProperty: _.get( JoistStrings, 'credits.soundDesignStringProperty' ),
+    soundDesignStringProperty: get( JoistStrings, 'credits.soundDesignStringProperty' ),
     soundDesign__simMetadata: {
-      phetioReadOnlyStringProperty: _.get( JoistStrings, 'credits.soundDesign__simMetadata.phetioReadOnlyStringProperty' )
+      phetioReadOnlyStringProperty: get( JoistStrings, 'credits.soundDesign__simMetadata.phetioReadOnlyStringProperty' )
     },
-    translationStringProperty: _.get( JoistStrings, 'credits.translationStringProperty' ),
+    translationStringProperty: get( JoistStrings, 'credits.translationStringProperty' ),
     translation__simMetadata: {
-      phetioReadOnlyStringProperty: _.get( JoistStrings, 'credits.translation__simMetadata.phetioReadOnlyStringProperty' )
+      phetioReadOnlyStringProperty: get( JoistStrings, 'credits.translation__simMetadata.phetioReadOnlyStringProperty' )
     },
-    thanksStringProperty: _.get( JoistStrings, 'credits.thanksStringProperty' ),
+    thanksStringProperty: get( JoistStrings, 'credits.thanksStringProperty' ),
     thanks__simMetadata: {
-      phetioReadOnlyStringProperty: _.get( JoistStrings, 'credits.thanks__simMetadata.phetioReadOnlyStringProperty' )
+      phetioReadOnlyStringProperty: get( JoistStrings, 'credits.thanks__simMetadata.phetioReadOnlyStringProperty' )
     }
   },
   options: {
-    titleStringProperty: _.get( JoistStrings, 'options.titleStringProperty' ),
+    titleStringProperty: get( JoistStrings, 'options.titleStringProperty' ),
     title__simMetadata: {
-      phetioReadOnlyStringProperty: _.get( JoistStrings, 'options.title__simMetadata.phetioReadOnlyStringProperty' )
+      phetioReadOnlyStringProperty: get( JoistStrings, 'options.title__simMetadata.phetioReadOnlyStringProperty' )
     }
   },
-  versionPatternStringProperty: _.get( JoistStrings, 'versionPatternStringProperty' ),
+  versionPatternStringProperty: get( JoistStrings, 'versionPatternStringProperty' ),
   versionPattern__simMetadata: {
-    phetioReadOnlyStringProperty: _.get( JoistStrings, 'versionPattern__simMetadata.phetioReadOnlyStringProperty' )
+    phetioReadOnlyStringProperty: get( JoistStrings, 'versionPattern__simMetadata.phetioReadOnlyStringProperty' )
   },
   updates: {
-    upToDateStringProperty: _.get( JoistStrings, 'updates.upToDateStringProperty' ),
-    outOfDateStringProperty: _.get( JoistStrings, 'updates.outOfDateStringProperty' ),
-    checkingStringProperty: _.get( JoistStrings, 'updates.checkingStringProperty' ),
-    offlineStringProperty: _.get( JoistStrings, 'updates.offlineStringProperty' ),
-    newVersionAvailableStringProperty: _.get( JoistStrings, 'updates.newVersionAvailableStringProperty' ),
-    yourCurrentVersionStringProperty: _.get( JoistStrings, 'updates.yourCurrentVersionStringProperty' ),
-    getUpdateStringProperty: _.get( JoistStrings, 'updates.getUpdateStringProperty' ),
-    noThanksStringProperty: _.get( JoistStrings, 'updates.noThanksStringProperty' )
+    upToDateStringProperty: get( JoistStrings, 'updates.upToDateStringProperty' ),
+    outOfDateStringProperty: get( JoistStrings, 'updates.outOfDateStringProperty' ),
+    checkingStringProperty: get( JoistStrings, 'updates.checkingStringProperty' ),
+    offlineStringProperty: get( JoistStrings, 'updates.offlineStringProperty' ),
+    newVersionAvailableStringProperty: get( JoistStrings, 'updates.newVersionAvailableStringProperty' ),
+    yourCurrentVersionStringProperty: get( JoistStrings, 'updates.yourCurrentVersionStringProperty' ),
+    getUpdateStringProperty: get( JoistStrings, 'updates.getUpdateStringProperty' ),
+    noThanksStringProperty: get( JoistStrings, 'updates.noThanksStringProperty' )
   },
   translation: {
     credits: {
-      linkStringProperty: _.get( JoistStrings, 'translation.credits.linkStringProperty' ),
+      linkStringProperty: get( JoistStrings, 'translation.credits.linkStringProperty' ),
       link__simMetadata: {
-        phetioReadOnlyStringProperty: _.get( JoistStrings, 'translation.credits.link__simMetadata.phetioReadOnlyStringProperty' )
+        phetioReadOnlyStringProperty: get( JoistStrings, 'translation.credits.link__simMetadata.phetioReadOnlyStringProperty' )
       }
     }
   },
   thirdParty: {
     credits: {
-      linkStringProperty: _.get( JoistStrings, 'thirdParty.credits.linkStringProperty' ),
+      linkStringProperty: get( JoistStrings, 'thirdParty.credits.linkStringProperty' ),
       link__simMetadata: {
-        phetioReadOnlyStringProperty: _.get( JoistStrings, 'thirdParty.credits.link__simMetadata.phetioReadOnlyStringProperty' )
+        phetioReadOnlyStringProperty: get( JoistStrings, 'thirdParty.credits.link__simMetadata.phetioReadOnlyStringProperty' )
       }
     }
   },
   keyboardShortcuts: {
-    titleStringProperty: _.get( JoistStrings, 'keyboardShortcuts.titleStringProperty' ),
-    toGetStartedStringProperty: _.get( JoistStrings, 'keyboardShortcuts.toGetStartedStringProperty' )
+    titleStringProperty: get( JoistStrings, 'keyboardShortcuts.titleStringProperty' ),
+    toGetStartedStringProperty: get( JoistStrings, 'keyboardShortcuts.toGetStartedStringProperty' )
   },
-  simTitleWithScreenNamePatternStringProperty: _.get( JoistStrings, 'simTitleWithScreenNamePatternStringProperty' ),
+  simTitleWithScreenNamePatternStringProperty: get( JoistStrings, 'simTitleWithScreenNamePatternStringProperty' ),
   simTitleWithScreenNamePattern__simMetadata: {
-    phetioDocumentationStringProperty: _.get( JoistStrings, 'simTitleWithScreenNamePattern__simMetadata.phetioDocumentationStringProperty' )
+    phetioDocumentationStringProperty: get( JoistStrings, 'simTitleWithScreenNamePattern__simMetadata.phetioDocumentationStringProperty' )
   },
-  projectorModeStringProperty: _.get( JoistStrings, 'projectorModeStringProperty' ),
+  projectorModeStringProperty: get( JoistStrings, 'projectorModeStringProperty' ),
   queryParametersWarningDialog: {
-    invalidQueryParametersStringProperty: _.get( JoistStrings, 'queryParametersWarningDialog.invalidQueryParametersStringProperty' ),
-    oneOrMoreQueryParametersStringProperty: _.get( JoistStrings, 'queryParametersWarningDialog.oneOrMoreQueryParametersStringProperty' ),
-    theSimulationWillStartStringProperty: _.get( JoistStrings, 'queryParametersWarningDialog.theSimulationWillStartStringProperty' )
+    invalidQueryParametersStringProperty: get( JoistStrings, 'queryParametersWarningDialog.invalidQueryParametersStringProperty' ),
+    oneOrMoreQueryParametersStringProperty: get( JoistStrings, 'queryParametersWarningDialog.oneOrMoreQueryParametersStringProperty' ),
+    theSimulationWillStartStringProperty: get( JoistStrings, 'queryParametersWarningDialog.theSimulationWillStartStringProperty' )
   },
   ieErrorPage: {
-    platformErrorStringProperty: _.get( JoistStrings, 'ieErrorPage.platformErrorStringProperty' ),
-    ieIsNotSupportedStringProperty: _.get( JoistStrings, 'ieErrorPage.ieIsNotSupportedStringProperty' ),
-    useDifferentBrowserStringProperty: _.get( JoistStrings, 'ieErrorPage.useDifferentBrowserStringProperty' )
+    platformErrorStringProperty: get( JoistStrings, 'ieErrorPage.platformErrorStringProperty' ),
+    ieIsNotSupportedStringProperty: get( JoistStrings, 'ieErrorPage.ieIsNotSupportedStringProperty' ),
+    useDifferentBrowserStringProperty: get( JoistStrings, 'ieErrorPage.useDifferentBrowserStringProperty' )
   },
   preferences: {
-    titleStringProperty: _.get( JoistStrings, 'preferences.titleStringProperty' ),
+    titleStringProperty: get( JoistStrings, 'preferences.titleStringProperty' ),
     tabs: {
       general: {
-        titleStringProperty: _.get( JoistStrings, 'preferences.tabs.general.titleStringProperty' ),
-        title__commentStringProperty: _.get( JoistStrings, 'preferences.tabs.general.title__commentStringProperty' ),
-        accessibilityIntroStringProperty: _.get( JoistStrings, 'preferences.tabs.general.accessibilityIntroStringProperty' ),
-        moreAccessibilityStringProperty: _.get( JoistStrings, 'preferences.tabs.general.moreAccessibilityStringProperty' ),
-        simulationSpecificSettingsStringProperty: _.get( JoistStrings, 'preferences.tabs.general.simulationSpecificSettingsStringProperty' ),
-        simulationSpecificSettings__deprecatedStringProperty: _.get( JoistStrings, 'preferences.tabs.general.simulationSpecificSettings__deprecatedStringProperty' )
+        titleStringProperty: get( JoistStrings, 'preferences.tabs.general.titleStringProperty' ),
+        title__commentStringProperty: get( JoistStrings, 'preferences.tabs.general.title__commentStringProperty' ),
+        accessibilityIntroStringProperty: get( JoistStrings, 'preferences.tabs.general.accessibilityIntroStringProperty' ),
+        moreAccessibilityStringProperty: get( JoistStrings, 'preferences.tabs.general.moreAccessibilityStringProperty' ),
+        simulationSpecificSettingsStringProperty: get( JoistStrings, 'preferences.tabs.general.simulationSpecificSettingsStringProperty' ),
+        simulationSpecificSettings__deprecatedStringProperty: get( JoistStrings, 'preferences.tabs.general.simulationSpecificSettings__deprecatedStringProperty' )
       },
       overview: {
-        titleStringProperty: _.get( JoistStrings, 'preferences.tabs.overview.titleStringProperty' )
+        titleStringProperty: get( JoistStrings, 'preferences.tabs.overview.titleStringProperty' )
       },
       simulation: {
-        titleStringProperty: _.get( JoistStrings, 'preferences.tabs.simulation.titleStringProperty' )
+        titleStringProperty: get( JoistStrings, 'preferences.tabs.simulation.titleStringProperty' )
       },
       visual: {
-        titleStringProperty: _.get( JoistStrings, 'preferences.tabs.visual.titleStringProperty' ),
-        interactiveHighlightsStringProperty: _.get( JoistStrings, 'preferences.tabs.visual.interactiveHighlightsStringProperty' ),
-        interactiveHighlightsDescriptionStringProperty: _.get( JoistStrings, 'preferences.tabs.visual.interactiveHighlightsDescriptionStringProperty' ),
-        projectorModeDescriptionStringProperty: _.get( JoistStrings, 'preferences.tabs.visual.projectorModeDescriptionStringProperty' ),
-        patternsStringProperty: _.get( JoistStrings, 'preferences.tabs.visual.patternsStringProperty' ),
-        patternsDescriptionStringProperty: _.get( JoistStrings, 'preferences.tabs.visual.patternsDescriptionStringProperty' )
+        titleStringProperty: get( JoistStrings, 'preferences.tabs.visual.titleStringProperty' ),
+        interactiveHighlightsStringProperty: get( JoistStrings, 'preferences.tabs.visual.interactiveHighlightsStringProperty' ),
+        interactiveHighlightsDescriptionStringProperty: get( JoistStrings, 'preferences.tabs.visual.interactiveHighlightsDescriptionStringProperty' ),
+        projectorModeDescriptionStringProperty: get( JoistStrings, 'preferences.tabs.visual.projectorModeDescriptionStringProperty' ),
+        patternsStringProperty: get( JoistStrings, 'preferences.tabs.visual.patternsStringProperty' ),
+        patternsDescriptionStringProperty: get( JoistStrings, 'preferences.tabs.visual.patternsDescriptionStringProperty' )
       },
       audio: {
-        titleStringProperty: _.get( JoistStrings, 'preferences.tabs.audio.titleStringProperty' ),
+        titleStringProperty: get( JoistStrings, 'preferences.tabs.audio.titleStringProperty' ),
         voicing: {
-          titleEnglishOnlyStringProperty: _.get( JoistStrings, 'preferences.tabs.audio.voicing.titleEnglishOnlyStringProperty' ),
-          descriptionStringProperty: _.get( JoistStrings, 'preferences.tabs.audio.voicing.descriptionStringProperty' )
+          titleEnglishOnlyStringProperty: get( JoistStrings, 'preferences.tabs.audio.voicing.titleEnglishOnlyStringProperty' ),
+          descriptionStringProperty: get( JoistStrings, 'preferences.tabs.audio.voicing.descriptionStringProperty' )
         },
         sounds: {
-          titleStringProperty: _.get( JoistStrings, 'preferences.tabs.audio.sounds.titleStringProperty' ),
+          titleStringProperty: get( JoistStrings, 'preferences.tabs.audio.sounds.titleStringProperty' ),
           extraSounds: {
-            titleStringProperty: _.get( JoistStrings, 'preferences.tabs.audio.sounds.extraSounds.titleStringProperty' ),
-            descriptionStringProperty: _.get( JoistStrings, 'preferences.tabs.audio.sounds.extraSounds.descriptionStringProperty' )
+            titleStringProperty: get( JoistStrings, 'preferences.tabs.audio.sounds.extraSounds.titleStringProperty' ),
+            descriptionStringProperty: get( JoistStrings, 'preferences.tabs.audio.sounds.extraSounds.descriptionStringProperty' )
           },
-          descriptionStringProperty: _.get( JoistStrings, 'preferences.tabs.audio.sounds.descriptionStringProperty' )
+          descriptionStringProperty: get( JoistStrings, 'preferences.tabs.audio.sounds.descriptionStringProperty' )
         },
         audioFeatures: {
-          titleStringProperty: _.get( JoistStrings, 'preferences.tabs.audio.audioFeatures.titleStringProperty' )
+          titleStringProperty: get( JoistStrings, 'preferences.tabs.audio.audioFeatures.titleStringProperty' )
         }
       },
       input: {
-        titleStringProperty: _.get( JoistStrings, 'preferences.tabs.input.titleStringProperty' ),
+        titleStringProperty: get( JoistStrings, 'preferences.tabs.input.titleStringProperty' ),
         gestureControls: {
-          titleStringProperty: _.get( JoistStrings, 'preferences.tabs.input.gestureControls.titleStringProperty' ),
-          title__deprecatedStringProperty: _.get( JoistStrings, 'preferences.tabs.input.gestureControls.title__deprecatedStringProperty' ),
-          descriptionStringProperty: _.get( JoistStrings, 'preferences.tabs.input.gestureControls.descriptionStringProperty' ),
-          description__deprecatedStringProperty: _.get( JoistStrings, 'preferences.tabs.input.gestureControls.description__deprecatedStringProperty' )
+          titleStringProperty: get( JoistStrings, 'preferences.tabs.input.gestureControls.titleStringProperty' ),
+          title__deprecatedStringProperty: get( JoistStrings, 'preferences.tabs.input.gestureControls.title__deprecatedStringProperty' ),
+          descriptionStringProperty: get( JoistStrings, 'preferences.tabs.input.gestureControls.descriptionStringProperty' ),
+          description__deprecatedStringProperty: get( JoistStrings, 'preferences.tabs.input.gestureControls.description__deprecatedStringProperty' )
         }
       },
       localization: {
-        titleStringProperty: _.get( JoistStrings, 'preferences.tabs.localization.titleStringProperty' ),
+        titleStringProperty: get( JoistStrings, 'preferences.tabs.localization.titleStringProperty' ),
         languageSelection: {
-          titleStringProperty: _.get( JoistStrings, 'preferences.tabs.localization.languageSelection.titleStringProperty' ),
-          descriptionStringProperty: _.get( JoistStrings, 'preferences.tabs.localization.languageSelection.descriptionStringProperty' )
+          titleStringProperty: get( JoistStrings, 'preferences.tabs.localization.languageSelection.titleStringProperty' ),
+          descriptionStringProperty: get( JoistStrings, 'preferences.tabs.localization.languageSelection.descriptionStringProperty' )
         },
         regionAndCulture: {
-          titleStringProperty: _.get( JoistStrings, 'preferences.tabs.localization.regionAndCulture.titleStringProperty' ),
-          descriptionStringProperty: _.get( JoistStrings, 'preferences.tabs.localization.regionAndCulture.descriptionStringProperty' ),
-          africaStringProperty: _.get( JoistStrings, 'preferences.tabs.localization.regionAndCulture.africaStringProperty' ),
-          africaModestStringProperty: _.get( JoistStrings, 'preferences.tabs.localization.regionAndCulture.africaModestStringProperty' ),
-          asiaStringProperty: _.get( JoistStrings, 'preferences.tabs.localization.regionAndCulture.asiaStringProperty' ),
-          latinAmericaStringProperty: _.get( JoistStrings, 'preferences.tabs.localization.regionAndCulture.latinAmericaStringProperty' ),
-          oceaniaStringProperty: _.get( JoistStrings, 'preferences.tabs.localization.regionAndCulture.oceaniaStringProperty' ),
-          randomStringProperty: _.get( JoistStrings, 'preferences.tabs.localization.regionAndCulture.randomStringProperty' ),
-          unitedStatesOfAmericaStringProperty: _.get( JoistStrings, 'preferences.tabs.localization.regionAndCulture.unitedStatesOfAmericaStringProperty' ),
+          titleStringProperty: get( JoistStrings, 'preferences.tabs.localization.regionAndCulture.titleStringProperty' ),
+          descriptionStringProperty: get( JoistStrings, 'preferences.tabs.localization.regionAndCulture.descriptionStringProperty' ),
+          africaStringProperty: get( JoistStrings, 'preferences.tabs.localization.regionAndCulture.africaStringProperty' ),
+          africaModestStringProperty: get( JoistStrings, 'preferences.tabs.localization.regionAndCulture.africaModestStringProperty' ),
+          asiaStringProperty: get( JoistStrings, 'preferences.tabs.localization.regionAndCulture.asiaStringProperty' ),
+          latinAmericaStringProperty: get( JoistStrings, 'preferences.tabs.localization.regionAndCulture.latinAmericaStringProperty' ),
+          oceaniaStringProperty: get( JoistStrings, 'preferences.tabs.localization.regionAndCulture.oceaniaStringProperty' ),
+          randomStringProperty: get( JoistStrings, 'preferences.tabs.localization.regionAndCulture.randomStringProperty' ),
+          unitedStatesOfAmericaStringProperty: get( JoistStrings, 'preferences.tabs.localization.regionAndCulture.unitedStatesOfAmericaStringProperty' ),
           portrayalSets: {
-            africaStringProperty: _.get( JoistStrings, 'preferences.tabs.localization.regionAndCulture.portrayalSets.africaStringProperty' ),
-            africa__deprecatedStringProperty: _.get( JoistStrings, 'preferences.tabs.localization.regionAndCulture.portrayalSets.africa__deprecatedStringProperty' ),
-            africaModestStringProperty: _.get( JoistStrings, 'preferences.tabs.localization.regionAndCulture.portrayalSets.africaModestStringProperty' ),
-            africaModest__deprecatedStringProperty: _.get( JoistStrings, 'preferences.tabs.localization.regionAndCulture.portrayalSets.africaModest__deprecatedStringProperty' ),
-            asiaStringProperty: _.get( JoistStrings, 'preferences.tabs.localization.regionAndCulture.portrayalSets.asiaStringProperty' ),
-            asia__deprecatedStringProperty: _.get( JoistStrings, 'preferences.tabs.localization.regionAndCulture.portrayalSets.asia__deprecatedStringProperty' ),
-            latinAmericaStringProperty: _.get( JoistStrings, 'preferences.tabs.localization.regionAndCulture.portrayalSets.latinAmericaStringProperty' ),
-            latinAmerica__deprecatedStringProperty: _.get( JoistStrings, 'preferences.tabs.localization.regionAndCulture.portrayalSets.latinAmerica__deprecatedStringProperty' ),
-            oceaniaStringProperty: _.get( JoistStrings, 'preferences.tabs.localization.regionAndCulture.portrayalSets.oceaniaStringProperty' ),
-            oceania__deprecatedStringProperty: _.get( JoistStrings, 'preferences.tabs.localization.regionAndCulture.portrayalSets.oceania__deprecatedStringProperty' ),
-            multiculturalStringProperty: _.get( JoistStrings, 'preferences.tabs.localization.regionAndCulture.portrayalSets.multiculturalStringProperty' ),
-            multicultural__deprecatedStringProperty: _.get( JoistStrings, 'preferences.tabs.localization.regionAndCulture.portrayalSets.multicultural__deprecatedStringProperty' ),
-            unitedStatesOfAmericaStringProperty: _.get( JoistStrings, 'preferences.tabs.localization.regionAndCulture.portrayalSets.unitedStatesOfAmericaStringProperty' ),
-            unitedStatesOfAmerica__deprecatedStringProperty: _.get( JoistStrings, 'preferences.tabs.localization.regionAndCulture.portrayalSets.unitedStatesOfAmerica__deprecatedStringProperty' )
+            africaStringProperty: get( JoistStrings, 'preferences.tabs.localization.regionAndCulture.portrayalSets.africaStringProperty' ),
+            africa__deprecatedStringProperty: get( JoistStrings, 'preferences.tabs.localization.regionAndCulture.portrayalSets.africa__deprecatedStringProperty' ),
+            africaModestStringProperty: get( JoistStrings, 'preferences.tabs.localization.regionAndCulture.portrayalSets.africaModestStringProperty' ),
+            africaModest__deprecatedStringProperty: get( JoistStrings, 'preferences.tabs.localization.regionAndCulture.portrayalSets.africaModest__deprecatedStringProperty' ),
+            asiaStringProperty: get( JoistStrings, 'preferences.tabs.localization.regionAndCulture.portrayalSets.asiaStringProperty' ),
+            asia__deprecatedStringProperty: get( JoistStrings, 'preferences.tabs.localization.regionAndCulture.portrayalSets.asia__deprecatedStringProperty' ),
+            latinAmericaStringProperty: get( JoistStrings, 'preferences.tabs.localization.regionAndCulture.portrayalSets.latinAmericaStringProperty' ),
+            latinAmerica__deprecatedStringProperty: get( JoistStrings, 'preferences.tabs.localization.regionAndCulture.portrayalSets.latinAmerica__deprecatedStringProperty' ),
+            oceaniaStringProperty: get( JoistStrings, 'preferences.tabs.localization.regionAndCulture.portrayalSets.oceaniaStringProperty' ),
+            oceania__deprecatedStringProperty: get( JoistStrings, 'preferences.tabs.localization.regionAndCulture.portrayalSets.oceania__deprecatedStringProperty' ),
+            multiculturalStringProperty: get( JoistStrings, 'preferences.tabs.localization.regionAndCulture.portrayalSets.multiculturalStringProperty' ),
+            multicultural__deprecatedStringProperty: get( JoistStrings, 'preferences.tabs.localization.regionAndCulture.portrayalSets.multicultural__deprecatedStringProperty' ),
+            unitedStatesOfAmericaStringProperty: get( JoistStrings, 'preferences.tabs.localization.regionAndCulture.portrayalSets.unitedStatesOfAmericaStringProperty' ),
+            unitedStatesOfAmerica__deprecatedStringProperty: get( JoistStrings, 'preferences.tabs.localization.regionAndCulture.portrayalSets.unitedStatesOfAmerica__deprecatedStringProperty' )
           }
         }
       }
     }
   },
   PhetButton: {
-    nameStringProperty: _.get( JoistStrings, 'PhetButton.nameStringProperty' ),
-    name__deprecatedStringProperty: _.get( JoistStrings, 'PhetButton.name__deprecatedStringProperty' )
+    nameStringProperty: get( JoistStrings, 'PhetButton.nameStringProperty' ),
+    name__deprecatedStringProperty: get( JoistStrings, 'PhetButton.name__deprecatedStringProperty' )
   },
   HomeButton: {
-    nameStringProperty: _.get( JoistStrings, 'HomeButton.nameStringProperty' ),
-    name__deprecatedStringProperty: _.get( JoistStrings, 'HomeButton.name__deprecatedStringProperty' )
+    nameStringProperty: get( JoistStrings, 'HomeButton.nameStringProperty' ),
+    name__deprecatedStringProperty: get( JoistStrings, 'HomeButton.name__deprecatedStringProperty' )
   },
-  adaptedFromStringProperty: _.get( JoistStrings, 'adaptedFromStringProperty' ),
-  adaptedFrom__deprecatedStringProperty: _.get( JoistStrings, 'adaptedFrom__deprecatedStringProperty' ),
-  titlePatternStringProperty: _.get( JoistStrings, 'titlePatternStringProperty' ),
-  titlePattern__deprecatedStringProperty: _.get( JoistStrings, 'titlePattern__deprecatedStringProperty' ),
+  adaptedFromStringProperty: get( JoistStrings, 'adaptedFromStringProperty' ),
+  adaptedFrom__deprecatedStringProperty: get( JoistStrings, 'adaptedFrom__deprecatedStringProperty' ),
+  titlePatternStringProperty: get( JoistStrings, 'titlePatternStringProperty' ),
+  titlePattern__deprecatedStringProperty: get( JoistStrings, 'titlePattern__deprecatedStringProperty' ),
   a11y: {
     keyboardHelp: {
-      keyboardShortcutsStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_keyboardHelp_keyboardShortcuts', _.get( JoistStrings, 'a11y.keyboardHelp.keyboardShortcutsStringProperty' ) ),
+      keyboardShortcutsStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_keyboardHelp_keyboardShortcuts', get( JoistStrings, 'a11y.keyboardHelp.keyboardShortcutsStringProperty' ) ),
       tabToGetStarted: {
-        accessibleHelpTextStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_keyboardHelp_tabToGetStarted_accessibleHelpText', _.get( JoistStrings, 'a11y.keyboardHelp.tabToGetStarted.accessibleHelpTextStringProperty' ) ),
-        readingBlockNameResponseStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_keyboardHelp_tabToGetStarted_readingBlockNameResponse', _.get( JoistStrings, 'a11y.keyboardHelp.tabToGetStarted.readingBlockNameResponseStringProperty' ) )
+        accessibleHelpTextStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_keyboardHelp_tabToGetStarted_accessibleHelpText', get( JoistStrings, 'a11y.keyboardHelp.tabToGetStarted.accessibleHelpTextStringProperty' ) ),
+        readingBlockNameResponseStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_keyboardHelp_tabToGetStarted_readingBlockNameResponse', get( JoistStrings, 'a11y.keyboardHelp.tabToGetStarted.readingBlockNameResponseStringProperty' ) )
       }
     },
-    inPlayAreaStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_inPlayArea', _.get( JoistStrings, 'a11y.inPlayAreaStringProperty' ) ),
-    inControlAreaStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_inControlArea', _.get( JoistStrings, 'a11y.inControlAreaStringProperty' ) ),
-    simScreensStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_simScreens', _.get( JoistStrings, 'a11y.simScreensStringProperty' ) ),
-    simScreenStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_simScreen', _.get( JoistStrings, 'a11y.simScreenStringProperty' ) ),
-    screenNamePatternStringProperty: _.get( JoistStrings, 'a11y.screenNamePatternStringProperty' ),
-    goToScreenPatternStringProperty: _.get( JoistStrings, 'a11y.goToScreenPatternStringProperty' ),
-    screenSimPatternStringProperty: _.get( JoistStrings, 'a11y.screenSimPatternStringProperty' ),
-    homeStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_home', _.get( JoistStrings, 'a11y.homeStringProperty' ) ),
-    homeScreenDescriptionPatternStringProperty: _.get( JoistStrings, 'a11y.homeScreenDescriptionPatternStringProperty' ),
-    homeScreenHintStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_homeScreenHint', _.get( JoistStrings, 'a11y.homeScreenHintStringProperty' ) ),
-    homeScreenIntroPatternStringProperty: _.get( JoistStrings, 'a11y.homeScreenIntroPatternStringProperty' ),
-    homeScreenButtonDetailsPatternStringProperty: _.get( JoistStrings, 'a11y.homeScreenButtonDetailsPatternStringProperty' ),
-    simResourcesStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_simResources', _.get( JoistStrings, 'a11y.simResourcesStringProperty' ) ),
+    inPlayAreaStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_inPlayArea', get( JoistStrings, 'a11y.inPlayAreaStringProperty' ) ),
+    inControlAreaStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_inControlArea', get( JoistStrings, 'a11y.inControlAreaStringProperty' ) ),
+    simScreensStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_simScreens', get( JoistStrings, 'a11y.simScreensStringProperty' ) ),
+    simScreenStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_simScreen', get( JoistStrings, 'a11y.simScreenStringProperty' ) ),
+    screenNamePatternStringProperty: get( JoistStrings, 'a11y.screenNamePatternStringProperty' ),
+    goToScreenPatternStringProperty: get( JoistStrings, 'a11y.goToScreenPatternStringProperty' ),
+    screenSimPatternStringProperty: get( JoistStrings, 'a11y.screenSimPatternStringProperty' ),
+    homeStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_home', get( JoistStrings, 'a11y.homeStringProperty' ) ),
+    homeScreenDescriptionPatternStringProperty: get( JoistStrings, 'a11y.homeScreenDescriptionPatternStringProperty' ),
+    homeScreenHintStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_homeScreenHint', get( JoistStrings, 'a11y.homeScreenHintStringProperty' ) ),
+    homeScreenIntroPatternStringProperty: get( JoistStrings, 'a11y.homeScreenIntroPatternStringProperty' ),
+    homeScreenButtonDetailsPatternStringProperty: get( JoistStrings, 'a11y.homeScreenButtonDetailsPatternStringProperty' ),
+    simResourcesStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_simResources', get( JoistStrings, 'a11y.simResourcesStringProperty' ) ),
     soundToggle: {
       alert: {
-        simSoundOnStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_soundToggle_alert_simSoundOn', _.get( JoistStrings, 'a11y.soundToggle.alert.simSoundOnStringProperty' ) ),
-        simSoundOffStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_soundToggle_alert_simSoundOff', _.get( JoistStrings, 'a11y.soundToggle.alert.simSoundOffStringProperty' ) )
+        simSoundOnStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_soundToggle_alert_simSoundOn', get( JoistStrings, 'a11y.soundToggle.alert.simSoundOnStringProperty' ) ),
+        simSoundOffStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_soundToggle_alert_simSoundOff', get( JoistStrings, 'a11y.soundToggle.alert.simSoundOffStringProperty' ) )
       },
-      labelStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_soundToggle_label', _.get( JoistStrings, 'a11y.soundToggle.labelStringProperty' ) )
+      labelStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_soundToggle_label', get( JoistStrings, 'a11y.soundToggle.labelStringProperty' ) )
     },
-    checkOutShortcutsStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_checkOutShortcuts', _.get( JoistStrings, 'a11y.checkOutShortcutsStringProperty' ) ),
-    phetMenuStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_phetMenu', _.get( JoistStrings, 'a11y.phetMenuStringProperty' ) ),
+    checkOutShortcutsStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_checkOutShortcuts', get( JoistStrings, 'a11y.checkOutShortcutsStringProperty' ) ),
+    phetMenuStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_phetMenu', get( JoistStrings, 'a11y.phetMenuStringProperty' ) ),
     updateDialog: {
-      accessibleNameStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_updateDialog_accessibleName', _.get( JoistStrings, 'a11y.updateDialog.accessibleNameStringProperty' ) ),
+      accessibleNameStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_updateDialog_accessibleName', get( JoistStrings, 'a11y.updateDialog.accessibleNameStringProperty' ) ),
       noThanksButton: {
-        accessibleContextResponseStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_updateDialog_noThanksButton_accessibleContextResponse', _.get( JoistStrings, 'a11y.updateDialog.noThanksButton.accessibleContextResponseStringProperty' ) )
+        accessibleContextResponseStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_updateDialog_noThanksButton_accessibleContextResponse', get( JoistStrings, 'a11y.updateDialog.noThanksButton.accessibleContextResponseStringProperty' ) )
       }
     },
     preferences: {
       tabs: {
-        labelledDescriptionPatternStringProperty: _.get( JoistStrings, 'a11y.preferences.tabs.labelledDescriptionPatternStringProperty' ),
-        tabResponsePatternStringProperty: _.get( JoistStrings, 'a11y.preferences.tabs.tabResponsePatternStringProperty' ),
+        labelledDescriptionPatternStringProperty: get( JoistStrings, 'a11y.preferences.tabs.labelledDescriptionPatternStringProperty' ),
+        tabResponsePatternStringProperty: get( JoistStrings, 'a11y.preferences.tabs.tabResponsePatternStringProperty' ),
         visual: {
           interactiveHighlights: {
-            enabledAlertStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_visual_interactiveHighlights_enabledAlert', _.get( JoistStrings, 'a11y.preferences.tabs.visual.interactiveHighlights.enabledAlertStringProperty' ) ),
-            disabledAlertStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_visual_interactiveHighlights_disabledAlert', _.get( JoistStrings, 'a11y.preferences.tabs.visual.interactiveHighlights.disabledAlertStringProperty' ) )
+            enabledAlertStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_visual_interactiveHighlights_enabledAlert', get( JoistStrings, 'a11y.preferences.tabs.visual.interactiveHighlights.enabledAlertStringProperty' ) ),
+            disabledAlertStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_visual_interactiveHighlights_disabledAlert', get( JoistStrings, 'a11y.preferences.tabs.visual.interactiveHighlights.disabledAlertStringProperty' ) )
           },
           patternsEnabledControl: {
-            accessibleContextResponseRightValueStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_visual_patternsEnabledControl_accessibleContextResponseRightValue', _.get( JoistStrings, 'a11y.preferences.tabs.visual.patternsEnabledControl.accessibleContextResponseRightValueStringProperty' ) ),
-            accessibleContextResponseLeftValueStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_visual_patternsEnabledControl_accessibleContextResponseLeftValue', _.get( JoistStrings, 'a11y.preferences.tabs.visual.patternsEnabledControl.accessibleContextResponseLeftValueStringProperty' ) )
+            accessibleContextResponseRightValueStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_visual_patternsEnabledControl_accessibleContextResponseRightValue', get( JoistStrings, 'a11y.preferences.tabs.visual.patternsEnabledControl.accessibleContextResponseRightValueStringProperty' ) ),
+            accessibleContextResponseLeftValueStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_visual_patternsEnabledControl_accessibleContextResponseLeftValue', get( JoistStrings, 'a11y.preferences.tabs.visual.patternsEnabledControl.accessibleContextResponseLeftValueStringProperty' ) )
           }
         },
         audio: {
           sounds: {
-            soundsOnStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_sounds_soundsOn', _.get( JoistStrings, 'a11y.preferences.tabs.audio.sounds.soundsOnStringProperty' ) ),
-            soundsOffStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_sounds_soundsOff', _.get( JoistStrings, 'a11y.preferences.tabs.audio.sounds.soundsOffStringProperty' ) ),
+            soundsOnStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_sounds_soundsOn', get( JoistStrings, 'a11y.preferences.tabs.audio.sounds.soundsOnStringProperty' ) ),
+            soundsOffStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_sounds_soundsOff', get( JoistStrings, 'a11y.preferences.tabs.audio.sounds.soundsOffStringProperty' ) ),
             extraSounds: {
-              extraSoundsOnStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_sounds_extraSounds_extraSoundsOn', _.get( JoistStrings, 'a11y.preferences.tabs.audio.sounds.extraSounds.extraSoundsOnStringProperty' ) ),
-              extraSoundsOffStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_sounds_extraSounds_extraSoundsOff', _.get( JoistStrings, 'a11y.preferences.tabs.audio.sounds.extraSounds.extraSoundsOffStringProperty' ) )
+              extraSoundsOnStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_sounds_extraSounds_extraSoundsOn', get( JoistStrings, 'a11y.preferences.tabs.audio.sounds.extraSounds.extraSoundsOnStringProperty' ) ),
+              extraSoundsOffStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_sounds_extraSounds_extraSoundsOff', get( JoistStrings, 'a11y.preferences.tabs.audio.sounds.extraSounds.extraSoundsOffStringProperty' ) )
             }
           },
           voicing: {
-            titleStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_title', _.get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.titleStringProperty' ) ),
-            voicingOnStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_voicingOn', _.get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.voicingOnStringProperty' ) ),
-            voicingOffStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_voicingOff', _.get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.voicingOffStringProperty' ) ),
-            voicingOffOnlyAvailableInEnglishStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_voicingOffOnlyAvailableInEnglish', _.get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.voicingOffOnlyAvailableInEnglishStringProperty' ) ),
+            titleStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_title', get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.titleStringProperty' ) ),
+            voicingOnStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_voicingOn', get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.voicingOnStringProperty' ) ),
+            voicingOffStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_voicingOff', get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.voicingOffStringProperty' ) ),
+            voicingOffOnlyAvailableInEnglishStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_voicingOffOnlyAvailableInEnglish', get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.voicingOffOnlyAvailableInEnglishStringProperty' ) ),
             voicingToolbar: {
-              titleStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_voicingToolbar_title', _.get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.voicingToolbar.titleStringProperty' ) ),
-              toolbarAddedStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_voicingToolbar_toolbarAdded', _.get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.voicingToolbar.toolbarAddedStringProperty' ) ),
-              toolbarRemovedStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_voicingToolbar_toolbarRemoved', _.get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.voicingToolbar.toolbarRemovedStringProperty' ) )
+              titleStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_voicingToolbar_title', get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.voicingToolbar.titleStringProperty' ) ),
+              toolbarAddedStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_voicingToolbar_toolbarAdded', get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.voicingToolbar.toolbarAddedStringProperty' ) ),
+              toolbarRemovedStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_voicingToolbar_toolbarRemoved', get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.voicingToolbar.toolbarRemovedStringProperty' ) )
             },
             simVoicingOptions: {
-              titleStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_simVoicingOptions_title', _.get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.simVoicingOptions.titleStringProperty' ) ),
-              descriptionStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_simVoicingOptions_description', _.get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.simVoicingOptions.descriptionStringProperty' ) ),
+              titleStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_simVoicingOptions_title', get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.simVoicingOptions.titleStringProperty' ) ),
+              descriptionStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_simVoicingOptions_description', get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.simVoicingOptions.descriptionStringProperty' ) ),
               objectDetails: {
-                labelStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_simVoicingOptions_objectDetails_label', _.get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.simVoicingOptions.objectDetails.labelStringProperty' ) ),
-                enabledAlertStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_simVoicingOptions_objectDetails_enabledAlert', _.get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.simVoicingOptions.objectDetails.enabledAlertStringProperty' ) ),
-                disabledAlertStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_simVoicingOptions_objectDetails_disabledAlert', _.get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.simVoicingOptions.objectDetails.disabledAlertStringProperty' ) )
+                labelStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_simVoicingOptions_objectDetails_label', get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.simVoicingOptions.objectDetails.labelStringProperty' ) ),
+                enabledAlertStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_simVoicingOptions_objectDetails_enabledAlert', get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.simVoicingOptions.objectDetails.enabledAlertStringProperty' ) ),
+                disabledAlertStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_simVoicingOptions_objectDetails_disabledAlert', get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.simVoicingOptions.objectDetails.disabledAlertStringProperty' ) )
               },
               contextChanges: {
-                labelStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_simVoicingOptions_contextChanges_label', _.get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.simVoicingOptions.contextChanges.labelStringProperty' ) ),
-                enabledAlertStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_simVoicingOptions_contextChanges_enabledAlert', _.get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.simVoicingOptions.contextChanges.enabledAlertStringProperty' ) ),
-                disabledAlertStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_simVoicingOptions_contextChanges_disabledAlert', _.get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.simVoicingOptions.contextChanges.disabledAlertStringProperty' ) )
+                labelStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_simVoicingOptions_contextChanges_label', get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.simVoicingOptions.contextChanges.labelStringProperty' ) ),
+                enabledAlertStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_simVoicingOptions_contextChanges_enabledAlert', get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.simVoicingOptions.contextChanges.enabledAlertStringProperty' ) ),
+                disabledAlertStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_simVoicingOptions_contextChanges_disabledAlert', get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.simVoicingOptions.contextChanges.disabledAlertStringProperty' ) )
               },
               helpfulHints: {
-                labelStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_simVoicingOptions_helpfulHints_label', _.get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.simVoicingOptions.helpfulHints.labelStringProperty' ) ),
-                enabledAlertStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_simVoicingOptions_helpfulHints_enabledAlert', _.get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.simVoicingOptions.helpfulHints.enabledAlertStringProperty' ) ),
-                disabledAlertStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_simVoicingOptions_helpfulHints_disabledAlert', _.get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.simVoicingOptions.helpfulHints.disabledAlertStringProperty' ) )
+                labelStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_simVoicingOptions_helpfulHints_label', get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.simVoicingOptions.helpfulHints.labelStringProperty' ) ),
+                enabledAlertStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_simVoicingOptions_helpfulHints_enabledAlert', get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.simVoicingOptions.helpfulHints.enabledAlertStringProperty' ) ),
+                disabledAlertStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_simVoicingOptions_helpfulHints_disabledAlert', get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.simVoicingOptions.helpfulHints.disabledAlertStringProperty' ) )
               }
             },
             customizeVoice: {
-              titleStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_customizeVoice_title', _.get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.customizeVoice.titleStringProperty' ) ),
-              expandedAlertStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_customizeVoice_expandedAlert', _.get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.customizeVoice.expandedAlertStringProperty' ) ),
-              collapsedAlertStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_customizeVoice_collapsedAlert', _.get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.customizeVoice.collapsedAlertStringProperty' ) ),
-              variablesPatternStringProperty: _.get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.customizeVoice.variablesPatternStringProperty' ),
-              writtenVariablesPatternStringProperty: _.get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.customizeVoice.writtenVariablesPatternStringProperty' ),
+              titleStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_customizeVoice_title', get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.customizeVoice.titleStringProperty' ) ),
+              expandedAlertStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_customizeVoice_expandedAlert', get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.customizeVoice.expandedAlertStringProperty' ) ),
+              collapsedAlertStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_customizeVoice_collapsedAlert', get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.customizeVoice.collapsedAlertStringProperty' ) ),
+              variablesPatternStringProperty: get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.customizeVoice.variablesPatternStringProperty' ),
+              writtenVariablesPatternStringProperty: get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.customizeVoice.writtenVariablesPatternStringProperty' ),
               voice: {
-                titleStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_customizeVoice_voice_title', _.get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.customizeVoice.voice.titleStringProperty' ) ),
-                titlePatternStringProperty: _.get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.customizeVoice.voice.titlePatternStringProperty' ),
-                noVoicesAvailableStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_customizeVoice_voice_noVoicesAvailable', _.get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.customizeVoice.voice.noVoicesAvailableStringProperty' ) )
+                titleStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_customizeVoice_voice_title', get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.customizeVoice.voice.titleStringProperty' ) ),
+                titlePatternStringProperty: get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.customizeVoice.voice.titlePatternStringProperty' ),
+                noVoicesAvailableStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_customizeVoice_voice_noVoicesAvailable', get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.customizeVoice.voice.noVoicesAvailableStringProperty' ) )
               },
               rate: {
-                titleStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_customizeVoice_rate_title', _.get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.customizeVoice.rate.titleStringProperty' ) ),
-                labelStringStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_customizeVoice_rate_labelString', _.get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.customizeVoice.rate.labelStringStringProperty' ) ),
+                titleStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_customizeVoice_rate_title', get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.customizeVoice.rate.titleStringProperty' ) ),
+                labelStringStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_customizeVoice_rate_labelString', get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.customizeVoice.rate.labelStringStringProperty' ) ),
                 rangeDescriptions: {
-                  lowStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_customizeVoice_rate_rangeDescriptions_low', _.get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.customizeVoice.rate.rangeDescriptions.lowStringProperty' ) ),
-                  normalStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_customizeVoice_rate_rangeDescriptions_normal', _.get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.customizeVoice.rate.rangeDescriptions.normalStringProperty' ) ),
-                  aboveNormalStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_customizeVoice_rate_rangeDescriptions_aboveNormal', _.get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.customizeVoice.rate.rangeDescriptions.aboveNormalStringProperty' ) ),
-                  highStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_customizeVoice_rate_rangeDescriptions_high', _.get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.customizeVoice.rate.rangeDescriptions.highStringProperty' ) ),
-                  voiceRateNormalStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_customizeVoice_rate_rangeDescriptions_voiceRateNormal', _.get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.customizeVoice.rate.rangeDescriptions.voiceRateNormalStringProperty' ) )
+                  lowStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_customizeVoice_rate_rangeDescriptions_low', get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.customizeVoice.rate.rangeDescriptions.lowStringProperty' ) ),
+                  normalStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_customizeVoice_rate_rangeDescriptions_normal', get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.customizeVoice.rate.rangeDescriptions.normalStringProperty' ) ),
+                  aboveNormalStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_customizeVoice_rate_rangeDescriptions_aboveNormal', get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.customizeVoice.rate.rangeDescriptions.aboveNormalStringProperty' ) ),
+                  highStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_customizeVoice_rate_rangeDescriptions_high', get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.customizeVoice.rate.rangeDescriptions.highStringProperty' ) ),
+                  voiceRateNormalStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_customizeVoice_rate_rangeDescriptions_voiceRateNormal', get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.customizeVoice.rate.rangeDescriptions.voiceRateNormalStringProperty' ) )
                 }
               },
               pitch: {
-                titleStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_customizeVoice_pitch_title', _.get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.customizeVoice.pitch.titleStringProperty' ) )
+                titleStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_audio_voicing_customizeVoice_pitch_title', get( JoistStrings, 'a11y.preferences.tabs.audio.voicing.customizeVoice.pitch.titleStringProperty' ) )
               }
             }
           }
         },
         input: {
           gestureControl: {
-            enabledAlertStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_input_gestureControl_enabledAlert', _.get( JoistStrings, 'a11y.preferences.tabs.input.gestureControl.enabledAlertStringProperty' ) ),
-            disabledAlertStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_input_gestureControl_disabledAlert', _.get( JoistStrings, 'a11y.preferences.tabs.input.gestureControl.disabledAlertStringProperty' ) )
+            enabledAlertStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_input_gestureControl_enabledAlert', get( JoistStrings, 'a11y.preferences.tabs.input.gestureControl.enabledAlertStringProperty' ) ),
+            disabledAlertStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_preferences_tabs_input_gestureControl_disabledAlert', get( JoistStrings, 'a11y.preferences.tabs.input.gestureControl.disabledAlertStringProperty' ) )
           }
         },
         localization: {
           languageSelection: {
-            languageChangeResponsePatternStringProperty: _.get( JoistStrings, 'a11y.preferences.tabs.localization.languageSelection.languageChangeResponsePatternStringProperty' )
+            languageChangeResponsePatternStringProperty: get( JoistStrings, 'a11y.preferences.tabs.localization.languageSelection.languageChangeResponsePatternStringProperty' )
           }
         }
       }
     },
     voicingToolbar: {
-      titleStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_voicingToolbar_title', _.get( JoistStrings, 'a11y.voicingToolbar.titleStringProperty' ) ),
-      openToolbarStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_voicingToolbar_openToolbar', _.get( JoistStrings, 'a11y.voicingToolbar.openToolbarStringProperty' ) ),
-      closeToolbarStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_voicingToolbar_closeToolbar', _.get( JoistStrings, 'a11y.voicingToolbar.closeToolbarStringProperty' ) ),
-      hideToolbarStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_voicingToolbar_hideToolbar', _.get( JoistStrings, 'a11y.voicingToolbar.hideToolbarStringProperty' ) ),
-      showToolbarStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_voicingToolbar_showToolbar', _.get( JoistStrings, 'a11y.voicingToolbar.showToolbarStringProperty' ) ),
-      toolbarShownStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_voicingToolbar_toolbarShown', _.get( JoistStrings, 'a11y.voicingToolbar.toolbarShownStringProperty' ) ),
-      toolbarHiddenStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_voicingToolbar_toolbarHidden', _.get( JoistStrings, 'a11y.voicingToolbar.toolbarHiddenStringProperty' ) ),
+      titleStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_voicingToolbar_title', get( JoistStrings, 'a11y.voicingToolbar.titleStringProperty' ) ),
+      openToolbarStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_voicingToolbar_openToolbar', get( JoistStrings, 'a11y.voicingToolbar.openToolbarStringProperty' ) ),
+      closeToolbarStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_voicingToolbar_closeToolbar', get( JoistStrings, 'a11y.voicingToolbar.closeToolbarStringProperty' ) ),
+      hideToolbarStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_voicingToolbar_hideToolbar', get( JoistStrings, 'a11y.voicingToolbar.hideToolbarStringProperty' ) ),
+      showToolbarStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_voicingToolbar_showToolbar', get( JoistStrings, 'a11y.voicingToolbar.showToolbarStringProperty' ) ),
+      toolbarShownStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_voicingToolbar_toolbarShown', get( JoistStrings, 'a11y.voicingToolbar.toolbarShownStringProperty' ) ),
+      toolbarHiddenStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_voicingToolbar_toolbarHidden', get( JoistStrings, 'a11y.voicingToolbar.toolbarHiddenStringProperty' ) ),
       voicing: {
-        titleStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_voicingToolbar_voicing_title', _.get( JoistStrings, 'a11y.voicingToolbar.voicing.titleStringProperty' ) ),
-        quickInfoStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_voicingToolbar_voicing_quickInfo', _.get( JoistStrings, 'a11y.voicingToolbar.voicing.quickInfoStringProperty' ) ),
-        playOverviewLabelStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_voicingToolbar_voicing_playOverviewLabel', _.get( JoistStrings, 'a11y.voicingToolbar.voicing.playOverviewLabelStringProperty' ) ),
-        playDetailsLabelStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_voicingToolbar_voicing_playDetailsLabel', _.get( JoistStrings, 'a11y.voicingToolbar.voicing.playDetailsLabelStringProperty' ) ),
-        playHintLabelStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_voicingToolbar_voicing_playHintLabel', _.get( JoistStrings, 'a11y.voicingToolbar.voicing.playHintLabelStringProperty' ) ),
-        overviewLabelStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_voicingToolbar_voicing_overviewLabel', _.get( JoistStrings, 'a11y.voicingToolbar.voicing.overviewLabelStringProperty' ) ),
-        detailsLabelStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_voicingToolbar_voicing_detailsLabel', _.get( JoistStrings, 'a11y.voicingToolbar.voicing.detailsLabelStringProperty' ) ),
-        hintLabelStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_voicingToolbar_voicing_hintLabel', _.get( JoistStrings, 'a11y.voicingToolbar.voicing.hintLabelStringProperty' ) ),
-        simVoicingOnAlertStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_voicingToolbar_voicing_simVoicingOnAlert', _.get( JoistStrings, 'a11y.voicingToolbar.voicing.simVoicingOnAlertStringProperty' ) ),
-        simVoicingOffAlertStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_voicingToolbar_voicing_simVoicingOffAlert', _.get( JoistStrings, 'a11y.voicingToolbar.voicing.simVoicingOffAlertStringProperty' ) )
+        titleStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_voicingToolbar_voicing_title', get( JoistStrings, 'a11y.voicingToolbar.voicing.titleStringProperty' ) ),
+        quickInfoStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_voicingToolbar_voicing_quickInfo', get( JoistStrings, 'a11y.voicingToolbar.voicing.quickInfoStringProperty' ) ),
+        playOverviewLabelStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_voicingToolbar_voicing_playOverviewLabel', get( JoistStrings, 'a11y.voicingToolbar.voicing.playOverviewLabelStringProperty' ) ),
+        playDetailsLabelStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_voicingToolbar_voicing_playDetailsLabel', get( JoistStrings, 'a11y.voicingToolbar.voicing.playDetailsLabelStringProperty' ) ),
+        playHintLabelStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_voicingToolbar_voicing_playHintLabel', get( JoistStrings, 'a11y.voicingToolbar.voicing.playHintLabelStringProperty' ) ),
+        overviewLabelStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_voicingToolbar_voicing_overviewLabel', get( JoistStrings, 'a11y.voicingToolbar.voicing.overviewLabelStringProperty' ) ),
+        detailsLabelStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_voicingToolbar_voicing_detailsLabel', get( JoistStrings, 'a11y.voicingToolbar.voicing.detailsLabelStringProperty' ) ),
+        hintLabelStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_voicingToolbar_voicing_hintLabel', get( JoistStrings, 'a11y.voicingToolbar.voicing.hintLabelStringProperty' ) ),
+        simVoicingOnAlertStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_voicingToolbar_voicing_simVoicingOnAlert', get( JoistStrings, 'a11y.voicingToolbar.voicing.simVoicingOnAlertStringProperty' ) ),
+        simVoicingOffAlertStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_voicingToolbar_voicing_simVoicingOffAlert', get( JoistStrings, 'a11y.voicingToolbar.voicing.simVoicingOffAlertStringProperty' ) )
       }
     }
   }

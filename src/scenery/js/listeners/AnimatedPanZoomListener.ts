@@ -47,6 +47,7 @@ import Node from '../nodes/Node.js';
 import scenery from '../scenery.js';
 import Trail from '../util/Trail.js';
 import TransformTracker from '../util/TransformTracker.js';
+import { get } from 'lodash-es';
 
 // constants
 const MOVE_CURSOR = 'all-scroll';
@@ -567,7 +568,7 @@ class AnimatedPanZoomListener extends PanZoomListener {
     // on any keyboard reposition interrupt the middle press panning
     this.cancelMiddlePress();
 
-    const simGlobal = _.get( window, 'phet.joist.sim', null ); // returns null if global isn't found
+    const simGlobal = get( window, 'phet.joist.sim', null ); // returns null if global isn't found
 
     if ( !simGlobal || !simGlobal.display._accessible ||
          !simGlobal.display.pdomRootElement.contains( domEvent.target ) ) {

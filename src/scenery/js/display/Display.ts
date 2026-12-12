@@ -108,6 +108,13 @@ import { PDOM_UNIQUE_ID_SEPARATOR } from '../accessibility/pdom/PDOM_UNIQUE_ID_S
 import DisplayGlobals from './DisplayGlobals.js';
 import HighlightVisibilityController from '../accessibility/HighlightVisibilityController.js';
 import Property from '../../../axon/js/Property.js';
+import base64js from 'base64-js';
+
+// text-encoder-lite has no type declarations. Use ignore rather than expect-error, since the package build supplies declarations.
+// eslint-disable-next-line @typescript-eslint/prefer-ts-expect-error
+// @ts-ignore
+import { TextEncoderLite } from 'text-encoder-lite';
+import { each, includes, indexOf } from 'lodash-es';
 
 type SelfOptions = {
   // Initial (or override) display width
@@ -1018,7 +1025,7 @@ export default class Display {
    */
   public removeOverlay( overlay: TOverlay ): void {
     this._domElement.removeChild( overlay.domElement );
-    this._overlays.splice( _.indexOf( this._overlays, overlay ), 1 );
+    this._overlays.splice( indexOf( this._overlays, overlay ), 1 );
   }
 
   /**
@@ -1081,7 +1088,7 @@ export default class Display {
   public getUsedRenderersBitmask(): number {
     function renderersUnderBackbone( backbone: BackboneDrawable ): number {
       let bitmask = 0;
-      _.each( backbone.blocks, block => {
+      each( backbone.blocks, block => {
         if ( block instanceof DOMBlock && block.domDrawable instanceof BackboneDrawable ) {
           bitmask = bitmask | renderersUnderBackbone( block.domDrawable );
         }
@@ -1493,10 +1500,10 @@ export default class Display {
    * Adds an input listener.
    */
   public addInputListener( listener: TInputListener ): this {
-    assert && assert( !_.includes( this._inputListeners, listener ), 'Input listener already registered on this Display' );
+    assert && assert( !includes( this._inputListeners, listener ), 'Input listener already registered on this Display' );
 
     // don't allow listeners to be added multiple times
-    if ( !_.includes( this._inputListeners, listener ) ) {
+    if ( !includes( this._inputListeners, listener ) ) {
       this._inputListeners.push( listener );
     }
     return this;
@@ -1507,9 +1514,9 @@ export default class Display {
    */
   public removeInputListener( listener: TInputListener ): this {
     // ensure the listener is in our list
-    assert && assert( _.includes( this._inputListeners, listener ) );
+    assert && assert( includes( this._inputListeners, listener ) );
 
-    this._inputListeners.splice( _.indexOf( this._inputListeners, listener ), 1 );
+    this._inputListeners.splice( indexOf( this._inputListeners, listener ), 1 );
 
     return this;
   }
@@ -1653,7 +1660,7 @@ export default class Display {
       let count = 1; // for us
       if ( ( drawable as unknown as BackboneDrawable ).blocks ) {
         // we're a backbone
-        _.each( ( drawable as unknown as BackboneDrawable ).blocks, childDrawable => {
+        each( ( drawable as unknown as BackboneDrawable ).blocks, childDrawable => {
           count += drawableCount( childDrawable );
         } );
       }
@@ -1882,7 +1889,7 @@ export default class Display {
       result += div;
 
       depth += 1;
-      _.each( instance.children, childInstance => {
+      each( instance.children, childInstance => {
         printInstanceSubtree( childInstance );
       } );
       depth -= 1;
@@ -1893,7 +1900,7 @@ export default class Display {
       printInstanceSubtree( this._baseInstance );
     }
 
-    _.each( this._sharedCanvasInstances, instance => {
+    each( this._sharedCanvasInstances, instance => {
       result += `<div style="${headerStyle}">Shared Canvas Instance Tree</div>`;
       printInstanceSubtree( instance );
     } );
@@ -1917,7 +1924,7 @@ export default class Display {
       if ( ( drawable as unknown as BackboneDrawable ).blocks ) {
         // we're a backbone
         depth += 1;
-        _.each( ( drawable as unknown as BackboneDrawable ).blocks, childDrawable => {
+        each( ( drawable as unknown as BackboneDrawable ).blocks, childDrawable => {
           printDrawableSubtree( childDrawable );
         } );
         depth -= 1;
@@ -2067,7 +2074,7 @@ export default class Display {
     function scanForCanvases( drawable: Drawable ): void {
       if ( drawable instanceof BackboneDrawable ) {
         // we're a backbone
-        _.each( drawable.blocks, childDrawable => {
+        each( drawable.blocks, childDrawable => {
           scanForCanvases( childDrawable );
         } );
       }
@@ -2326,10 +2333,8 @@ export default class Display {
 
     // We can't btoa() arbitrary unicode, so we need another solution,
     // see https://developer.mozilla.org/en-US/docs/Web/API/WindowBase64/Base64_encoding_and_decoding#The_.22Unicode_Problem.22
-    // @ts-expect-error - Exterior lib
-    const uint8array = new TextEncoderLite( 'utf-8' ).encode( data ); // eslint-disable-line no-undef
-    // @ts-expect-error - fromByteArray Exterior lib
-    const base64 = fromByteArray( uint8array ); // eslint-disable-line no-undef
+    const uint8array = new TextEncoderLite().encode( data );
+    const base64 = base64js.fromByteArray( uint8array );
 
     // turn it to base64 and wrap it in the data URL format
     img.src = `data:image/svg+xml;base64,${base64}`;
@@ -2352,10 +2357,10 @@ export default class Display {
    * Adds an input listener to be fired for ANY Display
    */
   public static addInputListener( listener: TInputListener ): void {
-    assert && assert( !_.includes( DisplayGlobals.inputListeners, listener ), 'Input listener already registered' );
+    assert && assert( !includes( DisplayGlobals.inputListeners, listener ), 'Input listener already registered' );
 
     // don't allow listeners to be added multiple times
-    if ( !_.includes( DisplayGlobals.inputListeners, listener ) ) {
+    if ( !includes( DisplayGlobals.inputListeners, listener ) ) {
       DisplayGlobals.inputListeners.push( listener );
     }
   }
@@ -2365,16 +2370,16 @@ export default class Display {
    */
   public static removeInputListener( listener: TInputListener ): void {
     // ensure the listener is in our list
-    assert && assert( _.includes( DisplayGlobals.inputListeners, listener ) );
+    assert && assert( includes( DisplayGlobals.inputListeners, listener ) );
 
-    DisplayGlobals.inputListeners.splice( _.indexOf( DisplayGlobals.inputListeners, listener ), 1 );
+    DisplayGlobals.inputListeners.splice( indexOf( DisplayGlobals.inputListeners, listener ), 1 );
   }
 
   /**
    * Returns whether this input listener is currently listening to this Display.
    */
   public static hasInputListener( listener: TInputListener ): boolean {
-    return _.includes( DisplayGlobals.inputListeners, listener );
+    return includes( DisplayGlobals.inputListeners, listener );
   }
 
   /**

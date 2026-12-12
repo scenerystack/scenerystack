@@ -53,9 +53,10 @@ import { type DisposableOptions } from '../../axon/js/Disposable.js';
 import { TReadOnlyProperty, isTReadOnlyProperty } from '../../axon/js/TReadOnlyProperty.js';
 import joist from '../../joist/js/joist.js';
 import affirm from '../../perennial-alias/js/browser-and-node/affirm.js';
-import type { TemplateResult } from '../../sherpa/lib/lit-core-3.3.1.min.js';
+import type { TemplateResult } from 'lit';
 import Node from '../../scenery/js/nodes/Node.js';
 import JoistFluent from './JoistFluent.js';
+import { merge as lodashMerge } from 'lodash-es';
 
 export type SectionContent =
   TReadOnlyProperty<string> |
@@ -115,7 +116,7 @@ export default class ScreenSummaryContent extends Node {
 
   public constructor( providedOptions?: ScreenSummaryContentOptions ) {
 
-    const options = _.merge( {
+    const options = lodashMerge( {
       playAreaContent: null,
       controlAreaContent: null,
       currentDetailsContent: null,

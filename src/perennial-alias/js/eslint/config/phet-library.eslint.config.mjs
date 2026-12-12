@@ -2,6 +2,7 @@
 // @author Michael Kauzmann
 
 import browserEslintConfig from './browser.eslint.config.mjs';
+import noLodashGlobalEslintConfig from './no-lodash-global.eslint.config.mjs';
 
 /**
  * Eslint config applied only to "library" code. This means code that is potentially meant to run outside of the context
@@ -10,6 +11,7 @@ import browserEslintConfig from './browser.eslint.config.mjs';
  */
 export default [
   ...browserEslintConfig,
+  ...noLodashGlobalEslintConfig,
   {
     rules: {
       'phet/bad-sim-text': 'error'

@@ -28,6 +28,7 @@ import PhetioObject from './PhetioObject.js';
 import Tandem from './Tandem.js';
 import tandemNamespace from './tandemNamespace.js';
 import IOType, { AnyIOType } from './types/IOType.js';
+import { hasIn } from 'lodash-es';
 
 // constants
 const DEFAULT_CONTAINER_SUFFIX = PhetioIDUtils.CAPSULE_SUFFIX;
@@ -138,7 +139,7 @@ class PhetioCapsule<T extends PhetioObject, P extends IntentionalAny[] = []> ext
   public create( argsForCreateFunction: P, fromStateSetting = false ): T {
     assert && assert( this.isPhetioInstrumented(), 'TODO: support uninstrumented PhetioCapsules? see https://github.com/phetsims/tandem/issues/184' );
 
-    assert && this.supportsDynamicState && _.hasIn( window, 'phet.joist.sim.' ) &&
+    assert && this.supportsDynamicState && hasIn( window, 'phet.joist.sim.' ) &&
     isSettingPhetioStateProperty.value && assert( fromStateSetting,
       'dynamic elements should only be created by the state engine when setting state.' );
 

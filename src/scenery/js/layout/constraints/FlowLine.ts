@@ -11,6 +11,7 @@ import Pool from '../../../../phet-core/js/Pool.js';
 import FlowCell from '../../layout/constraints/FlowCell.js';
 import LayoutLine from '../../layout/constraints/LayoutLine.js';
 import scenery from '../../scenery.js';
+import { sum } from 'lodash-es';
 
 export default class FlowLine extends LayoutLine {
 
@@ -44,7 +45,7 @@ export default class FlowLine extends LayoutLine {
    * (scenery-internal)
    */
   public getMinimumSize( spacing: number ): number {
-    return ( this.cells.length - 1 ) * spacing + _.sum( this.cells.map( cell => cell.getMinimumSize( this.orientation ) ) );
+    return ( this.cells.length - 1 ) * spacing + sum( this.cells.map( cell => cell.getMinimumSize( this.orientation ) ) );
   }
 
   /**

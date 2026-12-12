@@ -1,5 +1,13 @@
 <!DOCTYPE html>
 <html>
+<!--
+  KNOWN BROKEN IN A STANDALONE SCENERYSTACK CHECKOUT, see https://github.com/phetsims/totality/issues/880
+
+  This page uses parts of alpenglow that the published package does not export, so it loads modules that the
+  simstack build tools transpile. It works only inside the totality monorepo with the simstack development server
+  running. The lint exemption below is for those imports.
+  It needs to be reworked to load SceneryStack source or a build of it directly.
+-->
 <head>
 <!--  at alpenglow root, `npx vite serve ..`-->
 <!--  `open -a "Google Chrome Canary" --args --enable-dawn-features=allow_unsafe_apis --enable-webgpu-developer-features --disable-dawn-features=timestamp_quantization` -->
@@ -17,15 +25,11 @@
   <!-- Before loading other things (that might error), create hooks to report errors/loads for continuous testing -->
   <script src="../../chipper/js/browser/sim-tests/pageload-connector.js"></script>
 
-  <script src="../../sherpa/lib/lodash-4.17.4.min.js"></script>
+  <script src="https://unpkg.com/lodash@4.17.4/lodash.min.js"></script>
 
   <script src="../../assert/js/assert.js"></script>
-  <script src="../../sherpa/lib/linebreak-1.1.0.js"></script>
-  <script src="../../sherpa/lib/paper-js-0.12.17.js"></script>
-  <script src="../../sherpa/lib/he-1.1.1.js"></script>
-  <script src="../../sherpa/lib/TextEncoderLite-3c9f6f0.js"></script>
-  <script src="../../sherpa/lib/base64-js-1.2.0.js"></script>
-  <script src="../../sherpa/lib/webgpu_recorder.js"></script>
+  <script src="../../../node_modules/paper/dist/paper-full.js"></script>
+  <script src="../../../node_modules/text-encoder-lite/text-encoder-lite.js"></script>
 
   <script type="text/javascript">
     window.assertions.enableAssert();

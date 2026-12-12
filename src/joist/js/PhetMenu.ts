@@ -37,6 +37,8 @@ import type Sim from './Sim.js';
 import updateCheck from './updateCheck.js';
 import UpdateDialog from './UpdateDialog.js';
 import UpdateState from './UpdateState.js';
+import saveAs from 'file-saver';
+import { each, flatten } from 'lodash-es';
 
 type MenuItemDescriptor = {
   textStringProperty: TReadOnlyProperty<string>;
@@ -202,8 +204,7 @@ class PhetMenu extends Popupable( Node, 0 ) {
 
             if ( !phet.chipper.isFuzzEnabled() ) {
 
-              // @ts-expect-error when typescript knows anything about window. . ..
-              window.saveAs( blob, filename );
+              saveAs( blob, filename );
             }
           }
           else {
@@ -282,7 +283,7 @@ class PhetMenu extends Popupable( Node, 0 ) {
     const content = new VBox( {
       stretch: true,
       spacing: 2,
-      children: _.flatten( items.map( item => {
+      children: flatten( items.map( item => {
         return item.separatorBefore ? [ new HSeparator( { stroke: 'gray' } ), item ] : [ item ];
       } ) )
     } );
@@ -377,7 +378,7 @@ class PhetMenu extends Popupable( Node, 0 ) {
    */
   public override dispose(): void {
     this.disposePhetMenu();
-    _.each( this.items, item => item.dispose() );
+    each( this.items, item => item.dispose() );
     super.dispose();
   }
 

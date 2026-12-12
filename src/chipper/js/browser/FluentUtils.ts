@@ -13,6 +13,7 @@ import { FluentBundle, FluentBundlePattern } from '../browser-and-node/FluentLib
 import type FluentPattern from './FluentPattern.js';
 import type { FluentVariable } from './FluentPattern.js';
 import LocalizedMessageProperty from './LocalizedMessageProperty.js';
+import { mapValues } from 'lodash-es';
 
 const FluentUtils = {
 
@@ -21,7 +22,7 @@ const FluentUtils = {
    * format the message. Gets Property values and converts booleans to strings.
    */
   handleFluentArgs: ( args: IntentionalAny ): IntentionalAny => {
-    return _.mapValues( args, value => {
+    return mapValues( args, value => {
       const unwrappedValue = isTReadOnlyProperty( value ) ? value.value : value;
 
       // Fluent has no boolean type, so booleans are converted to the strings 'true'/'false', which match

@@ -31,6 +31,7 @@ import ResponsePacket from '../../../../utterance-queue/js/ResponsePacket.js';
 import PhetFont from '../../PhetFont.js';
 import sceneryPhet from '../../sceneryPhet.js';
 import type KeyboardHelpSectionRow from './KeyboardHelpSectionRow.js';
+import { maxBy } from 'lodash-es';
 
 // heading defaults
 const DEFAULT_HEADING_CONTENT_SPACING = 13; // spacing between h
@@ -206,7 +207,7 @@ export default class KeyboardHelpSection extends ReadingBlock( VBox ) {
     assert && assert( sectionArray.length > 0, 'Must provide at least one KeyboardHelpSection to align.' );
 
     // left edge of icons farthest to the right in the array of KeyboardHelpSection
-    const leftMostKeyboardHelpSection = _.maxBy( sectionArray, section => section.iconVBox.left );
+    const leftMostKeyboardHelpSection = maxBy( sectionArray, section => section.iconVBox.left );
     assert && assert( leftMostKeyboardHelpSection,
       'There must be a KeyboardHelpSection if sectionArray has entries.' );
     const maxLeftEdge = leftMostKeyboardHelpSection!.iconVBox.left;

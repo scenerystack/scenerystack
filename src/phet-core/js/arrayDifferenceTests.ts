@@ -6,7 +6,7 @@
  * @author Jonathan Olson (PhET Interactive Simulations)
  */
 
-import _ from '../../sherpa/js/lodash.js';
+import { includes, isEqual, range as lodashRange, sample, times } from 'lodash-es'; // eslint-disable-line phet/bad-sim-text
 import arrayDifference from './arrayDifference.js';
 import arrayRemove from './arrayRemove.js';
 
@@ -18,10 +18,10 @@ function assertDifferences( assert: Assert, a: unknown[], b: unknown[], expected
   const inBoth: unknown[] = [];
   const result = arrayDifference( a, b, aOnly, bOnly, inBoth );
 
-  assert.ok( _.isEqual( aOnly, expectedAOnly ), `aOnly: ${a.toString()} diff ${b.toString()} expected: ${expectedAOnly.toString()} actual: ${aOnly.toString()}` );
-  assert.ok( _.isEqual( bOnly, expectedBOnly ), `bOnly: ${a.toString()} diff ${b.toString()} expected: ${expectedBOnly.toString()} actual: ${bOnly.toString()}` );
-  assert.ok( _.isEqual( inBoth, expectedBoth ), `inBoth: ${a.toString()} diff ${b.toString()} expected: ${expectedBoth.toString()} actual: ${inBoth.toString()}` );
-  assert.ok( _.isEqual( aOnly, result ), `return value: ${a.toString()} diff ${b.toString()}` );
+  assert.ok( isEqual( aOnly, expectedAOnly ), `aOnly: ${a.toString()} diff ${b.toString()} expected: ${expectedAOnly.toString()} actual: ${aOnly.toString()}` );
+  assert.ok( isEqual( bOnly, expectedBOnly ), `bOnly: ${a.toString()} diff ${b.toString()} expected: ${expectedBOnly.toString()} actual: ${bOnly.toString()}` );
+  assert.ok( isEqual( inBoth, expectedBoth ), `inBoth: ${a.toString()} diff ${b.toString()} expected: ${expectedBoth.toString()} actual: ${inBoth.toString()}` );
+  assert.ok( isEqual( aOnly, result ), `return value: ${a.toString()} diff ${b.toString()}` );
 }
 
 function generatedTest( assert: Assert, maxNumber: number, aSize: number, bSize: number ): void {
@@ -32,17 +32,17 @@ function generatedTest( assert: Assert, maxNumber: number, aSize: number, bSize:
   const inBoth = [];
   let item;
 
-  const range = _.range( 1, maxNumber );
+  const range = lodashRange( 1, maxNumber );
   const aRange = range.slice();
   const bRange = range.slice();
 
   while ( a.length < aSize ) {
-    item = _.sample( aRange ); // eslint-disable-line phet/bad-sim-text
+    item = sample( aRange );
     arrayRemove( aRange, item );
     a.push( item );
   }
   while ( b.length < bSize ) {
-    item = _.sample( bRange ); // eslint-disable-line phet/bad-sim-text
+    item = sample( bRange );
     arrayRemove( bRange, item );
     b.push( item );
   }
@@ -50,8 +50,8 @@ function generatedTest( assert: Assert, maxNumber: number, aSize: number, bSize:
   for ( let i = 0; i < range.length; i++ ) {
     item = range[ i ];
 
-    const inA = _.includes( a, item );
-    const inB = _.includes( b, item );
+    const inA = includes( a, item );
+    const inB = includes( b, item );
 
     if ( inA && inB ) {
       inBoth.push( item );
@@ -74,7 +74,7 @@ function generatedTest( assert: Assert, maxNumber: number, aSize: number, bSize:
 QUnit.test( 'Simple Usage 1', assert => {
   const a = [ 1, 2 ];
   const b = [ 2, 3 ];
-  assert.ok( _.isEqual( arrayDifference( a, b ), [ 1 ] ) );
+  assert.ok( isEqual( arrayDifference( a, b ), [ 1 ] ) );
 } );
 
 QUnit.test( 'General Usage 1', assert => {
@@ -103,10 +103,10 @@ QUnit.test( 'General Usage 5', assert => {
 } );
 
 QUnit.test( 'Generated tests', assert => {
-  _.times( 20, () => {
+  times( 20, () => {
     generatedTest( assert, 20, 10, 10 );
   } );
-  _.times( 4, () => {
+  times( 4, () => {
     const size = 30;
     for ( let i = 0; i <= size; i++ ) {
       generatedTest( assert, size + 5, i, size - i );

@@ -39,6 +39,7 @@ import { TextureViewResource } from '../../compute/TextureViewResource.js';
 import { alpenglow } from '../../../alpenglow.js';
 import { convertColorSpace } from '../../../render-program/convertColorSace.js';
 import { RenderLinearBlendAccuracy } from '../../../render-program/RenderLinearBlendAccuracy.js';
+import { range } from 'lodash-es';
 
 export const evaluateTwoPassFineSolo = async (
   name: string,
@@ -119,7 +120,7 @@ export const evaluateTwoPassFineSolo = async (
 
   const numBins = 256 * tileWidth * tileHeight;
 
-  const unpaddedAddresses = _.range( 0, numBins ).map( i => 0xffffffff );
+  const unpaddedAddresses = range( 0, numBins ).map( i => 0xffffffff );
   const fineRenderableFaces: TwoPassFineRenderableFace[] = [];
   const instructionsEncoder = new ByteEncoder();
 

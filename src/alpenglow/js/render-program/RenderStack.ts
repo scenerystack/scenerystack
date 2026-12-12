@@ -19,6 +19,7 @@ import type { RenderExecutionStack } from './RenderExecutionStack.js';
 import type { RenderExecutor } from './RenderExecutor.js';
 import type { ByteEncoder } from '../webgpu/compute/ByteEncoder.js';
 import { RenderColor } from './RenderColor.js';
+import { every, some } from 'lodash-es';
 
 export class RenderStack extends RenderProgram {
   /**
@@ -29,8 +30,8 @@ export class RenderStack extends RenderProgram {
   ) {
     super(
       children,
-      _.every( children, RenderProgram.closureIsFullyTransparent ),
-      _.some( children, RenderProgram.closureIsFullyOpaque )
+      every( children, RenderProgram.closureIsFullyTransparent ),
+      some( children, RenderProgram.closureIsFullyOpaque )
     );
   }
 
@@ -90,7 +91,7 @@ export class RenderStack extends RenderProgram {
     else if ( children.length === 1 ) {
       return children[ 0 ];
     }
-    else if ( this.children.length !== children.length || _.some( this.children, ( child, i ) => child !== children[ i ] ) ) {
+    else if ( this.children.length !== children.length || some( this.children, ( child, i ) => child !== children[ i ] ) ) {
       return new RenderStack( children );
     }
     else {

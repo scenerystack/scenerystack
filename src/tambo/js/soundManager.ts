@@ -32,6 +32,7 @@ import phetAudioContext from './phetAudioContext.js';
 import type SoundGenerator from './sound-generators/SoundGenerator.js';
 import soundConstants from './soundConstants.js';
 import SoundLevelEnum from './SoundLevelEnum.js';
+import { uniq } from 'lodash-es';
 
 // constants
 const AUDIO_DUCKING_LEVEL = 0.15; // gain value to use for the ducking gain node when ducking is active
@@ -156,7 +157,7 @@ class SoundManager extends PhetioObject {
 
     // options validation
     assert && assert(
-      options.categories.length === _.uniq( options.categories ).length,
+      options.categories.length === uniq( options.categories ).length,
       'categories must be unique'
     );
 

@@ -41,6 +41,7 @@ import JoistFluent from './JoistFluent.js';
 import ScreenIcon, { MINIMUM_HOME_SCREEN_ICON_SIZE } from './ScreenIcon.js';
 import type ScreenView from './ScreenView.js';
 import type TModel from './TModel.js';
+import { includes } from 'lodash-es';
 
 const screenNamePatternStringProperty = JoistFluent.a11y.screenNamePatternStringProperty;
 const goToScreenPatternStringProperty = JoistFluent.a11y.goToScreenPatternStringProperty;
@@ -168,7 +169,7 @@ class Screen<M extends TModel, V extends ScreenView> extends PhetioObject {
       phetioFeatured: true
     }, providedOptions );
 
-    assert && assert( _.includes( [ 'black', 'white', null ], options.showScreenIconFrameForNavigationBarFill ),
+    assert && assert( includes( [ 'black', 'white', null ], options.showScreenIconFrameForNavigationBarFill ),
       `invalid showScreenIconFrameForNavigationBarFill: ${options.showScreenIconFrameForNavigationBarFill}` );
 
     assert && assert( typeof options.name !== 'string', 'Screen no longer supports a name string, instead it should be a Property<string>' );

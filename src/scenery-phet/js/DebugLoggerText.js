@@ -22,6 +22,7 @@ import RichText from '../../scenery/js/nodes/RichText.js';
 import Color from '../../scenery/js/util/Color.js';
 import PhetFont from './PhetFont.js';
 import sceneryPhet from './sceneryPhet.js';
+import { reduce } from 'lodash-es';
 
 // constants
 const DEFAULT_NUM_MESSAGES = 4;
@@ -68,7 +69,7 @@ class DebugLoggerText extends RichText {
     this.messages.unshift( message );
 
     // munge the messages together and set the value of the text
-    this.string = _.reduce( this.messages, ( memo, compositeMessage ) => {
+    this.string = reduce( this.messages, ( memo, compositeMessage ) => {
       return `${memo}<br>${compositeMessage}`;
     } );
   }

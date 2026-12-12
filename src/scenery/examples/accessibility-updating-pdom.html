@@ -13,18 +13,25 @@
   <!-- Before loading other things (that might error), create hooks to report errors/loads for continuous testing -->
   <script src="../../chipper/js/browser/sim-tests/pageload-connector.js"></script>
 
+  <!-- Each library adds itself to this namespace as it loads -->
+  <script>
+    window.phet = window.phet || {};
+  </script>
+
+  <!-- Defines the assert global, which the library source expects -->
+  <script src="../../assert/js/assert.js"></script>
+
   <!-- lodash (if needed by examples) -->
-  <script src="../../sherpa/lib/lodash-4.17.4.min.js"></script>
 
   <!--For the styling-->
   <link rel="stylesheet" href="../assets/scenery.css">
-  <link rel="stylesheet" href="../../sherpa/lib/prism-okaidia-1.23.0.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.23.0/themes/prism-okaidia.css">
 
   <!-- jQuery required for bootstrap -->
-  <script src="../../sherpa/lib/jquery-2.1.0.min.js"></script>
+  <script src="https://unpkg.com/jquery@2.1.0/dist/jquery.min.js"></script>
 
-  <script src="../../sherpa/lib/bootstrap-2.2.2.js"></script>
-  <script src="../../sherpa/lib/prism-1.23.0.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/2.2.2/bootstrap.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.23.0/prism.js"></script>
 
 
   <style>
@@ -86,20 +93,15 @@
 
 <body>
 
-<!-- SceneryStack, from the published npm package. It is loaded here rather than in the head because it needs document.body -->
-<script src="https://unpkg.com/scenerystack@3.0.0/dist/scenerystack.umd.min.js"></script>
-<script>
-  // This page uses the namespaces of the older standalone builds
-  window.phet = window.phet || {};
-  [ 'scenery', 'dot', 'kite', 'axon', 'phetCore' ].forEach( name => { window.phet[ name ] = window.scenerystack; } );
-
-  // The older builds turned assertions on and off through this global
-  window.assertions = window.assertions || {
-    enableAssert: window.scenerystack.enableAssert,
-    disableAssert: window.scenerystack.disableAssert,
-    enableAssertSlow: window.scenerystack.enableAssertSlow,
-    disableAssertSlow: window.scenerystack.disableAssertSlow
-  };
+<!-- The library source. Each module adds its library to the phet namespace, such as phet.scenery. The scripts below
+     are modules too, so that they run after this one. -->
+<script type="module">
+  import '../../scenery/js/main.js';
+  import '../../phet-core/js/main.js';
+  import '../../axon/js/main.js';
+  import '../../dot/js/main.js';
+  import '../../kite/js/main.js';
+  import '../../utterance-queue/js/main.js';
 </script>
 <div class="container">
   <div class="title">
@@ -119,7 +121,7 @@
 </div>
 <!-- eslint-disable --> <!--TODO: fix lint https://github.com/phetsims/chipper/issues/1405-->
 
-<script type="text/javascript">
+<script type="module">
   //docExample creates the display and initializes the display events.
   let scene;
 
@@ -138,7 +140,7 @@
   }
 </script>
 
-<script type="text/javascript">
+<script type="module">
   phet.scenery.Utils.polyfillRequestAnimationFrame();
 
   // This example is designed to demonstrate the way the PDOM updates as properties of the sim change, as well as the

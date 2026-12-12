@@ -20,6 +20,7 @@ import { conditionalIfWGSL } from './conditionalIfWGSL.js';
 import { binaryExpressionStatementWGSL } from './binaryExpressionStatementWGSL.js';
 import { commentWGSL } from './commentWGSL.js';
 import { unrollWGSL } from './unrollWGSL.js';
+import { identity } from 'lodash-es';
 
 // CASE: if commutative reduce, we want to load coalesced, keep striped, so we can skip extra workgroupBarriers and
 //       rearranging. We'll use convergent reduce anyway
@@ -100,7 +101,7 @@ export const loadReducedWGSL = <T>(
   assert && assert( inputAccessOrder === 'blocked' || inputAccessOrder === 'striped' );
 
   assert && assert( inputOrder !== 'striped' || inputAccessOrder !== 'blocked', 'Do not use blocked order on striped data' );
-  assert && assert( [ loadExpression, loadStatements ].filter( _.identity ).length === 1,
+  assert && assert( [ loadExpression, loadStatements ].filter( identity ).length === 1,
     'Must provide exactly one of loadExpression or loadStatements' );
   assert && assert( orderOverride || binaryOp.isCommutative || inputOrder === inputAccessOrder,
     'Unless you know what you are doing (orderOverride), cannot do an out-of-order reduce on non-commutative data' );

@@ -10,13 +10,14 @@
 
 import { alpenglow } from '../../../alpenglow.js';
 import { wgslJoin, WGSLStatements } from '../WGSLString.js';
+import { range } from 'lodash-es';
 
 export const unrollWGSL = (
   start: number,
   end: number,
   callback: ( i: number, isFirst: boolean, isLast: boolean ) => WGSLStatements
 ): WGSLStatements => {
-  return wgslJoin( '\n', _.range( start, end ).map( i => callback( i, i === start, i === end + ( start < end ? -1 : 1 ) ) ) );
+  return wgslJoin( '\n', range( start, end ).map( i => callback( i, i === start, i === end + ( start < end ? -1 : 1 ) ) ) );
 };
 
 alpenglow.register( 'unrollWGSL', unrollWGSL );

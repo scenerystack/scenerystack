@@ -11,6 +11,7 @@ import StrictOmit from '../../../../phet-core/js/types/StrictOmit.js';
 import { alpenglow } from '../../alpenglow.js';
 import type { ConcreteType } from './ConcreteType.js';
 import { ByteEncoder } from './ByteEncoder.js';
+import { range } from 'lodash-es';
 
 export type ConsoleLogInfo<T = unknown> = {
   // Filled in when registered
@@ -104,7 +105,7 @@ export class ConsoleLogger {
 
         const dataOffset = index;
 
-        deserializedData = _.range( 0, dataCount ).map( i => {
+        deserializedData = range( 0, dataCount ).map( i => {
           return type.decode( encoder, dataOffset + i * u32sPerElement );
         } );
 

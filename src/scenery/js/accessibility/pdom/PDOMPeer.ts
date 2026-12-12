@@ -13,7 +13,7 @@ import merge from '../../../../phet-core/js/merge.js';
 import Poolable from '../../../../phet-core/js/Poolable.js';
 import stripEmbeddingMarks from '../../../../phet-core/js/stripEmbeddingMarks.js';
 import IntentionalAny from '../../../../phet-core/js/types/IntentionalAny.js';
-import { render as litRender } from '../../../../sherpa/lib/lit-core-3.3.1.min.js';
+import { render as litRender } from 'lit';
 import FocusManager from '../../accessibility/FocusManager.js';
 import PDOMSiblingStyle from '../../accessibility/pdom/PDOMSiblingStyle.js';
 import PDOMUtils from '../../accessibility/pdom/PDOMUtils.js';
@@ -31,6 +31,7 @@ import { PEER_DESCRIPTION_SIBLING } from './PEER_DESCRIPTION_SIBLING.js';
 import { PEER_HEADING_SIBLING } from './PEER_HEADING_SIBLING.js';
 import { PEER_LABEL_SIBLING } from './PEER_LABEL_SIBLING.js';
 import { PEER_PRIMARY_SIBLING } from './PEER_PRIMARY_SIBLING.js';
+import { identity } from 'lodash-es';
 
 // constants
 const PRIMARY_SIBLING = PEER_PRIMARY_SIBLING;
@@ -409,7 +410,7 @@ class PDOMPeer {
     else {
 
       // Wean out any null siblings
-      this.topLevelElements = [ this._headingSibling, this._labelSibling, this._descriptionSibling, this._primarySibling, this._accessibleParagraphSibling, this._templateSibling ].filter( _.identity ) as HTMLElement[];
+      this.topLevelElements = [ this._headingSibling, this._labelSibling, this._descriptionSibling, this._primarySibling, this._accessibleParagraphSibling, this._templateSibling ].filter( identity ) as HTMLElement[];
     }
 
     // insert the heading/label/description elements in the correct location if they exist
@@ -1185,7 +1186,8 @@ class PDOMPeer {
   /**
    * Render a lit-html template into the dedicated template sibling element.
    *
-   * Hack alert! We modified the built lit-html in `sherpa/lib/lit-core-3.3.1.min.js` so that it works in XHTML.
+   * Hack alert! lit-html has to be changed so that it works in XHTML. PhET's sim build makes that change when it bundles
+   * the lit npm package.
    * See notes and following discussion in https://github.com/phetsims/scenery/issues/1780#issuecomment-4043367389
    * about why and alternatives that we ruled out.
    *

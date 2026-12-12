@@ -27,6 +27,7 @@ import joist from './joist.js';
 import JoistFluent from './JoistFluent.js';
 import { type AnyScreen } from './Screen.js';
 import ScreenView, { type ScreenViewOptions } from './ScreenView.js';
+import { find, map } from 'lodash-es';
 
 type SelfOptions = {
 
@@ -93,7 +94,7 @@ class HomeScreenView extends ScreenView {
 
     const buttonGroupTandem = options.tandem.createTandem( 'buttonGroup' );
 
-    this.screenButtons = _.map( model.simScreens, ( screen: AnyScreen ) => {
+    this.screenButtons = map( model.simScreens, ( screen: AnyScreen ) => {
 
       assert && assert( screen.nameProperty.value, `name is required for screen ${model.simScreens.indexOf( screen )}` );
       assert && assert( screen.homeScreenIcon, `homeScreenIcon is required for screen ${screen.nameProperty.value}` );
@@ -154,7 +155,7 @@ class HomeScreenView extends ScreenView {
       tagName: 'ol'
     } );
     model.activeSimScreensProperty.link( simScreens => {
-      buttonBox.children = simScreens.map( screen => _.find( this.screenButtons, screenButton => screenButton.screen === screen )! );
+      buttonBox.children = simScreens.map( screen => find( this.screenButtons, screenButton => screenButton.screen === screen )! );
     } );
 
     this.addChild( new AlignBox( buttonBox, {

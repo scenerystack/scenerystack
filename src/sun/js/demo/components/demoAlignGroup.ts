@@ -17,6 +17,7 @@ import Node from '../../../../scenery/js/nodes/Node.js';
 import Rectangle from '../../../../scenery/js/nodes/Rectangle.js';
 import Text from '../../../../scenery/js/nodes/Text.js';
 import Panel from '../../Panel.js';
+import { range } from 'lodash-es';
 
 export default function demoAlignGroup( layoutBounds: Bounds2 ): Node {
 
@@ -41,7 +42,7 @@ export default function demoAlignGroup( layoutBounds: Bounds2 ): Node {
   const iconGroup = new AlignGroup();
   const iconRow = new HBox( {
     spacing: 10,
-    children: _.range( 1, 10 ).map( () => {
+    children: range( 1, 10 ).map( () => {
       const randomRect = new Rectangle( 0, 0, dotRandom.nextDouble() * 60 + 10, dotRandom.nextDouble() * 60 + 10, {
         fill: 'black'
       } );

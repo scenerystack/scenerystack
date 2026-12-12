@@ -30,6 +30,7 @@ import localeProperty, { type LocaleProperty } from '../i18n/localeProperty.js';
 import regionAndCultureProperty, { supportedRegionAndCultureValues } from '../i18n/regionAndCultureProperty.js';
 import joist from '../joist.js';
 import PreferencesStorage from './PreferencesStorage.js';
+import { some } from 'lodash-es';
 
 type ModelPropertyLinkable = {
   property: TReadOnlyProperty<unknown> & PhetioObject;
@@ -290,7 +291,7 @@ export default class PreferencesModel extends PhetioObject {
                               // Running with english locale OR an environment where locale switching is supported and
                               // english is one of the available languages.
                               phet.chipper.locale.startsWith( 'en' ) ||
-                              ( phet.chipper.queryParameters.supportsDynamicLocale && _.some( localeProperty.availableRuntimeLocales, value => value.startsWith( 'en' ) ) )
+                              ( phet.chipper.queryParameters.supportsDynamicLocale && some( localeProperty.availableRuntimeLocales, value => value.startsWith( 'en' ) ) )
                             );
 
     // Audio can be disabled explicitly via query parameter

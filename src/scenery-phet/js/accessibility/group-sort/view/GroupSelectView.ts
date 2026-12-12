@@ -32,6 +32,7 @@ import sceneryPhet from '../../../sceneryPhet.js';
 import SceneryPhetFluent from '../../../SceneryPhetFluent.js';
 import GrabReleaseCueNode, { GrabReleaseCueNodeOptions } from '../../nodes/GrabReleaseCueNode.js';
 import GroupSelectModel from '../model/GroupSelectModel.js';
+import { noop } from 'lodash-es';
 
 function GROUP_SELECT_ACCESSIBLE_NAME_BEHAVIOR( node: Node, options: NodeOptions, accessibleName: PDOMValueType ): NodeOptions {
   options.ariaLabel = accessibleName; // IMPORTANT! Divs with innerContent aren't recognized with accessibleNames
@@ -110,8 +111,8 @@ class GroupSelectView<ItemModel, ItemNode extends Node> extends Disposable {
       GroupSelectViewOptions<ItemModel, ItemNode>,
       SelfOptions<ItemModel, ItemNode>,
       ParentOptions>()( {
-      onGrab: _.noop,
-      onRelease: _.noop,
+      onGrab: noop,
+      onRelease: noop,
       getHighlightNodeFromModelItem: providedOptions.getNodeFromModelItem,
 
       // By default, a group item is enabled it if corresponding Node is enabled.

@@ -42,6 +42,7 @@ import Announcer, { AnnouncerOptions } from '../../utterance-queue/js/Announcer.
 import Utterance from '../../utterance-queue/js/Utterance.js';
 import { ResolvedResponse } from './ResponsePacket.js';
 import SpeechSynthesisParentPolyfill from './SpeechSynthesisParentPolyfill.js';
+import { filter, some, uniqBy } from 'lodash-es';
 
 // If a polyfill for SpeechSynthesis is requested, try to initialize it here before SpeechSynthesis usages. For
 // now this is a PhET specific feature, available by query parameter in initialize-globals. QueryStringMachine
@@ -521,7 +522,7 @@ class SpeechSynthesisAnnouncer extends Announcer {
       this.voicesAboutToChangeEmitter.emit();
 
       // the browser sometimes provides duplicate voices, prune those out of the list
-      this.voicesProperty.value = _.uniqBy( synth.getVoices(), voice => voice.name );
+      this.voicesProperty.value = uniqBy( synth.getVoices(), voice => voice.name );
     }
   }
 
@@ -540,11 +541,11 @@ class SpeechSynthesisAnnouncer extends Announcer {
 
     // exclude "novelty" voices that are included by the operating system but marked as English.
     // const voicesWithoutNovelty = _.filter( allVoices, voice => !NOVELTY_VOICES.includes( voice.name ) );
-    const voicesWithoutNovelty = _.filter( allVoices, voice => {
+    const voicesWithoutNovelty = filter( allVoices, voice => {
 
       // Remove the voice if the SpeechSynthesisVoice.name includes a substring of the entry in our list (the browser
       // might include more information in the name than we maintain, like locale info or something else).
-      return !_.some( NOVELTY_VOICES, noveltyVoice => voice.name.includes( noveltyVoice ) );
+      return !some( NOVELTY_VOICES, noveltyVoice => voice.name.includes( noveltyVoice ) );
     } );
 
     const getIndex = ( voice: SpeechSynthesisVoice ) =>
@@ -601,7 +602,7 @@ class SpeechSynthesisAnnouncer extends Announcer {
     const underscoreLocale = locale;
     const dashLocale = locale.replace( '_', '-' );
 
-    return _.filter( this.getPrioritizedVoices(), voice => {
+    return filter( this.getPrioritizedVoices(), voice => {
 
       // Handle unsupported locale mapping here, see voiceLangToSupportedLocale and https://github.com/phetsims/number-play/issues/230.
       const voiceLang = voiceLangToSupportedLocale.hasOwnProperty( voice.lang ) ?

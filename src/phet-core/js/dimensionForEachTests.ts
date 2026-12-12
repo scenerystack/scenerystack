@@ -6,7 +6,7 @@
  * @author Jonathan Olson (PhET Interactive Simulations)
  */
 
-import _ from '../../sherpa/js/lodash.js';
+import { isEqual } from 'lodash-es';
 import dimensionForEach from './dimensionForEach.js';
 
 QUnit.module( 'dimensionForEach' );
@@ -33,7 +33,7 @@ QUnit.test( '1 dimensional', assert => {
     } );
   } );
 
-  assert.ok( _.isEqual( normalValues, ourValues ), '1-dimensional comparison' );
+  assert.ok( isEqual( normalValues, ourValues ), '1-dimensional comparison' );
 } );
 
 QUnit.test( '2 dimensional', assert => {
@@ -58,7 +58,7 @@ QUnit.test( '2 dimensional', assert => {
     } );
   } );
 
-  assert.ok( _.isEqual( values, expectedValues ), '2-dimensional comparison' );
+  assert.ok( isEqual( values, expectedValues ), '2-dimensional comparison' );
 } );
 
 QUnit.test( '3 dimensional', assert => {
@@ -91,5 +91,5 @@ QUnit.test( '3 dimensional', assert => {
     } );
   } );
 
-  assert.ok( _.isEqual( values, expectedValues ), '3-dimensional comparison' );
+  assert.ok( isEqual( values, expectedValues ), '3-dimensional comparison' );
 } );

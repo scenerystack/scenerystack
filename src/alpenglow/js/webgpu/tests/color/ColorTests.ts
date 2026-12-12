@@ -27,6 +27,7 @@ import { sRGB_to_linear_sRGBWGSL } from '../../wgsl/color/sRGB_to_linear_sRGBWGS
 import { unpremultiplyWGSL } from '../../wgsl/color/unpremultiplyWGSL.js';
 import { wgsl, WGSLMainModule, WGSLSlot, WGSLString } from '../../wgsl/WGSLString.js';
 import { asyncTestWithDevice } from '../ShaderTestUtils.js';
+import { range } from 'lodash-es';
 
 QUnit.module( 'ColorTests' );
 
@@ -84,7 +85,7 @@ const vec3Test = (
     const actualValues = await procedure.standaloneExecute( deviceContext, inputVectors.flatMap( v => [
       v.x, v.y, v.z
     ] ) );
-    const actualVectors = _.range( 0, inputVectors.length ).map( i => new Vector3(
+    const actualVectors = range( 0, inputVectors.length ).map( i => new Vector3(
       actualValues[ i * 3 ],
       actualValues[ i * 3 + 1 ],
       actualValues[ i * 3 + 2 ]
@@ -165,7 +166,7 @@ const vec4Test = (
     const actualValues = await procedure.standaloneExecute( deviceContext, inputVectors.flatMap( v => [
       v.x, v.y, v.z, v.w
     ] ) );
-    const actualVectors = _.range( 0, inputVectors.length ).map( i => new Vector4(
+    const actualVectors = range( 0, inputVectors.length ).map( i => new Vector4(
       actualValues[ i * 4 ],
       actualValues[ i * 4 + 1 ],
       actualValues[ i * 4 + 2 ],

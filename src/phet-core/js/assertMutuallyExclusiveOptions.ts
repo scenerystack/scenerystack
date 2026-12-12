@@ -13,7 +13,7 @@
  */
 
 import affirm, { isAffirmEnabled } from '../../perennial-alias/js/browser-and-node/affirm.js';
-import _ from '../../sherpa/js/lodash.js';
+import { pick } from 'lodash-es';
 import phetCore from './phetCore.js';
 
 /**
@@ -25,7 +25,7 @@ const assertMutuallyExclusiveOptions = function( options: object | null | undefi
   if ( isAffirmEnabled() && options ) {
 
     // Determine which options are used from each set
-    const usedElementsFromEachSet = sets.map( set => Object.keys( _.pick( options, ...set ) ) );
+    const usedElementsFromEachSet = sets.map( set => Object.keys( pick( options, ...set ) ) );
 
     // If any element is used from more than one set...
     if ( usedElementsFromEachSet.filter( usedElements => usedElements.length > 0 ).length > 1 ) {

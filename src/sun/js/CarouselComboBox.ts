@@ -46,6 +46,7 @@ import { type ComboBoxItem } from './ComboBox.js';
 import ComboBoxButton, { type ComboBoxButtonOptions } from './ComboBoxButton.js';
 import { getGroupItemNodes } from './GroupItemOptions.js';
 import PageControl, { type PageControlOptions } from './PageControl.js';
+import { map } from 'lodash-es';
 
 type SelfOptions = {
 
@@ -141,7 +142,7 @@ export default class CarouselComboBox<T> extends WidthSizable( Node ) {
     const contentNodes = getGroupItemNodes( comboBoxItems, options.tandem.createTandem( 'items' ) );
 
     // Create items for the carousel, whose API for 'items' is different than ComboBox.
-    const carouselItemNodes = _.map( comboBoxItems,
+    const carouselItemNodes = map( comboBoxItems,
       ( comboBoxItem, i ) => {
         return { createNode: () => new CarouselItemNode( property, comboBoxItem, contentNodes[ i ], alignGroup, options.itemNodeOptions ) };
       }

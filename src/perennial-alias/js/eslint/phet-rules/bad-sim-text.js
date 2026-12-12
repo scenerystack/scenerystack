@@ -26,6 +26,9 @@ module.exports = {
       { id: '_.shuffle(', codeTokens: [ '_', '.', 'shuffle', '(' ] },
       { id: '_.sample(', codeTokens: [ '_', '.', 'sample', '(' ] },
       { id: '_.random(', codeTokens: [ '_', '.', 'random', '(' ] },
+
+      // The same functions imported by name, which the entries above would not see
+      { id: 'lodash-es shuffle, sample, sampleSize or random', regex: /import \{[^}]*\b(shuffle|sample|sampleSize|random)\b[^}]*\} from 'lodash-es'/ },
       { id: 'new Random()', codeTokens: [ 'new', 'Random', '(', ')' ] },
 
       // You can use parseInt if you need a non base 10 radix

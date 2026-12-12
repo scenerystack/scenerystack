@@ -20,6 +20,7 @@ import Text from '../../../../scenery/js/nodes/Text.js';
 import Checkbox from '../../../../sun/js/Checkbox.js';
 import NumberControl, { NumberControlOptions } from '../../NumberControl.js';
 import PhetFont from '../../PhetFont.js';
+import { omit } from 'lodash-es';
 
 export default function demoNumberControl( layoutBounds: Bounds2 ): Node {
 
@@ -126,7 +127,7 @@ export default function demoNumberControl( layoutBounds: Bounds2 ): Node {
     children: [
       new Text( 'Text editable', { font: new PhetFont( { size: 16, weight: 'bold' } ) } ),
       new NumberControl( 'Weight:', weightProperty, weightRange,
-        combineOptions<NumberControlOptions>( {}, _.omit( numberControlOptions, 'numberDisplayOptions' ), {
+        combineOptions<NumberControlOptions>( {}, omit( numberControlOptions, 'numberDisplayOptions' ), {
           useNumberField: true,
           numberFieldOptions: {
             decimalPlaces: 0,

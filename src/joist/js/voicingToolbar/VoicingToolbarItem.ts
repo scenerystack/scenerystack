@@ -34,6 +34,7 @@ import type LookAndFeel from '../LookAndFeel.js';
 import PreferencesControl from '../preferences/PreferencesControl.js';
 import PreferencesDialogConstants from '../preferences/PreferencesDialogConstants.js';
 import type VoicingToolbarAlertManager from './VoicingToolbarAlertManager.js';
+import { without } from 'lodash-es';
 
 // constants
 const CONTENT_VERTICAL_SPACING = 10;
@@ -268,7 +269,7 @@ class LabelButtonRow {
     if ( this.playingProperty.value ) {
 
       // when one button is pressed, immediately stop any other buttons, only one should be playing at a time
-      const otherProperties = _.without( playingProperties, this.playingProperty );
+      const otherProperties = without( playingProperties, this.playingProperty );
       otherProperties.forEach( property => {
         property.value = false;
       } );

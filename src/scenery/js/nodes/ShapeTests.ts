@@ -13,6 +13,7 @@ import LineStyles from '../../../kite/js/util/LineStyles.js';
 import PixelComparisonTestUtils from '../tests/PixelComparisonTestUtils.js';
 import Node from './Node.js';
 import Path from './Path.js';
+import { each } from 'lodash-es';
 
 QUnit.module( 'Shape' );
 
@@ -252,7 +253,7 @@ QUnit.test( 'Overlap', assert => {
 const miterMagnitude = 160;
 const miterAnglesInDegrees = [ 5, 8, 10, 11.5, 13, 20, 24, 30, 45 ];
 
-_.each( miterAnglesInDegrees, miterAngle => {
+each( miterAnglesInDegrees, miterAngle => {
   const miterAngleRadians = miterAngle * Math.PI / 180;
   QUnit.test( `Miter limit angle (degrees): ${miterAngle} would change at ${1 / Math.sin( miterAngleRadians / 2 )}`, assert => {
     const styles = new LineStyles();

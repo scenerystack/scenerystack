@@ -9,13 +9,14 @@ import IntentionalAny from '../../../phet-core/js/types/IntentionalAny.js';
 import tandemNamespace from '../tandemNamespace.js';
 import IOType from './IOType.js';
 import StateSchema from './StateSchema.js';
+import { stubTrue } from 'lodash-es';
 
 const ValueIO = new IOType<IntentionalAny, IntentionalAny>( 'ValueIO', {
-  isValidValue: _.stubTrue,
+  isValidValue: stubTrue,
   supertype: IOType.ObjectIO,
   toStateObject: coreObject => coreObject,
   fromStateObject: stateObject => stateObject,
-  stateSchema: StateSchema.asValue( '*', { isValidValue: _.stubTrue } )
+  stateSchema: StateSchema.asValue( '*', { isValidValue: stubTrue } )
 } );
 
 tandemNamespace.register( 'ValueIO', ValueIO );

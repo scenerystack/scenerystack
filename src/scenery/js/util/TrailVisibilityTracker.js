@@ -10,6 +10,7 @@
 import TinyProperty from '../../../axon/js/TinyProperty.js';
 import merge from '../../../phet-core/js/merge.js';
 import scenery from '../scenery.js';
+import { indexOf } from 'lodash-es';
 
 class TrailVisibilityTracker {
 
@@ -71,7 +72,7 @@ class TrailVisibilityTracker {
   removeListener( listener ) {
     assert && assert( typeof listener === 'function' );
 
-    const index = _.indexOf( this._listeners, listener );
+    const index = indexOf( this._listeners, listener );
     assert && assert( index >= 0, 'TrailVisibilityTracker listener not found' );
 
     this._listeners.splice( index, 1 );

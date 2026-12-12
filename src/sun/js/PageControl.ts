@@ -26,6 +26,7 @@ import type TPaint from '../../scenery/js/util/TPaint.js';
 import multiSelectionSoundPlayerFactory from '../../tambo/js/multiSelectionSoundPlayerFactory.js';
 import Tandem from '../../tandem/js/Tandem.js';
 import SunStrings from './SunStrings.js';
+import { range } from 'lodash-es';
 
 type SelfOptions = {
   interactive?: boolean; // whether the control is interactive
@@ -153,7 +154,7 @@ export default class PageControl extends Node {
       dotNodesForDisposal.length = 0;
 
       // Create new dots
-      dotNodes = _.range( 0, numberOfPages ).map( ( ( pageNumber, index ) => {
+      dotNodes = range( 0, numberOfPages ).map( ( ( pageNumber, index ) => {
         dotOptions.tagName = options.interactive ? 'button' : null;
 
         const accessibleNameProperty = new PatternStringProperty( SunStrings.a11y.pageControl.dotNode.accessibleNamePatternStringProperty, {

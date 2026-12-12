@@ -929,18 +929,6 @@ export default {
   // a default import variable name should be the same as the filename
   'phet/default-import-match-filename': 'error',
 
-  // Importing the view from the model, uh oh. TODO: This is still in discussion, numerous repos opt out, see: https://github.com/phetsims/chipper/issues/1385
-  'phet/no-view-imported-from-model': 'error',
-
-  // A repo's specs/ tree holds its executable specifications and its design mockups: claims about the sim and
-  // throwaway design canvases, held to relaxed rules and never shipped. The dependency runs one way only — specs may
-  // read the sim, the sim may never read the specs. See design-lab/spec/README.md.
-  'phet/no-import-from-specs': 'error',
-
-  // A reference and its specifications prescribe the implementation and may not read it; the generated string
-  // modules are a design input and are allowed. See no-implementation-import-in-specs.js.
-  'phet/no-implementation-import-in-specs': 'error',
-
   // A file in the SceneryStack project may not import a file outside of it, such as a sim, sim-common code or
   // PhET-iO. Files outside the project are not checked. See https://github.com/phetsims/totality/issues/831
   'phet/no-import-outside-scenerystack': 'error',

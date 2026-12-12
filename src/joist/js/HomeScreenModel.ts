@@ -15,6 +15,7 @@ import type Tandem from '../../tandem/js/Tandem.js';
 import joist from './joist.js';
 import Screen, { type AnyScreen } from './Screen.js';
 import type TModel from './TModel.js';
+import { includes } from 'lodash-es';
 
 class HomeScreenModel implements TModel {
   public simScreens: AnyScreen[]; // screens in the simulations that are not the HomeScreen
@@ -42,7 +43,7 @@ class HomeScreenModel implements TModel {
 
     // the correct screen icon is selected when returning to the home screen
     this.screenProperty.link( screen => {
-      if ( _.includes( simScreens, screen ) ) {
+      if ( includes( simScreens, screen ) ) {
         this.selectedScreenProperty.value = screen;
       }
     } );

@@ -10,6 +10,7 @@ import { alpenglow } from '../../alpenglow.js';
 import { ResourceSlot } from './ResourceSlot.js';
 import { BufferSlotSlice } from './BufferSlotSlice.js';
 import type { ConcreteType } from './ConcreteType.js';
+import { uniq } from 'lodash-es';
 
 export class BufferSlot<T = unknown> extends ResourceSlot {
   public readonly bufferSlotSlices: BufferSlotSlice[] = [];
@@ -28,7 +29,7 @@ export class BufferSlot<T = unknown> extends ResourceSlot {
   }
 
   public getSubtreeSlots(): BufferSlot[] {
-    return _.uniq( [
+    return uniq( [
       this as BufferSlot,
       ...this.bufferSlotSlices.flatMap( slice => slice.bufferSlot.getSubtreeSlots() )
     ] );

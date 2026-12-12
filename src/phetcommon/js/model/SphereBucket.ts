@@ -25,6 +25,7 @@ import IOType from '../../../tandem/js/types/IOType.js';
 import ReferenceIO from '../../../tandem/js/types/ReferenceIO.js';
 import Bucket, { BucketOptions } from './Bucket.js';
 import { ParticleContainer } from './ParticleContainer.js';
+import { each, without } from 'lodash-es';
 
 export type Spherical = {
   isDraggingProperty: TProperty<boolean>;
@@ -135,7 +136,7 @@ class SphereBucket<Particle extends Spherical> extends Bucket implements Particl
     affirm( this.containsParticle( particle ), 'attempt made to remove particle that is not in bucket' );
 
     // remove the particle from the array
-    this.particles = _.without( this.particles, particle );
+    this.particles = without( this.particles, particle );
 
     // Clear the container property so that the particle is no longer associated with this bucket.
     particle.containerProperty.set( null );
@@ -271,7 +272,7 @@ class SphereBucket<Particle extends Spherical> extends Bucket implements Particl
 
     // Determine the highest occupied layer.  The bottom layer is 0.
     let highestOccupiedLayer = 0;
-    _.each( this.particles, particle => {
+    each( this.particles, particle => {
       const layer = this.getLayerForYPosition( particle.destinationProperty.get().y );
       if ( layer > highestOccupiedLayer ) {
         highestOccupiedLayer = layer;
@@ -323,7 +324,7 @@ class SphereBucket<Particle extends Spherical> extends Bucket implements Particl
     // the bucket, which just looks weird.
     let closestOpenPosition = openPositions[ 0 ] || Vector2.ZERO;
 
-    _.each( openPositions, openPosition => {
+    each( openPositions, openPosition => {
       if ( openPosition.distance( position ) < closestOpenPosition.distance( position ) ) {
 
         // This openPosition is closer.

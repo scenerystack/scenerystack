@@ -15,7 +15,7 @@
  */
 
 import affirm, { isAffirmEnabled } from '../../perennial-alias/js/browser-and-node/affirm.js';
-import _ from '../../sherpa/js/lodash.js';
+import { some } from 'lodash-es';
 import inheritance from './inheritance.js';
 import phetCore from './phetCore.js';
 import IntentionalAny from './types/IntentionalAny.js';
@@ -29,7 +29,7 @@ const assertHasProperties = ( object: IntentionalAny, properties: string[] ): vo
       affirm( Object.getOwnPropertyDescriptor( object, property ) || // support fields directly on the object
 
                         // test up the class hierarchy for if the property is defined on a prototype.
-                        _.some( inheritance( object.constructor ).map( type => Object.getOwnPropertyDescriptor( type.prototype, property ) ) ),
+                        some( inheritance( object.constructor ).map( type => Object.getOwnPropertyDescriptor( type.prototype, property ) ) ),
         `property not defined: ${property}` );
     } );
   }

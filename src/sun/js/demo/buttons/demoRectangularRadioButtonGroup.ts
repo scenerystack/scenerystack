@@ -13,6 +13,7 @@ import type Node from '../../../../scenery/js/nodes/Node.js';
 import Text from '../../../../scenery/js/nodes/Text.js';
 import Font from '../../../../scenery/js/util/Font.js';
 import RectangularRadioButtonGroup from '../../buttons/RectangularRadioButtonGroup.js';
+import { map } from 'lodash-es';
 
 export default function demoRectangularRadioButtonGroup( layoutBounds: Bounds2 ): Node {
 
@@ -20,7 +21,7 @@ export default function demoRectangularRadioButtonGroup( layoutBounds: Bounds2 )
 
   const horizontalChoices = [ 'left', 'center', 'right' ];
   const horizontalProperty = new StringProperty( horizontalChoices[ 0 ] );
-  const horizontalItems = _.map( horizontalChoices,
+  const horizontalItems = map( horizontalChoices,
     choice => {
       return {
         createNode: () => new Text( choice, { font: font } ),
@@ -33,7 +34,7 @@ export default function demoRectangularRadioButtonGroup( layoutBounds: Bounds2 )
 
   const verticalChoices = [ 'top', 'center', 'bottom' ];
   const verticalProperty = new StringProperty( verticalChoices[ 0 ] );
-  const verticalItems = _.map( verticalChoices,
+  const verticalItems = map( verticalChoices,
     choice => {
       return {
         createNode: () => new Text( choice, { font: font } ),

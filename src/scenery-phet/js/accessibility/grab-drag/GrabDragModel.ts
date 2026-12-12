@@ -16,6 +16,7 @@ import { TReadOnlyEmitter } from '../../../../axon/js/TEmitter.js';
 import optionize, { EmptySelfOptions } from '../../../../phet-core/js/optionize.js';
 import sceneryPhet from '../../sceneryPhet.js';
 import GrabDragUsageTracker from './GrabDragUsageTracker.js';
+import { noop } from 'lodash-es';
 
 // Input type for the interaction.
 export const InputTypeValues = [
@@ -56,7 +57,7 @@ export default class GrabDragModel extends EnabledComponent {
   /**
    * Grab with keyboard usage tracking
    */
-  public keyboardGrab( onBeforeEmit: VoidFunction = _.noop ): void {
+  public keyboardGrab( onBeforeEmit: VoidFunction = noop ): void {
 
     // increment before grab in case something during the state change reads this value.
     this.grabDragUsageTracker.numberOfKeyboardGrabs++;

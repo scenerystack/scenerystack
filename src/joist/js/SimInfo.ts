@@ -23,6 +23,7 @@ import joist from './joist.js';
 import packageJSON from './packageJSON.js';
 import { type AnyScreen } from './Screen.js';
 import type Sim from './Sim.js';
+import { noop } from 'lodash-es';
 
 export type ScreenState = {
   name: string;
@@ -167,7 +168,7 @@ class SimInfo extends PhetioObject {
     },
 
     // Do not try to load in a SimInfo
-    applyState: _.noop,
+    applyState: noop,
 
     stateSchema: {
       simName: StringIO,

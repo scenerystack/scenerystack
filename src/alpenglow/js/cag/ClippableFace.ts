@@ -28,6 +28,7 @@ import { PolygonBilinear } from '../raster/PolygonBilinear.js';
 import { PolygonMitchellNetravali } from '../raster/PolygonMitchellNetravali.js';
 import { LinearEdge, SerializedLinearEdge } from './LinearEdge.js';
 import { solveQuadraticRootsReal } from '../../../dot/js/util/solveQuadraticRootsReal.js';
+import { range as lodashRange, sum as lodashSum, uniq } from 'lodash-es';
 
 // TODO: assertions that all types of ClippableFace give the same results for the same methods
 
@@ -558,7 +559,7 @@ export class EdgedFace implements ClippableFace {
    * NOTE: This is only used for debugging, so performance is not a concern.
    */
   public getZero(): number {
-    return _.sum( this.edges.map( e => e.getLineIntegralZero() ) );
+    return lodashSum( this.edges.map( e => e.getLineIntegralZero() ) );
   }
 
   /**
@@ -710,7 +711,7 @@ export class EdgedFace implements ClippableFace {
       return [ this ];
     }
 
-    const edgesCollection: LinearEdge[][] = _.range( values.length + 1 ).map( () => [] );
+    const edgesCollection: LinearEdge[][] = lodashRange( values.length + 1 ).map( () => [] );
 
     for ( let i = 0; i < this.edges.length; i++ ) {
       const edge = this.edges[ i ];
@@ -1364,7 +1365,7 @@ export class EdgedClippedFace implements ClippableFace {
    * NOTE: This is only used for debugging, so performance is not a concern.
    */
   public getZero(): number {
-    return _.sum( this.getAllEdges().map( e => e.getLineIntegralZero() ) );
+    return lodashSum( this.getAllEdges().map( e => e.getLineIntegralZero() ) );
   }
 
   /**
@@ -1518,7 +1519,7 @@ export class EdgedClippedFace implements ClippableFace {
       return [ this ];
     }
 
-    const edgesCollection: LinearEdge[][] = _.range( values.length + 1 ).map( () => [] );
+    const edgesCollection: LinearEdge[][] = lodashRange( values.length + 1 ).map( () => [] );
 
     for ( let i = 0; i < this.edges.length; i++ ) {
       const edge = this.edges[ i ];
@@ -2321,7 +2322,7 @@ export class PolygonalFace implements ClippableFace {
    * values[ 0 ] < dot( normal, point ) < values[1], etc.
    */
   public getStripeLineClip( normal: Vector2, values: number[], fakeCornerPerpendicular: number ): PolygonalFace[] {
-    const polygonsCollection: Vector2[][][] = _.range( values.length + 1 ).map( () => [] );
+    const polygonsCollection: Vector2[][][] = lodashRange( values.length + 1 ).map( () => [] );
 
     for ( let i = 0; i < this.polygons.length; i++ ) {
       const polygon = this.polygons[ i ];
@@ -2836,7 +2837,7 @@ export class CircularClipping {
     }
 
     // Sort our critical angles, so we can iterate through unique values in-order
-    angles = _.uniq( angles.sort( ( a, b ) => a - b ) );
+    angles = uniq( angles.sort( ( a, b ) => a - b ) );
 
     for ( let i = 0; i < insideCircularEdges.length; i++ ) {
       const edge = insideCircularEdges[ i ];
@@ -3271,7 +3272,7 @@ export class CircularClipping {
     }
 
     // Sort our critical angles, so we can iterate through unique values in-order
-    angles = _.uniq( angles.sort( ( a, b ) => a - b ) );
+    angles = uniq( angles.sort( ( a, b ) => a - b ) );
 
     // We'll just add the start point(s)
     const addEdgeTo = ( edge: LinearEdge | CircularEdge, simplifier: ClipSimplifier ) => {
@@ -3729,7 +3730,7 @@ export class CircularClipping {
     }
 
     // Sort our critical angles, so we can iterate through unique values in-order
-    angles = _.uniq( angles.sort( ( a, b ) => a - b ) );
+    angles = uniq( angles.sort( ( a, b ) => a - b ) );
 
     // We'll just add the start point(s)
     const addEdgeTo = ( edge: LinearEdge | CircularEdge, isInside: boolean ) => {

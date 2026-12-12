@@ -46,6 +46,7 @@ import type { OutOfRangeBehavior } from '../../NumberEntryConstraint.js';
 import NumberField, { type NumberFieldOptions, type NumberFieldRangeTextOptions } from '../../NumberField.js';
 import PhetFont from '../../PhetFont.js';
 import { centimetersUnit } from '../../units/centimetersUnit.js';
+import { capitalize, omit, range as lodashRange } from 'lodash-es';
 
 const FONT = new PhetFont( 20 );
 const TITLE_FONT = new PhetFont( { size: 22, weight: 'bold' } );
@@ -325,12 +326,12 @@ function createGrid( firstRowEnabledProperty: TReadOnlyProperty<boolean>, keypad
   // grid cell where they cross. Providing layoutOptions replaces the separator defaults, so stretch is restated or
   // the lines would have zero length.
   const gridColumnCount = gridColumnOf( COLUMNS.length ) + 1;
-  const horizontalLines = _.range( 1, ROWS.length + 1 ).map( contentRow => new HSeparator( {
+  const horizontalLines = lodashRange( 1, ROWS.length + 1 ).map( contentRow => new HSeparator( {
     stroke: contentRow === 1 ? HEADER_RULE_STROKE : RULE_STROKE,
     layoutOptions: { column: 0, row: gridRowOf( contentRow ) - 1, horizontalSpan: gridColumnCount, stretch: true }
   } ) );
-  const verticalLines = _.range( 1, COLUMNS.length + 1 ).flatMap( contentColumn =>
-    _.range( 0, ROWS.length + 1 ).map( contentRow => new VSeparator( {
+  const verticalLines = lodashRange( 1, COLUMNS.length + 1 ).flatMap( contentColumn =>
+    lodashRange( 0, ROWS.length + 1 ).map( contentRow => new VSeparator( {
       stroke: RULE_STROKE,
       layoutOptions: { column: gridColumnOf( contentColumn ) - 1, row: gridRowOf( contentRow ), stretch: true }
     } ) ) );
@@ -455,7 +456,7 @@ function createCell( row: ComponentRow, column: BehaviorColumn, gridColumn: numb
   };
 
   const componentOptions: ComponentOptions = {
-    accessibleName: `${_.capitalize( column.outOfRangeBehavior )} ${row.accessibleNameSuffix}`,
+    accessibleName: `${capitalize( column.outOfRangeBehavior )} ${row.accessibleNameSuffix}`,
     accessibleHelpText: column.accessibleHelpText,
     enabledProperty: enabledProperty
   };
@@ -495,7 +496,7 @@ function createEditableNumberSpinner( numberProperty: NumberProperty, rangePrope
   const numberSpinner = new NumberSpinner( numberProperty, rangeProperty, combineOptions<NumberSpinnerOptions>( {
     useNumberField: true,
     deltaValue: fieldOptions.keyboardStep,
-    numberFieldOptions: _.omit( fieldOptions, 'keyboardStep' ),
+    numberFieldOptions: omit( fieldOptions, 'keyboardStep' ),
     tandem: tandem
   }, componentOptions ) );
   const numberField = numberSpinner.numberDisplay;

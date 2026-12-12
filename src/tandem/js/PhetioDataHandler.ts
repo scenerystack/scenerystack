@@ -19,6 +19,7 @@ import PhetioObject, { PhetioObjectOptions } from './PhetioObject.js';
 import Tandem from './Tandem.js';
 import tandemNamespace from './tandemNamespace.js';
 import { AnyIOType } from './types/IOType.js';
+import { escape, intersection } from 'lodash-es';
 
 const VALIDATE_OPTIONS_FALSE = { validateValidator: false };
 
@@ -140,7 +141,7 @@ class PhetioDataHandler<T extends IntentionalAny[] = []> extends PhetioObject {
         'name', 'phetioType', 'phetioDocumentation'
       ] );
 
-      assert && assert( _.intersection( Object.keys( parameter ), Validation.VALIDATOR_KEYS ).length > 0,
+      assert && assert( intersection( Object.keys( parameter ), Validation.VALIDATOR_KEYS ).length > 0,
         `validator must be specified for parameter ${i}` );
 
       for ( const key in parameter ) {
@@ -221,7 +222,7 @@ class PhetioDataHandler<T extends IntentionalAny[] = []> extends PhetioObject {
 
       const docText = param.phetioDocumentation ? ` - ${param.phetioDocumentation}` : '';
 
-      return `<li>${param.name}: ${_.escape( param.phetioType!.typeName )}${docText}</li>`;
+      return `<li>${param.name}: ${escape( param.phetioType!.typeName )}${docText}</li>`;
     };
 
     return currentPhetioDocumentation + ( parameters.length === 0 ? '<br>No parameters.' : `${'<br>The parameters are:<br/>' +

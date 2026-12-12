@@ -15,6 +15,7 @@ import exclamationSolidShape from '../../sun/js/shapes/exclamationSolidShape.js'
 import PhetFont from './PhetFont.js';
 import sceneryPhet from './sceneryPhet.js';
 import SceneryPhetFluent from './SceneryPhetFluent.js';
+import { get } from 'lodash-es';
 
 export default class CanvasWarningNode extends HBox {
 
@@ -53,7 +54,7 @@ export default class CanvasWarningNode extends HBox {
 
     this.addInputListener( {
       up: function() {
-        const joistGlobal = _.get( window, 'phet.joist', null ); // returns null if global isn't found
+        const joistGlobal = get( window, 'phet.joist', null ); // returns null if global isn't found
         const locale = joistGlobal ? joistGlobal.sim.locale : 'en';
         openPopup( `https://phet.colorado.edu/webgl-disabled-page?simLocale=${locale}` );
       }

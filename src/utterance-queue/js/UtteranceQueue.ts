@@ -25,6 +25,7 @@ import Announcer, { ResponseCategory } from './Announcer.js';
 import AriaLiveAnnouncer from './AriaLiveAnnouncer.js';
 import Utterance, { FeatureSpecificAnnouncingControlProperty, TAlertable } from './Utterance.js';
 import UtteranceWrapper from './UtteranceWrapper.js';
+import { find, remove } from 'lodash-es';
 
 // Tolerance, in ms, when deciding whether an utterance has waited out its delay. Waiting time is accumulated one
 // frame's dt at a time, so a delay that a whole number of frames adds up to exactly - 1000 ms of 60 Hz frames, or the
@@ -251,10 +252,10 @@ class UtteranceQueue<A extends Announcer = Announcer> extends PhetioObject {
 
     const utteranceWrapperToUtteranceMapper = ( utteranceWrapper: UtteranceWrapper ) => utteranceWrapper.utterance === utterance;
 
-    assert && assert( _.find( this.queue, utteranceWrapperToUtteranceMapper ), 'utterance to be removed not found in queue' );
+    assert && assert( find( this.queue, utteranceWrapperToUtteranceMapper ), 'utterance to be removed not found in queue' );
 
     // remove all occurrences, if applicable
-    _.remove( this.queue, utteranceWrapperToUtteranceMapper ).forEach( utteranceWrapper => utteranceWrapper.dispose() );
+    remove( this.queue, utteranceWrapperToUtteranceMapper ).forEach( utteranceWrapper => utteranceWrapper.dispose() );
   }
 
   /**
@@ -339,7 +340,7 @@ class UtteranceQueue<A extends Announcer = Announcer> extends PhetioObject {
     }
 
     // remove all occurrences, if applicable.
-    _.remove( this.queue, currentUtteranceWrapper => currentUtteranceWrapper.utterance === utteranceWrapper.utterance ).forEach( utteranceWrapper => utteranceWrapper.dispose() );
+    remove( this.queue, currentUtteranceWrapper => currentUtteranceWrapper.utterance === utteranceWrapper.utterance ).forEach( utteranceWrapper => utteranceWrapper.dispose() );
   }
 
   /**
@@ -609,7 +610,7 @@ class UtteranceQueue<A extends Announcer = Announcer> extends PhetioObject {
       // is not ready for speech). See https://github.com/phetsims/utterance-queue/issues/45.
       // But generally, the Utterance should still be in the queue and should now be removed.
       if ( this.queue.includes( utteranceWrapper ) ) {
-        _.remove( this.queue, utteranceWrapper );
+        remove( this.queue, utteranceWrapper );
 
         // Clean up only if it isn't currently announcing from prior logic. Some announcing completes sync, so
         // dispose check too.

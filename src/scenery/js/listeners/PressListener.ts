@@ -45,12 +45,13 @@ import scenery from '../scenery.js';
 import SceneryEvent from '../input/SceneryEvent.js';
 import type TInputListener from '../input/TInputListener.js';
 import Trail from '../util/Trail.js';
+import { constant, noop } from 'lodash-es';
 
 // global
 let globalID = 0;
 
 // Factor out to reduce memory footprint, see https://github.com/phetsims/tandem/issues/71
-const truePredicate: ( ( ...args: IntentionalAny[] ) => true ) = _.constant( true );
+const truePredicate: ( ( ...args: IntentionalAny[] ) => true ) = constant( true );
 
 // General type of callback structure shared by many scenery input-listeners
 export type SceneryListenerCallback<Listener, DomEventTypes extends Event> = ( event: SceneryEvent<DomEventTypes>, listener: Listener ) => void;
@@ -251,10 +252,10 @@ export default class PressListener extends EnabledComponent implements TInputLis
   public constructor( providedOptions?: PressListenerOptions ) {
     const options = optionize<PressListenerOptions, SelfOptions<PressListener>, EnabledComponentOptions>()( {
 
-      press: _.noop,
-      release: _.noop,
+      press: noop,
+      release: noop,
       targetNode: null,
-      drag: _.noop,
+      drag: noop,
       attach: true,
       mouseButton: 0,
       pressCursor: 'pointer',

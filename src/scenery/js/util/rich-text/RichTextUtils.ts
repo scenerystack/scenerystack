@@ -7,6 +7,7 @@
  */
 import scenery from '../../scenery.js';
 import Text from '../../nodes/Text.js';
+import { find } from 'lodash-es';
 
 // Types for Himalaya
 export type HimalayaAttribute = {
@@ -45,7 +46,7 @@ const RichTextUtils = {
     if ( !element ) {
       return null;
     }
-    const attributeObject = _.find( element.attributes, x => x.key === attribute );
+    const attributeObject = find( element.attributes, x => x.key === attribute );
     if ( !attributeObject ) {
       return null;
     }

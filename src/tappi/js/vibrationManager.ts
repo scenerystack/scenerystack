@@ -27,6 +27,7 @@ import { TimerListener } from '../../axon/js/Timer.js';
 import { TReadOnlyProperty } from '../../axon/js/TReadOnlyProperty.js';
 import Enumeration from '../../phet-core/js/Enumeration.js';
 import EnumerationValue from '../../phet-core/js/EnumerationValue.js';
+import { noop, reduce, times } from 'lodash-es';
 
 // constants
 const LOW_INTENSITY_PATTERN = [ 8, 8 ];
@@ -42,7 +43,7 @@ export class Intensity extends EnumerationValue {
   public static readonly enumeration = new Enumeration( Intensity );
 }
 
-const NOOP_TIME_LISTENER = _.noop;
+const NOOP_TIME_LISTENER = noop;
 
 // by default, vibration will be continuous vibration without interruption
 const DEFAULT_VIBRATION_PATTERN = [ Number.MAX_SAFE_INTEGER ];
@@ -198,7 +199,7 @@ class VibrationManager {
     // Create an expanded version of the pattern that repeats the provided one a number of times.
     const expandedPattern: number[] = [];
     let totalPatternTime = 0;
-    _.times( repeatCount, () => {
+    times( repeatCount, () => {
       pattern.forEach( timeValue => {
         expandedPattern.push( timeValue );
         totalPatternTime += timeValue;
@@ -264,7 +265,7 @@ class VibrationManager {
       this._vibrationIntensityPattern = HIGH_INTENSITY_PATTERN;
     }
 
-    const intensityDuration = _.reduce( this._vibrationIntensityPattern, ( sum, value ) => {
+    const intensityDuration = reduce( this._vibrationIntensityPattern, ( sum, value ) => {
       return sum + value;
     } );
 

@@ -14,6 +14,7 @@ import NumberProperty from './NumberProperty.js';
 import Property from './Property.js';
 import PropertyStateHandler, { propertyStateHandlerSingleton } from './PropertyStateHandler.js';
 import PropertyStatePhase from './PropertyStatePhase.js';
+import { hasIn } from 'lodash-es';
 
 QUnit.module( 'PropertyStateHandler' );
 
@@ -21,7 +22,7 @@ QUnit.module( 'PropertyStateHandler' );
 if ( Tandem.PHET_IO_ENABLED ) {
 
   QUnit.test( 'Register and unregister order dependency within state engine', assert => {
-    window.assert && window.assert( _.hasIn( window, 'phet.phetio.PhetioStateEngine' ), 'state engine expected for this test' );
+    window.assert && window.assert( hasIn( window, 'phet.phetio.PhetioStateEngine' ), 'state engine expected for this test' );
 
     const propertyStateHandler = new PropertyStateHandler();
     assert.ok( !propertyStateHandler[ 'initialized' ], 'started not initialized' );

@@ -105,6 +105,7 @@ import { type PropertyOptions } from './Property.js';
 import ReadOnlyProperty from './ReadOnlyProperty.js';
 import type TProperty from './TProperty.js';
 import type { TReadOnlyProperty } from './TReadOnlyProperty.js';
+import { identity } from 'lodash-es';
 
 export type TNullableProperty<T> = TReadOnlyProperty<T | null> | TReadOnlyProperty<T>;
 
@@ -139,7 +140,7 @@ export type DynamicPropertyOptions<ThisValueType, InnerValueType, OuterValueType
  * functions before calling super (e.g. RangedDynamicProperty computes its initial derived range with them).
  */
 export function resolveMapOption<Input, Output>( option: ( ( input: Input ) => Output ) | KeysMatching<Input, Output> | undefined ): ( input: Input ) => Output {
-  return option === undefined ? _.identity :
+  return option === undefined ? identity :
          typeof option === 'function' ? option :
          ( input => input[ option ] as unknown as Output );
 }
@@ -178,9 +179,9 @@ export default class DynamicProperty<ThisValueType, InnerValueType, OuterValueTy
     const options = optionize<DynamicPropertyOptions<ThisValueType, InnerValueType, OuterValueType>, SelfOptions<ThisValueType, InnerValueType, OuterValueType>, PropertyOptions<ThisValueType>>()( {
       bidirectional: false,
       defaultValue: null as unknown as InnerValueType,
-      derive: _.identity,
-      map: _.identity,
-      inverseMap: _.identity
+      derive: identity,
+      map: identity,
+      inverseMap: identity
     }, providedOptions );
 
     const derive = resolveMapOption<OuterValueType, TReadOnlyProperty<InnerValueType>>( options.derive );

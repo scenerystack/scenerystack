@@ -9,6 +9,7 @@
 
 import Emitter from './Emitter.js';
 import type TEmitter from './TEmitter.js';
+import { each, noop } from 'lodash-es';
 
 QUnit.module( 'Emitter' );
 
@@ -26,7 +27,7 @@ QUnit.test( 'Emitter Constructing and options', assert => {
     parameters: [ { valueType: Emitter }, { valueType: Object }, { valueType: 'function' } ]
   } );
 
-  e2.emit( new Emitter(), {}, _.noop );
+  e2.emit( new Emitter(), {}, noop );
 
   const e3 = new Emitter<[ number, string | null ]>( {
     parameters: [ { valueType: 'number' }, { valueType: [ 'string', null ] } ]
@@ -51,7 +52,7 @@ QUnit.test( 'Test emit timing Emitter', assert => {
   assert.ok( x === 5, 'fired all listeners' );
 
   const e1 = new Emitter();
-  e1.addListener( _.noop );
+  e1.addListener( noop );
 
   const testEmitter = ( emitter: TEmitter, numberOfLoopings: number ) => {
 
@@ -135,7 +136,7 @@ QUnit.test( 'Emitter Tricks', assert => {
    * If the stack is [ undefended, undefended ], changing listeners copies only the top, leaving
    * [ undefended, defended ], and our first event triggers a listener that wasn't listening when it was called.
    */
-  _.each( entries, entry => {
+  each( entries, entry => {
     assert.ok( !( entry.listener === 'c' && entry.arg === 'first' ), 'not C,first' );
   } );
 

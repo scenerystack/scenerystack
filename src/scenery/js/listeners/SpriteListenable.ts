@@ -17,6 +17,7 @@ import type { PressListenerEvent } from '../listeners/PressListener.js';
 import scenery from '../scenery.js';
 import SpriteInstance from '../util/SpriteInstance.js';
 import Sprites from '../nodes/Sprites.js';
+import { includes } from 'lodash-es';
 
 type TSpriteListenable = {
   spriteInstance: SpriteInstance | null;
@@ -26,7 +27,7 @@ type TSpriteListenable = {
  * @param type - Should be a PressListener-based type
  */
 const SpriteListenable = memoize( <SuperType extends Constructor<PressListener>>( type: SuperType ): SuperType & Constructor<TSpriteListenable> => {
-  assert && assert( _.includes( inheritance( type ), PressListener ), 'Only PressListener subtypes should mix SpriteListenable' );
+  assert && assert( includes( inheritance( type ), PressListener ), 'Only PressListener subtypes should mix SpriteListenable' );
 
   return class extends type implements TSpriteListenable {
 

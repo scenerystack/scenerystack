@@ -28,6 +28,7 @@ import type GroupItemOptions from './GroupItemOptions.js';
 import { getGroupItemNodes } from './GroupItemOptions.js';
 import RadioButtonGroupFocusListener from './RadioButtonGroupFocusListener.js';
 import SunUtil from './SunUtil.js';
+import { find } from 'lodash-es';
 
 // pdom - An id for each instance of AquaRadioButtonGroup, passed to individual buttons in the group.
 // Each button in a radio button group must have the same "name" attribute to be considered in a group, otherwise
@@ -225,7 +226,7 @@ export default class AquaRadioButtonGroup<T> extends FlowBox {
    * Gets the radio button that corresponds to the specified value.
    */
   public getButton( value: T ): AquaRadioButton<T> {
-    const button = _.find( this.radioButtons, ( radioButton: AquaRadioButton<T> ) => radioButton.value === value );
+    const button = find( this.radioButtons, ( radioButton: AquaRadioButton<T> ) => radioButton.value === value );
     assert && assert( button, `no radio button found for value ${value}` );
     return button!;
   }

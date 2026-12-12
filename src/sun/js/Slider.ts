@@ -54,6 +54,7 @@ import SunConstants from './SunConstants.js';
 import { linear } from '../../dot/js/util/linear.js';
 import { getFallbackAccessibleUnitsStringProperty } from '../../scenery-phet/js/PhetUnit.js';
 import { NumberFormatOptions } from '../../axon/js/AccessibleStrings.js';
+import { identity, isEmpty, noop, pick } from 'lodash-es';
 
 // constants
 const DEFAULT_HORIZONTAL_TRACK_SIZE = new Dimension2( 100, 5 );
@@ -221,10 +222,10 @@ export default class Slider extends Sizable( AccessibleSlider( Node, 0 ) ) {
       setTickInitialPoint: ( trackBounds, tickLength ) => new Vector2( 0, trackBounds.top ),
 
       cursor: 'pointer',
-      startDrag: _.noop,
-      drag: _.noop,
-      endDrag: _.noop,
-      constrainValue: _.identity,
+      startDrag: noop,
+      drag: noop,
+      endDrag: noop,
+      constrainValue: identity,
 
       disabledOpacity: SceneryConstants.DISABLED_OPACITY,
 
@@ -248,7 +249,7 @@ export default class Slider extends Sizable( AccessibleSlider( Node, 0 ) ) {
 
     const rangeProperty = range instanceof Range ? new TinyProperty( range ) : range;
 
-    assert && assert( options.soundGenerator === SliderDefaultSoundGenerator || _.isEmpty( options.valueChangeSoundGeneratorOptions ),
+    assert && assert( options.soundGenerator === SliderDefaultSoundGenerator || isEmpty( options.valueChangeSoundGeneratorOptions ),
       'options should only be supplied when using default sound generator' );
 
     // If no sound generator was provided, create the default.
@@ -318,7 +319,7 @@ export default class Slider extends Sizable( AccessibleSlider( Node, 0 ) ) {
 
     const ownsEnabledRangeProperty = !options.enabledRangeProperty;
 
-    const boundsRequiredOptionKeys = _.pick( options, Node.REQUIRES_BOUNDS_OPTION_KEYS );
+    const boundsRequiredOptionKeys = pick( options, Node.REQUIRES_BOUNDS_OPTION_KEYS );
 
     // Now add in the required options when passing to the super type
     const superOptions = combineOptions<typeof options & PickRequired<ParentOptions, RequiredParentOptionsSuppliedBySlider>>( {
@@ -344,7 +345,7 @@ export default class Slider extends Sizable( AccessibleSlider( Node, 0 ) ) {
     this.orientation = superOptions.orientation!;
     this.enabledRangeProperty = superOptions.enabledRangeProperty;
 
-    this.tickOptions = _.pick( options, 'tickLabelSpacing',
+    this.tickOptions = pick( options, 'tickLabelSpacing',
       'majorTickLength', 'majorTickStroke', 'majorTickLineWidth',
       'minorTickLength', 'minorTickStroke', 'minorTickLineWidth',
       'setTickInitialPoint', 'positionLabel' );

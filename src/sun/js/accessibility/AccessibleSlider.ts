@@ -20,6 +20,7 @@ import type SceneryEvent from '../../../scenery/js/input/SceneryEvent.js';
 import type Node from '../../../scenery/js/nodes/Node.js';
 import DelayedMutate from '../../../scenery/js/util/DelayedMutate.js';
 import AccessibleValueHandler, { type AccessibleValueHandlerOptions, type TAccessibleValueHandler } from './AccessibleValueHandler.js';
+import { noop, uniq } from 'lodash-es';
 
 const ACCESSIBLE_SLIDER_OPTIONS = [
   'startDrag',
@@ -57,9 +58,9 @@ const AccessibleSlider = <SuperType extends Constructor<Node>>( Type: SuperType,
 
       private readonly _disposeAccessibleSlider: () => void;
 
-      private _startDrag: ( event: SceneryEvent ) => void = _.noop;
-      private _drag: ( event: SceneryEvent ) => void = _.noop;
-      private _endDrag: ( event: SceneryEvent | null ) => void = _.noop;
+      private _startDrag: ( event: SceneryEvent ) => void = noop;
+      private _drag: ( event: SceneryEvent ) => void = noop;
+      private _endDrag: ( event: SceneryEvent | null ) => void = noop;
 
       public constructor( ...args: IntentionalAny[] ) {
 
@@ -141,7 +142,7 @@ const AccessibleSlider = <SuperType extends Constructor<Node>>( Type: SuperType,
    */
   AccessibleSliderClass.prototype._mutatorKeys = ACCESSIBLE_SLIDER_OPTIONS.concat( AccessibleSliderClass.prototype._mutatorKeys );
 
-  assert && assert( AccessibleSliderClass.prototype._mutatorKeys.length === _.uniq( AccessibleSliderClass.prototype._mutatorKeys ).length, 'duplicate mutator keys in AccessibleSlider' );
+  assert && assert( AccessibleSliderClass.prototype._mutatorKeys.length === uniq( AccessibleSliderClass.prototype._mutatorKeys ).length, 'duplicate mutator keys in AccessibleSlider' );
 
   return AccessibleSliderClass;
 };

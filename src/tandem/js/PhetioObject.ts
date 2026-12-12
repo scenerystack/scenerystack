@@ -29,6 +29,7 @@ import Tandem from './Tandem.js';
 import TandemConstants from './TandemConstants.js';
 import tandemNamespace from './tandemNamespace.js';
 import IOType, { AnyIOType } from './types/IOType.js';
+import { hasIn } from 'lodash-es';
 
 // constants
 const PHET_IO_ENABLED = Tandem.PHET_IO_ENABLED;
@@ -420,7 +421,7 @@ class PhetioObject extends Disposable {
       assert && assert( arguments.length === 1 || arguments.length === 2, 'Prevent usage of incorrect signature' );
 
       // TODO: don't drop PhET-iO events if they are created before we have a dataStream global. https://github.com/phetsims/phet-io/issues/1875
-      if ( !_.hasIn( window, 'phet.phetio.dataStream' ) ) {
+      if ( !hasIn( window, 'phet.phetio.dataStream' ) ) {
 
         // If you hit this, then it is likely related to https://github.com/phetsims/scenery/issues/1124 and we would like to know about it!
         // assert && assert( false, 'trying to create an event before the data stream exists' );
@@ -432,12 +433,12 @@ class PhetioObject extends Disposable {
       // Opt out of certain events if queryParameter override is provided. Even for a low frequency data stream, high
       // frequency events can still be emitted when they have a low frequency ancestor.
       const skipHighFrequencyEvent = this.phetioHighFrequency &&
-                                     _.hasIn( window, 'phet.preloads.phetio.queryParameters' ) &&
+                                     hasIn( window, 'phet.preloads.phetio.queryParameters' ) &&
                                      !window.phet.preloads.phetio.queryParameters.phetioEmitHighFrequencyEvents &&
                                      !phet.phetio.dataStream.isEmittingLowFrequencyEvent();
 
       // TODO: If there is no dataStream global defined, then we should handle this differently as to not drop the event that is triggered, see https://github.com/phetsims/phet-io/issues/1846
-      let skipFromUndefinedDatastream = !_.hasIn( window, 'phet.phetio.dataStream' );
+      let skipFromUndefinedDatastream = !hasIn( window, 'phet.phetio.dataStream' );
       if ( assert ) {
         skipFromUndefinedDatastream = false;
       }

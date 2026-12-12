@@ -16,6 +16,7 @@ import type { TPhetioStateEngine } from '../../tandem/js/TPhetioStateEngine.js';
 import axon from './axon.js';
 import PropertyStatePhase from './PropertyStatePhase.js';
 import type ReadOnlyProperty from './ReadOnlyProperty.js';
+import { noop, some } from 'lodash-es';
 
 type PhaseMap = {
   beforePhase: PropertyStatePhase;
@@ -76,7 +77,7 @@ class PropertyStateHandler {
           const potentialListener = phetioObject.setDeferred( false );
 
           // Always add a PhaseCallback so that we can track the order dependency, even though setDeferred can return null.
-          this.phaseCallbackSets.addNotifyPhaseCallback( new PhaseCallback( phetioID, PropertyStatePhase.NOTIFY, potentialListener || _.noop ) );
+          this.phaseCallbackSets.addNotifyPhaseCallback( new PhaseCallback( phetioID, PropertyStatePhase.NOTIFY, potentialListener || noop ) );
         };
         this.phaseCallbackSets.addUndeferPhaseCallback( new PhaseCallback( phetioID, PropertyStatePhase.UNDEFER, listener ) );
       }
@@ -150,7 +151,7 @@ class PropertyStateHandler {
    */
   private propertyInAnOrderDependency( property: ReadOnlyProperty<unknown> ): boolean {
     PropertyStateHandler.validateInstrumentedProperty( property );
-    return _.some( this.mapPairs, mapPair => mapPair.usesPhetioID( property.tandem.phetioID ) );
+    return some( this.mapPairs, mapPair => mapPair.usesPhetioID( property.tandem.phetioID ) );
   }
 
   /**
@@ -338,7 +339,7 @@ class PhaseCallback {
   public constructor(
     public readonly phetioID: PhetioID,
     public readonly phase: PropertyStatePhase,
-    public readonly listener: ( () => void ) = _.noop ) {
+    public readonly listener: ( () => void ) = noop ) {
   }
 
   /**

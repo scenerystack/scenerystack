@@ -17,7 +17,13 @@
   <script src="../../chipper/js/browser/sim-tests/pageload-connector.js"></script>
 
   <script src="../../assert/js/assert.js"></script>
-  <script src="../../sherpa/lib/lodash-4.17.4.js"></script>
+  <!-- lodash, for the code on this page and for use in the console. The library source imports what it uses. The path
+       is relative so that the page needs no bundler to resolve it. -->
+  <script type="module">
+    import * as lodash from '../../../node_modules/lodash-es/lodash.js';
+
+    window._ = lodash;
+  </script>
 
 
 </head>
@@ -28,9 +34,9 @@
   window.assertions.enableAssert();
   window.assertions.enableAssertSlow();
 
-  import phetCore from '../../../../simstack/dist/js/scenerystack/src/phet-core/js/main.js';
-  import axon from '../../../../simstack/dist/js/scenerystack/src/axon/js/main.js';
-  import dot from '../../../../simstack/dist/js/scenerystack/src/dot/js/main.js';
+  import phetCore from '../../phet-core/js/main.js';
+  import axon from '../../axon/js/main.js';
+  import dot from '../../dot/js/main.js';
 
   window.dot = dot;
   window.axon = axon;

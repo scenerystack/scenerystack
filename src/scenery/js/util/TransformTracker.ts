@@ -13,6 +13,7 @@ import Matrix3 from '../../../dot/js/Matrix3.js';
 import optionize from '../../../phet-core/js/optionize.js';
 import scenery from '../scenery.js';
 import Trail from '../util/Trail.js';
+import { indexOf } from 'lodash-es';
 
 type SelfOptions = {
   // Whether the bounds listeners should be added with on() or onStatic().
@@ -91,7 +92,7 @@ class TransformTracker {
    * Removes a listener that was previously added with addListener().
    */
   public removeListener( listener: () => void ): void {
-    const index = _.indexOf( this._listeners, listener );
+    const index = indexOf( this._listeners, listener );
     assert && assert( index >= 0, 'TransformTracker listener not found' );
 
     this._listeners.splice( index, 1 );

@@ -24,6 +24,7 @@ import LayoutAlign from '../../layout/LayoutAlign.js';
 import Node from '../../nodes/Node.js';
 import { NodeLayoutAvailableConstraintOptions, default as NodeLayoutConstraint } from '../../layout/constraints/NodeLayoutConstraint.js';
 import scenery from '../../scenery.js';
+import { every, filter, find, flatten, sortBy, sortedUniq, sum, uniq } from 'lodash-es';
 
 const GRID_CONSTRAINT_OPTION_KEYS = [
   ...GRID_CONFIGURABLE_OPTION_KEYS,
@@ -116,11 +117,11 @@ export default class GridConstraint extends GridConfigurable( NodeLayoutConstrai
 
       // What are all the line indices used by displayed cells? There could be gaps. We pretend like those gaps
       // don't exist (except for spacing)
-      const lineIndices = _.sortedUniq( _.sortBy( _.flatten( cells.map( cell => cell.getIndices( orientation ) ) ) ) );
+      const lineIndices = sortedUniq( sortBy( flatten( cells.map( cell => cell.getIndices( orientation ) ) ) ) );
 
       const lines = lineIndices.map( index => {
         // Recall, cells can include multiple lines in the same orientation if they have width/height>1
-        const subCells = _.filter( cells, cell => cell.containsIndex( orientation, index ) );
+        const subCells = filter( cells, cell => cell.containsIndex( orientation, index ) );
 
         // For now, we'll use the maximum grow value included in this line
         const grow = Math.max( ...subCells.map( cell => cell.getEffectiveGrow( orientation ) ) );
@@ -199,7 +200,7 @@ export default class GridConstraint extends GridConfigurable( NodeLayoutConstrai
 
         // What is the current (minimum) size of a cell
         const getCurrentCellSize = ( cell: GridCell ) => {
-          return _.sum( linesIn( cell ).map( line => line.min ) );
+          return sum( linesIn( cell ).map( line => line.min ) );
         };
 
         // A cell is "unsatisfied" if its current size is less than its minimum size
@@ -263,7 +264,7 @@ export default class GridConstraint extends GridConfigurable( NodeLayoutConstrai
             // to reallocate space.
             //
             // IF THERE IS NO NON-ZERO GROW VALUES, we will just evenly distribute the space.
-            const totalLinesGrow = _.sum( growableLines.map( line => line.grow ) );
+            const totalLinesGrow = sum( growableLines.map( line => line.grow ) );
 
             return {
               cell: cell,
@@ -358,7 +359,7 @@ export default class GridConstraint extends GridConfigurable( NodeLayoutConstrai
           // Actual growing operation
           if ( growConstraints.length ) {
             // Which lines will we increase?
-            const growingLines = _.uniq( growConstraints.flatMap( constraint => constraint.growingLines ) );
+            const growingLines = uniq( growConstraints.flatMap( constraint => constraint.growingLines ) );
 
             // Sum up weights from different constraints
             const weightMap = new Map<GridLine, number>( growingLines.map( line => {
@@ -382,7 +383,7 @@ export default class GridConstraint extends GridConfigurable( NodeLayoutConstrai
             // Minimize the multiplier by what will not violate any constraints
             for ( const constraint of [ ...growConstraints, ...maxConstraints ] ) {
               // Our "total" weight, i.e. how much space we gain if we had a multiplier of 1.
-              const velocity = _.sum( constraint.growingLines.map( line => weightMap.get( line )! ) );
+              const velocity = sum( constraint.growingLines.map( line => weightMap.get( line )! ) );
 
               // Adjust the multiplier
               multiplier = Math.min( multiplier, constraint.space / velocity );
@@ -419,7 +420,7 @@ export default class GridConstraint extends GridConfigurable( NodeLayoutConstrai
       } );
 
       // Minimum size of our grid in this orientation
-      const minSizeAndSpacing = _.sum( lines.map( line => line.size ) ) + _.sum( lineSpacings );
+      const minSizeAndSpacing = sum( lines.map( line => line.size ) ) + sum( lineSpacings );
       minimumSizes.set( orientation, minSizeAndSpacing );
 
       // Compute the size in this orientation (growing the size proportionally in lines as necessary)
@@ -429,7 +430,7 @@ export default class GridConstraint extends GridConfigurable( NodeLayoutConstrai
       while ( sizeRemaining > 1e-7 && ( growableLines = lines.filter( line => {
         return line.grow > 0 && line.size < line.max - 1e-7;
       } ) ).length ) {
-        const totalGrow = _.sum( growableLines.map( line => line.grow ) );
+        const totalGrow = sum( growableLines.map( line => line.grow ) );
 
         // We could need to stop growing EITHER when a line hits its max OR when we run out of space remaining.
         const amountToGrow = Math.min(
@@ -452,8 +453,8 @@ export default class GridConstraint extends GridConfigurable( NodeLayoutConstrai
       layoutBounds[ orientation.maxCoordinate ] = startPosition + size;
       lines.forEach( ( line, arrayIndex ) => {
         // Position all the lines
-        const totalPreviousLineSizes = _.sum( lines.slice( 0, arrayIndex ).map( line => line.size ) );
-        const totalPreviousSpacings = _.sum( lineSpacings.slice( 0, arrayIndex ) );
+        const totalPreviousLineSizes = sum( lines.slice( 0, arrayIndex ).map( line => line.size ) );
+        const totalPreviousSpacings = sum( lineSpacings.slice( 0, arrayIndex ) );
         line.position = startPosition + totalPreviousLineSizes + totalPreviousSpacings;
       } );
       cells.forEach( cell => {
@@ -483,7 +484,7 @@ export default class GridConstraint extends GridConfigurable( NodeLayoutConstrai
         }
 
         // Our size includes the line sizes and spacings
-        const cellAvailableSize = _.sum( cellLines.map( line => line.size ) ) + interiorAbsorbedSpacing;
+        const cellAvailableSize = sum( cellLines.map( line => line.size ) ) + interiorAbsorbedSpacing;
         const cellPosition = firstLine.position;
 
         // Adjust preferred size and move the cell
@@ -518,7 +519,7 @@ export default class GridConstraint extends GridConfigurable( NodeLayoutConstrai
 
   public set spacing( value: number | number[] ) {
     assert && assert( ( typeof value === 'number' && isFinite( value ) && value >= 0 ) ||
-                      ( Array.isArray( value ) && _.every( value, item => ( typeof item === 'number' && isFinite( item ) && item >= 0 ) ) ) );
+                      ( Array.isArray( value ) && every( value, item => ( typeof item === 'number' && isFinite( item ) && item >= 0 ) ) ) );
 
     if ( this._spacing.get( Orientation.HORIZONTAL ) !== value || this._spacing.get( Orientation.VERTICAL ) !== value ) {
       this._spacing.set( Orientation.HORIZONTAL, value );
@@ -534,7 +535,7 @@ export default class GridConstraint extends GridConfigurable( NodeLayoutConstrai
 
   public set xSpacing( value: number | number[] ) {
     assert && assert( ( typeof value === 'number' && isFinite( value ) && value >= 0 ) ||
-                      ( Array.isArray( value ) && _.every( value, item => ( typeof item === 'number' && isFinite( item ) && item >= 0 ) ) ) );
+                      ( Array.isArray( value ) && every( value, item => ( typeof item === 'number' && isFinite( item ) && item >= 0 ) ) ) );
 
     if ( this._spacing.get( Orientation.HORIZONTAL ) !== value ) {
       this._spacing.set( Orientation.HORIZONTAL, value );
@@ -549,7 +550,7 @@ export default class GridConstraint extends GridConfigurable( NodeLayoutConstrai
 
   public set ySpacing( value: number | number[] ) {
     assert && assert( ( typeof value === 'number' && isFinite( value ) && value >= 0 ) ||
-                      ( Array.isArray( value ) && _.every( value, item => ( typeof item === 'number' && isFinite( item ) && item >= 0 ) ) ) );
+                      ( Array.isArray( value ) && every( value, item => ( typeof item === 'number' && isFinite( item ) && item >= 0 ) ) ) );
 
     if ( this._spacing.get( Orientation.VERTICAL ) !== value ) {
       this._spacing.set( Orientation.VERTICAL, value );
@@ -602,19 +603,19 @@ export default class GridConstraint extends GridConfigurable( NodeLayoutConstrai
       result.push( ...cell.getIndices( orientation ) );
     } );
 
-    return _.sortedUniq( _.sortBy( result ) );
+    return sortedUniq( sortBy( result ) );
   }
 
   public getCell( row: number, column: number ): GridCell | null {
-    return _.find( [ ...this.cells ], cell => cell.containsRow( row ) && cell.containsColumn( column ) ) || null;
+    return find( [ ...this.cells ], cell => cell.containsRow( row ) && cell.containsColumn( column ) ) || null;
   }
 
   public getCellFromNode( node: Node ): GridCell | null {
-    return _.find( [ ...this.cells ], cell => cell.node === node ) || null;
+    return find( [ ...this.cells ], cell => cell.node === node ) || null;
   }
 
   public getCells( orientation: Orientation, index: number ): GridCell[] {
-    return _.filter( [ ...this.cells ], cell => cell.containsIndex( orientation, index ) );
+    return filter( [ ...this.cells ], cell => cell.containsIndex( orientation, index ) );
   }
 
   public static create( ancestorNode: Node, options?: GridConstraintOptions ): GridConstraint {

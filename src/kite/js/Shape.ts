@@ -47,6 +47,7 @@ import type Overlap from './util/Overlap.js';
 import type HalfEdge from './ops/HalfEdge.js';
 import IntentionalAny from '../../phet-core/js/types/IntentionalAny.js';
 import { linear } from '../../dot/js/util/linear.js';
+import { each, every, flatten, includes, last, map as lodashMap, range, reduce, some, sortBy, sum as lodashSum } from 'lodash-es';
 
 
 // (We can't get joist's random reference here)
@@ -192,7 +193,7 @@ class Shape implements CanApplyParsedSVG {
 
     if ( subpaths && typeof subpaths !== 'object' ) {
       // parse the SVG path
-      _.each( svgPath.parse( subpaths ), ( item: ParsedSVGItem ) => {
+      each( svgPath.parse( subpaths ), ( item: ParsedSVGItem ) => {
         assert && assert( Shape.prototype[ item.cmd ] !== undefined, `method ${item.cmd} from parsed SVG does not exist` );
 
         // @ts-expect-error - This is a valid call, but TypeScript isn't figuring it out based on the union type right now
@@ -490,7 +491,7 @@ class Shape implements CanApplyParsedSVG {
     const quadratic = new Quadratic( start, controlPoint, point );
     this.getLastSubpath().addPoint( point );
     const nondegenerateSegments = quadratic.getNondegenerateSegments();
-    _.each( nondegenerateSegments, segment => {
+    each( nondegenerateSegments, segment => {
       // TODO: optimization https://github.com/phetsims/kite/issues/76
       this.addSegmentAndBounds( segment );
     } );
@@ -582,7 +583,7 @@ class Shape implements CanApplyParsedSVG {
     const cubic = new Cubic( start, control1, control2, point );
 
     const nondegenerateSegments = cubic.getNondegenerateSegments();
-    _.each( nondegenerateSegments, segment => {
+    each( nondegenerateSegments, segment => {
       this.addSegmentAndBounds( segment );
     } );
     this.getLastSubpath().addPoint( point );
@@ -853,7 +854,7 @@ class Shape implements CanApplyParsedSVG {
     // Standard handling of degenerate segments (particularly, converting elliptical arcs to circular arcs)
     const ellipticalArc = new EllipticalArc( center, radiusX, radiusY, rotation, startAngle, startAngle + deltaAngle, !sweep );
     const nondegenerateSegments = ellipticalArc.getNondegenerateSegments();
-    _.each( nondegenerateSegments, segment => {
+    each( nondegenerateSegments, segment => {
       this.addSegmentAndBounds( segment );
     } );
 
@@ -1070,7 +1071,7 @@ class Shape implements CanApplyParsedSVG {
    */
   public copy(): Shape {
     // copy each individual subpath, so future modifications to either Shape doesn't affect the other one
-    return new Shape( _.map( this.subpaths, subpath => subpath.copy() ), this.bounds );
+    return new Shape( lodashMap( this.subpaths, subpath => subpath.copy() ), this.bounds );
   }
 
   /**
@@ -1115,8 +1116,8 @@ class Shape implements CanApplyParsedSVG {
    */
   public transformed( matrix: Matrix3 ): Shape {
     // TODO: allocation reduction https://github.com/phetsims/kite/issues/76
-    const subpaths = _.map( this.subpaths, subpath => subpath.transformed( matrix ) );
-    const bounds = _.reduce( subpaths, ( bounds, subpath ) => bounds.union( subpath.bounds ), Bounds2.NOTHING );
+    const subpaths = lodashMap( this.subpaths, subpath => subpath.transformed( matrix ) );
+    const bounds = reduce( subpaths, ( bounds, subpath ) => bounds.union( subpath.bounds ), Bounds2.NOTHING );
     return new Shape( subpaths, bounds );
   }
 
@@ -1133,8 +1134,8 @@ class Shape implements CanApplyParsedSVG {
     }, providedOptions );
 
     // TODO: allocation reduction https://github.com/phetsims/kite/issues/76
-    const subpaths = _.map( this.subpaths, subpath => subpath.nonlinearTransformed( options ) );
-    const bounds = _.reduce( subpaths, ( bounds, subpath ) => bounds.union( subpath.bounds ), Bounds2.NOTHING );
+    const subpaths = lodashMap( this.subpaths, subpath => subpath.nonlinearTransformed( options ) );
+    const bounds = reduce( subpaths, ( bounds, subpath ) => bounds.union( subpath.bounds ), Bounds2.NOTHING );
     return new Shape( subpaths, bounds );
   }
 
@@ -1185,8 +1186,8 @@ class Shape implements CanApplyParsedSVG {
       // Look for cases where the proposed ray will intersect with one of the vertices of a shape segment - in this case
       // the intersection in windingIntersection may not be well-defined and won't be counted, so we need to use a ray
       // with a different direction
-      const rayIntersectsSegmentVertex = _.some( this.subpaths, subpath => {
-        return _.some( subpath.segments, segment => {
+      const rayIntersectsSegmentVertex = some( this.subpaths, subpath => {
+        return some( subpath.segments, segment => {
           const delta = segment.start.minus( point );
           const magnitude = delta.magnitude;
           if ( magnitude !== 0 ) {
@@ -1236,7 +1237,7 @@ class Shape implements CanApplyParsedSVG {
         }
       }
     }
-    return _.sortBy( hits, hit => hit.distance );
+    return sortBy( hits, hit => hit.distance );
   }
 
   /**
@@ -1397,7 +1398,7 @@ class Shape implements CanApplyParsedSVG {
       curveEpsilon: 1e-8
     }, providedOptions );
 
-    return new Shape( _.flatten( this.subpaths.map( subpath => subpath.dashed( lineDash, lineDashOffset, options.distanceEpsilon, options.curveEpsilon ) ) ) );
+    return new Shape( flatten( this.subpaths.map( subpath => subpath.dashed( lineDash, lineDashOffset, options.distanceEpsilon, options.curveEpsilon ) ) ) );
   }
 
   /**
@@ -1406,7 +1407,7 @@ class Shape implements CanApplyParsedSVG {
   public getBounds(): Bounds2 {
     if ( this._bounds === null ) {
       const bounds = Bounds2.NOTHING.copy();
-      _.each( this.subpaths, subpath => {
+      each( this.subpaths, subpath => {
         bounds.includeBounds( subpath.getBounds() );
       } );
       this._bounds = bounds;
@@ -1519,7 +1520,7 @@ class Shape implements CanApplyParsedSVG {
    */
   public getNonoverlappingArea(): number {
     // Only absolute-value the final value.
-    return Math.abs( _.sum( this.subpaths.map( subpath => _.sum( subpath.getFillSegments().map( segment => segment.getSignedAreaFragment() ) ) ) ) );
+    return Math.abs( lodashSum( this.subpaths.map( subpath => lodashSum( subpath.getFillSegments().map( segment => segment.getSignedAreaFragment() ) ) ) ) );
   }
 
   /**
@@ -1562,7 +1563,7 @@ class Shape implements CanApplyParsedSVG {
    * Returns an array of potential closest point results on the Shape to the given point.
    */
   public getClosestPoints( point: Vector2 ): ClosestToPointResult[] {
-    return Segment.filterClosestToPointResult( _.flatten( this.subpaths.map( subpath => subpath.getClosestPoints( point ) ) ) );
+    return Segment.filterClosestToPointResult( flatten( this.subpaths.map( subpath => subpath.getClosestPoints( point ) ) ) );
   }
 
   /**
@@ -1658,7 +1659,7 @@ class Shape implements CanApplyParsedSVG {
   private getLastSubpath(): Subpath {
     assert && assert( this.hasSubpaths(), 'We should have a subpath if this is called' );
 
-    return _.last( this.subpaths )!;
+    return last( this.subpaths )!;
   }
 
   /**
@@ -1974,7 +1975,7 @@ class Shape implements CanApplyParsedSVG {
    */
   public static regularPolygon( sides: number, radius: number ): Shape {
     const shape = new Shape();
-    _.each( _.range( sides ), k => {
+    each( range( sides ), k => {
       const point = Vector2.createPolar( radius, 2 * Math.PI * k / sides );
       ( k === 0 ) ? shape.moveToPoint( point ) : shape.lineToPoint( point );
     } );
@@ -2547,7 +2548,7 @@ export class Graph {
    * Adds an edge to the graph (and sets up connection information).
    */
   private addEdge( edge: Edge ): void {
-    assert && assert( !_.includes( edge.endVertex.incidentHalfEdges, edge.forwardHalf ), 'Should not already be connected' );
+    assert && assert( !includes( edge.endVertex.incidentHalfEdges, edge.forwardHalf ), 'Should not already be connected' );
 
     this.edges.push( edge );
     edge.startVertex.incidentHalfEdges.push( edge.reversedHalf );
@@ -3127,8 +3128,8 @@ export class Graph {
    * Combine vertices that are almost exactly in the same place (removing edges and vertices where necessary).
    */
   private collapseVertices(): void {
-    assert && assert( _.every( this.edges, edge => _.includes( this.vertices, edge.startVertex ) ) );
-    assert && assert( _.every( this.edges, edge => _.includes( this.vertices, edge.endVertex ) ) );
+    assert && assert( every( this.edges, edge => includes( this.vertices, edge.startVertex ) ) );
+    assert && assert( every( this.edges, edge => includes( this.vertices, edge.endVertex ) ) );
 
     // We'll expand bounds by this amount, so that "adjacent" bounds (with a potentially overlapping vertical or
     // horizontal line) will have a non-zero amount of area overlapping.
@@ -3265,8 +3266,8 @@ export class Graph {
       verticesToDispose[ i ].dispose();
     }
 
-    assert && assert( _.every( this.edges, edge => _.includes( this.vertices, edge.startVertex ) ) );
-    assert && assert( _.every( this.edges, edge => _.includes( this.vertices, edge.endVertex ) ) );
+    assert && assert( every( this.edges, edge => includes( this.vertices, edge.startVertex ) ) );
+    assert && assert( every( this.edges, edge => includes( this.vertices, edge.endVertex ) ) );
   }
 
   /**
@@ -3336,8 +3337,8 @@ export class Graph {
    * Removes vertices that have order less than 2 (so either a vertex with one or zero edges adjacent).
    */
   private removeLowOrderVertices(): void {
-    assert && assert( _.every( this.edges, edge => _.includes( this.vertices, edge.startVertex ) ) );
-    assert && assert( _.every( this.edges, edge => _.includes( this.vertices, edge.endVertex ) ) );
+    assert && assert( every( this.edges, edge => includes( this.vertices, edge.startVertex ) ) );
+    assert && assert( every( this.edges, edge => includes( this.vertices, edge.endVertex ) ) );
 
     let needsLoop = true;
     while ( needsLoop ) {
@@ -3364,8 +3365,8 @@ export class Graph {
         }
       }
     }
-    assert && assert( _.every( this.edges, edge => _.includes( this.vertices, edge.startVertex ) ) );
-    assert && assert( _.every( this.edges, edge => _.includes( this.vertices, edge.endVertex ) ) );
+    assert && assert( every( this.edges, edge => includes( this.vertices, edge.startVertex ) ) );
+    assert && assert( every( this.edges, edge => includes( this.vertices, edge.endVertex ) ) );
   }
 
   /**

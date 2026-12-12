@@ -19,6 +19,7 @@ import KeyboardHelpButton from './KeyboardHelpButton.js';
 import NavigationBarAudioToggleButton from './NavigationBarAudioToggleButton.js';
 import NavigationBarPreferencesButton from './preferences/NavigationBarPreferencesButton.js';
 import type Sim from './Sim.js';
+import { omit } from 'lodash-es';
 
 type SelfOptions = EmptySelfOptions;
 export type A11yButtonsHBoxOptions = SelfOptions & StrictOmit<HBoxOptions, 'children'>;
@@ -83,7 +84,7 @@ class A11yButtonsHBox extends HBox {
     options.children = a11yButtons;
 
     // Don't instrument this Node, only its child elements.
-    super( _.omit( options, 'tandem' ) );
+    super( omit( options, 'tandem' ) );
   }
 }
 

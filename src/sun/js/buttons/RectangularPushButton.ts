@@ -14,6 +14,7 @@ import Tandem from '../../../tandem/js/Tandem.js';
 import PushButtonInteractionStateProperty from './PushButtonInteractionStateProperty.js';
 import PushButtonModel, { type PushButtonListener, type PushButtonModelOptions } from './PushButtonModel.js';
 import RectangularButton, { type RectangularButtonOptions } from './RectangularButton.js';
+import { omit } from 'lodash-es';
 
 type SelfOptions = {
   soundPlayer?: TSoundPlayer;
@@ -45,7 +46,7 @@ export default class RectangularPushButton extends RectangularButton {
     // the same code path is always used for adding listener, thus guaranteeing a consistent code path if addListener is
     // overridden, see https://github.com/phetsims/sun/issues/284.
     const listener = options.listener;
-    const superOptions = _.omit( options, [ 'listener' ] );
+    const superOptions = omit( options, [ 'listener' ] );
 
     // Note it shares a tandem with this, so the emitter will be instrumented as a child of the button
     //TODO https://github.com/phetsims/sun/issues/749 Do not propagate providedOptions to both super() and PushButtonModel

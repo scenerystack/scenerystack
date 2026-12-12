@@ -14,6 +14,7 @@ import tandemNamespace from '../tandemNamespace.js';
 import ArrayIO from './ArrayIO.js';
 import IOType from './IOType.js';
 import StateSchema from './StateSchema.js';
+import { every } from 'lodash-es';
 
 // Cache each parameterized IOType so that it is only created once.
 const cache = new IOTypeCache();
@@ -30,7 +31,7 @@ const ReferenceArrayIO = <ParameterType, ParameterStateType>( parameterType: IOT
       supertype: ArrayIO( parameterType ),
       documentation: 'PhET-iO Type for Arrays that should be serialized back into the same Array reference.',
       isValidValue: array => {
-        return _.every( array, element => Validation.isValueValid( element, parameterType.validator ) );
+        return every( array, element => Validation.isValueValid( element, parameterType.validator ) );
       },
       parameterTypes: [ parameterType ],
       toStateObject: coreObject => ArrayIO( parameterType ).toStateObject( coreObject ),
@@ -40,7 +41,7 @@ const ReferenceArrayIO = <ParameterType, ParameterStateType>( parameterType: IOT
       },
       defaultDeserializationMethod: 'applyState',
       stateSchema: StateSchema.asValue( `ReferenceArray<${parameterType.typeName}>`, {
-        isValidValue: array => _.every( array, element => parameterType.isStateObjectValid( element ) )
+        isValidValue: array => every( array, element => parameterType.isStateObjectValid( element ) )
       } )
     } ) );
   }

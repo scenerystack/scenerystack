@@ -18,8 +18,7 @@ level should build into build/). [Node.js](http://nodejs.org/) is required for t
 Building source code requires the phetsims compiling repository: [chipper](http://github.com/phetsims/chipper/). Once
 dependencies are downloaded, source is compiled by running `grunt`.
 
-This library also depends on [lodash](https://lodash.com/). You can find the current checked in dependency for this
-library in [sherpa](http://github.com/phetsims/sherpa/lib).
+This library also depends on [lodash](https://lodash.com/), which is an npm dependency of SceneryStack.
 
 #### Hello World
 
@@ -27,7 +26,7 @@ library in [sherpa](http://github.com/phetsims/sherpa/lib).
 
 ```html
 
-<script src="../sherpa/lib/lodash-4.17.4.js"></script>
+<script src="https://unpkg.com/lodash@4.17.4/lodash.js"></script>
 <script src="../utterance-queue/build/utterance-queue.min.js"></script>
 <script>
   const utteranceQueue = phet.utteranceQueue.UtteranceQueue.fromFactory();
@@ -44,7 +43,7 @@ If you want a bit more control you can setup like this:
 <body>
 <button id="hello-button">Hello</button>
 </body>
-<script src="../sherpa/lib/lodash-4.17.4.js"></script>
+<script src="https://unpkg.com/lodash@4.17.4/lodash.js"></script>
 <script src="../utterance-queue/build/utterance-queue.min.js"></script>
 <script>
   const ariaLiveAnnouncer = new phet.utteranceQueue.AriaLiveAnnouncer();

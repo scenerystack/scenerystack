@@ -34,6 +34,7 @@ import Multilink from '../../axon/js/Multilink.js';
 import Property from '../../axon/js/Property.js';
 import merge from '../../phet-core/js/merge.js';
 import Node from '../../scenery/js/nodes/Node.js';
+import { mapValues, values } from 'lodash-es';
 
 /**
  * @deprecated Not a good fit for PhET-iO. Please design your component so that the item is mutable.
@@ -58,11 +59,11 @@ class MutableOptionsNode extends Node {
     // @private {function} - The constructor for our custom subtype, unwraps the Properties in dynamicOptions.
     this._constructInstance = () => Reflect.construct( nodeSubtype, [
       ...parameters,
-      merge( _.mapValues( dynamicOptions, property => property.value ), staticOptions ) // options
+      merge( mapValues( dynamicOptions, property => property.value ), staticOptions ) // options
     ] );
 
     // @private {Multilink} - Make a copy, and replace it when one of our dyanmic options changes.
-    this.multilink = Multilink.multilink( _.values( dynamicOptions ), this.replaceCopy.bind( this ) );
+    this.multilink = Multilink.multilink( values( dynamicOptions ), this.replaceCopy.bind( this ) );
 
     // Apply any options that make more sense on the wrapper (typically like positioning)
     this.mutate( wrapperOptions );

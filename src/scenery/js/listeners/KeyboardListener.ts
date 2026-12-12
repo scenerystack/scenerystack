@@ -105,6 +105,7 @@ import Node from '../nodes/Node.js';
 import scenery from '../scenery.js';
 import DisplayedTrailsProperty from '../util/DisplayedTrailsProperty.js';
 import Trail from '../util/Trail.js';
+import { noop } from 'lodash-es';
 
 type KeyboardListenerSelfOptions<Keys extends readonly OneKeyStroke[ ]> = {
 
@@ -232,13 +233,13 @@ class KeyboardListener<Keys extends readonly OneKeyStroke[]> extends EnabledComp
     const options = optionize<KeyboardListenerOptions<Keys>, KeyboardListenerSelfOptions<Keys>, EnabledComponentOptions>()( {
       keys: null,
       keyStringProperties: null,
-      fire: _.noop,
-      press: _.noop,
-      release: _.noop,
+      fire: noop,
+      press: noop,
+      release: noop,
       fireOnClick: false,
       allowEnterSpaceWithoutApplicationRole: false,
-      focus: _.noop,
-      blur: _.noop,
+      focus: noop,
+      blur: noop,
       fireOnDown: true,
       fireOnHold: false,
       fireOnHoldTiming: 'browser',

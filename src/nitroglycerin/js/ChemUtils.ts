@@ -8,6 +8,7 @@
 
 import StringUtils from '../../phetcommon/js/util/StringUtils.js';
 import Element from './Element.js';
+import { some, sortBy } from 'lodash-es';
 
 const ChemUtils = {
 
@@ -137,11 +138,11 @@ const ChemUtils = {
    *          See http://en.wikipedia.org/wiki/Hill_system for more information.
    */
   hillOrderedSymbol: function( elements: Element[] ): string {
-    const containsCarbon = _.some( elements, element => element.isCarbon() );
+    const containsCarbon = some( elements, element => element.isCarbon() );
     const sortFunction = containsCarbon ?
                          ChemUtils.carbonHillSortValue :  // carbon first, then hydrogen, then others alphabetically
                          ChemUtils.nonCarbonHillSortValue; // compare alphabetically since there is no carbon
-    const sortedElements = _.sortBy( elements, sortFunction );
+    const sortedElements = sortBy( elements, sortFunction );
     return ChemUtils.createSymbol( sortedElements );
   }
 };

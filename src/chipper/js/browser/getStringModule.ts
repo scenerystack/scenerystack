@@ -25,6 +25,7 @@ import getLocaleData from './getLocaleData.js';
 import isA11yStringKey from './isA11yStringKey.js';
 import LocalizedString, { LocalizedStringStateDelta, StringsStateStateObject } from './LocalizedString.js';
 import localizedStrings from './localizedStrings.js';
+import { camelCase } from 'lodash-es';
 
 // constants
 const FALLBACK_LOCALE = 'en';
@@ -174,7 +175,7 @@ const getStringModule = ( requirejsNamespace: string ): object => {
     // In case our assertions are not enabled, we'll need to proceed without failing out (so we allow for the
     // extended string keys in our actual code, even though assertions should prevent that).
     if ( typeof reference !== 'string' ) {
-      let tandem = Tandem.STRINGS.createTandem( _.camelCase( requirejsNamespace ) );
+      let tandem = Tandem.STRINGS.createTandem( camelCase( requirejsNamespace ) );
       for ( let i = 0; i < keyParts.length; i++ ) {
 
         let tandemName = stringKeyToTandemName( keyParts[ i ] );

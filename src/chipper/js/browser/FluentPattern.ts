@@ -15,6 +15,7 @@ import { FluentBundle } from '../../../chipper/js/browser-and-node/FluentLibrary
 import IntentionalAny from '../../../phet-core/js/types/IntentionalAny.js';
 import PhetioObject from '../../../tandem/js/PhetioObject.js';
 import FluentUtils from './FluentUtils.js';
+import { uniq } from 'lodash-es';
 
 // A type for simple variables that can be used in Fluent messages. Strings and numbers are handled natively by
 // Fluent. Booleans are converted to the strings 'true'/'false' before formatting, so they can be used with
@@ -72,7 +73,7 @@ export default class FluentPattern<T extends Record<string, unknown>> {
    * @param args - The arguments to be passed to the Fluent pattern, like MembraneTransportFluent.myPattern.format({ numberOfSolutes: model.numberOfSolutesProperty});
    */
   public createProperty( args: T ): FluentPatternDerivedProperty {
-    const dependencies = _.uniq( [ this.bundleProperty, ...Object.values( args ).filter( isTReadOnlyProperty ) ] );
+    const dependencies = uniq( [ this.bundleProperty, ...Object.values( args ).filter( isTReadOnlyProperty ) ] );
     return new FluentPatternDerivedProperty( dependencies, () => this.format( args ), this.targetProperty );
   }
 

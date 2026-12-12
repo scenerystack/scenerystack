@@ -60,7 +60,7 @@
  */
 
 import affirm, { isAffirmEnabled } from '../../perennial-alias/js/browser-and-node/affirm.js';
-import _ from '../../sherpa/js/lodash.js';
+import { every, includes, uniq, values as lodashValues } from 'lodash-es';
 import deprecationWarning from './deprecationWarning.js';
 import merge from './merge.js';
 import phetCore from './phetCore.js';
@@ -130,15 +130,15 @@ class EnumerationDeprecated {
     }, config );
 
     affirm( Array.isArray( keys ), 'Values should be an array' );
-    affirm( _.uniq( keys ).length === keys.length, 'There should be no duplicated values provided' );
+    affirm( uniq( keys ).length === keys.length, 'There should be no duplicated values provided' );
     isAffirmEnabled() && keys.forEach( value => affirm( typeof value === 'string', 'Each value should be a string' ) );
     isAffirmEnabled() && keys.forEach( value => affirm( /^[A-Z][A-Z0-9_]*$/g.test( value ),
       'EnumerationDeprecated values should be uppercase alphanumeric with underscores and begin with a letter' ) );
-    affirm( !_.includes( keys, 'VALUES' ),
+    affirm( !includes( keys, 'VALUES' ),
       'This is the name of a built-in provided value, so it cannot be included as an enumeration value' );
-    affirm( !_.includes( keys, 'KEYS' ),
+    affirm( !includes( keys, 'KEYS' ),
       'This is the name of a built-in provided value, so it cannot be included as an enumeration value' );
-    affirm( !_.includes( keys, 'includes' ),
+    affirm( !includes( keys, 'includes' ),
       'This is the name of a built-in provided value, so it cannot be included as an enumeration value' );
 
     this.phetioDocumentation = config.phetioDocumentation ?? null;
@@ -181,7 +181,7 @@ class EnumerationDeprecated {
    * Checks whether the given value is a value of this enumeration. Should generally be used for assertions
    */
   public includes( value: unknown ): boolean {
-    return _.includes( this.VALUES, value );
+    return includes( this.VALUES, value );
   }
 
   /**
@@ -240,9 +240,9 @@ class EnumerationDeprecated {
   public static byMap<T extends object>( map: Record<string, T>, options?: EnumerationDeprecatedOptions ): EnumerationDeprecated {
     affirm( !options || ( options as EnumerationDeprecatedConfig ).map === undefined );
     if ( isAffirmEnabled() ) {
-      const values = _.values( map );
+      const values = lodashValues( map );
       affirm( values.length >= 1, 'must have at least 2 entries in an enumeration' );
-      affirm( _.every( values, value => value.constructor === values[ 0 ].constructor ), 'Values must have same constructor' );
+      affirm( every( values, value => value.constructor === values[ 0 ].constructor ), 'Values must have same constructor' );
     }
     return new EnumerationDeprecated( merge( { map: map }, options ) );
   }

@@ -22,7 +22,6 @@ git clone https://github.com/phetsims/chipper.git
 git clone https://github.com/phetsims/dot.git
 git clone https://github.com/phetsims/perennial.git perennial-alias
 git clone https://github.com/phetsims/phet-core.git
-git clone https://github.com/phetsims/sherpa.git
 git clone https://github.com/phetsims/tandem.git
 ```
 

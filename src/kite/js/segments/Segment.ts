@@ -9,7 +9,6 @@
  * @author Jonathan Olson (PhET Interactive Simulations)
  */
 
-/* global paper */
 import TEmitter from '../../../axon/js/TEmitter.js';
 import TinyEmitter from '../../../axon/js/TinyEmitter.js';
 import Bounds2 from '../../../dot/js/Bounds2.js';
@@ -40,6 +39,10 @@ import { moduloBetweenUp } from '../../../dot/js/util/moduloBetweenUp.js';
 import { circleCenterFromPoints } from '../../../dot/js/util/circleCenterFromPoints.js';
 import { toDegrees } from '../../../dot/js/util/toDegrees.js';
 import { solveCubicRootsReal } from '../../../dot/js/util/solveCubicRootsReal.js';
+
+// The core build leaves out PaperScript and the JavaScript parser it needs
+import paper from 'paper/dist/paper-core.js'; // eslint-disable-line phet/default-import-match-filename
+import { each, every, filter, flatten, identity, map, minBy, sum, uniq, uniqWith } from 'lodash-es';
 
 // convenience variables use to reduce the number of vector allocations
 const scratchVector1 = new Vector2( 0, 0 );
@@ -331,7 +334,7 @@ export default abstract class Segment {
     let arcLength = 0;
 
     // Do the offset modulo the sum, so that we don't have to cycle for a long time
-    const lineDashSum = _.sum( lineDash );
+    const lineDashSum = sum( lineDash );
     lineDashOffset = lineDashOffset % lineDashSum;
 
     // Ensure the lineDashOffset is positive
@@ -421,7 +424,7 @@ export default abstract class Segment {
     maxLevels = maxLevels === undefined ? options.maxLevels! : maxLevels;
 
     segments = segments || [];
-    const pointMap = options.pointMap || _.identity;
+    const pointMap = options.pointMap || identity;
 
     // points mapped by the (possibly-nonlinear) pointMap.
     start = start || pointMap( this.start );
@@ -539,11 +542,11 @@ export default abstract class Segment {
     let bestDistanceSquared = Number.POSITIVE_INFINITY;
     let thresholdOk = false;
 
-    _.each( segments, ( segment: Segment ) => {
+    each( segments, ( segment: Segment ) => {
       // if we have an explicit computation for this segment, use it
       if ( segment instanceof KiteLine ) {
         const infos = segment.explicitClosestToPoint( point );
-        _.each( infos, info => {
+        each( infos, info => {
           if ( info.distanceSquared < bestDistanceSquared ) {
             bestList = [ info ];
             bestDistanceSquared = info.distanceSquared;
@@ -643,7 +646,7 @@ export default abstract class Segment {
     }
 
     // if there are any closest regions, they are within the threshold, so we will add them all
-    _.each( items, item => {
+    each( items, item => {
       const t = ( item.ta + item.tb ) / 2;
       const closestPoint = item.segment.positionAt( t );
       bestList.push( {
@@ -844,11 +847,11 @@ export default abstract class Segment {
       return [];
     }
 
-    const closestDistanceSquared = _.minBy( results, result => result.distanceSquared )!.distanceSquared;
+    const closestDistanceSquared = minBy( results, result => result.distanceSquared )!.distanceSquared;
 
     // Return all results that are within 1e-11 of the closest distance (to account for floating point error), but unique
     // based on the location.
-    return _.uniqWith( results.filter( result => Math.abs( result.distanceSquared - closestDistanceSquared ) < 1e-11 ), ( a, b ) => a.closestPoint.distanceSquared( b.closestPoint ) < 1e-11 );
+    return uniqWith( results.filter( result => Math.abs( result.distanceSquared - closestDistanceSquared ) < 1e-11 ), ( a, b ) => a.closestPoint.distanceSquared( b.closestPoint ) < 1e-11 );
   }
 }
 
@@ -1439,7 +1442,7 @@ export class Arc extends Segment {
    */
   public getInteriorExtremaTs(): number[] {
     const result: number[] = [];
-    _.each( [ 0, Math.PI / 2, Math.PI, 3 * Math.PI / 2 ], angle => {
+    each( [ 0, Math.PI / 2, Math.PI, 3 * Math.PI / 2 ], angle => {
       if ( this.containsAngle( angle ) ) {
         const t = this.tAtAngle( angle );
         const epsilon = 0.0000000001; // TODO: general kite epsilon?, also do 1e-Number format https://github.com/phetsims/kite/issues/76
@@ -1517,7 +1520,7 @@ export class Arc extends Segment {
   public windingIntersection( ray: Ray2 ): number {
     let wind = 0;
     const hits = this.intersection( ray );
-    _.each( hits, hit => {
+    each( hits, hit => {
       wind += hit.wind;
     } );
     return wind;
@@ -2470,7 +2473,7 @@ export class EllipticalArc extends Segment {
           yAngle + Math.PI
         ];
 
-        _.each( this.possibleExtremaAngles, this.includeBoundsAtAngle.bind( this ) );
+        each( this.possibleExtremaAngles, this.includeBoundsAtAngle.bind( this ) );
       }
     }
     return this._bounds;
@@ -2664,7 +2667,7 @@ export class EllipticalArc extends Segment {
    */
   public getInteriorExtremaTs(): number[] {
     const result: number[] = [];
-    _.each( this.possibleExtremaAngles, ( angle: number ) => {
+    each( this.possibleExtremaAngles, ( angle: number ) => {
       if ( this.unitArcSegment.containsAngle( angle ) ) {
         const t = this.tAtAngle( angle );
         const epsilon = 0.0000000001; // TODO: general kite epsilon? https://github.com/phetsims/kite/issues/76
@@ -2686,7 +2689,7 @@ export class EllipticalArc extends Segment {
     const rayInUnitCircleSpace = unitTransform.inverseRay2( ray );
     const hits = this.getUnitArcSegment().intersection( rayInUnitCircleSpace );
 
-    return _.map( hits, hit => {
+    return map( hits, hit => {
       const transformedPoint = unitTransform.transformPosition2( hit.point );
       const distance = ray.position.distance( transformedPoint );
       const normal = unitTransform.inverseNormal2( hit.normal );
@@ -3918,7 +3921,7 @@ export class Quadratic extends Segment {
         // we have a local max inside the range, indicating that our extrema point is outside of start->end
         // we'll line to and from it
         const pt = this.positionAt( t );
-        return _.flatten( [
+        return flatten( [
           new KiteLine( start, pt ).getNondegenerateSegments(),
           new KiteLine( pt, end ).getNondegenerateSegments()
         ] );
@@ -3974,14 +3977,14 @@ export class Quadratic extends Segment {
     // subdivide this curve
     const depth = 5; // generates 2^depth curves
     for ( let i = 0; i < depth; i++ ) {
-      curves = _.flatten( _.map( curves, ( curve: Quadratic ) => curve.subdivided( 0.5 ) ) );
+      curves = flatten( map( curves, ( curve: Quadratic ) => curve.subdivided( 0.5 ) ) );
     }
 
-    let offsetCurves = _.map( curves, ( curve: Quadratic ) => curve.approximateOffset( r ) );
+    let offsetCurves = map( curves, ( curve: Quadratic ) => curve.approximateOffset( r ) );
 
     if ( reverse ) {
       offsetCurves.reverse();
-      offsetCurves = _.map( offsetCurves, ( curve: Quadratic ) => curve.reversed() );
+      offsetCurves = map( offsetCurves, ( curve: Quadratic ) => curve.reversed() );
     }
 
     return offsetCurves;
@@ -4084,7 +4087,7 @@ export class Quadratic extends Segment {
 
     const ts = solveQuadraticRootsReal( a, b, c );
 
-    _.each( ts, t => {
+    each( ts, t => {
       if ( t >= 0 && t <= 1 ) {
         const hitPoint = this.positionAt( t );
         const unitTangent = this.tangentAt( t ).normalized();
@@ -4108,7 +4111,7 @@ export class Quadratic extends Segment {
   public windingIntersection( ray: Ray2 ): number {
     let wind = 0;
     const hits = this.intersection( ray );
-    _.each( hits, hit => {
+    each( hits, hit => {
       wind += hit.wind;
     } );
     return wind;
@@ -4303,8 +4306,8 @@ export class Quadratic extends Segment {
     // differentiating the quadratic and finding the roots of the resulting line.
     const xRoots = solveLinearRootsReal( 2 * d2x, d1x );
     const yRoots = solveLinearRootsReal( 2 * d2y, d1y );
-    const xExtremeTs = _.uniq( [ 0, 1 ].concat( xRoots ? xRoots.filter( isBetween0And1 ) : [] ) );
-    const yExtremeTs = _.uniq( [ 0, 1 ].concat( yRoots ? yRoots.filter( isBetween0And1 ) : [] ) );
+    const xExtremeTs = uniq( [ 0, 1 ].concat( xRoots ? xRoots.filter( isBetween0And1 ) : [] ) );
+    const yExtremeTs = uniq( [ 0, 1 ].concat( yRoots ? yRoots.filter( isBetween0And1 ) : [] ) );
 
     // Examine the single-coordinate distances between the "overlaps" at each extreme T value. If the distance is larger
     // than our epsilon, then the "overlap" would not be valid.
@@ -4802,12 +4805,12 @@ export class Cubic extends Segment {
       this._bounds = this._bounds.withPoint( this._start );
       this._bounds = this._bounds.withPoint( this._end );
 
-      _.each( this.getXExtremaT(), t => {
+      each( this.getXExtremaT(), t => {
         if ( t >= 0 && t <= 1 ) {
           this._bounds = this._bounds!.withPoint( this.positionAt( t ) );
         }
       } );
-      _.each( this.getYExtremaT(), t => {
+      each( this.getYExtremaT(), t => {
         if ( t >= 0 && t <= 1 ) {
           this._bounds = this._bounds!.withPoint( this.positionAt( t ) );
         }
@@ -4893,7 +4896,7 @@ export class Cubic extends Segment {
       return [];
     }
     else if ( this.hasCusp() ) {
-      return _.flatten( this.getQuadratics()!.map( quadratic => quadratic.getNondegenerateSegments() ) );
+      return flatten( this.getQuadratics()!.map( quadratic => quadratic.getNondegenerateSegments() ) );
     }
     else if ( reduced ) {
       // if we can reduce to a quadratic Bezier, always do this (and make sure it is non-degenerate)
@@ -4914,7 +4917,7 @@ export class Cubic extends Segment {
       }
       segments.push( new KiteLine( lastPoint, end ) );
 
-      return _.flatten( segments.map( segment => segment.getNondegenerateSegments() ) );
+      return flatten( segments.map( segment => segment.getNondegenerateSegments() ) );
     }
     else {
       return [ this ];
@@ -5004,11 +5007,11 @@ export class Cubic extends Segment {
   public getInteriorExtremaTs(): number[] {
     const ts = this.getXExtremaT().concat( this.getYExtremaT() );
     const result: number[] = [];
-    _.each( ts, t => {
+    each( ts, t => {
       const epsilon = 0.0000000001; // TODO: general kite epsilon? https://github.com/phetsims/kite/issues/76
       if ( t > epsilon && t < 1 - epsilon ) {
         // don't add duplicate t values
-        if ( _.every( result, otherT => Math.abs( t - otherT ) > epsilon ) ) {
+        if ( every( result, otherT => Math.abs( t - otherT ) > epsilon ) ) {
           result.push( t );
         }
       }
@@ -5040,7 +5043,7 @@ export class Cubic extends Segment {
 
     const ts = solveCubicRootsReal( a, b, c, d );
 
-    _.each( ts, ( t: number ) => {
+    each( ts, ( t: number ) => {
       if ( t >= 0 && t <= 1 ) {
         const hitPoint = this.positionAt( t );
         const unitTangent = this.tangentAt( t ).normalized();
@@ -5064,7 +5067,7 @@ export class Cubic extends Segment {
   public windingIntersection( ray: Ray2 ): number {
     let wind = 0;
     const hits = this.intersection( ray );
-    _.each( hits, ( hit: RayIntersection ) => {
+    each( hits, ( hit: RayIntersection ) => {
       wind += hit.wind;
     } );
     return wind;
@@ -5223,7 +5226,7 @@ export class Cubic extends Segment {
     const b = 6 * v0 - 12 * v1 + 6 * v2;
     const c = -3 * v0 + 3 * v1;
 
-    return _.filter( solveQuadraticRootsReal( a, b, c ), isBetween0And1 );
+    return filter( solveQuadraticRootsReal( a, b, c ), isBetween0And1 );
   }
 
   /**
@@ -5346,8 +5349,8 @@ export class Cubic extends Segment {
     // differentiating the cubic and finding the roots of the resulting quadratic.
     const xRoots = solveQuadraticRootsReal( 3 * d3x, 2 * d2x, d1x );
     const yRoots = solveQuadraticRootsReal( 3 * d3y, 2 * d2y, d1y );
-    const xExtremeTs = _.uniq( [ 0, 1 ].concat( xRoots !== null ? xRoots.filter( isBetween0And1 ) : [] ) );
-    const yExtremeTs = _.uniq( [ 0, 1 ].concat( yRoots !== null ? yRoots.filter( isBetween0And1 ) : [] ) );
+    const xExtremeTs = uniq( [ 0, 1 ].concat( xRoots !== null ? xRoots.filter( isBetween0And1 ) : [] ) );
+    const yExtremeTs = uniq( [ 0, 1 ].concat( yRoots !== null ? yRoots.filter( isBetween0And1 ) : [] ) );
 
     // Examine the single-coordinate distances between the "overlaps" at each extreme T value. If the distance is larger
     // than our epsilon, then the "overlap" would not be valid.

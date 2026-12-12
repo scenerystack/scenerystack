@@ -14,6 +14,7 @@ import { ParallelWorkgroupArray } from './ParallelWorkgroupArray.js';
 import { ParallelKernel } from './ParallelKernel.js';
 import { ParallelContext } from './ParallelContext.js';
 import { ParallelExecutor } from './ParallelExecutor.js';
+import { range, sum } from 'lodash-es';
 
 // eslint-disable-next-line phet/bad-sim-text
 const random = new Random();
@@ -23,7 +24,7 @@ QUnit.module( 'Parallel' );
 QUnit.test( 'Reduce step', async assert => {
   const done = assert.async();
 
-  const input = new ParallelStorageArray( _.range( 0, 1024 ).map( n => random.nextInt( 6000 ) ), NaN );
+  const input = new ParallelStorageArray( range( 0, 1024 ).map( n => random.nextInt( 6000 ) ), NaN );
   const output = new ParallelStorageArray( [ 0, 0, 0, 0 ], NaN );
 
   const workgroupSize = 256;
@@ -60,16 +61,16 @@ QUnit.test( 'Reduce step', async assert => {
   },
   () => {
     return {
-      scratch: new ParallelWorkgroupArray( _.range( 0, workgroupSize ).map( n => 0 ), NaN )
+      scratch: new ParallelWorkgroupArray( range( 0, workgroupSize ).map( n => 0 ), NaN )
     };
   }, [ input, output ], workgroupSize );
 
   await ( new ParallelExecutor( kernel ).dispatch( 4 ) );
 
-  assert.equal( output.data[ 0 ], _.sum( input.data.slice( 0, 256 ) ), 'Index 0' );
-  assert.equal( output.data[ 1 ], _.sum( input.data.slice( 256, 512 ) ), 'Index 1' );
-  assert.equal( output.data[ 2 ], _.sum( input.data.slice( 512, 768 ) ), 'Index 2' );
-  assert.equal( output.data[ 3 ], _.sum( input.data.slice( 768, 1024 ) ), 'Index 3' );
+  assert.equal( output.data[ 0 ], sum( input.data.slice( 0, 256 ) ), 'Index 0' );
+  assert.equal( output.data[ 1 ], sum( input.data.slice( 256, 512 ) ), 'Index 1' );
+  assert.equal( output.data[ 2 ], sum( input.data.slice( 512, 768 ) ), 'Index 2' );
+  assert.equal( output.data[ 3 ], sum( input.data.slice( 768, 1024 ) ), 'Index 3' );
 
   done();
 } );

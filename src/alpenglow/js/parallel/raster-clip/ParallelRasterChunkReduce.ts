@@ -19,6 +19,7 @@ import { ParallelExecutor } from '../ParallelExecutor.js';
 import { RasterChunkReduceData } from './RasterChunkReduceData.js';
 import type { ParallelStorageArray } from '../ParallelStorageArray.js';
 import type { RasterClippedChunk } from './RasterClippedChunk.js';
+import { range } from 'lodash-es';
 
 export class ParallelRasterChunkReduce {
   public static async dispatch(
@@ -126,7 +127,7 @@ export class ParallelRasterChunkReduce {
         ) );
       }
     }, () => ( {
-      reduces: new ParallelWorkgroupArray( _.range( 0, workgroupSize ).map( () => RasterChunkReduceQuad.INDETERMINATE ), RasterChunkReduceQuad.INDETERMINATE ),
+      reduces: new ParallelWorkgroupArray( range( 0, workgroupSize ).map( () => RasterChunkReduceQuad.INDETERMINATE ), RasterChunkReduceQuad.INDETERMINATE ),
       firstClippedChunkIndex: new ParallelWorkgroupArray( [ 0 ], NaN ),
       atomicMaxFirstReduceIndex: 0
     } ), [ clippedChunks, inputChunkReduces, outputChunkReduces ], workgroupSize );

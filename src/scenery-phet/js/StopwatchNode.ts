@@ -49,6 +49,7 @@ import SoundDragListener, { PressedSoundDragListener, SoundDragListenerOptions }
 import SoundKeyboardDragListener, { SoundKeyboardDragListenerOptions } from './SoundKeyboardDragListener.js';
 import Stopwatch from './Stopwatch.js';
 import UTurnArrowShape from './UTurnArrowShape.js';
+import { noop, uniq } from 'lodash-es';
 
 type SelfOptions = {
 
@@ -168,7 +169,7 @@ export default class StopwatchNode extends InteractiveHighlighting( Node ) {
         yMargin: 8,
         numberDisplayOptions: {
           numberFormatter: StopwatchNode.RICH_TEXT_MINUTES_AND_SECONDS,
-          numberFormatterDependencies: _.uniq( [
+          numberFormatterDependencies: uniq( [
 
             // Used in the numberFormatter above
             SceneryPhetFluent.stopwatchValueUnitsPatternStringProperty,
@@ -192,7 +193,7 @@ export default class StopwatchNode extends InteractiveHighlighting( Node ) {
         },
         dragBoundsProperty: null,
         dragListenerOptions: {
-          start: _.noop
+          start: noop
         },
         keyboardDragListenerOptions: {},
 

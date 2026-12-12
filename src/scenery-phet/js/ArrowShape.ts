@@ -15,6 +15,7 @@ import Vector2 from '../../dot/js/Vector2.js';
 import Shape from '../../kite/js/Shape.js';
 import optionize from '../../phet-core/js/optionize.js';
 import sceneryPhet from './sceneryPhet.js';
+import { each, tail as lodashTail } from 'lodash-es';
 
 export type ArrowShapeOptions = {
   tailWidth?: number;
@@ -38,8 +39,8 @@ export default class ArrowShape extends Shape {
 
       // Describe the shape
       this.moveTo( points[ 0 ].x, points[ 0 ].y );
-      const tail = _.tail( points );
-      _.each( tail, ( point: Vector2 ) => this.lineTo( point.x, point.y ) );
+      const tail = lodashTail( points );
+      each( tail, ( point: Vector2 ) => this.lineTo( point.x, point.y ) );
       this.close();
     }
   }

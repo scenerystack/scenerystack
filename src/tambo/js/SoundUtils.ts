@@ -7,6 +7,7 @@
  */
 
 import soundConstants from './soundConstants.js';
+import { max, min } from 'lodash-es';
 
 // a type that contains information about where the audible sounds begin and end within an audio buffer
 type SoundBounds = {
@@ -66,8 +67,8 @@ const SoundUtils = {
     // return an object with values for where the loop should start and end
     const sampleRate = audioBuffer.sampleRate;
     return {
-      soundStart: _.min( soundStartIndexes )! / sampleRate,
-      soundEnd: _.max( soundEndIndexes )! / sampleRate
+      soundStart: min( soundStartIndexes )! / sampleRate,
+      soundEnd: max( soundEndIndexes )! / sampleRate
     };
   },
 

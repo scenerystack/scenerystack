@@ -14,6 +14,7 @@ import KeyboardListener from '../listeners/KeyboardListener.js';
 import KeyboardUtils from '../accessibility/KeyboardUtils.js';
 import Node from '../nodes/Node.js';
 import type SceneryEvent from '../input/SceneryEvent.js';
+import { noop } from 'lodash-es';
 
 QUnit.module( 'KeyboardListener', {
   before() {
@@ -263,7 +264,7 @@ QUnit.test( 'KeyboardListener Enter/Space assertion overrides', assert => {
   window.assert && assert.throws( () => {
     const badListener = new KeyboardListener( {
       keys: [ 'enter' ],
-      fire: _.noop
+      fire: noop
     } );
 
     const nodeWithClickSemantics = new Node( { tagName: 'button' } );
@@ -280,13 +281,13 @@ QUnit.test( 'KeyboardListener Enter/Space assertion overrides', assert => {
   const allowListener = new KeyboardListener( {
     keys: [ 'enter' ],
     allowEnterSpaceWithoutApplicationRole: true,
-    fire: _.noop
+    fire: noop
   } );
   allowListener.dispose();
 
   const clickListener = new KeyboardListener( {
     fireOnClick: true,
-    fire: _.noop
+    fire: noop
   } );
 
   assert.strictEqual( clickListener.hotkeys.length, 0, 'click mode skips hotkeys' );

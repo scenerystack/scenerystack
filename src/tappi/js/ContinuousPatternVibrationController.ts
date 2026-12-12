@@ -20,6 +20,7 @@
 
 import optionize from '../../phet-core/js/optionize.js';
 import VibrationManageriOS from './VibrationManageriOS.js';
+import { isEqual } from 'lodash-es';
 
 export type ContinuousPatternVibrationControllerOptions = {
 
@@ -107,7 +108,7 @@ class ContinuousPatternVibrationController {
         else if ( this.repeat ) {
 
           // before looping the pattern, check to see if the pattern has changed
-          if ( !_.isEqual( this.pendingPattern, this.activePattern ) ) {
+          if ( !isEqual( this.pendingPattern, this.activePattern ) ) {
             this.setNewActivePattern( this.pendingPattern );
           }
 

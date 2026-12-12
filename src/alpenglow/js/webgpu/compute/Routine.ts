@@ -20,6 +20,7 @@ import { ComputePipeline } from './ComputePipeline.js';
 import type { ExecutionContext } from './ExecutionContext.js';
 import { BindingDescriptor } from './BindingDescriptor.js';
 import type { BindingType } from './BindingType.js';
+import { uniq } from 'lodash-es';
 
 export class Routine<T, In, Out> {
 
@@ -40,7 +41,7 @@ export class Routine<T, In, Out> {
   ) {
     this.pipelineBlueprints = module.pipelineBlueprints;
     this.rootResourceSlots = [ ...nonBufferSlots, ...rootBufferSlots ];
-    this.bindGroupLayouts = _.uniq( [ ...this.pipelineLayoutMap.values() ].flatMap( layout => layout.bindGroupLayouts ) );
+    this.bindGroupLayouts = uniq( [ ...this.pipelineLayoutMap.values() ].flatMap( layout => layout.bindGroupLayouts ) );
   }
 
   public execute( context: ExecutionContext, data: In ): Promise<Out> {
@@ -54,7 +55,7 @@ export class Routine<T, In, Out> {
     layoutStrategy: ( deviceContext: DeviceContext, pipelineBlueprints: PipelineBlueprint[] ) => Map<PipelineBlueprint, PipelineLayout>,
     executeWrapper: ( context: ExecutionContext, execute: ( context: ExecutionContext, value: T ) => void, value: In ) => Promise<Out>
   ): Promise<Routine<T, In, Out>> {
-    const slots = _.uniq( [
+    const slots = uniq( [
       ...sharedBufferSlots,
       ...module.getResourceSlots()
     ] );
@@ -82,7 +83,7 @@ export class Routine<T, In, Out> {
     const pipelineLayoutMap = layoutStrategy( deviceContext, module.pipelineBlueprints );
 
     const computePipelineMap = new Map<PipelineBlueprint, ComputePipeline>();
-    for ( const pipelineBlueprint of _.uniq( module.pipelineBlueprints ) ) {
+    for ( const pipelineBlueprint of uniq( module.pipelineBlueprints ) ) {
       const pipelineLayout = pipelineLayoutMap.get( pipelineBlueprint )!;
       assert && assert( pipelineLayout, 'Missing pipeline layout' );
 
@@ -113,7 +114,7 @@ export class Routine<T, In, Out> {
     pipelineBlueprints: PipelineBlueprint[]
   ): Map<PipelineBlueprint, PipelineLayout> => {
     const map = new Map<PipelineBlueprint, PipelineLayout>();
-    _.uniq( pipelineBlueprints ).forEach( pipelineBlueprint => {
+    uniq( pipelineBlueprints ).forEach( pipelineBlueprint => {
       const bindGroupLayout = new BindGroupLayout(
         deviceContext,
         pipelineBlueprint.name,
@@ -132,7 +133,7 @@ export class Routine<T, In, Out> {
     deviceContext: DeviceContext,
     pipelineBlueprints: PipelineBlueprint[]
   ): Map<PipelineBlueprint, PipelineLayout> => {
-    const slots = _.uniq( pipelineBlueprints.flatMap( pipelineBlueprint => pipelineBlueprint.usages.map( usage => usage.resourceSlot ) ) );
+    const slots = uniq( pipelineBlueprints.flatMap( pipelineBlueprint => pipelineBlueprint.usages.map( usage => usage.resourceSlot ) ) );
 
     const bindingDescriptors = slots.map( ( slot, index ) => {
       // Compute the binding type
@@ -160,7 +161,7 @@ export class Routine<T, In, Out> {
     );
     const pipelineLayout = new PipelineLayout( deviceContext, [ bindGroupLayout ] );
     const map = new Map<PipelineBlueprint, PipelineLayout>();
-    _.uniq( pipelineBlueprints ).forEach( pipelineBlueprint => {
+    uniq( pipelineBlueprints ).forEach( pipelineBlueprint => {
       map.set( pipelineBlueprint, pipelineLayout );
     } );
     return map;

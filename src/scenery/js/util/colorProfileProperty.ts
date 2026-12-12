@@ -14,14 +14,15 @@ import StringProperty from '../../../axon/js/StringProperty.js';
 import Tandem from '../../../tandem/js/Tandem.js';
 import scenery from '../scenery.js';
 import SceneryConstants from '../SceneryConstants.js';
+import { hasIn } from 'lodash-es';
 
 // Use the color profile specified in query parameters, or default to 'default'
-const initialProfileName = _.hasIn( window, 'phet.chipper.queryParameters.colorProfile' ) ?
+const initialProfileName = hasIn( window, 'phet.chipper.queryParameters.colorProfile' ) ?
                            phet.chipper.queryParameters.colorProfile :
                            SceneryConstants.DEFAULT_COLOR_PROFILE;
 
 // List of all supported colorProfiles for this simulation
-const colorProfiles: string[] = _.hasIn( window, 'phet.chipper.colorProfiles' ) ? phet.chipper.colorProfiles : [ SceneryConstants.DEFAULT_COLOR_PROFILE ];
+const colorProfiles: string[] = hasIn( window, 'phet.chipper.colorProfiles' ) ? phet.chipper.colorProfiles : [ SceneryConstants.DEFAULT_COLOR_PROFILE ];
 
 // The current profile name. Change this Property's value to change which profile is currently active.
 const colorProfileProperty = new StringProperty( initialProfileName, {

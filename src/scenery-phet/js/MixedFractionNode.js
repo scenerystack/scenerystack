@@ -16,6 +16,7 @@ import Line from '../../scenery/js/nodes/Line.js';
 import Text from '../../scenery/js/nodes/Text.js';
 import PhetFont from './PhetFont.js';
 import sceneryPhet from './sceneryPhet.js';
+import { range, reduce } from 'lodash-es';
 
 class MixedFractionNode extends HBox {
   /**
@@ -77,7 +78,7 @@ class MixedFractionNode extends HBox {
     } );
 
     const maxTextBounds = ( textNode, maxNumber ) => {
-      return _.reduce( _.range( 0, maxNumber + 1 ), ( bounds, number ) => {
+      return reduce( range( 0, maxNumber + 1 ), ( bounds, number ) => {
         textNode.string = number;
         return bounds.union( textNode.bounds );
       }, Bounds2.NOTHING );

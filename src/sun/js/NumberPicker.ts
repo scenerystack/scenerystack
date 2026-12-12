@@ -40,6 +40,7 @@ import sharedSoundPlayers from '../../tambo/js/sharedSoundPlayers.js';
 import type TSoundPlayer from '../../tambo/js/TSoundPlayer.js';
 import PhetioObject from '../../tandem/js/PhetioObject.js';
 import Tandem from '../../tandem/js/Tandem.js';
+import { noop, omit, pick } from 'lodash-es';
 
 const ButtonStateValues = [ 'up', 'down', 'over', 'out' ] as const;
 type ButtonState = ( typeof ButtonStateValues )[number];
@@ -178,7 +179,7 @@ export default class NumberPicker extends AccessibleNumberSpinner( Node, 0 ) {
       arrowLineWidth: 0.25,
       arrowDisabledOpacity: 1,
       valueMaxWidth: null,
-      onInput: _.noop,
+      onInput: noop,
       incrementEnabledFunction: ( value: number, range: Range ) => ( value !== null && value !== undefined && value < range.max ),
       decrementEnabledFunction: ( value: number, range: Range ) => ( value !== null && value !== undefined && value > range.min ),
       disabledOpacity: SceneryConstants.DISABLED_OPACITY,
@@ -242,8 +243,8 @@ export default class NumberPicker extends AccessibleNumberSpinner( Node, 0 ) {
     options.pdomTimerDelay = options.timerDelay;
     options.pdomTimerInterval = options.timerInterval;
 
-    const boundsRequiredOptionKeys = _.pick( options, Node.REQUIRES_BOUNDS_OPTION_KEYS );
-    super( _.omit( options, Node.REQUIRES_BOUNDS_OPTION_KEYS ) );
+    const boundsRequiredOptionKeys = pick( options, Node.REQUIRES_BOUNDS_OPTION_KEYS );
+    super( omit( options, Node.REQUIRES_BOUNDS_OPTION_KEYS ) );
 
     // NumberPicker responds to keyboard interaction through synthetic button presses.
     this.keyboardStep = 0;

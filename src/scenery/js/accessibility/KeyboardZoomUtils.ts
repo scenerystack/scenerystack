@@ -9,6 +9,7 @@
 import KeyboardUtils from '../accessibility/KeyboardUtils.js';
 import HotkeyData from '../input/HotkeyData.js';
 import scenery from '../scenery.js';
+import { includes } from 'lodash-es';
 
 const KeyboardZoomUtils = {
 
@@ -18,7 +19,7 @@ const KeyboardZoomUtils = {
    * TODO: Move to platform if generally useful? https://github.com/phetsims/scenery/issues/1581
    */
   isPlatformMac: (): boolean => {
-    return _.includes( window.navigator.platform, 'Mac' );
+    return includes( window.navigator.platform, 'Mac' );
   },
 
   /**

@@ -19,6 +19,7 @@ import Bounds2 from '../../dot/js/Bounds2.js';
 import merge from '../../phet-core/js/merge.js';
 import DOM from '../../scenery/js/nodes/DOM.js';
 import sceneryPhet from './sceneryPhet.js';
+import { includes } from 'lodash-es';
 
 class FormulaNode extends DOM {
   /**
@@ -147,7 +148,7 @@ class FormulaNode extends DOM {
     katex.render( this._formula, this._span, {
       displayMode: this._displayMode,
       strict: errorCode => {
-        if ( _.includes( [ 'unknownSymbol', 'unicodeTextInMathMode' ], errorCode ) ) {
+        if ( includes( [ 'unknownSymbol', 'unicodeTextInMathMode' ], errorCode ) ) {
           return 'ignore';
         }
         return 'error';

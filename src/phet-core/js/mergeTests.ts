@@ -3,7 +3,7 @@
 
 
 import { isAffirmEnabled } from '../../perennial-alias/js/browser-and-node/affirm.js';
-import _ from '../../sherpa/js/lodash.js';
+import { cloneDeep, isEqual } from 'lodash-es';
 import merge from './merge.js';
 import IntentionalAny from './types/IntentionalAny.js';
 
@@ -131,9 +131,9 @@ QUnit.test( 'test multiple objects', assert => {
       }
     }
   };
-  const merge1Copy = _.cloneDeep( merge1 );
-  const merge2Copy = _.cloneDeep( merge2 );
-  const merge3Copy = _.cloneDeep( merge3 );
+  const merge1Copy = cloneDeep( merge1 );
+  const merge2Copy = cloneDeep( merge2 );
+  const merge3Copy = cloneDeep( merge3 );
 
   Object.freeze( merge1 );
   Object.freeze( merge2 );
@@ -266,11 +266,11 @@ QUnit.test( 'check for reference level equality (e.g. for object literals, Prope
       }
     }
   };
-  const originalCopy = _.cloneDeep( original );
+  const originalCopy = cloneDeep( original );
   Object.freeze( original );
   const mergedFresh = merge( {}, original, merger );
   assert.equal( original.prop.value, originalCopy.prop.value, 'merge should not alter source object values' );
-  assert.ok( _.isEqual( original, originalCopy ), 'merge should not alter source objects' );
+  assert.ok( isEqual( original, originalCopy ), 'merge should not alter source objects' );
   assert.equal( mergedFresh.nestedOptions.needsAnEnum, testEnum.B, 'merge should preserve references to overwritten object literals' );
   assert.equal( mergedFresh.nestedOptions.moreOptions.needsAnEnum, testEnum.C, 'merge should preserve object literals from target' );
   assert.equal( mergedFresh.nestedOptions.moreOptions.needsDifferentEnum, testEnum.A, 'merge should preserve object literals from source' );

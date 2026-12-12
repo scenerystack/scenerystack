@@ -57,6 +57,7 @@ import type GroupItemOptions from './GroupItemOptions.js';
 import { getGroupItemNodes } from './GroupItemOptions.js';
 import SunConstants from './SunConstants.js';
 import SunUtil from './SunUtil.js';
+import { includes, uniqBy } from 'lodash-es';
 
 // const
 const LIST_POSITION_VALUES = [ 'above', 'below' ] as const; // where the list pops up relative to the button
@@ -209,7 +210,7 @@ export default class ComboBox<T> extends WidthSizable( Node ) {
    */
   public constructor( property: PhetioProperty<T>, items: ComboBoxItem<T>[], listParent: Node, providedOptions?: ComboBoxOptions ) {
 
-    assert && assert( _.uniqBy( items, ( item: ComboBoxItem<T> ) => item.value ).length === items.length,
+    assert && assert( uniqBy( items, ( item: ComboBoxItem<T> ) => item.value ).length === items.length,
       'items must have unique values' );
     assert && items.forEach( item => {
       assert && assert( !item.tandemName || item.tandemName.endsWith( ITEM_TANDEM_NAME_SUFFIX ),
@@ -287,9 +288,9 @@ export default class ComboBox<T> extends WidthSizable( Node ) {
     // validate option values
     assert && assert( options.xMargin > 0 && options.yMargin > 0,
       `margins must be > 0, xMargin=${options.xMargin}, yMargin=${options.yMargin}` );
-    assert && assert( _.includes( LIST_POSITION_VALUES, options.listPosition ),
+    assert && assert( includes( LIST_POSITION_VALUES, options.listPosition ),
       `invalid listPosition: ${options.listPosition}` );
-    assert && assert( _.includes( ALIGN_VALUES, options.align ),
+    assert && assert( includes( ALIGN_VALUES, options.align ),
       `invalid align: ${options.align}` );
 
     super();

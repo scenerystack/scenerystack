@@ -1,6 +1,7 @@
 // Copyright 2024, University of Colorado Boulder
 
 import browserAndNodeEslintConfig from '../perennial-alias/js/eslint/config/browser-and-node.eslint.config.mjs';
+import noLodashGlobalEslintConfig from '../perennial-alias/js/eslint/config/no-lodash-global.eslint.config.mjs';
 
 /**
  * ESLint configuration for phet-core.
@@ -22,6 +23,7 @@ const actuallyJustBrowserFiles = [
 
 export default [
   ...browserAndNodeEslintConfig,
+  ...noLodashGlobalEslintConfig,
   {
     files: actuallyJustBrowserFiles,
     languageOptions: {

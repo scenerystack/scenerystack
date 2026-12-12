@@ -16,6 +16,7 @@ import type { RenderExecutionStack } from './RenderExecutionStack.js';
 import type { RenderExecutor } from './RenderExecutor.js';
 import type { ByteEncoder } from '../webgpu/compute/ByteEncoder.js';
 import { RenderColor } from './RenderColor.js';
+import { range } from 'lodash-es';
 
 export class RenderPhong extends RenderProgram {
   public constructor(
@@ -53,7 +54,7 @@ export class RenderPhong extends RenderProgram {
     return new RenderPhong(
       this.alpha,
       children[ 0 ], children[ 1 ], children[ 2 ], children[ 3 ], children[ 4 ],
-      _.range( 0, lightChildren.length / 2 ).map( i => {
+      range( 0, lightChildren.length / 2 ).map( i => {
         return new RenderLight( lightChildren[ 2 * i ], lightChildren[ 2 * i + 1 ] );
       } ) );
   }
@@ -71,8 +72,8 @@ export class RenderPhong extends RenderProgram {
     const lightChildren = children.slice( 5 );
 
     const numLights = lightChildren.length / 2;
-    const lightDirectionPrograms = _.range( 0, numLights ).map( i => lightChildren[ 2 * i ] );
-    const lightColorPrograms = _.range( 0, numLights ).map( i => lightChildren[ 2 * i + 1 ] );
+    const lightDirectionPrograms = range( 0, numLights ).map( i => lightChildren[ 2 * i ] );
+    const lightColorPrograms = range( 0, numLights ).map( i => lightChildren[ 2 * i + 1 ] );
 
     if (
       normalProgram.isFullyTransparent ||
@@ -157,10 +158,10 @@ export class RenderPhong extends RenderProgram {
     const normal = this.normalProgram.evaluate( context );
 
     // TODO: optimize?
-    const lightDirections = _.range( 0, this.lights.length ).map( i => {
+    const lightDirections = range( 0, this.lights.length ).map( i => {
       return this.lights[ i ].directionProgram.evaluate( context );
     } );
-    const lightColors = _.range( 0, this.lights.length ).map( i => {
+    const lightColors = range( 0, this.lights.length ).map( i => {
       return this.lights[ i ].colorProgram.evaluate( context );
     } );
 

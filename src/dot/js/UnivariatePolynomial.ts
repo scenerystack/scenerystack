@@ -9,6 +9,7 @@
 import Complex from './Complex.js';
 import dot from './dot.js';
 import Matrix, { EigenvalueDecomposition, QRDecomposition } from './Matrix.js';
+import { range } from 'lodash-es';
 
 class UnivariatePolynomial {
 
@@ -192,7 +193,7 @@ class UnivariatePolynomial {
           }
         }
       }
-      const qrValues = _.range( 0, this.degree ).map( i => Complex.real( matrix.get( i, i ) ) );
+      const qrValues = range( 0, this.degree ).map( i => Complex.real( matrix.get( i, i ) ) );
 
       const decomp = new EigenvalueDecomposition( companionMatrix );
 
@@ -205,7 +206,7 @@ class UnivariatePolynomial {
       // eslint-disable-next-line @typescript-eslint/prefer-ts-expect-error
       // @ts-ignore - ml-matrix types may not match
       const imaginaryValues: Float64Array = decomp.getImagEigenvalues();
-      const decompValues = _.range( 0, this.degree ).map( i => new Complex( realValues[ i ], imaginaryValues[ i ] ) );
+      const decompValues = range( 0, this.degree ).map( i => new Complex( realValues[ i ], imaginaryValues[ i ] ) );
 
       // TODO: complex values! We seem to be failing here https://github.com/phetsims/kite/issues/97
       return qrValues ? qrValues : decompValues;

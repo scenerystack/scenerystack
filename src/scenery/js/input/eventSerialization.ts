@@ -9,6 +9,7 @@
  */
 
 import PDOMUtils from '../accessibility/pdom/PDOMUtils.js';
+import { clone, pick } from 'lodash-es';
 
 export const TARGET_SUBSTITUTE_KEY = 'targetSubstitute';
 
@@ -128,7 +129,7 @@ export const serializeDomEvent = ( domEvent: Event ): SerializedDOMEvent => {
 export const deserializeDomEvent = ( eventObject: SerializedDOMEvent ): Event => {
   const constructorName = eventObject.constructorName || 'Event';
 
-  const configForConstructor = _.pick( eventObject, domEventPropertiesSetInConstructor );
+  const configForConstructor = pick( eventObject, domEventPropertiesSetInConstructor );
   // serialize the relatedTarget back into an event Object, so that it can be passed to the init config in the Event
   // constructor
   if ( configForConstructor.relatedTarget ) {
@@ -157,7 +158,7 @@ export const deserializeDomEvent = ( eventObject: SerializedDOMEvent ): Event =>
         }
 
         // @ts-expect-error
-        domEvent[ TARGET_SUBSTITUTE_KEY ] = _.clone( eventObject[ key ] ) || {};
+        domEvent[ TARGET_SUBSTITUTE_KEY ] = clone( eventObject[ key ] ) || {};
 
         // This may not be needed since https://github.com/phetsims/scenery/issues/1296 is complete, double check on getTrailFromPDOMEvent() too
         // @ts-expect-error

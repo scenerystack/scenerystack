@@ -47,7 +47,7 @@ import ReadOnlyProperty from '../../../axon/js/ReadOnlyProperty.js';
 import { TReadOnlyProperty } from '../../../axon/js/TReadOnlyProperty.js';
 import optionize from '../../../phet-core/js/optionize.js';
 import type { AccessibleTemplateValue } from '../../../scenery/js/accessibility/pdom/ParallelDOM.js';
-import { html } from '../../../sherpa/lib/lit-core-3.3.1.min.js';
+import { html } from 'lit';
 import sceneryPhet from '../sceneryPhet.js';
 import SceneryPhetFluent from '../SceneryPhetFluent.js';
 import AccessibleListItem from './AccessibleListItem.js';

@@ -10,6 +10,7 @@
 
 import type TEmitter from './TEmitter.js';
 import TinyEmitter, { type ReentrantNotificationStrategy } from './TinyEmitter.js';
+import { each, noop, range } from 'lodash-es';
 
 QUnit.module( 'TinyEmitter' );
 
@@ -26,13 +27,13 @@ QUnit.test( 'TinyEmitter can emit anything', assert => {
   e1.emit( null );
 
   const e2: TEmitter<[ arg1: unknown, arg2?: unknown, arg3?: unknown ]> = new TinyEmitter();
-  e2.emit( new TinyEmitter(), {}, _.noop() );
+  e2.emit( new TinyEmitter(), {}, noop() );
   e2.emit( 2, 2 );
   e2.emit( true );
   e2.emit( '2, 2' );
   e2.emit( undefined );
   e2.emit( null );
-  e2.emit( new TinyEmitter(), 7, _.noop() );
+  e2.emit( new TinyEmitter(), 7, noop() );
   e2.emit( new TinyEmitter() );
 } );
 
@@ -51,7 +52,7 @@ QUnit.test( 'Test emit timing TinyEmitter', assert => {
   assert.ok( x === 5, 'fired all listeners' );
 
   const e1 = new TinyEmitter();
-  e1.addListener( () => { _.noop(); } );
+  e1.addListener( () => { noop(); } );
 
   // const testEmitter = ( emitter, numberOfLoopings ) => {
   //
@@ -91,7 +92,7 @@ QUnit.test( 'TinyEmitter Basics', assert => {
   assert.equal( emitter.hasListener( b ), false, 'b should have been removed' );
 
   emitter.dispose();
-  window.assert && assert.throws( () => emitter.addListener( () => { _.noop(); } ), 'should throw error when adding a listener to disposed' );
+  window.assert && assert.throws( () => emitter.addListener( () => { noop(); } ), 'should throw error when adding a listener to disposed' );
 } );
 
 QUnit.test( 'TinyEmitter Tricks', assert => {
@@ -144,7 +145,7 @@ QUnit.test( 'TinyEmitter Tricks', assert => {
    * If the stack is [ undefended, undefended ], changing listeners copies only the top, leaving
    * [ undefended, defended ], and our first event triggers a listener that wasn't listening when it was called.
    */
-  _.each( stackEntries, entry => {
+  each( stackEntries, entry => {
     assert.ok( !( entry.listener === 'c' && entry.arg === 'first' ), 'not C,first' );
   } );
 
@@ -175,7 +176,7 @@ QUnit.test( 'TinyEmitter Tricks', assert => {
   // Queue notify strategy
   const queueEntries = create( 'queue' );
 
-  _.each( stackEntries, entry => {
+  each( stackEntries, entry => {
     assert.ok( !( entry.listener === 'c' && entry.arg === 'first' ), 'not C,first' );
   } );
   const testCorrect = ( index: number, listenerName: string, emitCall: string ) => {
@@ -380,9 +381,9 @@ QUnit.test( 'Test multiple reentrant emitters (notify:queue)', assert => {
   lotsInMiddleEmitter.emit( 1 );
 
   const expected: Array<readonly [ string, number ]> = [
-    ..._.range( 1, 21 ).map( number => [ 'firstLast', number ] as const ),
-    ..._.range( 1, 10 ).map( number => [ 'middle', number ] as const ),
-    ..._.range( 10, 21 ).map( number => [ 'firstLast', number ] as const ),
+    ...range( 1, 21 ).map( number => [ 'firstLast', number ] as const ),
+    ...range( 1, 10 ).map( number => [ 'middle', number ] as const ),
+    ...range( 10, 21 ).map( number => [ 'firstLast', number ] as const ),
     [ 'middle', 10 ]
   ];
   assert.deepEqual( actual, expected, 'notifications should happen like a queueu' );
@@ -415,9 +416,9 @@ QUnit.test( 'Test multiple reentrant emitters (notify:stack)', assert => {
   secondEmitter.emit( 1 );
 
   const expected: Array<readonly [ string, number ]> = [
-    ..._.range( 20, 0 ).map( number => [ 'last', number ] as const ),
-    ..._.range( 20, 9 ).map( number => [ 'last', number ] as const ),
-    ..._.range( 10, 0 ).map( number => [ 'first', number ] as const )
+    ...range( 20, 0 ).map( number => [ 'last', number ] as const ),
+    ...range( 20, 9 ).map( number => [ 'last', number ] as const ),
+    ...range( 10, 0 ).map( number => [ 'first', number ] as const )
   ];
   assert.deepEqual( actual, expected, 'Notifications should happen like a stack' );
 } );

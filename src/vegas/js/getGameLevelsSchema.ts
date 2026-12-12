@@ -16,6 +16,8 @@
  * @author Chris Malley (PixelZoom, Inc.)
  */
 
+import { every, uniq } from 'lodash-es';
+
 function getGameLevelsSchema( numberOfLevels: number ) { // eslint-disable-line @typescript-eslint/explicit-module-boundary-types, phet/explicit-method-return-type
 
   assert && assert( Number.isInteger( numberOfLevels ) && numberOfLevels > 0,
@@ -32,7 +34,7 @@ function getGameLevelsSchema( numberOfLevels: number ) { // eslint-disable-line 
     },
 
     // [ 1, 2,...,numberOfLevels]
-    defaultValue: Array.from( { length: numberOfLevels }, ( _, i ) => i + 1 ),
+    defaultValue: Array.from( { length: numberOfLevels }, ( _value, i ) => i + 1 ),
 
     // validation for the array as a whole
     isValidValue: ( array: number[] ) => {
@@ -40,9 +42,9 @@ function getGameLevelsSchema( numberOfLevels: number ) { // eslint-disable-line 
         // at least 1 level must be visible
         array.length > 0 &&
         // unique level numbers
-        array.length === _.uniq( array ).length &&
+        array.length === uniq( array ).length &&
         // sorted by ascending level number
-        _.every( array, ( value, index, array ) => ( index === 0 || array[ index - 1 ] <= value ) )
+        every( array, ( value, index, array ) => ( index === 0 || array[ index - 1 ] <= value ) )
       );
     }
   } as const;

@@ -7,12 +7,14 @@
  */
 
 // PRIVATE!! - Don't import this, it is just to be used by qunitStart()
+import { hasIn } from 'lodash-es';
+
 export const qunitStartImplementation = ready => {
 
   const start = () => {
 
     // Uncomment for a debugger whenever a test fails
-    if ( _.hasIn( window, 'phet.chipper.queryParameters' ) && phet.chipper.queryParameters.debugger ) {
+    if ( hasIn( window, 'phet.chipper.queryParameters' ) && phet.chipper.queryParameters.debugger ) {
       QUnit.log( context => { if ( !context.result ) { debugger; }} ); // eslint-disable-line no-debugger
     }
 

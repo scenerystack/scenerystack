@@ -216,6 +216,7 @@ import Features from '../util/Features.js';
 import Picker from '../util/Picker.js';
 import RendererSummary from '../util/RendererSummary.js';
 import Trail from '../util/Trail.js';
+import { each, every, filter as lodashFilter, includes, indexOf, some, uniq } from 'lodash-es';
 
 let globalIdCounter = 1;
 
@@ -884,7 +885,7 @@ class Node extends ParallelDOM {
    */
   public insertChild( index: number, node: Node, isComposite?: boolean ): this {
     assert && assert( node !== null && node !== undefined, 'insertChild cannot insert a null/undefined child' );
-    assert && assert( !_.includes( this._children, node ), 'Parent already contains child' );
+    assert && assert( !includes( this._children, node ), 'Parent already contains child' );
     assert && assert( node !== this, 'Cannot add self as a child' );
     assert && assert( node._parents !== null, 'Tried to insert a disposed child node?' );
     assert && assert( !node.isDisposed, 'Tried to insert a disposed Node' );
@@ -961,7 +962,7 @@ class Node extends ParallelDOM {
     assert && assert( node && node instanceof Node, 'Need to call node.removeChild() with a Node.' );
     assert && assert( this.hasChild( node ), 'Attempted to removeChild with a node that was not a child.' );
 
-    const indexOfChild = _.indexOf( this._children, node );
+    const indexOfChild = indexOf( this._children, node );
 
     this.removeChildWithIndex( node, indexOfChild, isComposite );
 
@@ -1001,7 +1002,7 @@ class Node extends ParallelDOM {
     assert && assert( this._children[ indexOfChild ] === node, 'Incorrect index for removeChildWithIndex' );
     assert && assert( node._parents !== null, 'Tried to remove a disposed child node?' );
 
-    const indexOfParent = _.indexOf( node._parents, this );
+    const indexOfParent = indexOf( node._parents, this );
 
     node._isGettingRemovedFromParent = true;
 
@@ -1233,7 +1234,7 @@ class Node extends ParallelDOM {
    * @returns - An index such that this.parents[ index ] === parent
    */
   public indexOfParent( parent: Node ): number {
-    return _.indexOf( this._parents, parent );
+    return indexOf( this._parents, parent );
   }
 
   /**
@@ -1243,14 +1244,14 @@ class Node extends ParallelDOM {
    * @returns - An index such that this.children[ index ] === child
    */
   public indexOfChild( child: Node ): number {
-    return _.indexOf( this._children, child );
+    return indexOf( this._children, child );
   }
 
   /**
    * Moves this Node to the front (end) of all of its parents children array.
    */
   public moveToFront(): this {
-    _.each( this.parents, parent => parent.moveChildToFront( this ) );
+    each( this.parents, parent => parent.moveChildToFront( this ) );
 
     return this; // allow chaining
   }
@@ -1306,7 +1307,7 @@ class Node extends ParallelDOM {
    * Moves this Node to the back (front) of all of its parents children array.
    */
   public moveToBack(): this {
-    _.each( this.parents, parent => parent.moveChildToBack( this ) );
+    each( this.parents, parent => parent.moveChildToBack( this ) );
 
     return this; // allow chaining
   }
@@ -1347,7 +1348,7 @@ class Node extends ParallelDOM {
    * Removes this Node from all of its parents.
    */
   public detach(): this {
-    _.each( this._parents.slice( 0 ), parent => parent.removeChild( this ) );
+    each( this._parents.slice( 0 ), parent => parent.removeChild( this ) );
 
     return this; // allow chaining
   }
@@ -1757,8 +1758,8 @@ class Node extends ParallelDOM {
    */
   public hasChild( potentialChild: Node ): boolean {
     assert && assert( potentialChild && ( potentialChild instanceof Node ), 'hasChild needs to be called with a Node' );
-    const isOurChild = _.includes( this._children, potentialChild );
-    assert && assert( isOurChild === _.includes( potentialChild._parents, this ), 'child-parent reference should match parent-child reference' );
+    const isOurChild = includes( this._children, potentialChild );
+    assert && assert( isOurChild === includes( potentialChild._parents, this ), 'child-parent reference should match parent-child reference' );
     return isOurChild;
   }
 
@@ -2176,7 +2177,7 @@ class Node extends ParallelDOM {
    */
   public isAnyDescendantAPhetioMouseHitTarget(): boolean {
     return this.getPhetioMouseHitTarget() !== 'phetioNotSelectable' ||
-           _.some( this.children, child => child.isAnyDescendantAPhetioMouseHitTarget() );
+           some( this.children, child => child.isAnyDescendantAPhetioMouseHitTarget() );
   }
 
   /**
@@ -2310,12 +2311,12 @@ class Node extends ParallelDOM {
    *                         "override" it. NOTE: this can be implemented as an es5 getter, if the cursor can change
    */
   public addInputListener( listener: TInputListener, options?: DisposerOptions ): this {
-    assert && assert( !_.includes( this._inputListeners, listener ), 'Input listener already registered on this Node' );
+    assert && assert( !includes( this._inputListeners, listener ), 'Input listener already registered on this Node' );
     assert && assert( listener !== null, 'Input listener cannot be null' );
     assert && assert( listener !== undefined, 'Input listener cannot be undefined' );
 
     // don't allow listeners to be added multiple times
-    if ( !_.includes( this._inputListeners, listener ) ) {
+    if ( !includes( this._inputListeners, listener ) ) {
       this._inputListeners.push( listener );
       this._picker.onAddInputListener();
       if ( assertSlow ) { this._picker.audit(); }
@@ -2337,7 +2338,7 @@ class Node extends ParallelDOM {
    * Removes an input listener that was previously added with addInputListener.
    */
   public removeInputListener( listener: TInputListener ): this {
-    const index = _.indexOf( this._inputListeners, listener );
+    const index = indexOf( this._inputListeners, listener );
 
     // ensure the listener is in our list (ignore assertion for disposal, see https://github.com/phetsims/sun/issues/394)
     assert && assert( this.isDisposed || index >= 0, 'Could not find input listener to remove' );
@@ -5278,7 +5279,7 @@ class Node extends ParallelDOM {
     let fresh = this._children.concat( this._parents ).concat( this );
     while ( fresh.length ) {
       const node = fresh.pop()!;
-      if ( !_.includes( result, node ) ) {
+      if ( !includes( result, node ) ) {
         result.push( node );
         fresh = fresh.concat( node._children, node._parents );
       }
@@ -5295,7 +5296,7 @@ class Node extends ParallelDOM {
     let fresh = this._children.concat( this );
     while ( fresh.length ) {
       const node = fresh.pop()!;
-      if ( !_.includes( result, node ) ) {
+      if ( !includes( result, node ) ) {
         result.push( node );
         fresh = fresh.concat( node._children );
       }
@@ -5312,9 +5313,9 @@ class Node extends ParallelDOM {
     const s: Node[] = [];
     const l: Node[] = [];
     let n: Node;
-    _.each( this.getConnectedNodes(), node => {
+    each( this.getConnectedNodes(), node => {
       edges[ node.id ] = {};
-      _.each( node._children, m => {
+      each( node._children, m => {
         edges[ node.id ][ m.id ] = true;
       } );
       if ( !node.parents.length ) {
@@ -5324,7 +5325,7 @@ class Node extends ParallelDOM {
 
     function handleChild( m: Node ): void {
       delete edges[ n.id ][ m.id ];
-      if ( _.every( edges, children => !children[ m.id ] ) ) {
+      if ( every( edges, children => !children[ m.id ] ) ) {
         // there are no more edges to m
         s.push( m );
       }
@@ -5334,11 +5335,11 @@ class Node extends ParallelDOM {
       n = s.pop()!;
       l.push( n );
 
-      _.each( n._children, handleChild );
+      each( n._children, handleChild );
     }
 
     // ensure that there are no edges left, since then it would contain a circular reference
-    assert && assert( _.every( edges, children => _.every( children, final => false ) ), 'circular reference check' );
+    assert && assert( every( edges, children => every( children, final => false ) ), 'circular reference check' );
 
     return l;
   }
@@ -5347,7 +5348,7 @@ class Node extends ParallelDOM {
    * Returns whether this.addChild( child ) will not cause circular references.
    */
   public canAddChild( child: Node ): boolean {
-    if ( this === child || _.includes( this._children, child ) ) {
+    if ( this === child || includes( this._children, child ) ) {
       return false;
     }
 
@@ -5357,9 +5358,9 @@ class Node extends ParallelDOM {
     const s: Node[] = [];
     const l: Node[] = [];
     let n: Node;
-    _.each( this.getConnectedNodes().concat( child.getConnectedNodes() ), node => {
+    each( this.getConnectedNodes().concat( child.getConnectedNodes() ), node => {
       edges[ node.id ] = {};
-      _.each( node._children, m => {
+      each( node._children, m => {
         edges[ node.id ][ m.id ] = true;
       } );
       if ( !node.parents.length && node !== child ) {
@@ -5369,7 +5370,7 @@ class Node extends ParallelDOM {
     edges[ this.id ][ child.id ] = true; // add in our 'new' edge
     function handleChild( m: Node ): void {
       delete edges[ n.id ][ m.id ];
-      if ( _.every( edges, children => !children[ m.id ] ) ) {
+      if ( every( edges, children => !children[ m.id ] ) ) {
         // there are no more edges to m
         s.push( m );
       }
@@ -5379,7 +5380,7 @@ class Node extends ParallelDOM {
       n = s.pop()!;
       l.push( n );
 
-      _.each( n._children, handleChild );
+      each( n._children, handleChild );
 
       // handle our new edge
       if ( n === this ) {
@@ -5388,7 +5389,7 @@ class Node extends ParallelDOM {
     }
 
     // ensure that there are no edges left, since then it would contain a circular reference
-    return _.every( edges, children => _.every( children, final => false ) );
+    return every( edges, children => every( children, final => false ) );
   }
 
   /**
@@ -5485,7 +5486,7 @@ class Node extends ParallelDOM {
               // Filters shouldn't be too often, so less concerned about the GC here (and this is so much easier to read).
               // Performance bottleneck for not using this fallback style, so we're allowing it for Chrome even though
               // the visual differences may be present, see https://github.com/phetsims/scenery/issues/1139
-              if ( Features.canvasFilter && _.every( child._filters, filter => filter.isDOMCompatible() ) ) {
+              if ( Features.canvasFilter && every( child._filters, filter => filter.isDOMCompatible() ) ) {
                 wrapper.context.filter = child._filters.map( filter => filter.getCSSFilterString() ).join( ' ' );
                 setFilter = true;
               }
@@ -5729,7 +5730,7 @@ class Node extends ParallelDOM {
    * Removes an Instance reference from our array. (scenery-internal)
    */
   public removeInstance( instance: Instance ): void {
-    const index = _.indexOf( this._instances, instance );
+    const index = indexOf( this._instances, instance );
     assert && assert( index !== -1, 'Cannot remove a Instance from a Node if it was not there' );
     this._instances.splice( index, 1 );
 
@@ -5788,7 +5789,7 @@ class Node extends ParallelDOM {
    * Removes a Display reference from our array. (scenery-internal)
    */
   public removeRootedDisplay( display: Display ): void {
-    const index = _.indexOf( this._rootedDisplays, display );
+    const index = indexOf( this._rootedDisplays, display );
     assert && assert( index !== -1, 'Cannot remove a Display from a Node if it was not there' );
     this._rootedDisplays.splice( index, 1 );
 
@@ -5808,7 +5809,7 @@ class Node extends ParallelDOM {
     }
 
     // do not allow duplicate Displays to get collected infinitely
-    return _.uniq( displays );
+    return uniq( displays );
   }
 
   /**
@@ -5816,7 +5817,7 @@ class Node extends ParallelDOM {
    * collected all rooted Displays along the way.
    */
   public getConnectedDisplays(): Display[] {
-    return _.uniq( this.getRecursiveConnectedDisplays( [] ) );
+    return uniq( this.getRecursiveConnectedDisplays( [] ) );
   }
 
   /*---------------------------------------------------------------------------*
@@ -6128,7 +6129,7 @@ class Node extends ParallelDOM {
    * Removes the drawable from our list of drawables to notify of visual changes. (scenery-internal)
    */
   public detachDrawable( drawable: Drawable ): this {
-    const index = _.indexOf( this._drawables, drawable );
+    const index = indexOf( this._drawables, drawable );
 
     assert && assert( index >= 0, 'Invalid operation: trying to detach a non-referenced drawable' );
 
@@ -6165,11 +6166,11 @@ class Node extends ParallelDOM {
       'Extra prototype on Node options object is a code smell' );
 
     // @ts-expect-error
-    assert && assert( _.filter( [ 'translation', 'x', 'left', 'right', 'centerX', 'centerTop', 'rightTop', 'leftCenter', 'center', 'rightCenter', 'leftBottom', 'centerBottom', 'rightBottom' ], key => options[ key ] !== undefined ).length <= 1,
+    assert && assert( lodashFilter( [ 'translation', 'x', 'left', 'right', 'centerX', 'centerTop', 'rightTop', 'leftCenter', 'center', 'rightCenter', 'leftBottom', 'centerBottom', 'rightBottom' ], key => options[ key ] !== undefined ).length <= 1,
       `More than one mutation on this Node set the x component, check ${Object.keys( options ).join( ',' )}` );
 
     // @ts-expect-error
-    assert && assert( _.filter( [ 'translation', 'y', 'top', 'bottom', 'centerY', 'centerTop', 'rightTop', 'leftCenter', 'center', 'rightCenter', 'leftBottom', 'centerBottom', 'rightBottom' ], key => options[ key ] !== undefined ).length <= 1,
+    assert && assert( lodashFilter( [ 'translation', 'y', 'top', 'bottom', 'centerY', 'centerTop', 'rightTop', 'leftCenter', 'center', 'rightCenter', 'leftBottom', 'centerBottom', 'rightBottom' ], key => options[ key ] !== undefined ).length <= 1,
       `More than one mutation on this Node set the y component, check ${Object.keys( options ).join( ',' )}` );
 
     if ( assert && options.hasOwnProperty( 'enabled' ) && options.hasOwnProperty( 'enabledProperty' ) ) {

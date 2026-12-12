@@ -17,6 +17,7 @@ import Node, { type NodeOptions } from '../../scenery/js/nodes/Node.js';
 import Rectangle from '../../scenery/js/nodes/Rectangle.js';
 import assertNoAdditionalChildren from '../../scenery/js/util/assertNoAdditionalChildren.js';
 import type TPaint from '../../scenery/js/util/TPaint.js';
+import { includes } from 'lodash-es';
 
 // valid values for options.align
 const ALIGN_VALUES = [ 'left', 'center', 'right' ] as const;
@@ -90,7 +91,7 @@ export default class Panel extends Sizable( Node ) {
 
     const options = optionize3<PanelOptions, SelfOptions, SuperOptions>()( {}, DEFAULT_OPTIONS, providedOptions );
 
-    assert && assert( _.includes( ALIGN_VALUES, options.align ), `invalid align: ${options.align}` );
+    assert && assert( includes( ALIGN_VALUES, options.align ), `invalid align: ${options.align}` );
 
     super();
 

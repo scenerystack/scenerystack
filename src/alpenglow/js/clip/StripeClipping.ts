@@ -11,6 +11,7 @@ import Vector2 from '../../../dot/js/Vector2.js';
 import { alpenglow } from '../alpenglow.js';
 import { LinearEdge } from '../cag/LinearEdge.js';
 import { ClipSimplifier } from './ClipSimplifier.js';
+import { range } from 'lodash-es';
 
 export class StripeClipping {
 
@@ -151,7 +152,7 @@ export class StripeClipping {
     const basePoints = values.map( value => normal.timesScalar( value / normal.dot( normal ) ) );
     const perpPerp = perpendicular.dot( perpendicular );
 
-    const simplifiers = _.range( values.length + 1 ).map( () => new ClipSimplifier() );
+    const simplifiers = range( values.length + 1 ).map( () => new ClipSimplifier() );
 
     // TODO: export the bounds of each polygon (ignoring the fake corners)?
     // TODO: this is helpful, since currently we'll need to rasterize the "full" bounds?

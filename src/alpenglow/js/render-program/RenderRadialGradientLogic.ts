@@ -14,6 +14,7 @@ import type { RenderEvaluationContext } from './RenderEvaluationContext.js';
 import { RenderImage } from './RenderImage.js';
 
 import { RenderRadialGradientAccuracy } from './RenderRadialGradientAccuracy.js';
+import { every } from 'lodash-es';
 
 const scratchVectorA = new Vector2( 0, 0 );
 const fromPoly2 = ( p0: Vector2, p1: Vector2 ): Matrix3 => {
@@ -136,7 +137,7 @@ export class RenderRadialGradientLogic {
            this.kind === other.kind &&
            this.isSwapped === other.isSwapped &&
            this.ratios.length === other.ratios.length &&
-           _.every( this.ratios, ( ratio, i ) => Math.abs( ratio - other.ratios[ i ] ) < 1e-6 ) &&
+           every( this.ratios, ( ratio, i ) => Math.abs( ratio - other.ratios[ i ] ) < 1e-6 ) &&
            this.extend === other.extend &&
            this.accuracy === other.accuracy;
   }

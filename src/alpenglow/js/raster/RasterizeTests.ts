@@ -21,12 +21,13 @@ import { RenderStack } from '../render-program/RenderStack.js';
 import { CombinedRaster } from './CombinedRaster.js';
 import { Rasterize } from './Rasterize.js';
 import { RenderRadialGradientAccuracy } from '../render-program/RenderRadialGradientAccuracy.js';
+import { range } from 'lodash-es';
 
 QUnit.module( 'Rasterize' );
 
 QUnit.skip( 'split clip start end matches', assert => {
 
-  const colors = _.range( 0, 100 ).map( i => new RenderColor( new Vector4( i / 100, 0, 0, 1 ) ) );
+  const colors = range( 0, 100 ).map( i => new RenderColor( new Vector4( i / 100, 0, 0, 1 ) ) );
   const outputSize = 768 * 2;
 
   const pathB = new RenderPath( 'nonzero', [

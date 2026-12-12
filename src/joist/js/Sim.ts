@@ -44,7 +44,6 @@ import globalKeyStateTracker from '../../scenery/js/accessibility/globalKeyState
 import HighlightPath from '../../scenery/js/accessibility/HighlightPath.js';
 import voicingManager from '../../scenery/js/accessibility/voicing/voicingManager.js';
 import voicingUtteranceQueue from '../../scenery/js/accessibility/voicing/voicingUtteranceQueue.js';
-import '../../sherpa/lib/game-up-camera-1.0.0.js';
 import animatedPanZoomSingleton from '../../scenery/js/listeners/animatedPanZoomSingleton.js';
 import Node from '../../scenery/js/nodes/Node.js';
 import Color from '../../scenery/js/util/Color.js';
@@ -86,6 +85,7 @@ import LegendsOfLearningSupport from './thirdPartySupport/LegendsOfLearningSuppo
 import VoicingToolbar from './voicingToolbar/VoicingToolbar.js';
 import updateCheck from './updateCheck.js';
 import bcp47LocaleProperty from './i18n/bcp47LocaleProperty.js';
+import { each, flatten, isEqual, some, uniq } from 'lodash-es';
 
 // constants
 const SUPPORTS_GESTURE_DESCRIPTION = platform.android || platform.mobileSafari;
@@ -391,7 +391,7 @@ export default class Sim extends PhetioObject {
       const availableScreenBounds = new Bounds2( screenMinX, 0, width, screenHeight );
 
       // Layout each of the screens
-      _.each( this.screens, m => m.view.layout( availableScreenBounds ) );
+      each( this.screens, m => m.view.layout( availableScreenBounds ) );
 
       this.topLayer.children.forEach( child => {
         child.layout && child.layout( availableScreenBounds );
@@ -521,14 +521,14 @@ export default class Sim extends PhetioObject {
         const possibleScreenIndices = selectedSimScreens.map( screen => {
           return allSimScreens.indexOf( screen ) + 1;
         } );
-        const validValues = _.flatten( Combination.combinationsOf( possibleScreenIndices ).map( subset => Permutation.permutationsOf( subset ) ) )
+        const validValues = flatten( Combination.combinationsOf( possibleScreenIndices ).map( subset => Permutation.permutationsOf( subset ) ) )
           .filter( array => array.length > 0 ).sort();
 
         // Controls the subset (and order) of screens that appear to the user. Separate from the ?screens query parameter
         // for phet-io purposes. See https://github.com/phetsims/joist/issues/827
         this.availableScreensProperty = new Property( possibleScreenIndices, {
           tandem: screensTandem.createTandem( 'availableScreensProperty' ),
-          isValidValue: value => _.some( validValues, validValue => _.isEqual( value, validValue ) ),
+          isValidValue: value => some( validValues, validValue => isEqual( value, validValue ) ),
           phetioFeatured: true,
           phetioValueType: ArrayIO( NumberIO ),
           phetioDocumentation: 'Controls which screens are available, and the order they are displayed.'
@@ -584,7 +584,7 @@ export default class Sim extends PhetioObject {
       this.simNameProperty,
       this.selectedScreenProperty,
       JoistFluent.simTitleWithScreenNamePatternStringProperty,
-      ..._.uniq( this.screens.map( screen => screen.nameProperty ) ) // To support duplicate screens
+      ...uniq( this.screens.map( screen => screen.nameProperty ) ) // To support duplicate screens
 
       // We just need notifications on any of these changing, return args as a unique value to make sure listeners fire.
     ], () => {
@@ -640,7 +640,7 @@ export default class Sim extends PhetioObject {
                                                       'see https://github.com/phetsims/joist/issues/142' );
 
     this.supportsGestureDescription = phet.chipper.queryParameters.supportsInteractiveDescription && SUPPORTS_GESTURE_DESCRIPTION;
-    this.hasKeyboardHelpContent = _.some( this.simScreens, simScreen => !!simScreen.createKeyboardHelpNode );
+    this.hasKeyboardHelpContent = some( this.simScreens, simScreen => !!simScreen.createKeyboardHelpNode );
 
     assert && assert( !window.phet.joist.sim, 'Only supports one sim at a time' );
     window.phet.joist.sim = this;
@@ -787,7 +787,7 @@ export default class Sim extends PhetioObject {
 
   private finishInit( screens: AnyScreen[] ): void {
 
-    _.each( screens, screen => {
+    each( screens, screen => {
       screen.view.layerSplit = true;
       if ( !this.detachInactiveScreenViews ) {
         this.display.simulationRoot.addChild( screen.view );

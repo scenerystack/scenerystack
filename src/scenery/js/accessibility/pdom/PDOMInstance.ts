@@ -41,6 +41,7 @@ import { getPDOMFocusedNode } from '../pdomFocusProperty.js';
 import { PDOM_UNIQUE_ID_SEPARATOR } from './PDOM_UNIQUE_ID_SEPARATOR.js';
 import PDOMUniqueIdStrategy from './PDOMUniqueIdStrategy.js';
 import UNIQUE_ID_STRATEGY from './UNIQUE_ID_STRATEGY.js';
+import { every, find, flatten, includes } from 'lodash-es';
 
 // A type representing a fake instance, for some aggressive auditing (under ?assertslow)
 type FakeInstance = {
@@ -223,7 +224,7 @@ class PDOMInstance {
         this.relativeNodes.push( relativeNode );
 
         const pdomDisplays = relativeNode._pdomDisplaysInfo.pdomDisplays;
-        const isVisible = _.includes( pdomDisplays, display );
+        const isVisible = includes( pdomDisplays, display );
         this.relativeVisibilities.push( isVisible );
         if ( !isVisible ) {
           this.invisibleCount++;
@@ -389,7 +390,7 @@ class PDOMInstance {
    * @param index - Index into the relativeNodes array (which node had the notification)
    */
   private checkAccessibleDisplayVisibility( index: number ): void {
-    const isNodeVisible = _.includes( this.relativeNodes![ index ]._pdomDisplaysInfo.pdomDisplays, this.display );
+    const isNodeVisible = includes( this.relativeNodes![ index ]._pdomDisplaysInfo.pdomDisplays, this.display );
     const wasNodeVisible = this.relativeVisibilities[ index ];
 
     if ( isNodeVisible !== wasNodeVisible ) {
@@ -533,15 +534,15 @@ class PDOMInstance {
     // added to a single parent DOMElement (this PDOMInstance's PDOMPeer's primarySibling)
     let i = placeableSibling.childNodes.length - 1;
 
-    const focusedChildInstance = focusedTrail && _.find( this.children, child => focusedTrail.containsNode( child.peer!.node! ) );
+    const focusedChildInstance = focusedTrail && find( this.children, child => focusedTrail.containsNode( child.peer!.node! ) );
     if ( focusedChildInstance ) {
       // If there's a focused child instance, we need to make sure that its primarySibling is not detached from the DOM
       // (this has caused focus issues, see https://github.com/phetsims/my-solar-system/issues/142).
       // Since this doesn't happen often, we can just recompute the full order, and move every other element.
 
-      const desiredOrder = _.flatten( this.children.map( child => child.peer!.topLevelElements ) );
+      const desiredOrder = flatten( this.children.map( child => child.peer!.topLevelElements ) );
       const placeableChildElements = Array.from( placeableSibling.children ).filter( childElement => !this.peer!.isPrimaryContentWrapperElement( childElement ) );
-      const needsOrderChange = !_.every( desiredOrder, ( desiredElement, index ) => placeableChildElements[ index ] === desiredElement );
+      const needsOrderChange = !every( desiredOrder, ( desiredElement, index ) => placeableChildElements[ index ] === desiredElement );
 
       if ( needsOrderChange ) {
 
@@ -591,11 +592,11 @@ class PDOMInstance {
     }
 
     if ( assert ) {
-      const desiredOrder = _.flatten( this.children.map( child => child.peer!.topLevelElements ) );
+      const desiredOrder = flatten( this.children.map( child => child.peer!.topLevelElements ) );
       const placeableChildElements = Array.from( placeableSibling.children ).filter( childElement => !this.peer!.isPrimaryContentWrapperElement( childElement ) );
 
       // Verify the order
-      assert( _.every( desiredOrder, ( desiredElement, index ) => placeableChildElements[ index ] === desiredElement ) );
+      assert( every( desiredOrder, ( desiredElement, index ) => placeableChildElements[ index ] === desiredElement ) );
     }
 
     if ( UNIQUE_ID_STRATEGY === PDOMUniqueIdStrategy.INDICES ) {
@@ -758,7 +759,7 @@ class PDOMInstance {
    */
   private static createFakePDOMTree( rootNode: Node ): FakeInstance {
     function createFakeTree( node: Node ): object {
-      let fakeInstances = _.flatten( node.getEffectiveChildren().map( createFakeTree ) ) as FakeInstance[];
+      let fakeInstances = flatten( node.getEffectiveChildren().map( createFakeTree ) ) as FakeInstance[];
       if ( node.hasPDOMContent ) {
         fakeInstances = [ {
           node: node,

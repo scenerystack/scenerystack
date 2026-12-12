@@ -26,6 +26,7 @@ import { ParallelWorkgroupArray } from '../ParallelWorkgroupArray.js';
 import { ParallelKernel } from '../ParallelKernel.js';
 import { RasterChunkReduceData } from './RasterChunkReduceData.js';
 import { ParallelExecutor } from '../ParallelExecutor.js';
+import { range } from 'lodash-es';
 
 export class ParallelRasterInitialClip {
   public static async dispatch(
@@ -365,7 +366,7 @@ export class ParallelRasterInitialClip {
         ) );
       }
     }, () => ( {
-      reduces: new ParallelWorkgroupArray( _.range( 0, workgroupSize ).map( () => RasterChunkReducePair.INDETERMINATE ), RasterChunkReducePair.INDETERMINATE ),
+      reduces: new ParallelWorkgroupArray( range( 0, workgroupSize ).map( () => RasterChunkReducePair.INDETERMINATE ), RasterChunkReducePair.INDETERMINATE ),
       firstChunkIndex: new ParallelWorkgroupArray( [ 0 ], NaN ),
       atomicMaxFirstChunkIndex: 0
     } ), [ chunks, edges, clippedChunks, edgeClips, chunkReduces, debugFullChunkReduces ], workgroupSize );

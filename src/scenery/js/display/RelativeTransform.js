@@ -87,6 +87,7 @@
 import Matrix3 from '../../../dot/js/Matrix3.js';
 import cleanArray from '../../../phet-core/js/cleanArray.js';
 import scenery from '../scenery.js';
+import { indexOf } from 'lodash-es';
 
 class RelativeTransform {
   /**
@@ -314,7 +315,7 @@ class RelativeTransform {
     const before = this.hasAncestorListenerNeed();
 
     // TODO: replace with a 'remove' function call https://github.com/phetsims/scenery/issues/1581
-    this.relativeTransformListeners.splice( _.indexOf( this.relativeTransformListeners, listener ), 1 );
+    this.relativeTransformListeners.splice( indexOf( this.relativeTransformListeners, listener ), 1 );
     if ( before !== this.hasAncestorListenerNeed() ) {
       this.parent && this.parent.decrementTransformListenerChildren();
     }

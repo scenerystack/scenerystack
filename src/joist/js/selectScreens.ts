@@ -28,6 +28,7 @@ import { QueryStringMachine } from '../../query-string-machine/js/QueryStringMac
 import type HomeScreen from './HomeScreen.js';
 import joist from './joist.js';
 import { type AnyScreen } from './Screen.js';
+import { isEqual } from 'lodash-es';
 
 export type ScreenReturnType = {
   homeScreen: HomeScreen | null;
@@ -132,7 +133,7 @@ export default function selectScreens( allSimScreens: AnyScreen[],
   }
 
   // {boolean} indicates whether all possible screens have been created (order-independent)
-  const allScreensCreated = _.isEqual( new Set( allSimScreens ), new Set( selectedSimScreens ) ) &&
+  const allScreensCreated = isEqual( new Set( allSimScreens ), new Set( selectedSimScreens ) ) &&
                             ( allSimScreens.length > 1 ? !!homeScreen : true );
   return {
     homeScreen: homeScreen,

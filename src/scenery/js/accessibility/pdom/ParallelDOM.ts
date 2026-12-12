@@ -149,7 +149,7 @@ import assertMutuallyExclusiveOptions from '../../../../phet-core/js/assertMutua
 import optionize from '../../../../phet-core/js/optionize.js';
 import PickOptional from '../../../../phet-core/js/types/PickOptional.js';
 import StrictOmit from '../../../../phet-core/js/types/StrictOmit.js';
-import type { TemplateResult } from '../../../../sherpa/lib/lit-core-3.3.1.min.js';
+import type { TemplateResult } from 'lit';
 import isSettingPhetioStateProperty from '../../../../tandem/js/isSettingPhetioStateProperty.js';
 import PhetioObject, { PhetioObjectOptions } from '../../../../tandem/js/PhetioObject.js';
 import Tandem from '../../../../tandem/js/Tandem.js';
@@ -171,6 +171,7 @@ import PDOMUtils from './PDOMUtils.js';
 import { PEER_CONTAINER_PARENT } from './PEER_CONTAINER_PARENT.js';
 import { PEER_PRIMARY_SIBLING } from './PEER_PRIMARY_SIBLING.js';
 import responseGroupRegistry from './responseGroupRegistry.js';
+import { each, includes, indexOf, uniq } from 'lodash-es';
 
 const INPUT_TAG = PDOMUtils.TAGS.INPUT;
 const P_TAG = PDOMUtils.TAGS.P;
@@ -2484,10 +2485,10 @@ export default class ParallelDOM extends PhetioObject {
    * Remove an aria-labelledby association object, see addAriaLabelledbyAssociation for more details
    */
   public removeAriaLabelledbyAssociation( associationObject: Association ): void {
-    assert && assert( _.includes( this._ariaLabelledbyAssociations, associationObject ) );
+    assert && assert( includes( this._ariaLabelledbyAssociations, associationObject ) );
 
     // remove the
-    const removedObject = this._ariaLabelledbyAssociations.splice( _.indexOf( this._ariaLabelledbyAssociations, associationObject ), 1 );
+    const removedObject = this._ariaLabelledbyAssociations.splice( indexOf( this._ariaLabelledbyAssociations, associationObject ), 1 );
 
     // remove the reference from the other Node back to this Node because we don't need it anymore
     removedObject[ 0 ].otherNode.removeNodeThatIsAriaLabelledByThisNode( this as unknown as Node );
@@ -2499,7 +2500,7 @@ export default class ParallelDOM extends PhetioObject {
    * Remove the reference to the Node that is using this Node's ID as an aria-labelledby value (scenery-internal)
    */
   public removeNodeThatIsAriaLabelledByThisNode( node: Node ): void {
-    const indexOfNode = _.indexOf( this._nodesThatAreAriaLabelledbyThisNode, node );
+    const indexOfNode = indexOf( this._nodesThatAreAriaLabelledbyThisNode, node );
     assert && assert( indexOfNode >= 0 );
     this._nodesThatAreAriaLabelledbyThisNode.splice( indexOfNode, 1 );
   }
@@ -2593,7 +2594,7 @@ export default class ParallelDOM extends PhetioObject {
    * list of HTML ids, and not just a single id, see https://www.w3.org/WAI/GL/wiki/Using_aria-labelledby_to_concatenate_a_label_from_several_text_nodes
    */
   public addAriaDescribedbyAssociation( associationObject: Association ): void {
-    assert && assert( !_.includes( this._ariaDescribedbyAssociations, associationObject ), 'describedby association already registed' );
+    assert && assert( !includes( this._ariaDescribedbyAssociations, associationObject ), 'describedby association already registed' );
 
     this._ariaDescribedbyAssociations.push( associationObject ); // Keep track of this association.
 
@@ -2609,17 +2610,17 @@ export default class ParallelDOM extends PhetioObject {
    * Is this object already in the describedby association list
    */
   public hasAriaDescribedbyAssociation( associationObject: Association ): boolean {
-    return _.includes( this._ariaDescribedbyAssociations, associationObject );
+    return includes( this._ariaDescribedbyAssociations, associationObject );
   }
 
   /**
    * Remove an aria-describedby association object, see addAriaDescribedbyAssociation for more details
    */
   public removeAriaDescribedbyAssociation( associationObject: Association ): void {
-    assert && assert( _.includes( this._ariaDescribedbyAssociations, associationObject ) );
+    assert && assert( includes( this._ariaDescribedbyAssociations, associationObject ) );
 
     // remove the
-    const removedObject = this._ariaDescribedbyAssociations.splice( _.indexOf( this._ariaDescribedbyAssociations, associationObject ), 1 );
+    const removedObject = this._ariaDescribedbyAssociations.splice( indexOf( this._ariaDescribedbyAssociations, associationObject ), 1 );
 
     // remove the reference from the other Node back to this Node because we don't need it anymore
     removedObject[ 0 ].otherNode.removeNodeThatIsAriaDescribedByThisNode( this as unknown as Node );
@@ -2631,7 +2632,7 @@ export default class ParallelDOM extends PhetioObject {
    * Remove the reference to the Node that is using this Node's ID as an aria-describedby value (scenery-internal)
    */
   public removeNodeThatIsAriaDescribedByThisNode( node: Node ): void {
-    const indexOfNode = _.indexOf( this._nodesThatAreAriaDescribedbyThisNode, node );
+    const indexOfNode = indexOf( this._nodesThatAreAriaDescribedbyThisNode, node );
     assert && assert( indexOfNode >= 0 );
     this._nodesThatAreAriaDescribedbyThisNode.splice( indexOfNode, 1 );
   }
@@ -2740,10 +2741,10 @@ export default class ParallelDOM extends PhetioObject {
    * Remove an aria-activeDescendant association object, see addActiveDescendantAssociation for more details
    */
   public removeActiveDescendantAssociation( associationObject: Association ): void {
-    assert && assert( _.includes( this._activeDescendantAssociations, associationObject ) );
+    assert && assert( includes( this._activeDescendantAssociations, associationObject ) );
 
     // remove the
-    const removedObject = this._activeDescendantAssociations.splice( _.indexOf( this._activeDescendantAssociations, associationObject ), 1 );
+    const removedObject = this._activeDescendantAssociations.splice( indexOf( this._activeDescendantAssociations, associationObject ), 1 );
 
     // remove the reference from the other Node back to this Node because we don't need it anymore
     removedObject[ 0 ].otherNode.removeNodeThatIsActiveDescendantThisNode( this as unknown as Node );
@@ -2755,7 +2756,7 @@ export default class ParallelDOM extends PhetioObject {
    * Remove the reference to the Node that is using this Node's ID as an aria-activeDescendant value (scenery-internal)
    */
   private removeNodeThatIsActiveDescendantThisNode( node: Node ): void {
-    const indexOfNode = _.indexOf( this._nodesThatAreActiveDescendantToThisNode, node );
+    const indexOfNode = indexOf( this._nodesThatAreActiveDescendantToThisNode, node );
     assert && assert( indexOfNode >= 0 );
     this._nodesThatAreActiveDescendantToThisNode.splice( indexOfNode, 1 );
 
@@ -2858,8 +2859,8 @@ export default class ParallelDOM extends PhetioObject {
         assert && assert( node === null || node instanceof ParallelDOM,
           `Elements of pdomOrder should be either a Node or null. Element at index ${index} is: ${node}` );
       } );
-      assert && assert( ( this as unknown as Node ).getTrails( node => _.includes( pdomOrder, node ) ).length === 0, 'pdomOrder should not include any ancestors or the Node itself' );
-      assert && assert( pdomOrder.length === _.uniq( pdomOrder ).length, 'pdomOrder does not allow duplicate Nodes' );
+      assert && assert( ( this as unknown as Node ).getTrails( node => includes( pdomOrder, node ) ).length === 0, 'pdomOrder should not include any ancestors or the Node itself' );
+      assert && assert( pdomOrder.length === uniq( pdomOrder ).length, 'pdomOrder does not allow duplicate Nodes' );
     }
 
     // First a comparison to see if the order is switching to or from null
@@ -2991,7 +2992,7 @@ export default class ParallelDOM extends PhetioObject {
     }
 
     affirm( !nodesArray.some( node => pdomOrder.includes( node ) ), 'a Node is already in the pdomOrder' );
-    affirm( nodesArray.length === _.uniq( nodesArray ).length, 'nodes contains duplicates' );
+    affirm( nodesArray.length === uniq( nodesArray ).length, 'nodes contains duplicates' );
 
     pdomOrder.splice( index, 0, ...nodesArray );
     this.setPDOMOrder( pdomOrder );
@@ -3148,7 +3149,7 @@ export default class ParallelDOM extends PhetioObject {
    * value is converted to string since input values are generally string for HTML.
    */
   public setInputValue( inputValue: PDOMValueType | number | null ): void {
-    assert && this._tagName && assert( _.includes( FORM_ELEMENTS, this._tagName.toUpperCase() ), 'dom element must be a form element to support value' );
+    assert && this._tagName && assert( includes( FORM_ELEMENTS, this._tagName.toUpperCase() ), 'dom element must be a form element to support value' );
 
     if ( inputValue !== this._inputValue ) {
       if ( isTReadOnlyProperty( this._inputValue ) && !this._inputValue.isDisposed ) {
@@ -3868,7 +3869,7 @@ export default class ParallelDOM extends PhetioObject {
       // otherwise we could end up having multiple references to the same trail (which should be disallowed).
       let pruneCount = 0;
       // count the number of times our Node appears in the pruneStack
-      _.each( pruneStack, pruneNode => {
+      each( pruneStack, pruneNode => {
         if ( node === pruneNode ) {
           pruneCount++;
         }
@@ -3898,11 +3899,11 @@ export default class ParallelDOM extends PhetioObject {
 
       // Visiting trails to ordered Nodes.
       // @ts-expect-error
-      _.each( arrayPDOMOrder, ( descendant: Node ) => {
+      each( arrayPDOMOrder, ( descendant: Node ) => {
         // Find all descendant references to the Node.
         // NOTE: We are not reordering trails (due to descendant constraints) if there is more than one instance for
         // this descendant Node.
-        _.each( node.getLeafTrailsTo( descendant ), descendantTrail => {
+        each( node.getLeafTrailsTo( descendant ), descendantTrail => {
           descendantTrail.removeAncestor(); // strip off 'node', so that we handle only children
 
           // same as the normal order, but adding a full trail (since we may be referencing a descendant Node)
@@ -3923,7 +3924,7 @@ export default class ParallelDOM extends PhetioObject {
       }
 
       // pop focused Nodes from the stack (that were added above)
-      _.each( arrayPDOMOrder, () => {
+      each( arrayPDOMOrder, () => {
         pruneStack.pop();
       } );
 
@@ -3970,7 +3971,7 @@ export default class ParallelDOM extends PhetioObject {
       // Prune the search (because milliseconds don't grow on trees, even if we do have assertions enabled)
       if ( descendant._rendererSummary.hasNoPDOM() ) { return; }
 
-      descendant.pdomOrder && assert( descendant.getTrails( node => _.includes( descendant.pdomOrder, node ) ).length === 0, 'pdomOrder should not include any ancestors or the Node itself' );
+      descendant.pdomOrder && assert( descendant.getTrails( node => includes( descendant.pdomOrder, node ) ).length === 0, 'pdomOrder should not include any ancestors or the Node itself' );
     } )( node );
 
     assert && PDOMTree.auditNodeForPDOMCycles( this as unknown as Node );
@@ -4058,7 +4059,7 @@ export default class ParallelDOM extends PhetioObject {
    * Removes a PDOMInstance reference from our array. (scenery-internal)
    */
   public removePDOMInstance( pdomInstance: PDOMInstance ): void {
-    const index = _.indexOf( this._pdomInstances, pdomInstance );
+    const index = indexOf( this._pdomInstances, pdomInstance );
     assert && assert( index !== -1, 'Cannot remove a PDOMInstance from a Node if it was not there' );
     this._pdomInstances.splice( index, 1 );
   }

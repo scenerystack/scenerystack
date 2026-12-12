@@ -593,7 +593,7 @@
       isValidValue: function( value ) {
 
         // screen indices cannot be duplicated
-        return value === null || ( value.length === _.uniq( value ).length && value.length > 0 );
+        return value === null || ( value.length === new Set( value ).size && value.length > 0 );
       },
       public: true
     },
@@ -1086,7 +1086,7 @@
     // phet.log && phet.log( 'You lose', { color: 'red' } );
     if ( window.phet.chipper.queryParameters.log ) {
       window.phet.log = function( message, options ) {
-        options = _.assignIn( {
+        options = Object.assign( {
           color: '#009900' // green
         }, options );
         console.log( `%c${message}`, `color: ${options.color}` ); // green
@@ -1310,7 +1310,7 @@
      * @param {Object} [options] - Specific object results sent to CT.
      */
     window.phet.chipper.reportContinuousTestResult = options => {
-      window.parent && window.parent.postMessage( JSON.stringify( _.assignIn( {
+      window.parent && window.parent.postMessage( JSON.stringify( Object.assign( {
         continuousTest: JSON.parse( phet.chipper.queryParameters.continuousTest ),
         url: window.location.href
       }, options ) ), '*' );
@@ -1415,7 +1415,7 @@
             assert && assert( Array.isArray( simFeatureValue ), `array value expected for ${simFeatureName}` );
 
             // At this time, all arrays are assumed to only support strings
-            assert && assert( _.every( simFeatureValue, value => typeof value === 'string' ), `string entry expected for ${simFeatureName}` );
+            assert && assert( simFeatureValue.every( value => typeof value === 'string' ), `string entry expected for ${simFeatureName}` );
           }
         }
       } );

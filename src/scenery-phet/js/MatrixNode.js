@@ -27,6 +27,7 @@ import Node from '../../scenery/js/nodes/Node.js';
 import Path from '../../scenery/js/nodes/Path.js';
 import Text from '../../scenery/js/nodes/Text.js';
 import sceneryPhet from './sceneryPhet.js';
+import { every } from 'lodash-es';
 
 class MatrixNode extends Node {
 
@@ -37,9 +38,9 @@ class MatrixNode extends Node {
   constructor( matrix, options ) {
 
     assert && assert( Array.isArray( matrix ) && matrix.length > 0, 'matrix must be an array with length > 0' );
-    assert && assert( _.every( matrix, row => Array.isArray( row ) && row.length > 0 ), 'each element of matrix must be an array with length > 0' );
-    assert && assert( _.every( matrix, row => row.length === matrix[ 0 ].length ), 'each row of the matrix must have the same number of values' );
-    assert && assert( _.every( matrix, row => _.every( row, value => ( typeof value === 'number' || typeof value === 'string' ) ) ), 'all values must be numbers or strings' );
+    assert && assert( every( matrix, row => Array.isArray( row ) && row.length > 0 ), 'each element of matrix must be an array with length > 0' );
+    assert && assert( every( matrix, row => row.length === matrix[ 0 ].length ), 'each row of the matrix must have the same number of values' );
+    assert && assert( every( matrix, row => every( row, value => ( typeof value === 'number' || typeof value === 'string' ) ) ), 'all values must be numbers or strings' );
 
     options = merge( {
       font: new PhetFont( 20 ), // font for the values

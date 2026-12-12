@@ -13,6 +13,7 @@ import Shape from '../../../kite/js/Shape.js';
 import { alpenglow } from '../alpenglow.js';
 import { ClipSimplifier } from '../clip/ClipSimplifier.js';
 import { arePointsCollinear } from '../../../dot/js/util/arePointsCollinear.js';
+import { sum as lodashSum } from 'lodash-es';
 
 export class LinearEdge {
 
@@ -498,7 +499,7 @@ export class LinearEdge {
 
   public static validateStartEndMatches( edges: LinearEdge[] ): void {
     if ( assertSlow ) {
-      const zero = _.sum( edges.map( e => e.getLineIntegralZero() ) );
+      const zero = lodashSum( edges.map( e => e.getLineIntegralZero() ) );
       assertSlow( Math.abs( zero ) < 1e-5, `Ensure we are effectively closed: ${zero}` );
 
       // Ensure that each point's 'starts' and 'ends' matches precisely

@@ -63,6 +63,7 @@ import MarginLayoutCell from '../../layout/constraints/MarginLayoutCell.js';
 import Node, { REQUIRES_BOUNDS_OPTION_KEYS } from '../../nodes/Node.js';
 import scenery from '../../scenery.js';
 import { SIZABLE_OPTION_KEYS } from '../../layout/Sizable.js';
+import { isEqual, omit, pick } from 'lodash-es';
 
 // GridBox-specific options that can be passed in the constructor or mutate() call.
 const GRIDBOX_OPTION_KEYS = [
@@ -178,8 +179,8 @@ export default class GridBox extends LayoutNode<GridConstraint> {
     this.childInsertedEmitter.addListener( this.onChildInserted );
     this.childRemovedEmitter.addListener( this.onChildRemoved );
 
-    const nonBoundsOptions = _.omit( options, REQUIRES_BOUNDS_OPTION_KEYS ) as LayoutNodeOptions;
-    const boundsOptions = _.pick( options, REQUIRES_BOUNDS_OPTION_KEYS ) as LayoutNodeOptions;
+    const nonBoundsOptions = omit( options, REQUIRES_BOUNDS_OPTION_KEYS ) as LayoutNodeOptions;
+    const boundsOptions = pick( options, REQUIRES_BOUNDS_OPTION_KEYS ) as LayoutNodeOptions;
 
     // Before we layout, do non-bounds-related changes (in case we have resize:false), and prevent layout for
     // performance gains.
@@ -487,7 +488,7 @@ export default class GridBox extends LayoutNode<GridConstraint> {
     super.setChildren( children );
     this._autoLockCount--;
 
-    if ( !_.isEqual( oldChildren, children ) ) {
+    if ( !isEqual( oldChildren, children ) ) {
       this.updateAllAutoLines();
     }
 

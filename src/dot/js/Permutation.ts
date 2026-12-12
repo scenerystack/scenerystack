@@ -8,6 +8,7 @@
 
 import dot from './dot.js';
 import { rangeInclusive } from './util/rangeInclusive.js';
+import { isEqual } from 'lodash-es';
 
 class Permutation {
 
@@ -77,7 +78,7 @@ class Permutation {
   }
 
   public equals( permutation: Permutation ): boolean {
-    return this.indices.length === permutation.indices.length && _.isEqual( this.indices, permutation.indices );
+    return this.indices.length === permutation.indices.length && isEqual( this.indices, permutation.indices );
   }
 
   /**

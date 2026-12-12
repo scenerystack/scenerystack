@@ -7,6 +7,7 @@
  */
 
 import dot from './dot.js';
+import { isEqual, range } from 'lodash-es';
 
 class Combination {
 
@@ -42,7 +43,7 @@ class Combination {
   }
 
   public getIncludedIndices(): number[] {
-    return _.range( 0, this.size() ).filter( i => this.inclusions[ i ] );
+    return range( 0, this.size() ).filter( i => this.inclusions[ i ] );
   }
 
   public toString(): string {
@@ -50,21 +51,21 @@ class Combination {
   }
 
   public equals( combination: Combination ): boolean {
-    return this.inclusions.length === combination.inclusions.length && _.isEqual( this.inclusions, combination.inclusions );
+    return this.inclusions.length === combination.inclusions.length && isEqual( this.inclusions, combination.inclusions );
   }
 
   /**
    * Creates an empty combination of a given size.
    */
   public static empty( size: number ): Combination {
-    return new Combination( _.range( 0, size ).map( () => false ) );
+    return new Combination( range( 0, size ).map( () => false ) );
   }
 
   /**
    * Creates a full combination of a given size.
    */
   public static full( size: number ): Combination {
-    return new Combination( _.range( 0, size ).map( () => true ) );
+    return new Combination( range( 0, size ).map( () => true ) );
   }
 
   /**

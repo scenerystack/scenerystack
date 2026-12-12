@@ -23,6 +23,7 @@ import type { RenderExecutor } from './RenderExecutor.js';
 import type { ByteEncoder } from '../webgpu/compute/ByteEncoder.js';
 import { clamp } from '../../../dot/js/util/clamp.js';
 import { roundSymmetric } from '../../../dot/js/util/roundSymmetric.js';
+import { constant, range, sum } from 'lodash-es';
 
 const emptyChildren: RenderProgram[] = [];
 
@@ -164,21 +165,21 @@ export class RenderImage extends RenderProgram {
     assert && assert( localBounds.minY < localBounds.maxY );
 
     // Splits for our image-space pixels
-    const horizontalSplitValues = _.range( localBounds.minX + 1, localBounds.maxX );
-    const verticalSplitValues = _.range( localBounds.minY + 1, localBounds.maxY );
+    const horizontalSplitValues = range( localBounds.minX + 1, localBounds.maxX );
+    const verticalSplitValues = range( localBounds.minY + 1, localBounds.maxY );
     const horizontalCount = horizontalSplitValues.length + 1;
     const verticalCount = verticalSplitValues.length + 1;
 
     // TODO: GRID clip, OR even more optimized stripe clips? (or wait... do we not burn much by stripe clipping unused regions?)
     const rows = verticalSplitValues.length ? localFace.getStripeLineClip( Vector2.Y_UNIT, verticalSplitValues, context.getCenterX() ) : [ localFace ];
 
-    assertSlow && assertSlow( Math.abs( localFace.getArea() - _.sum( rows.map( f => f.getArea() ) ) ) < 1e-6 );
+    assertSlow && assertSlow( Math.abs( localFace.getArea() - sum( rows.map( f => f.getArea() ) ) ) < 1e-6 );
 
     const areas: number[][] = [];
     const pixelFaces = rows.map( face => {
       const row = horizontalSplitValues.length ? face.getStripeLineClip( Vector2.X_UNIT, horizontalSplitValues, context.getCenterY() ) : [ face ];
 
-      assertSlow && assertSlow( Math.abs( face.getArea() - _.sum( row.map( f => f.getArea() ) ) ) < 1e-6 );
+      assertSlow && assertSlow( Math.abs( face.getArea() - sum( row.map( f => f.getArea() ) ) ) < 1e-6 );
 
       areas.push( row.map( face => face.getArea() ) );
       return row;
@@ -336,8 +337,8 @@ export class RenderImage extends RenderProgram {
       width: imageable.width,
       height: imageable.height,
       isFullyOpaque: imageable.isFullyOpaque,
-      data: _.range( 0, imageable.height ).flatMap( y => {
-        return _.range( 0, imageable.width ).flatMap( x => {
+      data: range( 0, imageable.height ).flatMap( y => {
+        return range( 0, imageable.width ).flatMap( x => {
           const color = imageable.evaluate( x, y );
           return [
             color.x,
@@ -490,7 +491,7 @@ export class RenderImageLogic {
           ( face: ClippableFace, x: number, y: number, px: number, py: number, area: number ) => {
             return area;
           },
-          _.constant( 1 )
+          constant( 1 )
         );
       }
       case RenderResampleType.AnalyticBilinear: {
@@ -501,7 +502,7 @@ export class RenderImageLogic {
           ( face: ClippableFace, x: number, y: number, px: number, py: number, area: number ) => {
             return face.getBilinearFiltered( x, y, px, py );
           },
-          _.constant( 0.25 )
+          constant( 0.25 )
         );
       }
       case RenderResampleType.AnalyticMitchellNetravali: {

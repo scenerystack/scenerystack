@@ -21,6 +21,7 @@ import { lineSegmentIntersection } from './util/lineSegmentIntersection.js';
 import { pointInCircleFromPoints } from './util/pointInCircleFromPoints.js';
 import { triangleAreaSigned } from './util/triangleAreaSigned.js';
 import Vector2 from './Vector2.js';
+import { includes } from 'lodash-es';
 
 class DelaunayTriangulation {
   /**
@@ -642,7 +643,7 @@ class DelaunayTriangulation {
   legalizeEdge( edge ) {
     // Checking each edge to see if it isn't in our triangulation anymore (or can't be illegal because it doesn't
     // have multiple triangles) helps a lot.
-    if ( !_.includes( this.edges, edge ) || edge.triangles.length !== 2 || edge.isConstrained ) {
+    if ( !includes( this.edges, edge ) || edge.triangles.length !== 2 || edge.isConstrained ) {
       return;
     }
 
@@ -855,7 +856,7 @@ class Edge {
    */
   removeTriangle( triangle ) {
     assert && assert( triangle instanceof Triangle );
-    assert && assert( _.includes( this.triangles, triangle ) );
+    assert && assert( includes( this.triangles, triangle ) );
 
     arrayRemove( this.triangles, triangle );
   }

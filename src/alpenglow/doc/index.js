@@ -1,32 +1,13 @@
 // Copyright 2023, University of Colorado Boulder
 
-// This file loads transpiled code from the simstack project's dist/, so it only works inside totality. See https://github.com/phetsims/totality/issues/880
-/* eslint-disable phet/no-import-outside-scenerystack */
-
 // @author Jonathan Olson (PhET Interactive Simulations)
 
-let alpenglow;
-let ArrowNode;
-let scenery;
-let kite;
-let dot;
-
-// If we loaded phet-lib, use that copy
-if ( window.usePhetLib ) {
-  alpenglow = window.phet.alpenglow;
-  ArrowNode = window.phet.sceneryPhet.ArrowNode;
-  scenery = window.phet.scenery;
-  kite = window.phet.kite;
-  dot = window.phet.dot;
-}
-// Otherwise, load from our transpilation (assuming for development mode)
-else {
-  alpenglow = ( await import( '../../../../simstack/dist/js/scenerystack/src/alpenglow/js/main.js' ) ).default; // eslint-disable-line phet/bad-sim-text
-  ArrowNode = ( await import( '../../../../simstack/dist/js/scenerystack/src/scenery-phet/js/ArrowNode.js' ) ).default; // eslint-disable-line phet/bad-sim-text
-  scenery = ( await import( '../../../../simstack/dist/js/scenerystack/src/scenery/js/main.js' ) ).default; // eslint-disable-line phet/bad-sim-text
-  kite = ( await import( '../../../../simstack/dist/js/scenerystack/src/kite/js/main.js' ) ).default; // eslint-disable-line phet/bad-sim-text
-  dot = ( await import( '../../../../simstack/dist/js/scenerystack/src/dot/js/main.js' ) ).default; // eslint-disable-line phet/bad-sim-text
-}
+// The page loads the published SceneryStack package and maps it to these namespaces
+const alpenglow = window.phet.alpenglow;
+const ArrowNode = window.phet.sceneryPhet.ArrowNode;
+const scenery = window.phet.scenery;
+const kite = window.phet.kite;
+const dot = window.phet.dot;
 
 const Node = scenery.Node;
 const Display = scenery.Display;

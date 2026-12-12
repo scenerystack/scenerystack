@@ -13,6 +13,7 @@ import { getArrayType, I32Add, U32Add, Vec2uAdd, Vec2uBic } from '../../compute/
 import { u32S } from '../../wgsl/WGSLString.js';
 import { Routine } from '../../compute/Routine.js';
 import { Procedure } from '../../compute/Procedure.js';
+import { range } from 'lodash-es';
 
 QUnit.module( 'ReduceModuleTests' );
 
@@ -52,7 +53,7 @@ const testReduceModule = <T>( options: ReduceModuleTestOptions<T> ) => {
 
     const procedure = new Procedure( routine ).bindRemainingBuffers();
 
-    const inputValues = _.range( 0, options.inputSize ).map( () => options.binaryOp.type.generateRandom( false ) );
+    const inputValues = range( 0, options.inputSize ).map( () => options.binaryOp.type.generateRandom( false ) );
     const expectedValues = [ inputValues.reduce( ( a, b ) => options.binaryOp.apply( a, b ), options.binaryOp.identity ) ];
     const actualValues = await procedure.standaloneExecute( deviceContext, inputValues );
 

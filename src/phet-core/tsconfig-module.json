@@ -11,9 +11,6 @@
   "references": [
     {
       "path": "../perennial-alias/js/browser-and-node/tsconfig.json"
-    },
-    {
-      "path": "../sherpa/tsconfig-lodash.json"
     }
   ]
 }

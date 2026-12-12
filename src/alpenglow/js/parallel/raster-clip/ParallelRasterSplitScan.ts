@@ -19,6 +19,7 @@ import { ParallelWorkgroupArray } from '../ParallelWorkgroupArray.js';
 import { ParallelKernel } from '../ParallelKernel.js';
 import { ParallelUtils } from '../ParallelUtils.js';
 import { ParallelExecutor } from '../ParallelExecutor.js';
+import { range } from 'lodash-es';
 
 export class ParallelRasterSplitScan {
   public static async dispatch(
@@ -152,7 +153,7 @@ export class ParallelRasterSplitScan {
         }
       }
     }, () => ( {
-      reduces: new ParallelWorkgroupArray( _.range( 0, workgroupSize ).map( () => RasterSplitReduceData.INDETERMINATE ), RasterSplitReduceData.INDETERMINATE ),
+      reduces: new ParallelWorkgroupArray( range( 0, workgroupSize ).map( () => RasterSplitReduceData.INDETERMINATE ), RasterSplitReduceData.INDETERMINATE ),
       baseIndices: new ParallelWorkgroupArray( [ 0, 0 ], 0 )
     } ), [ clippedChunks, splitReduces0, splitReduces1, splitReduces2, reducibleChunks, completeChunks, debugReduces ], workgroupSize );
 

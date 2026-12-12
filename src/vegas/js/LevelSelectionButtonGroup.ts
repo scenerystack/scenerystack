@@ -30,6 +30,7 @@ import Node, { NodeOptions } from '../../scenery/js/nodes/Node.js';
 import { PushButtonListener } from '../../sun/js/buttons/PushButtonModel.js';
 import Tandem from '../../tandem/js/Tandem.js';
 import LevelSelectionButton, { LevelSelectionButtonOptions } from './LevelSelectionButton.js';
+import { every } from 'lodash-es';
 
 // Describes one LevelSelectionButton
 export type LevelSelectionButtonGroupItem = {
@@ -150,7 +151,7 @@ export default class LevelSelectionButtonGroup extends Node {
     // While options.gameLevels is required, this guard is provided for .js sims that do not comply.
     if ( options.gameLevels ) {
       affirm( options.gameLevels.length > 0, 'at least 1 gameLevel must be visible' );
-      affirm( _.every( options.gameLevels, gameLevel => ( Number.isInteger( gameLevel ) && gameLevel > 0 ) ),
+      affirm( every( options.gameLevels, gameLevel => ( Number.isInteger( gameLevel ) && gameLevel > 0 ) ),
         'gameLevels must be positive integers' );
       buttons.forEach( ( button, index ) => {
         button.visible = options.gameLevels.includes( index + 1 );

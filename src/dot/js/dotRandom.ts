@@ -9,9 +9,10 @@
 
 import dot from './dot.js';
 import Random from './Random.js';
+import { hasIn } from 'lodash-es';
 
 const dotRandom = new Random( {
-  seed: _.hasIn( window, 'phet.chipper.queryParameters.randomSeed' ) ? window.phet.chipper.queryParameters.randomSeed : null
+  seed: hasIn( window, 'phet.chipper.queryParameters.randomSeed' ) ? window.phet.chipper.queryParameters.randomSeed : null
 } );
 
 dot.register( 'dotRandom', dotRandom );

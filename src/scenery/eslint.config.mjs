@@ -17,10 +17,7 @@ export default [
     },
     languageOptions: {
       globals: {
-        himalaya: 'readonly',
-        LineBreaker: 'readonly',
-        sceneryLog: 'readonly',
-        he: 'readonly'
+        sceneryLog: 'readonly'
       }
     }
   },

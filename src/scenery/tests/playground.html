@@ -18,14 +18,15 @@ an UI and Display made for visual testing and debugging.
   <!-- Before loading other things (that might error), create hooks to report errors/loads for continuous testing -->
   <script src="../../chipper/js/browser/sim-tests/pageload-connector.js"></script>
 
-  <script src="../../sherpa/lib/lodash-4.17.4.min.js"></script>
+  <!-- lodash, for the code on this page and for use in the console. The library source imports what it uses. The path
+       is relative so that the page needs no bundler to resolve it. -->
+  <script type="module">
+    import * as lodash from '../../../node_modules/lodash-es/lodash.js';
+
+    window._ = lodash;
+  </script>
 
   <script src="../../assert/js/assert.js"></script>
-  <script src="../../sherpa/lib/linebreak-1.1.0.js"></script>
-  <script src="../../sherpa/lib/paper-js-0.12.17.js"></script>
-  <script src="../../sherpa/lib/he-1.1.1.js"></script>
-  <script src="../../sherpa/lib/TextEncoderLite-3c9f6f0.js"></script>
-  <script src="../../sherpa/lib/base64-js-1.2.0.js"></script>
 
   <script type="text/javascript">
     window.assertions.enableAssert();
@@ -94,12 +95,12 @@ an UI and Display made for visual testing and debugging.
 
 <script type="module">
   /*eslint-disable*/ // TODO: fix lint https://github.com/phetsims/chipper/issues/1405
-  import '../../../../simstack/dist/js/scenerystack/src/scenery/js/main.js';
-  import '../../../../simstack/dist/js/scenerystack/src/phet-core/js/main.js';
-  import '../../../../simstack/dist/js/scenerystack/src/axon/js/main.js';
-  import '../../../../simstack/dist/js/scenerystack/src/dot/js/main.js';
-  import '../../../../simstack/dist/js/scenerystack/src/kite/js/main.js';
-  import '../../../../simstack/dist/js/scenerystack/src/utterance-queue/js/main.js';
+  import '../../scenery/js/main.js';
+  import '../../phet-core/js/main.js';
+  import '../../axon/js/main.js';
+  import '../../dot/js/main.js';
+  import '../../kite/js/main.js';
+  import '../../utterance-queue/js/main.js';
 
   console.log( 'loaded' );
 
@@ -352,9 +353,9 @@ an UI and Display made for visual testing and debugging.
 
   window.displayTest = function() {
     setTimeout( async function() {
-      const GridBox = ( await import( '../../../../simstack/dist/js/scenerystack/src/scenery/js/layout/nodes/GridBox.js' ) ).default;
-      const Rectangle = ( await import( '../../../../simstack/dist/js/scenerystack/src/scenery/js/nodes/Rectangle.js' ) ).default;
-      const Color = ( await import( '../../../../simstack/dist/js/scenerystack/src/scenery/js/util/Color.js' ) ).default;
+      const GridBox = ( await import( '../../scenery/js/layout/nodes/GridBox.js' ) ).default;
+      const Rectangle = ( await import( '../../scenery/js/nodes/Rectangle.js' ) ).default;
+      const Color = ( await import( '../../scenery/js/util/Color.js' ) ).default;
 
       const colors = [
         new Color( 62, 171, 3 ),
@@ -601,11 +602,11 @@ an UI and Display made for visual testing and debugging.
 
 
   window.snapshot = async () => {
-    await import( '../../../../simstack/dist/js/scenerystack/src/scenery/js/main.js' );
-    const scenery = ( await import( '../../../../simstack/dist/js/scenerystack/src/scenery/js/scenery.js' ) ).default;
+    await import( '../../scenery/js/main.js' );
+    const scenery = ( await import( '../../scenery/js/scenery.js' ) ).default;
 
-    const Bounds2 = ( await import( '../../../../simstack/dist/js/scenerystack/src/dot/js/Bounds2.js' ) ).default;
-    const Vector2 = ( await import( '../../../../simstack/dist/js/scenerystack/src/dot/js/Vector2.js' ) ).default;
+    const Bounds2 = ( await import( '../../dot/js/Bounds2.js' ) ).default;
+    const Vector2 = ( await import( '../../dot/js/Vector2.js' ) ).default;
 
     const PDOMFuzzer = scenery.PDOMFuzzer;
     const PDOMInstance = scenery.PDOMInstance;

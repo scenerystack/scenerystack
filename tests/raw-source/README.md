@@ -22,7 +22,7 @@ It passes when the home screen lists Magnets and Particles, both screens open, a
 | 1 | Legacy `.js` files that import TypeScript siblings with a `.js` extension | Convert the remaining `.js` source files |
 | 5 | `phet.chipper.queryParameters` and the other globals from `initialize-globals.js` | Globals and preloads as imports |
 | 6 | Library strings in `phet.chipper.strings` | The string system (#818, #674) |
-| 7 | Third-party libraries as globals | sherpa replaced by npm packages |
+| 7 | Third-party libraries as globals | The source imports the npm packages |
 
 Fixed so far:
 

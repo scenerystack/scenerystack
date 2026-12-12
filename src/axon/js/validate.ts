@@ -10,6 +10,7 @@
 import type IntentionalAny from '../../phet-core/js/types/IntentionalAny.js';
 import axon from './axon.js';
 import Validation, { type IsValidValueOptions, type Validator } from './Validation.js';
+import { pick } from 'lodash-es';
 
 /**
  * If assertions are enabled, assert out if the value does not adhere to the validator. No-op without assertions.
@@ -24,9 +25,9 @@ const validate = <T>( value: IntentionalAny, validator: Validator<T>, providedOp
     if ( result ) {
 
       // Just pick the helpful keys to print for the assertion message, so stub out the type of this
-      const validatorKeys: IntentionalAny = _.pick( validator, Validation.VALIDATOR_KEYS );
+      const validatorKeys: IntentionalAny = pick( validator, Validation.VALIDATOR_KEYS );
       if ( validatorKeys.phetioType ) {
-        validatorKeys.phetioType = _.pick( validator.phetioType, [ 'validator', 'typeName' ] );
+        validatorKeys.phetioType = pick( validator.phetioType, [ 'validator', 'typeName' ] );
       }
       const prunedValidator = JSON.stringify( validatorKeys, null, 2 );
       assert && assert( false, 'validation failed for value:', value, result, 'prunedValidator:', prunedValidator );

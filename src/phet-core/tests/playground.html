@@ -14,18 +14,20 @@
   </script>
 
   <script src="../../assert/js/assert.js"></script>
-  <script src="../../sherpa/lib/lodash-4.17.4.js"></script>
+  <!-- lodash, for the code on this page and for use in the console. The library source imports what it uses. The path
+       is relative so that the page needs no bundler to resolve it. -->
+  <script type="module">
+    import * as lodash from '../../../node_modules/lodash-es/lodash.js';
+
+    window._ = lodash;
+  </script>
 </head>
 <body>
 <script type="module">
-  // This page loads transpiled code from the simstack project's dist/, so it only works inside totality. See https://github.com/phetsims/totality/issues/880
-  /* eslint-disable phet/no-import-outside-scenerystack */
-
   window.assertions.enableAssert();
   window.assertions.enableAssertSlow();
 
-  // eslint-disable-next-line phet/bad-sim-text
-  import '../../../../simstack/dist/js/scenerystack/src/phet-core/js/main.js';
+  import '../../phet-core/js/main.js';
 
   console.log( 'loaded' );
 </script>

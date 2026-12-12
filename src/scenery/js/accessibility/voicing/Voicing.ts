@@ -46,6 +46,7 @@ import scenery from '../../scenery.js';
 import DelayedMutate from '../../util/DelayedMutate.js';
 import type { TInteractiveHighlighting } from './InteractiveHighlighting.js';
 import VoicingActivationResponseListener from './VoicingActivationResponseListener.js';
+import { includes, uniq } from 'lodash-es';
 
 // Helps enforce that the utterance is defined.
 function assertUtterance( utterance: Utterance | null ): asserts utterance is Utterance {
@@ -221,7 +222,7 @@ export interface TVoicing<SuperType extends Node = Node> extends TInteractiveHig
 
 const Voicing = <SuperType extends Constructor<Node>>( Type: SuperType ): SuperType & Constructor<TVoicing<InstanceType<SuperType>>> => {
 
-  assert && assert( _.includes( inheritance( Type ), Node ), 'Only Node subtypes should compose Voicing' );
+  assert && assert( includes( inheritance( Type ), Node ), 'Only Node subtypes should compose Voicing' );
 
   const VoicingClass = DelayedMutate( 'Voicing', VOICING_OPTION_KEYS,
     class VoicingClass extends InteractiveHighlighting( Type ) implements TVoicing<InstanceType<SuperType>> {
@@ -870,7 +871,7 @@ const Voicing = <SuperType extends Constructor<Node>>( Type: SuperType ): SuperT
    */
   VoicingClass.prototype._mutatorKeys = VOICING_OPTION_KEYS.concat( VoicingClass.prototype._mutatorKeys );
 
-  assert && assert( VoicingClass.prototype._mutatorKeys.length === _.uniq( VoicingClass.prototype._mutatorKeys ).length, 'duplicate mutator keys in Voicing' );
+  assert && assert( VoicingClass.prototype._mutatorKeys.length === uniq( VoicingClass.prototype._mutatorKeys ).length, 'duplicate mutator keys in Voicing' );
 
   return VoicingClass;
 };

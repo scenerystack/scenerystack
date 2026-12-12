@@ -25,6 +25,7 @@ import ValueChangeSoundPlayer, { type ValueChangeSoundPlayerOptions } from '../.
 import Tandem from '../../tandem/js/Tandem.js';
 import { type VoicingOnEndResponse } from './accessibility/AccessibleValueHandler.js';
 import SliderDefaultSoundGenerator from './SliderDefaultSoundGenerator.js';
+import { identity, noop } from 'lodash-es';
 
 type SelfOptions = {
   // NOTE: for backwards-compatibility, the size does NOT include the extent of the stroke, so the track will be larger
@@ -93,14 +94,14 @@ export default class SliderTrack extends WidthSizable( Node ) {
 
     const options = optionize<SliderTrackOptions, SelfOptions, NodeOptions>()( {
       size: new Dimension2( 100, 5 ),
-      startDrag: _.noop, // called when a drag sequence starts
-      drag: _.noop, // called at the beginning of a drag event, before any other drag work happens
-      endDrag: _.noop, // called when a drag sequence ends
-      constrainValue: _.identity, // called before valueProperty is set
+      startDrag: noop, // called when a drag sequence starts
+      drag: noop, // called at the beginning of a drag event, before any other drag work happens
+      endDrag: noop, // called when a drag sequence ends
+      constrainValue: identity, // called before valueProperty is set
       enabledRangeProperty: this.rangeProperty,
       soundGenerator: SliderDefaultSoundGenerator,
       valueChangeSoundGeneratorOptions: {},
-      voicingOnEndResponse: _.noop,
+      voicingOnEndResponse: noop,
 
       leftVisualOverflow: 0,
       rightVisualOverflow: 0,

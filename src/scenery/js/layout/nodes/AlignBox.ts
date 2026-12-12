@@ -47,6 +47,7 @@ import type { NodeOptions } from '../../nodes/Node.js';
 import scenery from '../../scenery.js';
 import Sizable from '../../layout/Sizable.js';
 import type { SizableOptions } from '../../layout/Sizable.js';
+import { noop } from 'lodash-es';
 
 const ALIGNMENT_CONTAINER_OPTION_KEYS = [
   'alignBounds', // {Bounds2|null} - See setAlignBounds() for more documentation
@@ -120,7 +121,7 @@ export default class AlignBox extends SuperType {
 
   // Callback for when bounds change (takes no arguments)
   // (scenery-internal)
-  public _contentBoundsListener = _.noop;
+  public _contentBoundsListener = noop;
 
   // Will sync the alignBounds to the passed in property
   private readonly _alignBoundsProperty: TReadOnlyProperty<Bounds2> | null;
@@ -164,7 +165,7 @@ export default class AlignBox extends SuperType {
     this._group = null;
     this._contentBoundsListener = this.invalidateAlignment.bind( this );
     this._alignBoundsProperty = null;
-    this._alignBoundsPropertyListener = _.noop;
+    this._alignBoundsPropertyListener = noop;
 
     assertMutuallyExclusiveOptions( options, [ 'alignBounds' ], [ 'alignBoundsProperty' ] );
 

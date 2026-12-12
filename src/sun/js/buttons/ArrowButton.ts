@@ -14,6 +14,7 @@ import type StrictOmit from '../../../phet-core/js/types/StrictOmit.js';
 import Path from '../../../scenery/js/nodes/Path.js';
 import type TPaint from '../../../scenery/js/util/TPaint.js';
 import RectangularPushButton, { type RectangularPushButtonOptions } from './RectangularPushButton.js';
+import { noop } from 'lodash-es';
 
 // constants
 const DEFAULT_ARROW_HEIGHT = 20;
@@ -72,8 +73,8 @@ export default class ArrowButton extends RectangularPushButton {
       fireOnHoldInterval: 100, // fire continuously at this interval (milliseconds)
 
       // callbacks
-      startCallback: _.noop, // {function()} called when the pointer is pressed
-      endCallback: _.noop // {function(over:boolean)} called when the pointer is released, {boolean} over indicates whether the pointer was over when released
+      startCallback: noop, // {function()} called when the pointer is pressed
+      endCallback: noop // {function(over:boolean)} called when the pointer is released, {boolean} over indicates whether the pointer was over when released
 
     }, providedOptions );
 

@@ -14,6 +14,7 @@ import platform from '../../../phet-core/js/platform.js';
 import Features from '../util/Features.js';
 import scenery from '../scenery.js';
 import { scratchContext } from './scratches.js';
+import { indexOf, lastIndexOf, map, range } from 'lodash-es';
 
 // convenience function
 function p( x: number, y: number ): Vector2 {
@@ -163,8 +164,8 @@ const Utils = {
   scanBounds( imageData: ImageData, resolution: number, transform: Transform3 ): { minBounds: Bounds2; maxBounds: Bounds2 } {
 
     // entry will be true if any pixel with the given x or y value is non-rgba(0,0,0,0)
-    const dirtyX = _.map( _.range( resolution ), () => false );
-    const dirtyY = _.map( _.range( resolution ), () => false );
+    const dirtyX = map( range( resolution ), () => false );
+    const dirtyY = map( range( resolution ), () => false );
 
     for ( let x = 0; x < resolution; x++ ) {
       for ( let y = 0; y < resolution; y++ ) {
@@ -176,10 +177,10 @@ const Utils = {
       }
     }
 
-    const minX = _.indexOf( dirtyX, true );
-    const maxX = _.lastIndexOf( dirtyX, true );
-    const minY = _.indexOf( dirtyY, true );
-    const maxY = _.lastIndexOf( dirtyY, true );
+    const minX = indexOf( dirtyX, true );
+    const maxX = lastIndexOf( dirtyX, true );
+    const minY = indexOf( dirtyY, true );
+    const maxY = lastIndexOf( dirtyY, true );
 
     // based on pixel boundaries. for minBounds, the inner edge of the dirty pixel. for maxBounds, the outer edge of the adjacent non-dirty pixel
     // results in a spread of 2 for the identity transform (or any translated form)

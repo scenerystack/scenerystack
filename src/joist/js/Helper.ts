@@ -78,6 +78,7 @@ import joist from './joist.js';
 import type ScreenView from './ScreenView.js';
 import type Sim from './Sim.js';
 import type SimDisplay from './SimDisplay.js';
+import { find, repeat, some } from 'lodash-es';
 
 const round = ( n: number, places = 2 ) => toFixed( n, places );
 
@@ -546,10 +547,10 @@ export default class Helper {
           selectedTrailContent.addChild( new Text( `opacity: ${trail.getOpacity()}`, { fill: '#888', fontSize: 12 } ) );
         }
 
-        const hasPickableFalseEquivalent = _.some( trail.nodes, node => {
+        const hasPickableFalseEquivalent = some( trail.nodes, node => {
           return node.pickable === false || !node.visible;
         } );
-        const hasPickableTrueEquivalent = _.some( trail.nodes, node => {
+        const hasPickableTrueEquivalent = some( trail.nodes, node => {
           return node.inputListeners.length > 0 || node.pickable === true;
         } );
         if ( !hasPickableFalseEquivalent && hasPickableTrueEquivalent ) {
@@ -1226,7 +1227,7 @@ class VisualTreeNode extends CollapsibleTreeNode<VisualTreeNode> {
       return this;
     }
     else {
-      const treeNode = _.find( this.childTreeNodes, childTreeNode => {
+      const treeNode = find( this.childTreeNodes, childTreeNode => {
         return trail.isExtensionOf( childTreeNode.trail, true );
       } );
       if ( treeNode ) {
@@ -1341,7 +1342,7 @@ class PDOMTreeNode extends CollapsibleTreeNode<PDOMTreeNode> {
       return this;
     }
     else {
-      const treeNode = _.find( this.childTreeNodes, childTreeNode => {
+      const treeNode = find( this.childTreeNodes, childTreeNode => {
         return trail.isExtensionOf( childTreeNode.instance.trail!, true );
       } );
       if ( treeNode ) {
@@ -1555,7 +1556,7 @@ const createInfo = ( trail: Trail ): Node[] => {
 
   if ( reducedTypes.length > 0 ) {
     children.push( new RichText( reducedTypes.map( ( str: string, i: number ) => {
-      return i === 0 ? `<b>${str}</b>` : `<br>&nbsp;${_.repeat( '  ', i )}extends ${str}`;
+      return i === 0 ? `<b>${str}</b>` : `<br>&nbsp;${repeat( '  ', i )}extends ${str}`;
     } ).join( '' ), { font: new PhetFont( 12 ) } ) );
   }
 

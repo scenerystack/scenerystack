@@ -25,6 +25,7 @@ import { RenderRadialBlendAccuracy } from './RenderRadialBlendAccuracy.js';
 import { RenderRadialGradientLogic } from './RenderRadialGradientLogic.js';
 import { RenderRadialGradientAccuracy } from './RenderRadialGradientAccuracy.js';
 import { RenderInstructionComputeGradientRatio } from './RenderInstructionComputeGradientRatio.js';
+import { every, range as lodashRange } from 'lodash-es';
 
 alpenglow.register( 'RenderRadialGradientAccuracy', RenderRadialGradientAccuracy );
 
@@ -51,7 +52,7 @@ export class RenderRadialGradient extends RenderProgram {
     assert && assert( end.isFinite() );
     assert && assert( isFinite( endRadius ) && endRadius >= 0 );
 
-    assert && assert( _.range( 0, stops.length - 1 ).every( i => {
+    assert && assert( lodashRange( 0, stops.length - 1 ).every( i => {
       return stops[ i ].ratio <= stops[ i + 1 ].ratio;
     } ), 'RenderLinearGradient stops not monotonically increasing' );
 
@@ -59,8 +60,8 @@ export class RenderRadialGradient extends RenderProgram {
 
     super(
       children,
-      _.every( children, RenderProgram.closureIsFullyTransparent ),
-      _.every( children, RenderProgram.closureIsFullyOpaque ),
+      every( children, RenderProgram.closureIsFullyTransparent ),
+      every( children, RenderProgram.closureIsFullyOpaque ),
       false,
       false,
       accuracy === RenderRadialGradientAccuracy.UnsplitCentroid || accuracy === RenderRadialGradientAccuracy.SplitCentroid || accuracy === RenderRadialGradientAccuracy.SplitAccurate
@@ -117,7 +118,7 @@ export class RenderRadialGradient extends RenderProgram {
       this.extend === other.extend &&
       this.accuracy === other.accuracy &&
       this.stops.length === other.stops.length &&
-      _.every( this.stops, ( stop, i ) => stop.ratio === other.stops[ i ].ratio );
+      every( this.stops, ( stop, i ) => stop.ratio === other.stops[ i ].ratio );
   }
 
   protected override getSimplified( children: RenderProgram[] ): RenderProgram | null {

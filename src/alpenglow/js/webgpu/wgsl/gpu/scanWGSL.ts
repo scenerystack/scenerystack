@@ -14,6 +14,7 @@ import { LOCAL_INDEXABLE_DEFAULTS, LocalIndexable, WorkgroupSizable } from '../W
 import { binaryExpressionStatementWGSL } from './binaryExpressionStatementWGSL.js';
 import { commentWGSL } from './commentWGSL.js';
 import { unrollWGSL } from './unrollWGSL.js';
+import { identity } from 'lodash-es';
 
 type SelfOptions<T> = {
   // the "input" and "output" variable name
@@ -53,7 +54,7 @@ export type scanWGSLOptions<T> = SelfOptions<T>;
 export const SCAN_DEFAULTS = {
   direction: 'left',
   exclusive: false,
-  mapScratchIndex: _.identity,
+  mapScratchIndex: identity,
   needsValidScratch: false, // TODO: think about the best default?
   scratchPreloaded: false,
   valuePreloaded: true,

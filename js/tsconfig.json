@@ -7,7 +7,7 @@
   "extends": "../src/perennial-alias/tsconfig/tsconfig-node.json",
   "references": [
     {
-      "path": "../src/chipper/tsconfig/buildtools/tsconfig.json"
+      "path": "../src/chipper/js/tsconfig.json"
     }
   ],
   "compilerOptions": {

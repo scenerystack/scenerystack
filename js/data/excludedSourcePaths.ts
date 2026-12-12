@@ -69,10 +69,8 @@ export const excludedSourcePaths = [
   'tappi/js/main',
 
   // has phetioEngine
-  'joist/js/simLauncher.ts',
   'chipper/js/browser/sim-tests/qunitStart.js',
 
-  'phet-io-overrides.',
   'phet-io-elements-overrides.',
   'google-analytics.',
 
@@ -94,10 +92,6 @@ export const excludedSourcePaths = [
   'scenery-phet/js/NumberKeypad.',
   'tambo/js/PeakDetectorAudioNode.',
   'tambo/js/peak-detector.js',
-
-  // licensing
-  'scenery-phet/js/buttons/RestartUndoButton.',
-  'scenery-phet/js/buttons/SnapshotButtonGroup.',
 
   // demo parts
   'bamboo/js/demo',
@@ -148,34 +142,24 @@ export const excludedSourcePaths = [
   'alpenglow/js/alpenglow-main.',
   'axon/js/main.',
   'bamboo/js/main.',
-  'bamboo/js/bamboo-main.',
   'dot/js/dot-main.',
   'dot/js/main.',
   'joist/js/main.',
-  'joist/js/joist-main.',
   'kite/js/kite-main.',
   'kite/js/main.',
   'mobius/js/main.',
-  'mobius/js/mobius-main.',
   'nitroglycerin/js/main.',
-  'nitroglycerin/js/nitroglycerin-main.',
   'phet-core/js/main.',
   'phetcommon/js/main.',
   'scenery/js/main.',
   'scenery/js/scenery-main.',
   'scenery-phet/js/main.',
-  'scenery-phet/js/scenery-phet-main.',
   'sun/js/main.',
-  'sun/js/sun-main.',
   'tambo/js/main.',
-  'tambo/js/tambo-main.',
   'tandem/js/main.',
   'tappi/js/main.',
-  'tappi/js/tappi-main.',
   'twixt/js/main.',
-  'twixt/js/twixt-main.',
   'utterance-queue/js/main.',
   'utterance-queue/js/utterance-queue-main.',
   'vegas/js/main.',
-  'vegas/js/vegas-main.'
 ];

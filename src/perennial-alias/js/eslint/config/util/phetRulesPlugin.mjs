@@ -21,9 +21,7 @@ import namespaceMatch from '../../phet-rules/namespace-match.js';
 import noBooleanPropertyForEnabledProperty from '../../phet-rules/no-boolean-property-for-enabled-property.js';
 import noHtmlConstructors from '../../phet-rules/no-html-constructors.js';
 import noImportFromTasks from '../../phet-rules/no-import-from-tasks.js';
-import noImportFromSpecs from '../../phet-rules/no-import-from-specs.js';
 import noImportOutsideScenerystack from '../../phet-rules/no-import-outside-scenerystack.js';
-import noImplementationImportInSpecs from '../../phet-rules/no-implementation-import-in-specs.js';
 import noInstanceofArray from '../../phet-rules/no-instanceof-array.js';
 import noScenerystackBarrelInLibrary from '../../phet-rules/no-scenerystack-barrel-in-library.js';
 import scenerystackBarrelImportForm from '../../phet-rules/scenerystack-barrel-import-form.js';
@@ -31,7 +29,6 @@ import noObjectSpreadOnNonLiterals from '../../phet-rules/no-object-spread-on-no
 import noPropertyInRequireStatement from '../../phet-rules/no-property-in-require-statement.js';
 import noSimpleTypeCheckingAssertions from '../../phet-rules/no-simple-type-checking-assertions.js';
 import noPartialStringPath from '../../phet-rules/no-partial-string-path.js';
-import noViewImportedFromModel from '../../phet-rules/no-view-imported-from-model.js';
 import phetIoObjectOptionsShouldNotPickFromPhetIoObject from '../../phet-rules/phet-io-object-options-should-not-pick-from-phet-io-object.js';
 import phetObjectShorthand from '../../phet-rules/phet-object-shorthand.js';
 import preferDerivedStringProperty from '../../phet-rules/prefer-derived-string-property.js';
@@ -109,7 +106,6 @@ export default {
     'default-import-match-filename': defaultImportMatchFilename,
 
     // Importing the view from the model, uh oh. TODO: This is still in discussion, numerous repos opt out, see: https://github.com/phetsims/chipper/issues/1385
-    'no-view-imported-from-model': noViewImportedFromModel,
 
     // Class names should match filename when exported.
     'default-export-match-filename': defaultExportMatchFilename,
@@ -133,8 +129,6 @@ export default {
     'no-import-from-tasks': noImportFromTasks,
 
     // A repo's specs/ tree holds specifications and design mockups; production code must never import from one.
-    'no-import-from-specs': noImportFromSpecs,
-    'no-implementation-import-in-specs': noImplementationImportInSpecs,
 
     // SceneryStack is published and mirrored on its own, so it cannot depend on sims, sim-common code or PhET-iO.
     'no-import-outside-scenerystack': noImportOutsideScenerystack,

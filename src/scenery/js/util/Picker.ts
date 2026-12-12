@@ -15,6 +15,7 @@ import Shape from '../../../kite/js/Shape.js';
 import type Node from '../nodes/Node.js';
 import scenery from '../scenery.js';
 import Trail from '../util/Trail.js';
+import { filter } from 'lodash-es';
 
 export default class Picker {
 
@@ -699,7 +700,7 @@ export default class Picker {
                                       ( this.node.pickable !== true && this.subtreePickableCount === 0 );
       const expectedSubtreePickableCount = this.node._inputListeners.length +
                                            ( this.node.pickableProperty.value === true ? 1 : 0 ) +
-                                           _.filter( this.node._children, child => !child._picker.selfPruned && child._picker.subtreePickableCount > 0 ).length;
+                                           filter( this.node._children, child => !child._picker.selfPruned && child._picker.subtreePickableCount > 0 ).length;
 
       assertSlow( this.selfPruned === expectedSelfPruned, 'selfPruned mismatch' );
       assertSlow( this.selfInclusive === expectedSelfInclusive, 'selfInclusive mismatch' );

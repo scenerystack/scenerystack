@@ -11,6 +11,7 @@ import Tandem from './Tandem.js';
 import tandemNamespace from './tandemNamespace.js';
 import IOType from './types/IOType.js';
 import StringIO from './types/StringIO.js';
+import { noop } from 'lodash-es';
 
 export type LinkedElementState = {
   elementID: string;
@@ -26,7 +27,7 @@ const LinkedElementIO = new IOType<IntentionalAny, IntentionalAny>( 'LinkedEleme
 
   // Override the parent implementation as a no-op.  LinkedElement elementID appears in the state, but should not be set
   // back into a running simulation.
-  applyState: _.noop,
+  applyState: noop,
   stateSchema: {
     elementID: StringIO
   },

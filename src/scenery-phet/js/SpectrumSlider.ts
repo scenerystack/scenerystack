@@ -36,6 +36,7 @@ import sceneryPhet from './sceneryPhet.js';
 import SpectrumNode from './SpectrumNode.js';
 import { clamp } from '../../dot/js/util/clamp.js';
 import { linear } from '../../dot/js/util/linear.js';
+import { omit, pick } from 'lodash-es';
 
 const DEFAULT_MIN_VALUE = 0;
 const DEFAULT_MAX_VALUE = 1;
@@ -165,9 +166,9 @@ export default class SpectrumSlider extends AccessibleSlider( Node, 0 ) {
     assert && assert( options.minValue < options.maxValue );
 
     // These options require valid Bounds, and will be applied later via mutate.
-    const boundsRequiredOptionKeys = _.pick( options, Node.REQUIRES_BOUNDS_OPTION_KEYS );
+    const boundsRequiredOptionKeys = pick( options, Node.REQUIRES_BOUNDS_OPTION_KEYS );
 
-    super( _.omit( options, Node.REQUIRES_BOUNDS_OPTION_KEYS ) );
+    super( omit( options, Node.REQUIRES_BOUNDS_OPTION_KEYS ) );
 
     const track = new SpectrumNode( {
       valueToColor: options.valueToColor,

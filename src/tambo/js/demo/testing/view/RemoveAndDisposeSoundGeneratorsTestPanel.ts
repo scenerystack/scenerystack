@@ -26,6 +26,7 @@ import PitchedPopGenerator from '../../../sound-generators/PitchedPopGenerator.j
 import SoundClip from '../../../sound-generators/SoundClip.js';
 import SoundGenerator from '../../../sound-generators/SoundGenerator.js';
 import soundManager from '../../../soundManager.js';
+import { times } from 'lodash-es';
 
 type SelfOptions = EmptySelfOptions;
 export type RemoveAndDisposeSoundGeneratorsTestPanelOptions = SelfOptions & PanelOptions;
@@ -107,7 +108,7 @@ class RemoveAndDisposeSoundGeneratorsTestPanel extends Panel {
     } );
 
     function addSoundGenerators( numberToAdd: number ): void {
-      _.times( numberToAdd, () => {
+      times( numberToAdd, () => {
         const soundGenerator = SOUND_GENERATOR_INFO.get( selectedSoundGeneratorTypeProperty.value )!.createSoundGenerator();
         soundManager.addSoundGenerator( soundGenerator );
         soundGenerators.push( soundGenerator );

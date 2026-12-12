@@ -23,6 +23,7 @@ import { RenderLinearBlendAccuracy } from './RenderLinearBlendAccuracy.js';
 import { RenderLinearGradientLogic } from './RenderLinearGradientLogic.js';
 import { RenderLinearGradientAccuracy } from './RenderLinearGradientAccuracy.js';
 import { RenderInstructionComputeGradientRatio } from './RenderInstructionComputeGradientRatio.js';
+import { every, range as lodashRange } from 'lodash-es';
 
 alpenglow.register( 'RenderLinearGradientAccuracy', RenderLinearGradientAccuracy );
 
@@ -46,7 +47,7 @@ export class RenderLinearGradient extends RenderProgram {
     assert && assert( end.isFinite() );
     assert && assert( !start.equals( end ) );
 
-    assert && assert( _.range( 0, stops.length - 1 ).every( i => {
+    assert && assert( lodashRange( 0, stops.length - 1 ).every( i => {
       return stops[ i ].ratio <= stops[ i + 1 ].ratio;
     } ), 'RenderLinearGradient stops not monotonically increasing' );
 
@@ -54,8 +55,8 @@ export class RenderLinearGradient extends RenderProgram {
 
     super(
       children,
-      _.every( children, RenderProgram.closureIsFullyTransparent ),
-      _.every( children, RenderProgram.closureIsFullyOpaque ),
+      every( children, RenderProgram.closureIsFullyTransparent ),
+      every( children, RenderProgram.closureIsFullyOpaque ),
       false,
       false,
       accuracy === RenderLinearGradientAccuracy.UnsplitCentroid || accuracy === RenderLinearGradientAccuracy.SplitAccurate
@@ -98,7 +99,7 @@ export class RenderLinearGradient extends RenderProgram {
       this.extend === other.extend &&
       this.accuracy === other.accuracy &&
       this.stops.length === other.stops.length &&
-      _.every( this.stops, ( stop, i ) => stop.ratio === other.stops[ i ].ratio );
+      every( this.stops, ( stop, i ) => stop.ratio === other.stops[ i ].ratio );
   }
 
   protected override getSimplified( children: RenderProgram[] ): RenderProgram | null {

@@ -36,6 +36,7 @@ import LayoutConstraint from '../../layout/constraints/LayoutConstraint.js';
 import LayoutProxy from '../../layout/LayoutProxy.js';
 import Node from '../../nodes/Node.js';
 import scenery from '../../scenery.js';
+import { every, some, uniq } from 'lodash-es';
 
 // Something the layout depends on: a Node (seen as a LayoutProxy in the callback), or a Property (seen as its value)
 export type ManualConstraintDependency = Node | TReadOnlyProperty<unknown>;
@@ -80,7 +81,7 @@ export default class ManualConstraint<T extends ManualConstraintDependency[]> ex
   public constructor( ancestorNode: Node, dependencies: [ ...T ], layoutCallback: LayoutCallback<T> );
   public constructor( ancestorNode: Node, dependencies: T, layoutCallback: LayoutCallback<T> | ( ( ...args: LayoutProxy[] ) => void ) ) {
 
-    assert && assert( Array.isArray( dependencies ) && _.every( dependencies,
+    assert && assert( Array.isArray( dependencies ) && every( dependencies,
       dependency => dependency instanceof Node || isTReadOnlyProperty( dependency ) ) );
 
     super( ancestorNode );
@@ -91,7 +92,7 @@ export default class ManualConstraint<T extends ManualConstraintDependency[]> ex
     this.nodes = dependencies.filter( dependency => dependency instanceof Node );
 
     // A Property listed twice is listened to once
-    this.properties = _.uniq( dependencies.filter( ( dependency ): dependency is TReadOnlyProperty<unknown> => !( dependency instanceof Node ) ) );
+    this.properties = uniq( dependencies.filter( ( dependency ): dependency is TReadOnlyProperty<unknown> => !( dependency instanceof Node ) ) );
 
     this.cells = [];
 
@@ -128,10 +129,10 @@ export default class ManualConstraint<T extends ManualConstraintDependency[]> ex
   public override layout(): void {
     super.layout();
 
-    assert && assert( _.every( this.nodes, node => !node.isDisposed ) );
+    assert && assert( every( this.nodes, node => !node.isDisposed ) );
 
     // Don't do layout if something is missing
-    const isMissingProxy = _.some( this.cells, cell => !cell.isConnected() );
+    const isMissingProxy = some( this.cells, cell => !cell.isConnected() );
     if ( !isMissingProxy ) {
       const callbackArguments = this.argumentGetters.map( getArgument => getArgument() );
 

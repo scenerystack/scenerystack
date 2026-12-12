@@ -19,6 +19,8 @@ import dot from './dot.js';
 import Range from './Range.js';
 import Vector2 from './Vector2.js';
 import { boxMullerTransform } from './util/boxMullerTransform.js';
+import seedrandom from 'seedrandom';
+import { forEach, sum } from 'lodash-es';
 
 type RandomOptions = {
 
@@ -105,7 +107,7 @@ export default class Random {
     let index = -1;
     const result = new Array( array.length );
 
-    _.forEach( array, value => {
+    forEach( array, value => {
       const rand = this.nextIntBetween( 0, ++index );
       result[ index ] = result[ rand ];
       result[ rand ] = value;
@@ -171,21 +173,15 @@ export default class Random {
    */
   public setSeed( seed: number | null ): void {
 
-    if ( typeof seed === 'number' ) {
-
-      // @ts-expect-error
-      assert && assert( Math.seedrandom, 'If a seed is specified, then we must also have Math.seedrandom to use the seed.' );
-    }
-    else {
+    if ( typeof seed !== 'number' ) {
       seed = Math.random(); // eslint-disable-line phet/bad-sim-text
     }
 
     this.seed = seed;
 
     // If seed is provided, create a local random number generator without altering Math.random.
-    // Math.seedrandom is provided by seedrandom.js, see https://github.com/davidbau/seedrandom.
-    // @ts-expect-error
-    this.seedrandom = Math.seedrandom ? new Math.seedrandom( `${seed}` ) : () => Math.random(); // eslint-disable-line phet/bad-sim-text
+    // See https://github.com/davidbau/seedrandom.
+    this.seedrandom = seedrandom( `${seed}` );
   }
 
   /**
@@ -194,7 +190,7 @@ export default class Random {
    * See also ContinuousServer.weightedSampleTest which uses the same algorithm
    */
   public sampleProbabilities( weights: readonly number[] ): number {
-    const totalWeight = _.sum( weights );
+    const totalWeight = sum( weights );
 
     const cutoffWeight = totalWeight * this.nextDouble();
     let cumulativeWeight = 0;

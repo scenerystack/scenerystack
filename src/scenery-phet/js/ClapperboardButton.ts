@@ -25,6 +25,7 @@ import soundManager from '../../tambo/js/soundManager.js';
 import Tandem from '../../tandem/js/Tandem.js';
 import BackgroundNode from './BackgroundNode.js';
 import sceneryPhet from './sceneryPhet.js';
+import { noop } from 'lodash-es';
 
 const SOUND_DURATION = 1000;
 const BUTTON_LABEL = 'Synchronize Recording';
@@ -64,7 +65,7 @@ class ClapperboardButton extends Node {
           play: () => {
             soundGenerator.play();
           },
-          stop: _.noop
+          stop: noop
         }
       },
 

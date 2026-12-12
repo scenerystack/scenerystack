@@ -16,8 +16,8 @@
   <title>Alpenglow Plan &amp; Documentation</title>
 
   <link rel="shortcut icon" type="image/x-icon" href="../scenery/assets/logo-v1.svg">
-  <link rel="stylesheet" href="../sherpa/lib/bootstrap-2.2.2.css">
-  <link rel="stylesheet" href="../sherpa/lib/bootstrap-responsive-2.2.2.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/2.2.2/css/bootstrap.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/2.2.2/css/bootstrap-responsive.css">
 
   <script>
     window.MathJax = {
@@ -29,7 +29,7 @@
       }
     };
   </script>
-  <script id="MathJax-script" async src="../sherpa/mathjax/tex-chtml.js"></script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 
   <script>
     window.phet = window.phet || {};
@@ -44,17 +44,17 @@
   <script src="../chipper/js/browser/sim-tests/pageload-connector.js"></script>
 
   <!-- jQuery required for bootstrap -->
-  <script src="../sherpa/lib/jquery-2.1.0.min.js"></script>
-  <script src="../sherpa/lib/lodash-4.17.4.min.js"></script>
+  <script src="https://unpkg.com/jquery@2.1.0/dist/jquery.min.js"></script>
+  <script src="https://unpkg.com/lodash@4.17.4/lodash.min.js"></script>
 
   <!-- For the styling -->
-  <script src="../sherpa/lib/bootstrap-2.2.2.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/2.2.2/bootstrap.js"></script>
 
-  <link rel="stylesheet" href="../sherpa/lib/codemirror-5.52.2.min.css">
-  <link rel="stylesheet" href="../sherpa/lib/codemirror-5.52.2.monokai.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.52.2/codemirror.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.52.2/theme/monokai.min.css">
 
-  <script src="../sherpa/lib/codemirror-5.52.2.min.js"></script>
-  <script src="../sherpa/lib/codemirror-5.52.2.javascript.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.52.2/codemirror.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.52.2/mode/javascript/javascript.min.js"></script>
 
   <script src="./doc/citations.js"></script>
 
@@ -76,28 +76,36 @@
       document.head.appendChild( script );
     };
 
-    window.usePhetLib = true;
-
     loadURL( '../scenery/doc/extractFunctionJS.js' );
     loadURL( './doc/teapotObj.js' );
     loadURL( './doc/load-citations.js' );
-    if ( window.usePhetLib ) {
-      loadURL( './doc/lib/phet-lib.min.js' ); // TODO: consider using plain alpenglow (smaller)?
-    }
-    else {
-      loadURL( '../assert/js/assert.js' );
-      loadURL( '../sherpa/lib/linebreak-1.1.0.js' );
-      loadURL( '../sherpa/lib/paper-js-0.12.17.js' );
-      loadURL( '../sherpa/lib/he-1.1.1.js' );
-      loadURL( '../sherpa/lib/TextEncoderLite-3c9f6f0.js' );
-      loadURL( '../sherpa/lib/base64-js-1.2.0.js' );
-    }
-    loadURL( './doc/index.js', 'module' );
-    loadURL( './doc/load-mermaid.js', 'module' );
+
+    // Loaded without credentials, unlike the scripts above, because it imports mermaid from a CDN that does not allow them
+    const mermaidScript = document.createElement( 'script' );
+    mermaidScript.type = 'module';
+    mermaidScript.src = './doc/load-mermaid.js';
+    document.head.appendChild( mermaidScript );
   </script>
 </head>
 
 <body>
+
+<!-- The published bundle shows a sim's splash screen when it finds the brand artwork beside the page, which it does
+     here. This page is not a sim, so the splash screen would never be dismissed. -->
+<style>
+  div:has(> #splash-container) {
+    display: none !important;
+  }
+</style>
+
+<!-- SceneryStack, from the published npm package. It is loaded here rather than in the head because it needs document.body -->
+<script src="https://unpkg.com/scenerystack@3.0.0/dist/scenerystack.umd.min.js"></script>
+<script>
+  // The diagrams use the namespaces of the older standalone builds
+  window.phet = window.phet || {};
+  [ 'alpenglow', 'scenery', 'sceneryPhet', 'kite', 'dot', 'axon', 'phetCore' ].forEach( name => { window.phet[ name ] = window.scenerystack; } );
+</script>
+<script type="module" src="./doc/index.js"></script>
 
 <div class="row-fluid">
   <div class="span2"></div>

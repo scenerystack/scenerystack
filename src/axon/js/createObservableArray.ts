@@ -28,6 +28,7 @@ import Emitter, { type EmitterOptions } from './Emitter.js';
 import NumberProperty, { type NumberPropertyOptions } from './NumberProperty.js';
 import type TEmitter from './TEmitter.js';
 import Validation from './Validation.js';
+import { find, hasIn, pick, stubTrue } from 'lodash-es';
 
 // NOTE: Is this up-to-date and correct? Looks like we tack on phet-io stuff depending on the phetioType.
 type ObservableArrayListener<T> = ( element: T ) => void;
@@ -117,11 +118,11 @@ const createObservableArray = <T>( providedOptions?: ObservableArrayOptions<T> )
   }
   // NOTE: Improve with Validation
   else if ( !Validation.getValidatorValidationError( options ) ) {
-    const validator = _.pick( options, Validation.VALIDATOR_KEYS );
+    const validator = pick( options, Validation.VALIDATOR_KEYS );
     emitterParameterOptions = merge( { name: 'value' }, validator );
   }
   else {
-    emitterParameterOptions = merge( { name: 'value' }, { isValidValue: _.stubTrue } );
+    emitterParameterOptions = merge( { name: 'value' }, { isValidValue: stubTrue } );
   }
 
   // notifies when an element has been added
@@ -299,7 +300,7 @@ const createObservableArray = <T>( providedOptions?: ObservableArrayOptions<T> )
 
     if ( Tandem.PHET_IO_ENABLED ) {
 
-      assert && assert( _.hasIn( window, 'phet.phetio.phetioEngine.phetioStateEngine' ),
+      assert && assert( hasIn( window, 'phet.phetio.phetioEngine.phetioStateEngine' ),
         'PhET-iO Instrumented ObservableArrays must be created once phetioEngine has been constructed' );
 
       const phetioStateEngine = phet.phetio.phetioEngine.phetioStateEngine;
@@ -470,7 +471,7 @@ const methods: ThisType<PrivateObservableArray<unknown>> = {
     assert && ( fromIndex !== undefined ) && assert( typeof fromIndex === 'number', 'fromIndex must be numeric, if provided' );
     assert && ( typeof fromIndex === 'number' ) && assert( fromIndex >= 0 && fromIndex < this.length,
       `fromIndex out of bounds: ${fromIndex}` );
-    return _.find( this, predicate, fromIndex );
+    return find( this, predicate, fromIndex );
   },
   shuffle: function( random: FakeRandom<any> ) {
     assert && assert( random, 'random must be supplied' );

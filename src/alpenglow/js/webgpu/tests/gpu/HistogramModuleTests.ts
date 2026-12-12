@@ -14,6 +14,7 @@ import { BufferArraySlot } from '../../compute/BufferArraySlot.js';
 import { u32S, wgsl } from '../../wgsl/WGSLString.js';
 import { Routine } from '../../compute/Routine.js';
 import { Procedure } from '../../compute/Procedure.js';
+import { range } from 'lodash-es';
 
 QUnit.module( 'HistogramModuleTests' );
 
@@ -52,8 +53,8 @@ const testHistogramModule = <T>( options: HistogramModuleTestOptions<T> ) => {
 
     const procedure = new Procedure( routine ).bindRemainingBuffers();
 
-    const inputValues = _.range( 0, options.inputSize ).map( () => options.type.generateRandom( true ) );
-    const expectedValues = _.range( 0, options.numBins ).map( bin => {
+    const inputValues = range( 0, options.inputSize ).map( () => options.type.generateRandom( true ) );
+    const expectedValues = range( 0, options.numBins ).map( bin => {
       return inputValues.filter( value => options.getBinTS( value ) === bin ).length;
     } );
     const actualValues = await procedure.standaloneExecute( deviceContext, inputValues );

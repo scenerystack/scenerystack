@@ -30,6 +30,7 @@ import PaintDef from '../util/PaintDef.js';
 import type Pattern from '../util/Pattern.js';
 import type RadialGradient from '../util/RadialGradient.js';
 import type TPaint from '../util/TPaint.js';
+import { each, includes } from 'lodash-es';
 
 const isSafari5 = platform.safari5;
 
@@ -693,7 +694,7 @@ const Paintable = memoize( <SuperType extends Constructor<Node>>( Type: SuperTyp
      */
     public removeCachedPaint( paint: TPaint ): void {
       if ( paint instanceof Paint ) {
-        assert && assert( _.includes( this._cachedPaints, paint ) );
+        assert && assert( includes( this._cachedPaints, paint ) );
 
         arrayRemove( this._cachedPaints, paint );
 
@@ -854,7 +855,7 @@ const Paintable = memoize( <SuperType extends Constructor<Node>>( Type: SuperTyp
           addProp( 'stroke', strokeValue ? strokeValue.toString() : 'null', true );
         }
 
-        _.each( [ 'lineWidth', 'lineCap', 'miterLimit', 'lineJoin', 'lineDashOffset' ], prop => {
+        each( [ 'lineWidth', 'lineCap', 'miterLimit', 'lineJoin', 'lineDashOffset' ], prop => {
           // @ts-expect-error
           if ( this[ prop ] !== defaultStyles[ prop ] ) {
             // @ts-expect-error

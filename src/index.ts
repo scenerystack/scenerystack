@@ -601,9 +601,6 @@ export type { UpDownArrowPlotOptions } from './bamboo/js/UpDownArrowPlot.js';
 // chipper
 export { FluentVisitor, default as FluentLibrary, FluentBundle, FluentResource, FluentParser, Visitor, FluentSyntaxPattern, FluentSyntaxResource } from './chipper/js/browser-and-node/FluentLibrary.js';
 export type { FluentBundlePattern, Message, ASTEntry } from './chipper/js/browser-and-node/FluentLibrary.js';
-export { default as isInitialStateCompatible } from './chipper/js/browser-and-node/isInitialStateCompatible.js';
-export { default as phetioCompareAPIs } from './chipper/js/browser-and-node/phetioCompareAPIs.js';
-export type { PhetioCompareAPIsOptions } from './chipper/js/browser-and-node/phetioCompareAPIs.js';
 export { default as FluentComment } from './chipper/js/browser/FluentComment.js';
 export type { FluentCommentData } from './chipper/js/browser/FluentComment.js';
 export { default as FluentConstant } from './chipper/js/browser/FluentConstant.js';

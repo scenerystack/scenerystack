@@ -9,6 +9,7 @@
 import Bounds2 from './Bounds2.js';
 import dotRandom from './dotRandom.js';
 import Random from './Random.js';
+import { fill, sum } from 'lodash-es';
 
 QUnit.module( 'Random' );
 
@@ -29,14 +30,14 @@ QUnit.test( 'sample probabilities', assert => {
   const testWeights = weights => {
 
     const array = new Array( weights.length );
-    _.fill( array, 0, 0, array.length );
+    fill( array, 0, 0, array.length );
     for ( let i = 0; i < 50000; i++ ) {
       const index = dotRandom.sampleProbabilities( weights );
       array[ index ]++;
     }
 
-    const inputNormalized = weights.map( element => ( element / _.sum( weights ) ) );
-    const resultNormalized = array.map( element => ( element / _.sum( array ) ) );
+    const inputNormalized = weights.map( element => ( element / sum( weights ) ) );
+    const resultNormalized = array.map( element => ( element / sum( array ) ) );
 
     let ok = true;
     for ( let i = 0; i < weights.length; i++ ) {

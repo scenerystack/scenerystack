@@ -9,6 +9,7 @@
 import { alpenglow } from '../../alpenglow.js';
 import { RasterSplitReduceData } from './RasterSplitReduceData.js';
 import type { ByteEncoder } from '../../webgpu/compute/ByteEncoder.js';
+import { range } from 'lodash-es';
 
 export class RasterClippedChunk {
   public constructor(
@@ -136,7 +137,7 @@ export class RasterClippedChunk {
   public static fromArrayBuffer( arrayBuffer: ArrayBuffer ): RasterClippedChunk[] {
     assert && assert( arrayBuffer.byteLength % RasterClippedChunk.ENCODING_BYTE_LENGTH === 0 );
 
-    return _.range( 0, arrayBuffer.byteLength / RasterClippedChunk.ENCODING_BYTE_LENGTH ).map( i => {
+    return range( 0, arrayBuffer.byteLength / RasterClippedChunk.ENCODING_BYTE_LENGTH ).map( i => {
       return RasterClippedChunk.readEncoding( arrayBuffer, i * RasterClippedChunk.ENCODING_BYTE_LENGTH );
     } );
   }

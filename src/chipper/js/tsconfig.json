@@ -1,6 +1,10 @@
+// The files here that run in Node: the package build and simstack's build tools import them.
 {
-  "extends": "../tsconfig/buildtools/tsconfig.json",
-  // this reference needs to be duplicated with the super config, because references do not extend
+  "extends": "../../perennial-alias/tsconfig/tsconfig-node.json",
+  "include": [
+    "common/**/*",
+    "modulify/**/*"
+  ],
   "references": [
     {
       "path": "./browser-and-node/tsconfig.json"

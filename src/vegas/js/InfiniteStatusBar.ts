@@ -24,6 +24,7 @@ import { PushButtonListener } from '../../sun/js/buttons/PushButtonModel.js';
 import ScoreDisplayNumberAndStar from './ScoreDisplayNumberAndStar.js';
 import { TScoreDisplayNode } from './TScoreDisplayNode.js';
 import VegasFluent from './VegasFluent.js';
+import { noop } from 'lodash-es';
 
 type SelfOptions = {
   backButtonListener?: PushButtonListener;
@@ -62,7 +63,7 @@ export default class InfiniteStatusBar extends StatusBar {
     const options = optionize<InfiniteStatusBarOptions, SelfOptions, StatusBarOptions>()( {
 
       // SelfOptions
-      backButtonListener: _.noop,
+      backButtonListener: noop,
       xMargin: 20,
       yMargin: 10,
       spacing: 10,

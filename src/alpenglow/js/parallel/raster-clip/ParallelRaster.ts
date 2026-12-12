@@ -32,6 +32,7 @@ import { RasterCompleteEdge } from './RasterCompleteEdge.js';
 import { ParallelRasterEdgeScan } from './ParallelRasterEdgeScan.js';
 import { ParallelRasterChunkIndexPatch } from './ParallelRasterChunkIndexPatch.js';
 import { ParallelRasterEdgeIndexPatch } from './ParallelRasterEdgeIndexPatch.js';
+import { range } from 'lodash-es';
 
 // TODO: move to 256 after testing (64 helps us test more cases here)
 // const WORKGROUP_SIZE = 64;
@@ -395,7 +396,7 @@ export class ParallelRaster {
     const toIndexedString = ( n: { toString(): string }, i: number ) => `${i} ${n.toString()}`;
 
     const createStorage = <T>( length: number, indeterminateValue: T ) => new ParallelStorageArray(
-      _.range( 0, ByteEncoder.alignUp( length, workgroupSize ) ).map( () => indeterminateValue ),
+      range( 0, ByteEncoder.alignUp( length, workgroupSize ) ).map( () => indeterminateValue ),
       indeterminateValue
     );
 

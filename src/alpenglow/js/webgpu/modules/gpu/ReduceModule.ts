@@ -20,6 +20,7 @@ import { CompositeModule } from '../../compute/CompositeModule.js';
 import { Module } from '../../compute/Module.js';
 import { ExecutionContext } from '../../compute/ExecutionContext.js';
 import { ceilDivideConstantDivisorWGSL } from '../../wgsl/gpu/ceilDivideConstantDivisorWGSL.js';
+import { range } from 'lodash-es';
 
 type SelfOptions<T> = {
   input: BufferArraySlot<T>;
@@ -122,7 +123,7 @@ export class ReduceModule<T> extends CompositeModule<number> {
     else {
       // TODO: should we "stripe" the next layer of data?
 
-      internalSlots = _.range( 0, numStages - 1 ).map( i => {
+      internalSlots = range( 0, numStages - 1 ).map( i => {
         return new BufferArraySlot( getArrayType( options.binaryOp.type, Math.ceil( initialStageInputSize / ( perStageReduction ** ( i + 1 ) ) ), options.binaryOp.identity ) );
       } );
 
@@ -132,7 +133,7 @@ export class ReduceModule<T> extends CompositeModule<number> {
         options.output
       ];
 
-      modules = _.range( 0, numStages ).map( i => {
+      modules = range( 0, numStages ).map( i => {
         const commonOptions = {
           name: `${options.name} ${i}`,
           log: options.log,

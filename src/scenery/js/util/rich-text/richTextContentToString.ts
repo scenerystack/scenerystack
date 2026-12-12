@@ -10,8 +10,9 @@
  * @author Jonathan Olson (PhET Interactive Simulations)
  */
 
+import he from 'he';
+
 export const richTextContentToString = ( content: string, isLTR?: boolean ): string => {
-  // @ts-expect-error - we should get a string from this
   const unescapedContent: string = he.decode( content );
 
   return isLTR === undefined ? unescapedContent : `${isLTR ? '\u202a' : '\u202b'}${unescapedContent}\u202c`;

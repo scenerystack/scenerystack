@@ -17,6 +17,7 @@ import Text from '../../scenery/js/nodes/Text.js';
 import NumberKeypad from './NumberKeypad.js';
 import PhetFont from './PhetFont.js';
 import sceneryPhet from './sceneryPhet.js';
+import { times } from 'lodash-es';
 
 /**
  * @deprecated depends on NumberKeypad, which is deprecated. Modify this to use Keypad, or create something new.
@@ -54,7 +55,7 @@ class NumberEntryControl extends Node {
 
     // Add the number readout background.
     const testString = new Text( '', { font: options.readoutFont } );
-    _.times( options.maxDigits, () => { testString.string = `${testString.string}9`; } );
+    times( options.maxDigits, () => { testString.string = `${testString.string}9`; } );
     const readoutBackground = new Rectangle( 0, 0, testString.width * 1.2, testString.height * 1.2, 4, 4, {
       fill: 'white',
       stroke: '#777777',

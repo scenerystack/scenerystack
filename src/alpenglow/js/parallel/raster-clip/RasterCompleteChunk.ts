@@ -10,6 +10,7 @@ import { alpenglow } from '../../alpenglow.js';
 import type { ByteEncoder } from '../../webgpu/compute/ByteEncoder.js';
 import type { ParallelStorageArray } from '../ParallelStorageArray.js';
 import type { RasterCompleteEdge } from './RasterCompleteEdge.js';
+import { range } from 'lodash-es';
 
 export class RasterCompleteChunk {
   public constructor(
@@ -114,7 +115,7 @@ export class RasterCompleteChunk {
   public static fromArrayBuffer( arrayBuffer: ArrayBuffer ): RasterCompleteChunk[] {
     assert && assert( arrayBuffer.byteLength % RasterCompleteChunk.ENCODING_BYTE_LENGTH === 0 );
 
-    return _.range( 0, arrayBuffer.byteLength / RasterCompleteChunk.ENCODING_BYTE_LENGTH ).map( i => {
+    return range( 0, arrayBuffer.byteLength / RasterCompleteChunk.ENCODING_BYTE_LENGTH ).map( i => {
       return RasterCompleteChunk.readEncoding( arrayBuffer, i * RasterCompleteChunk.ENCODING_BYTE_LENGTH );
     } );
   }

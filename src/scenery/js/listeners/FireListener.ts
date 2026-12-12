@@ -23,6 +23,7 @@ import type { PressListenerOptions } from '../listeners/PressListener.js';
 import scenery from '../scenery.js';
 import SceneryEvent from '../input/SceneryEvent.js';
 import type TInputListener from '../input/TInputListener.js';
+import { noop } from 'lodash-es';
 
 type SelfOptions = {
   // Called as fire() when the button is fired.
@@ -53,7 +54,7 @@ export default class FireListener extends PressListener implements TInputListene
 
   public constructor( providedOptions?: FireListenerOptions<FireListener> ) {
     const options = optionize<FireListenerOptions<FireListener>, SelfOptions, ParentOptions<FireListener>>()( {
-      fire: _.noop,
+      fire: noop,
       fireOnDown: false,
       fireOnHold: false,
       fireOnHoldDelay: 400,

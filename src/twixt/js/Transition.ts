@@ -17,6 +17,7 @@ import WritableKeys from '../../phet-core/js/types/WritableKeys.js';
 import Node from '../../scenery/js/nodes/Node.js';
 import Animation, { AnimationOptions } from './Animation.js';
 import { AnimationTargetOptions } from './AnimationTarget.js';
+import { keys, omit } from 'lodash-es';
 
 type SelfOptions<TargetTypes> = {
   // A list of partial configurations that will individually be passed to the targets for an Animation (and thus to
@@ -84,7 +85,7 @@ class Transition<SelfType = unknown, SelfObjectType = unknown, TargetTypes = unk
     super( combineOptions<AnimationOptions<SelfType, SelfObjectType, TargetTypes, TargetObjectTypes>>( {
       // @ts-expect-error - Because we can't unroll the types in the maps above.
       targets: targets
-    }, _.omit( config, _.keys( defaults ) ) ) );
+    }, omit( config, keys( defaults ) ) ) );
 
     // When this animation ends, reset the values for both nodes
     this.endedEmitter.addListener( () => {

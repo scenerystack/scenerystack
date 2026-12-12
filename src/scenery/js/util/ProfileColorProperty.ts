@@ -15,6 +15,7 @@ import colorProfileProperty from '../util/colorProfileProperty.js';
 import ColorProperty from '../util/ColorProperty.js';
 import scenery from '../scenery.js';
 import SceneryConstants from '../SceneryConstants.js';
+import { mapValues } from 'lodash-es';
 
 // constant
 const NAME_SEPARATOR = '.';
@@ -53,7 +54,7 @@ export default class ProfileColorProperty extends ColorProperty {
 
     // All values are eagerly coerced to Color instances for efficiency (so it only has to be done once) and simplicity
     // (so the types are uniform)
-    colorProfileMap = _.mapValues( colorProfileMap, color => {
+    colorProfileMap = mapValues( colorProfileMap, color => {
       // Force Color values to be immutable.
       return Color.toColor( color ).setImmutable();
     } );

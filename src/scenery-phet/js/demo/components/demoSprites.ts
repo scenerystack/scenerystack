@@ -27,6 +27,7 @@ import flame_png from '../../../images/flame_png.js';
 import iceCubeStack_png from '../../../images/iceCubeStack_png.js';
 import measuringTape_png from '../../../images/measuringTape_png.js';
 import NumberControl from '../../NumberControl.js';
+import { range } from 'lodash-es';
 
 type SpriteInstanceWithVelocity = SpriteInstance & { velocity: Vector2 };
 
@@ -80,16 +81,16 @@ export default function demoSprites( layoutBounds: Bounds2 ): Node {
   };
 
   // We'll hold our SpriteInstances here in this array (the reference to this exact array will be used)
-  const instances = _.range( 0, spriteCountProperty.value ).map( createSpriteInstance );
+  const instances = range( 0, spriteCountProperty.value ).map( createSpriteInstance );
 
   // Adjust sprite count dynamically
   spriteCountProperty.lazyLink( ( value, oldValue ) => {
     const delta = value - oldValue;
     if ( delta > 0 ) {
-      _.range( 0, delta ).forEach( () => instances.push( createSpriteInstance() ) );
+      range( 0, delta ).forEach( () => instances.push( createSpriteInstance() ) );
     }
     else {
-      _.range( 0, -delta ).forEach( () => instances.pop() );
+      range( 0, -delta ).forEach( () => instances.pop() );
     }
   } );
 

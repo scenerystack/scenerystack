@@ -25,6 +25,7 @@ import openPopup from '../../scenery/js/util/openPopup.js';
 import warningSignShape from '../../sun/js/shapes/warningSignShape.js';
 import ThreeIsometricNode, { ThreeIsometricNodeOptions } from './ThreeIsometricNode.js';
 import ThreeUtils from './ThreeUtils.js';
+import { get } from 'lodash-es';
 
 export type THREEModelViewTransform = {
   modelToViewPoint: ( modelPoint: Vector3 ) => Vector2;
@@ -191,7 +192,7 @@ export default class MobiusScreenView extends ScreenView implements THREEModelVi
 
     warningNode.addInputListener( {
       up: function() {
-        const joistGlobal = _.get( window, 'phet.joist', null ); // returns null if global isn't found
+        const joistGlobal = get( window, 'phet.joist', null ); // returns null if global isn't found
         const locale = joistGlobal ? joistGlobal.sim.locale : 'en';
 
         openPopup( `https://phet.colorado.edu/webgl-disabled-page?simLocale=${locale}` );

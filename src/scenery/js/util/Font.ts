@@ -28,6 +28,7 @@ import PhetioObject, { PhetioObjectOptions } from '../../../tandem/js/PhetioObje
 import IOType from '../../../tandem/js/types/IOType.js';
 import StringIO from '../../../tandem/js/types/StringIO.js';
 import scenery from '../scenery.js';
+import { filter, includes } from 'lodash-es';
 
 // Valid values for the 'style' property of Font
 const VALID_STYLES = [ 'normal', 'italic', 'oblique' ];
@@ -155,15 +156,15 @@ export default class Font extends PhetioObject {
     this._family = options.family;
 
     // sanity checks to prevent errors in interpretation or in the font shorthand usage
-    assert && assert( typeof this._style === 'string' && _.includes( VALID_STYLES, this._style ),
+    assert && assert( typeof this._style === 'string' && includes( VALID_STYLES, this._style ),
       'Font style must be one of "normal", "italic", or "oblique"' );
-    assert && assert( typeof this._variant === 'string' && _.includes( VALID_VARIANTS, this._variant ),
+    assert && assert( typeof this._variant === 'string' && includes( VALID_VARIANTS, this._variant ),
       'Font variant must be "normal" or "small-caps"' );
-    assert && assert( typeof this._weight === 'string' && _.includes( VALID_WEIGHTS, this._weight ),
+    assert && assert( typeof this._weight === 'string' && includes( VALID_WEIGHTS, this._weight ),
       'Font weight must be one of "normal", "bold", "bolder", "lighter", "100", "200", "300", "400", "500", "600", "700", "800", or "900"' );
-    assert && assert( typeof this._stretch === 'string' && _.includes( VALID_STRETCHES, this._stretch ),
+    assert && assert( typeof this._stretch === 'string' && includes( VALID_STRETCHES, this._stretch ),
       'Font stretch must be one of "normal", "ultra-condensed", "extra-condensed", "condensed", "semi-condensed", "semi-expanded", "expanded", "extra-expanded", or "ultra-expanded"' );
-    assert && assert( typeof this._size === 'string' && !_.includes( [ '0', '1', '2', '3', '4', '5', '6', '7', '8', '9' ], this._size[ this._size.length - 1 ] ),
+    assert && assert( typeof this._size === 'string' && !includes( [ '0', '1', '2', '3', '4', '5', '6', '7', '8', '9' ], this._size[ this._size.length - 1 ] ),
       'Font size must be either passed as a number (not a string, interpreted as px), or must contain a suffix for percentage, absolute or relative units, or an explicit size constant' );
     assert && assert( typeof this._lineHeight === 'string' );
     assert && assert( typeof this._family === 'string' );
@@ -367,7 +368,7 @@ export default class Font extends PhetioObject {
     const options: FontOptions = {};
 
     // split based on whitespace allowed by CSS spec (more restrictive than regular regexp whitespace)
-    const tokens = _.filter( cssString.split( /[\x09\x0A\x0C\x0D\x20]/ ), token => token.length > 0 ); // eslint-disable-line no-control-regex
+    const tokens = filter( cssString.split( /[\x09\x0A\x0C\x0D\x20]/ ), token => token.length > 0 ); // eslint-disable-line no-control-regex
 
     // pull tokens out until we reach something that doesn't match. that must be the font size (according to spec)
     for ( let i = 0; i < tokens.length; i++ ) {

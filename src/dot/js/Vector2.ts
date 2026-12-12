@@ -13,6 +13,7 @@ import { StateObject } from '../../tandem/js/types/StateSchema.js';
 import dot from './dot.js';
 import { roundSymmetric } from './util/roundSymmetric.js';
 import { clamp } from './util/clamp.js';
+import { reduce } from 'lodash-es';
 
 const ADDING_ACCUMULATOR = ( vector: Vector2, nextVector: Vector2 ) => {
   return vector.add( nextVector );
@@ -431,7 +432,7 @@ export default class Vector2 implements TPoolable {
    * Take a component-based mean of all vectors provided.
    */
   public static average( vectors: Vector2[] ): Vector2 {
-    const added = _.reduce( vectors, ADDING_ACCUMULATOR, new Vector2( 0, 0 ) );
+    const added = reduce( vectors, ADDING_ACCUMULATOR, new Vector2( 0, 0 ) );
     return added.divideScalar( vectors.length );
   }
 

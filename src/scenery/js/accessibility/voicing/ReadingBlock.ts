@@ -43,6 +43,7 @@ import DelayedMutate from '../../util/DelayedMutate.js';
 import { Highlight } from '../Highlight.js';
 import { guessVisualTrail } from '../pdom/guessVisualTrail.js';
 import type { TVoicing } from './Voicing.js';
+import { uniq } from 'lodash-es';
 
 const READING_BLOCK_OPTION_KEYS = [
   'readingBlockTagName',
@@ -489,7 +490,7 @@ const ReadingBlock = memoize( <SuperType extends Constructor<Node>>( Type: Super
    *       cases that may apply.
    */
   ReadingBlockClass.prototype._mutatorKeys = READING_BLOCK_OPTION_KEYS.concat( ReadingBlockClass.prototype._mutatorKeys );
-  assert && assert( ReadingBlockClass.prototype._mutatorKeys.length === _.uniq( ReadingBlockClass.prototype._mutatorKeys ).length,
+  assert && assert( ReadingBlockClass.prototype._mutatorKeys.length === uniq( ReadingBlockClass.prototype._mutatorKeys ).length,
     'x mutator keys in ReadingBlock' );
 
   return ReadingBlockClass;

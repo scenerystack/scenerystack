@@ -27,6 +27,7 @@ import phetGirlJugglingStars_png from '../images/phetGirlJugglingStars_png.js';
 import ScoreDisplayNumberAndStar, { ScoreDisplayNumberAndStarOptions } from './ScoreDisplayNumberAndStar.js';
 import VegasFluent from './VegasFluent.js';
 import VegasStrings from './VegasStrings.js';
+import { noop } from 'lodash-es';
 
 // constants
 const DEFAULT_BUTTONS_FONT = new PhetFont( 20 );
@@ -65,8 +66,8 @@ export default class RewardDialog extends Dialog {
       buttonsFont: DEFAULT_BUTTONS_FONT,
       buttonsWidth: 145,
       buttonsYSpacing: 20,
-      dismissListener: _.noop,
-      newLevelButtonListener: _.noop,
+      dismissListener: noop,
+      newLevelButtonListener: noop,
       scoreDisplayOptions: {
         font: DEFAULT_SCORE_DISPLAY_FONT,
         spacing: 8,

@@ -16,6 +16,7 @@ import Node, { NodeOptions } from '../../scenery/js/nodes/Node.js';
 import Rectangle from '../../scenery/js/nodes/Rectangle.js';
 import TColor from '../../scenery/js/util/TColor.js';
 import sceneryPhet from './sceneryPhet.js';
+import { times } from 'lodash-es';
 
 type SelfOptions = {
 
@@ -68,7 +69,7 @@ export default class SegmentedBarGraphNode extends Node {
     const segmentHeight = options.height / options.numSegments;
     const indicatorHeight = segmentHeight * options.indicatorHeightProportion;
     const indicators: Rectangle[] = [];
-    _.times( options.numSegments, index => {
+    times( options.numSegments, index => {
       const indicator = new Rectangle( 0, 0, indicatorWidth, indicatorHeight, {
         centerX: options.width / 2,
         centerY: options.height - index * segmentHeight - segmentHeight * 0.5,

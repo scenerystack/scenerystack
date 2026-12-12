@@ -14,6 +14,7 @@ import Pool from '../../../phet-core/js/Pool.js';
 import kite from '../kite.js';
 import type Segment from '../segments/Segment.js';
 import SegmentIntersection from '../util/SegmentIntersection.js';
+import { zip } from 'lodash-es';
 
 type ActiveBoundsIntersection = {
   [ PropertyName in keyof BoundsIntersection ]: BoundsIntersection[PropertyName] extends ( infer T | null ) ? T : BoundsIntersection[PropertyName];
@@ -228,8 +229,8 @@ export default class BoundsIntersection {
     const bExtrema = b.getInteriorExtremaTs();
 
     // T-value pairs
-    const aInternals = _.zip( [ 0 ].concat( aExtrema ), aExtrema.concat( [ 1 ] ) );
-    const bInternals = _.zip( [ 0 ].concat( bExtrema ), bExtrema.concat( [ 1 ] ) );
+    const aInternals = zip( [ 0 ].concat( aExtrema ), aExtrema.concat( [ 1 ] ) );
+    const bInternals = zip( [ 0 ].concat( bExtrema ), bExtrema.concat( [ 1 ] ) );
 
     // Set up initial candidate intersection ranges
     let intersections = [];

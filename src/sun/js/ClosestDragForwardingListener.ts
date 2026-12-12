@@ -17,6 +17,7 @@
 import type Vector2 from '../../dot/js/Vector2.js';
 import Mouse from '../../scenery/js/input/Mouse.js';
 import { type PressListenerEvent } from '../../scenery/js/listeners/PressListener.js';
+import { indexOf } from 'lodash-es';
 
 type DraggableItem = {
   startDrag: ( event: PressListenerEvent ) => void;
@@ -50,7 +51,7 @@ export default class ClosestDragForwardingListener {
    * Removes a previously-added item.
    */
   public removeDraggableItem( item: DraggableItem ): void {
-    const index = _.indexOf( this.items, item );
+    const index = indexOf( this.items, item );
     assert && assert( index >= 0 );
     this.items.splice( index, 1 );
   }

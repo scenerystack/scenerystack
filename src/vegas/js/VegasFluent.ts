@@ -14,6 +14,7 @@ import type {FluentVariable} from '../../chipper/js/browser/FluentPattern.js';
 import FluentPattern from '../../chipper/js/browser/FluentPattern.js';
 import vegas from './vegas.js';
 import VegasStrings from './VegasStrings.js';
+import { get } from 'lodash-es';
 
 // This map is used to create the fluent file and link to all StringProperties.
 // Accessing StringProperties is also critical for including them in the built sim.
@@ -22,7 +23,7 @@ import VegasStrings from './VegasStrings.js';
 const fluentKeyToStringPropertyMap = new Map();
 
 const addToMapIfDefined = ( key: string, path: string ) => {
-  const sp = _.get( VegasStrings, path );
+  const sp = get( VegasStrings, path );
   if ( sp ) {
     fluentKeyToStringPropertyMap.set( key, sp );
   }
@@ -116,180 +117,180 @@ const fluentSupport = new FluentContainer( createFluentFile, Array.from(fluentKe
 
 const VegasFluent = {
   vegas: {
-    titleStringProperty: _.get( VegasStrings, 'vegas.titleStringProperty' )
+    titleStringProperty: get( VegasStrings, 'vegas.titleStringProperty' )
   },
   screen: {
-    componentsStringProperty: _.get( VegasStrings, 'screen.componentsStringProperty' ),
-    finiteChallengesStringProperty: _.get( VegasStrings, 'screen.finiteChallengesStringProperty' ),
-    infiniteChallengesStringProperty: _.get( VegasStrings, 'screen.infiniteChallengesStringProperty' )
+    componentsStringProperty: get( VegasStrings, 'screen.componentsStringProperty' ),
+    finiteChallengesStringProperty: get( VegasStrings, 'screen.finiteChallengesStringProperty' ),
+    infiniteChallengesStringProperty: get( VegasStrings, 'screen.infiniteChallengesStringProperty' )
   },
   pattern: {
     "0challenge": {
-      "1maxStringProperty": _.get( VegasStrings, 'pattern.0challenge.1maxStringProperty' )
+      "1maxStringProperty": get( VegasStrings, 'pattern.0challenge.1maxStringProperty' )
     },
     "0hours": {
       "1minutes": {
-        "2secondsStringProperty": _.get( VegasStrings, 'pattern.0hours.1minutes.2secondsStringProperty' )
+        "2secondsStringProperty": get( VegasStrings, 'pattern.0hours.1minutes.2secondsStringProperty' )
       }
     },
     "0minutes": {
-      "1secondsStringProperty": _.get( VegasStrings, 'pattern.0minutes.1secondsStringProperty' )
+      "1secondsStringProperty": get( VegasStrings, 'pattern.0minutes.1secondsStringProperty' )
     },
-    "0yourBestStringProperty": _.get( VegasStrings, 'pattern.0yourBestStringProperty' ),
+    "0yourBestStringProperty": get( VegasStrings, 'pattern.0yourBestStringProperty' ),
     score: {
-      numberStringProperty: _.get( VegasStrings, 'pattern.score.numberStringProperty' )
+      numberStringProperty: get( VegasStrings, 'pattern.score.numberStringProperty' )
     }
   },
-  keepTryingStringProperty: _.get( VegasStrings, 'keepTryingStringProperty' ),
-  goodStringProperty: _.get( VegasStrings, 'goodStringProperty' ),
-  greatStringProperty: _.get( VegasStrings, 'greatStringProperty' ),
-  excellentStringProperty: _.get( VegasStrings, 'excellentStringProperty' ),
-  yourNewBestStringProperty: _.get( VegasStrings, 'yourNewBestStringProperty' ),
-  continueStringProperty: _.get( VegasStrings, 'continueStringProperty' ),
+  keepTryingStringProperty: get( VegasStrings, 'keepTryingStringProperty' ),
+  goodStringProperty: get( VegasStrings, 'goodStringProperty' ),
+  greatStringProperty: get( VegasStrings, 'greatStringProperty' ),
+  excellentStringProperty: get( VegasStrings, 'excellentStringProperty' ),
+  yourNewBestStringProperty: get( VegasStrings, 'yourNewBestStringProperty' ),
+  continueStringProperty: get( VegasStrings, 'continueStringProperty' ),
   label: {
-    levelStringProperty: _.get( VegasStrings, 'label.levelStringProperty' ),
-    scorePatternStringProperty: _.get( VegasStrings, 'label.scorePatternStringProperty' ),
+    levelStringProperty: get( VegasStrings, 'label.levelStringProperty' ),
+    scorePatternStringProperty: get( VegasStrings, 'label.scorePatternStringProperty' ),
     _comment_0: new FluentComment( {"comment":"Just a display of the time.","associatedKey":"time"} ),
-    timeStringProperty: _.get( VegasStrings, 'label.timeStringProperty' ),
+    timeStringProperty: get( VegasStrings, 'label.timeStringProperty' ),
     score: {
-      maxStringProperty: _.get( VegasStrings, 'label.score.maxStringProperty' )
+      maxStringProperty: get( VegasStrings, 'label.score.maxStringProperty' )
     }
   },
-  checkStringProperty: _.get( VegasStrings, 'checkStringProperty' ),
-  nextStringProperty: _.get( VegasStrings, 'nextStringProperty' ),
+  checkStringProperty: get( VegasStrings, 'checkStringProperty' ),
+  nextStringProperty: get( VegasStrings, 'nextStringProperty' ),
   button: {
-    newGameStringProperty: _.get( VegasStrings, 'button.newGameStringProperty' )
+    newGameStringProperty: get( VegasStrings, 'button.newGameStringProperty' )
   },
-  showAnswerStringProperty: _.get( VegasStrings, 'showAnswerStringProperty' ),
-  tryAgainStringProperty: _.get( VegasStrings, 'tryAgainStringProperty' ),
-  selectLevelStringProperty: _.get( VegasStrings, 'selectLevelStringProperty' ),
-  startOverStringProperty: _.get( VegasStrings, 'startOverStringProperty' ),
-  keepGoingStringProperty: _.get( VegasStrings, 'keepGoingStringProperty' ),
-  newLevelStringProperty: _.get( VegasStrings, 'newLevelStringProperty' ),
-  scoreStringProperty: _.get( VegasStrings, 'scoreStringProperty' ),
-  doneStringProperty: _.get( VegasStrings, 'doneStringProperty' ),
-  youCompletedAllLevelsStringProperty: _.get( VegasStrings, 'youCompletedAllLevelsStringProperty' ),
-  chooseYourLevelStringProperty: _.get( VegasStrings, 'chooseYourLevelStringProperty' ),
-  levelsStringProperty: _.get( VegasStrings, 'levelsStringProperty' ),
+  showAnswerStringProperty: get( VegasStrings, 'showAnswerStringProperty' ),
+  tryAgainStringProperty: get( VegasStrings, 'tryAgainStringProperty' ),
+  selectLevelStringProperty: get( VegasStrings, 'selectLevelStringProperty' ),
+  startOverStringProperty: get( VegasStrings, 'startOverStringProperty' ),
+  keepGoingStringProperty: get( VegasStrings, 'keepGoingStringProperty' ),
+  newLevelStringProperty: get( VegasStrings, 'newLevelStringProperty' ),
+  scoreStringProperty: get( VegasStrings, 'scoreStringProperty' ),
+  doneStringProperty: get( VegasStrings, 'doneStringProperty' ),
+  youCompletedAllLevelsStringProperty: get( VegasStrings, 'youCompletedAllLevelsStringProperty' ),
+  chooseYourLevelStringProperty: get( VegasStrings, 'chooseYourLevelStringProperty' ),
+  levelsStringProperty: get( VegasStrings, 'levelsStringProperty' ),
   keyboardHelpDialog: {
-    gameShortcutsStringProperty: _.get( VegasStrings, 'keyboardHelpDialog.gameShortcutsStringProperty' ),
-    checkAnswerStringProperty: _.get( VegasStrings, 'keyboardHelpDialog.checkAnswerStringProperty' )
+    gameShortcutsStringProperty: get( VegasStrings, 'keyboardHelpDialog.gameShortcutsStringProperty' ),
+    checkAnswerStringProperty: get( VegasStrings, 'keyboardHelpDialog.checkAnswerStringProperty' )
   },
   a11y: {
     scoreDisplays: {
       scoreDisplayStars: {
-        accessibleScore: new FluentPattern<{ stars: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_scoreDisplays_scoreDisplayStars_accessibleScore', _.get( VegasStrings, 'a11y.scoreDisplays.scoreDisplayStars.accessibleScoreStringProperty' ), [{"name":"stars","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
+        accessibleScore: new FluentPattern<{ stars: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_scoreDisplays_scoreDisplayStars_accessibleScore', get( VegasStrings, 'a11y.scoreDisplays.scoreDisplayStars.accessibleScoreStringProperty' ), [{"name":"stars","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       scoreDisplayLabelledStars: {
-        accessibleScore: new FluentPattern<{ stars: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_scoreDisplays_scoreDisplayLabelledStars_accessibleScore', _.get( VegasStrings, 'a11y.scoreDisplays.scoreDisplayLabelledStars.accessibleScoreStringProperty' ), [{"name":"stars","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
+        accessibleScore: new FluentPattern<{ stars: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_scoreDisplays_scoreDisplayLabelledStars_accessibleScore', get( VegasStrings, 'a11y.scoreDisplays.scoreDisplayLabelledStars.accessibleScoreStringProperty' ), [{"name":"stars","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       scoreDisplayNumberAndStar: {
-        accessibleScore: new FluentPattern<{ stars: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_scoreDisplays_scoreDisplayNumberAndStar_accessibleScore', _.get( VegasStrings, 'a11y.scoreDisplays.scoreDisplayNumberAndStar.accessibleScoreStringProperty' ), [{"name":"stars","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
+        accessibleScore: new FluentPattern<{ stars: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_scoreDisplays_scoreDisplayNumberAndStar_accessibleScore', get( VegasStrings, 'a11y.scoreDisplays.scoreDisplayNumberAndStar.accessibleScoreStringProperty' ), [{"name":"stars","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       }
     },
-    timeDisplayPattern: new FluentPattern<{ hours: 0 | number | 'one' | number | 'other' | TReadOnlyProperty<0 | number | 'one' | number | 'other'>, minutes: 0 | number | 'one' | number | 'other' | number | 'one' | number | 'other' | number | 'one' | number | 'other' | TReadOnlyProperty<0 | number | 'one' | number | 'other' | number | 'one' | number | 'other' | number | 'one' | number | 'other'>, seconds: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_timeDisplayPattern', _.get( VegasStrings, 'a11y.timeDisplayPatternStringProperty' ), [{"name":"hours","variants":[0,{"type":"number","value":"one"},{"type":"number","value":"other"}]},{"name":"minutes","variants":[0,{"type":"number","value":"one"},{"type":"number","value":"other"},{"type":"number","value":"one"},{"type":"number","value":"other"},{"type":"number","value":"one"},{"type":"number","value":"other"}]},{"name":"seconds"}] ),
+    timeDisplayPattern: new FluentPattern<{ hours: 0 | number | 'one' | number | 'other' | TReadOnlyProperty<0 | number | 'one' | number | 'other'>, minutes: 0 | number | 'one' | number | 'other' | number | 'one' | number | 'other' | number | 'one' | number | 'other' | TReadOnlyProperty<0 | number | 'one' | number | 'other' | number | 'one' | number | 'other' | number | 'one' | number | 'other'>, seconds: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_timeDisplayPattern', get( VegasStrings, 'a11y.timeDisplayPatternStringProperty' ), [{"name":"hours","variants":[0,{"type":"number","value":"one"},{"type":"number","value":"other"}]},{"name":"minutes","variants":[0,{"type":"number","value":"one"},{"type":"number","value":"other"},{"type":"number","value":"one"},{"type":"number","value":"other"},{"type":"number","value":"one"},{"type":"number","value":"other"}]},{"name":"seconds"}] ),
     statusBar: {
-      accessibleHeadingStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_statusBar_accessibleHeading', _.get( VegasStrings, 'a11y.statusBar.accessibleHeadingStringProperty' ) ),
-      accessibleHeadingWithLevelNumber: new FluentPattern<{ levelNumber: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_statusBar_accessibleHeadingWithLevelNumber', _.get( VegasStrings, 'a11y.statusBar.accessibleHeadingWithLevelNumberStringProperty' ), [{"name":"levelNumber"}] ),
+      accessibleHeadingStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_statusBar_accessibleHeading', get( VegasStrings, 'a11y.statusBar.accessibleHeadingStringProperty' ) ),
+      accessibleHeadingWithLevelNumber: new FluentPattern<{ levelNumber: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_statusBar_accessibleHeadingWithLevelNumber', get( VegasStrings, 'a11y.statusBar.accessibleHeadingWithLevelNumberStringProperty' ), [{"name":"levelNumber"}] ),
       backButton: {
         _comment_0: new FluentComment( {"comment":"The accessible name has four variants - with and without a descriptive name and additionally with and without best time.","associatedKey":"accessibleName"} ),
-        accessibleNameStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_statusBar_backButton_accessibleName', _.get( VegasStrings, 'a11y.statusBar.backButton.accessibleNameStringProperty' ) ),
-        accessibleHelpTextStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_statusBar_backButton_accessibleHelpText', _.get( VegasStrings, 'a11y.statusBar.backButton.accessibleHelpTextStringProperty' ) )
+        accessibleNameStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_statusBar_backButton_accessibleName', get( VegasStrings, 'a11y.statusBar.backButton.accessibleNameStringProperty' ) ),
+        accessibleHelpTextStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_statusBar_backButton_accessibleHelpText', get( VegasStrings, 'a11y.statusBar.backButton.accessibleHelpTextStringProperty' ) )
       },
       startOver: {
-        accessibleHelpTextStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_statusBar_startOver_accessibleHelpText', _.get( VegasStrings, 'a11y.statusBar.startOver.accessibleHelpTextStringProperty' ) )
+        accessibleHelpTextStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_statusBar_startOver_accessibleHelpText', get( VegasStrings, 'a11y.statusBar.startOver.accessibleHelpTextStringProperty' ) )
       }
     },
     checkButton: {
       _comment_0: new FluentComment( {"comment":"The accessible name has four variants - with and without a descriptive name and additionally with and without best time.","associatedKey":"accessibleName"} ),
-      accessibleNameStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_checkButton_accessibleName', _.get( VegasStrings, 'a11y.checkButton.accessibleNameStringProperty' ) ),
-      accessibleContextResponseCorrectStars: new FluentPattern<{ stars: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_checkButton_accessibleContextResponseCorrectStars', _.get( VegasStrings, 'a11y.checkButton.accessibleContextResponseCorrectStarsStringProperty' ), [{"name":"stars","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] ),
-      accessibleContextResponseCorrectPoints: new FluentPattern<{ points: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_checkButton_accessibleContextResponseCorrectPoints', _.get( VegasStrings, 'a11y.checkButton.accessibleContextResponseCorrectPointsStringProperty' ), [{"name":"points","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] ),
-      accessibleContextResponseIncorrectStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_checkButton_accessibleContextResponseIncorrect', _.get( VegasStrings, 'a11y.checkButton.accessibleContextResponseIncorrectStringProperty' ) )
+      accessibleNameStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_checkButton_accessibleName', get( VegasStrings, 'a11y.checkButton.accessibleNameStringProperty' ) ),
+      accessibleContextResponseCorrectStars: new FluentPattern<{ stars: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_checkButton_accessibleContextResponseCorrectStars', get( VegasStrings, 'a11y.checkButton.accessibleContextResponseCorrectStarsStringProperty' ), [{"name":"stars","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] ),
+      accessibleContextResponseCorrectPoints: new FluentPattern<{ points: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_checkButton_accessibleContextResponseCorrectPoints', get( VegasStrings, 'a11y.checkButton.accessibleContextResponseCorrectPointsStringProperty' ), [{"name":"points","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] ),
+      accessibleContextResponseIncorrectStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_checkButton_accessibleContextResponseIncorrect', get( VegasStrings, 'a11y.checkButton.accessibleContextResponseIncorrectStringProperty' ) )
     },
     gameTimerToggleButton: {
-      accessibleContextResponseOnStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_gameTimerToggleButton_accessibleContextResponseOn', _.get( VegasStrings, 'a11y.gameTimerToggleButton.accessibleContextResponseOnStringProperty' ) ),
-      accessibleContextResponseOffStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_gameTimerToggleButton_accessibleContextResponseOff', _.get( VegasStrings, 'a11y.gameTimerToggleButton.accessibleContextResponseOffStringProperty' ) )
+      accessibleContextResponseOnStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_gameTimerToggleButton_accessibleContextResponseOn', get( VegasStrings, 'a11y.gameTimerToggleButton.accessibleContextResponseOnStringProperty' ) ),
+      accessibleContextResponseOffStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_gameTimerToggleButton_accessibleContextResponseOff', get( VegasStrings, 'a11y.gameTimerToggleButton.accessibleContextResponseOffStringProperty' ) )
     },
     levelCompletedNode: {
       timeItem: {
         _comment_0: new FluentComment( {"comment":"Just a display of the time.","associatedKey":"time"} ),
-        time: new FluentPattern<{ time: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_levelCompletedNode_timeItem_time', _.get( VegasStrings, 'a11y.levelCompletedNode.timeItem.timeStringProperty' ), [{"name":"time"}] ),
+        time: new FluentPattern<{ time: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_levelCompletedNode_timeItem_time', get( VegasStrings, 'a11y.levelCompletedNode.timeItem.timeStringProperty' ), [{"name":"time"}] ),
         _comment_1: new FluentComment( {"comment":"A display of the time, with the best play time.","associatedKey":"timeWithBest"} ),
-        timeWithBest: new FluentPattern<{ bestTime: FluentVariable, time: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_levelCompletedNode_timeItem_timeWithBest', _.get( VegasStrings, 'a11y.levelCompletedNode.timeItem.timeWithBestStringProperty' ), [{"name":"bestTime"},{"name":"time"}] ),
+        timeWithBest: new FluentPattern<{ bestTime: FluentVariable, time: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_levelCompletedNode_timeItem_timeWithBest', get( VegasStrings, 'a11y.levelCompletedNode.timeItem.timeWithBestStringProperty' ), [{"name":"bestTime"},{"name":"time"}] ),
         _comment_2: new FluentComment( {"comment":"A display of the time when it is the new best time.","associatedKey":"timeWithNewBest"} ),
-        timeWithNewBest: new FluentPattern<{ time: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_levelCompletedNode_timeItem_timeWithNewBest', _.get( VegasStrings, 'a11y.levelCompletedNode.timeItem.timeWithNewBestStringProperty' ), [{"name":"time"}] )
+        timeWithNewBest: new FluentPattern<{ time: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_levelCompletedNode_timeItem_timeWithNewBest', get( VegasStrings, 'a11y.levelCompletedNode.timeItem.timeWithNewBestStringProperty' ), [{"name":"time"}] )
       },
       continueButton: {
-        accessibleHelpText: new FluentPattern<{ levelNumber: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_levelCompletedNode_continueButton_accessibleHelpText', _.get( VegasStrings, 'a11y.levelCompletedNode.continueButton.accessibleHelpTextStringProperty' ), [{"name":"levelNumber"}] )
+        accessibleHelpText: new FluentPattern<{ levelNumber: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_levelCompletedNode_continueButton_accessibleHelpText', get( VegasStrings, 'a11y.levelCompletedNode.continueButton.accessibleHelpTextStringProperty' ), [{"name":"levelNumber"}] )
       },
-      accessibleContextResponse: new FluentPattern<{ levelNumber: FluentVariable, progressMessage: FluentVariable, stars: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_levelCompletedNode_accessibleContextResponse', _.get( VegasStrings, 'a11y.levelCompletedNode.accessibleContextResponseStringProperty' ), [{"name":"levelNumber"},{"name":"progressMessage"},{"name":"stars"}] )
+      accessibleContextResponse: new FluentPattern<{ levelNumber: FluentVariable, progressMessage: FluentVariable, stars: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_levelCompletedNode_accessibleContextResponse', get( VegasStrings, 'a11y.levelCompletedNode.accessibleContextResponseStringProperty' ), [{"name":"levelNumber"},{"name":"progressMessage"},{"name":"stars"}] )
     },
     allLevelsCompletedNode: {
       faceNode: {
-        accessibleParagraphStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_allLevelsCompletedNode_faceNode_accessibleParagraph', _.get( VegasStrings, 'a11y.allLevelsCompletedNode.faceNode.accessibleParagraphStringProperty' ) )
+        accessibleParagraphStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_allLevelsCompletedNode_faceNode_accessibleParagraph', get( VegasStrings, 'a11y.allLevelsCompletedNode.faceNode.accessibleParagraphStringProperty' ) )
       },
       doneButton: {
-        accessibleHelpTextStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_allLevelsCompletedNode_doneButton_accessibleHelpText', _.get( VegasStrings, 'a11y.allLevelsCompletedNode.doneButton.accessibleHelpTextStringProperty' ) )
+        accessibleHelpTextStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_allLevelsCompletedNode_doneButton_accessibleHelpText', get( VegasStrings, 'a11y.allLevelsCompletedNode.doneButton.accessibleHelpTextStringProperty' ) )
       },
-      accessibleContextResponseShowStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_allLevelsCompletedNode_accessibleContextResponseShow', _.get( VegasStrings, 'a11y.allLevelsCompletedNode.accessibleContextResponseShowStringProperty' ) )
+      accessibleContextResponseShowStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_allLevelsCompletedNode_accessibleContextResponseShow', get( VegasStrings, 'a11y.allLevelsCompletedNode.accessibleContextResponseShowStringProperty' ) )
     },
     gameInfoButton: {
       _comment_0: new FluentComment( {"comment":"The accessible name has four variants - with and without a descriptive name and additionally with and without best time.","associatedKey":"accessibleName"} ),
-      accessibleNameStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_gameInfoButton_accessibleName', _.get( VegasStrings, 'a11y.gameInfoButton.accessibleNameStringProperty' ) ),
-      accessibleHelpTextStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_gameInfoButton_accessibleHelpText', _.get( VegasStrings, 'a11y.gameInfoButton.accessibleHelpTextStringProperty' ) )
+      accessibleNameStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_gameInfoButton_accessibleName', get( VegasStrings, 'a11y.gameInfoButton.accessibleNameStringProperty' ) ),
+      accessibleHelpTextStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_gameInfoButton_accessibleHelpText', get( VegasStrings, 'a11y.gameInfoButton.accessibleHelpTextStringProperty' ) )
     },
     showAnswerButton: {
-      accessibleHelpTextStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_showAnswerButton_accessibleHelpText', _.get( VegasStrings, 'a11y.showAnswerButton.accessibleHelpTextStringProperty' ) ),
-      accessibleContextResponseStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_showAnswerButton_accessibleContextResponse', _.get( VegasStrings, 'a11y.showAnswerButton.accessibleContextResponseStringProperty' ) )
+      accessibleHelpTextStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_showAnswerButton_accessibleHelpText', get( VegasStrings, 'a11y.showAnswerButton.accessibleHelpTextStringProperty' ) ),
+      accessibleContextResponseStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_showAnswerButton_accessibleContextResponse', get( VegasStrings, 'a11y.showAnswerButton.accessibleContextResponseStringProperty' ) )
     },
     challengeScreenNode: {
       _comment_0: new FluentComment( {"comment":"Simple accessibleHeading when a game does not have a defined number of challenges. If it does, the accessibleHeading","associatedKey":"accessibleHeadingChallenge"} ),
       _comment_1: new FluentComment( {"comment":"will use the visual pattern for challenge like \"Challenge 1 of 5\".","associatedKey":"accessibleHeadingChallenge"} ),
-      accessibleHeadingChallengeStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_challengeScreenNode_accessibleHeadingChallenge', _.get( VegasStrings, 'a11y.challengeScreenNode.accessibleHeadingChallengeStringProperty' ) ),
-      accessibleAnswerSectionStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_challengeScreenNode_accessibleAnswerSection', _.get( VegasStrings, 'a11y.challengeScreenNode.accessibleAnswerSectionStringProperty' ) ),
-      accessibleProgressSection: new FluentPattern<{ levelNumber: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_challengeScreenNode_accessibleProgressSection', _.get( VegasStrings, 'a11y.challengeScreenNode.accessibleProgressSectionStringProperty' ), [{"name":"levelNumber"}] )
+      accessibleHeadingChallengeStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_challengeScreenNode_accessibleHeadingChallenge', get( VegasStrings, 'a11y.challengeScreenNode.accessibleHeadingChallengeStringProperty' ) ),
+      accessibleAnswerSectionStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_challengeScreenNode_accessibleAnswerSection', get( VegasStrings, 'a11y.challengeScreenNode.accessibleAnswerSectionStringProperty' ) ),
+      accessibleProgressSection: new FluentPattern<{ levelNumber: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_challengeScreenNode_accessibleProgressSection', get( VegasStrings, 'a11y.challengeScreenNode.accessibleProgressSectionStringProperty' ), [{"name":"levelNumber"}] )
     },
     rewardScreenNode: {
-      accessibleHeading: new FluentPattern<{ levelNumber: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_rewardScreenNode_accessibleHeading', _.get( VegasStrings, 'a11y.rewardScreenNode.accessibleHeadingStringProperty' ), [{"name":"levelNumber"}] )
+      accessibleHeading: new FluentPattern<{ levelNumber: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_rewardScreenNode_accessibleHeading', get( VegasStrings, 'a11y.rewardScreenNode.accessibleHeadingStringProperty' ), [{"name":"levelNumber"}] )
     },
     rewardDialog: {
       _comment_0: new FluentComment( {"comment":"The accessible name has four variants - with and without a descriptive name and additionally with and without best time.","associatedKey":"accessibleName"} ),
-      accessibleName: new FluentPattern<{ levelNumber: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_rewardDialog_accessibleName', _.get( VegasStrings, 'a11y.rewardDialog.accessibleNameStringProperty' ), [{"name":"levelNumber"}] ),
-      accessibleContextResponseShown: new FluentPattern<{ levelNumber: FluentVariable, stars: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_rewardDialog_accessibleContextResponseShown', _.get( VegasStrings, 'a11y.rewardDialog.accessibleContextResponseShownStringProperty' ), [{"name":"levelNumber"},{"name":"stars"}] ),
-      accessibleContextResponseHidden: new FluentPattern<{ levelNumber: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_rewardDialog_accessibleContextResponseHidden', _.get( VegasStrings, 'a11y.rewardDialog.accessibleContextResponseHiddenStringProperty' ), [{"name":"levelNumber"}] ),
+      accessibleName: new FluentPattern<{ levelNumber: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_rewardDialog_accessibleName', get( VegasStrings, 'a11y.rewardDialog.accessibleNameStringProperty' ), [{"name":"levelNumber"}] ),
+      accessibleContextResponseShown: new FluentPattern<{ levelNumber: FluentVariable, stars: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_rewardDialog_accessibleContextResponseShown', get( VegasStrings, 'a11y.rewardDialog.accessibleContextResponseShownStringProperty' ), [{"name":"levelNumber"},{"name":"stars"}] ),
+      accessibleContextResponseHidden: new FluentPattern<{ levelNumber: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_rewardDialog_accessibleContextResponseHidden', get( VegasStrings, 'a11y.rewardDialog.accessibleContextResponseHiddenStringProperty' ), [{"name":"levelNumber"}] ),
       keepGoingButton: {
-        accessibleContextResponse: new FluentPattern<{ levelNumber: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_rewardDialog_keepGoingButton_accessibleContextResponse', _.get( VegasStrings, 'a11y.rewardDialog.keepGoingButton.accessibleContextResponseStringProperty' ), [{"name":"levelNumber"}] )
+        accessibleContextResponse: new FluentPattern<{ levelNumber: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_rewardDialog_keepGoingButton_accessibleContextResponse', get( VegasStrings, 'a11y.rewardDialog.keepGoingButton.accessibleContextResponseStringProperty' ), [{"name":"levelNumber"}] )
       },
       phetGirl: {
-        accessibleParagraph: new FluentPattern<{ stars: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_rewardDialog_phetGirl_accessibleParagraph', _.get( VegasStrings, 'a11y.rewardDialog.phetGirl.accessibleParagraphStringProperty' ), [{"name":"stars"}] )
+        accessibleParagraph: new FluentPattern<{ stars: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_rewardDialog_phetGirl_accessibleParagraph', get( VegasStrings, 'a11y.rewardDialog.phetGirl.accessibleParagraphStringProperty' ), [{"name":"stars"}] )
       },
       newLevelButton: {
-        accessibleParagraph: new FluentPattern<{ levelNumber: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_rewardDialog_newLevelButton_accessibleParagraph', _.get( VegasStrings, 'a11y.rewardDialog.newLevelButton.accessibleParagraphStringProperty' ), [{"name":"levelNumber"}] )
+        accessibleParagraph: new FluentPattern<{ levelNumber: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_rewardDialog_newLevelButton_accessibleParagraph', get( VegasStrings, 'a11y.rewardDialog.newLevelButton.accessibleParagraphStringProperty' ), [{"name":"levelNumber"}] )
       }
     },
     units: {
       stars: {
-        pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_stars_pattern', _.get( VegasStrings, 'a11y.units.stars.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
+        pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_stars_pattern', get( VegasStrings, 'a11y.units.stars.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       points: {
-        pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_points_pattern', _.get( VegasStrings, 'a11y.units.points.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
+        pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_points_pattern', get( VegasStrings, 'a11y.units.points.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       }
     },
     levelSelectionButton: {
       _comment_0: new FluentComment( {"comment":"The accessible name has four variants - with and without a descriptive name and additionally with and without best time.","associatedKey":"accessibleName"} ),
-      accessibleName: new FluentPattern<{ levelNumber: FluentVariable, scoreDescription: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_levelSelectionButton_accessibleName', _.get( VegasStrings, 'a11y.levelSelectionButton.accessibleNameStringProperty' ), [{"name":"levelNumber"},{"name":"scoreDescription"}] ),
-      accessibleNameWithLevelName: new FluentPattern<{ levelName: FluentVariable, levelNumber: FluentVariable, scoreDescription: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_levelSelectionButton_accessibleNameWithLevelName', _.get( VegasStrings, 'a11y.levelSelectionButton.accessibleNameWithLevelNameStringProperty' ), [{"name":"levelName"},{"name":"levelNumber"},{"name":"scoreDescription"}] ),
-      accessibleNameWithBestTime: new FluentPattern<{ levelNumber: FluentVariable, scoreDescription: FluentVariable, time: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_levelSelectionButton_accessibleNameWithBestTime', _.get( VegasStrings, 'a11y.levelSelectionButton.accessibleNameWithBestTimeStringProperty' ), [{"name":"levelNumber"},{"name":"scoreDescription"},{"name":"time"}] ),
-      accessibleNameWithLevelNameAndBestTime: new FluentPattern<{ levelName: FluentVariable, levelNumber: FluentVariable, scoreDescription: FluentVariable, time: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_levelSelectionButton_accessibleNameWithLevelNameAndBestTime', _.get( VegasStrings, 'a11y.levelSelectionButton.accessibleNameWithLevelNameAndBestTimeStringProperty' ), [{"name":"levelName"},{"name":"levelNumber"},{"name":"scoreDescription"},{"name":"time"}] )
+      accessibleName: new FluentPattern<{ levelNumber: FluentVariable, scoreDescription: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_levelSelectionButton_accessibleName', get( VegasStrings, 'a11y.levelSelectionButton.accessibleNameStringProperty' ), [{"name":"levelNumber"},{"name":"scoreDescription"}] ),
+      accessibleNameWithLevelName: new FluentPattern<{ levelName: FluentVariable, levelNumber: FluentVariable, scoreDescription: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_levelSelectionButton_accessibleNameWithLevelName', get( VegasStrings, 'a11y.levelSelectionButton.accessibleNameWithLevelNameStringProperty' ), [{"name":"levelName"},{"name":"levelNumber"},{"name":"scoreDescription"}] ),
+      accessibleNameWithBestTime: new FluentPattern<{ levelNumber: FluentVariable, scoreDescription: FluentVariable, time: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_levelSelectionButton_accessibleNameWithBestTime', get( VegasStrings, 'a11y.levelSelectionButton.accessibleNameWithBestTimeStringProperty' ), [{"name":"levelNumber"},{"name":"scoreDescription"},{"name":"time"}] ),
+      accessibleNameWithLevelNameAndBestTime: new FluentPattern<{ levelName: FluentVariable, levelNumber: FluentVariable, scoreDescription: FluentVariable, time: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_levelSelectionButton_accessibleNameWithLevelNameAndBestTime', get( VegasStrings, 'a11y.levelSelectionButton.accessibleNameWithLevelNameAndBestTimeStringProperty' ), [{"name":"levelName"},{"name":"levelNumber"},{"name":"scoreDescription"},{"name":"time"}] )
     },
     levelSelectionScreenNode: {
-      accessibleHeadingChooseLevelStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_levelSelectionScreenNode_accessibleHeadingChooseLevel', _.get( VegasStrings, 'a11y.levelSelectionScreenNode.accessibleHeadingChooseLevelStringProperty' ) ),
-      accessibleHeadingOptionsStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_levelSelectionScreenNode_accessibleHeadingOptions', _.get( VegasStrings, 'a11y.levelSelectionScreenNode.accessibleHeadingOptionsStringProperty' ) ),
-      accessibleContextResponseShowStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_levelSelectionScreenNode_accessibleContextResponseShow', _.get( VegasStrings, 'a11y.levelSelectionScreenNode.accessibleContextResponseShowStringProperty' ) ),
+      accessibleHeadingChooseLevelStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_levelSelectionScreenNode_accessibleHeadingChooseLevel', get( VegasStrings, 'a11y.levelSelectionScreenNode.accessibleHeadingChooseLevelStringProperty' ) ),
+      accessibleHeadingOptionsStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_levelSelectionScreenNode_accessibleHeadingOptions', get( VegasStrings, 'a11y.levelSelectionScreenNode.accessibleHeadingOptionsStringProperty' ) ),
+      accessibleContextResponseShowStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_levelSelectionScreenNode_accessibleContextResponseShow', get( VegasStrings, 'a11y.levelSelectionScreenNode.accessibleContextResponseShowStringProperty' ) ),
       screenSummary: {
-        intro: new FluentPattern<{ screenName: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_levelSelectionScreenNode_screenSummary_intro', _.get( VegasStrings, 'a11y.levelSelectionScreenNode.screenSummary.introStringProperty' ), [{"name":"screenName"}] ),
-        introWithOptions: new FluentPattern<{ screenName: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_levelSelectionScreenNode_screenSummary_introWithOptions', _.get( VegasStrings, 'a11y.levelSelectionScreenNode.screenSummary.introWithOptionsStringProperty' ), [{"name":"screenName"}] )
+        intro: new FluentPattern<{ screenName: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_levelSelectionScreenNode_screenSummary_intro', get( VegasStrings, 'a11y.levelSelectionScreenNode.screenSummary.introStringProperty' ), [{"name":"screenName"}] ),
+        introWithOptions: new FluentPattern<{ screenName: FluentVariable }>( fluentSupport.bundleProperty, 'a11y_levelSelectionScreenNode_screenSummary_introWithOptions', get( VegasStrings, 'a11y.levelSelectionScreenNode.screenSummary.introWithOptionsStringProperty' ), [{"name":"screenName"}] )
       }
     }
   }

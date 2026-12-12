@@ -22,6 +22,7 @@ import LinearGradient from '../util/LinearGradient.js';
 import Pattern from '../util/Pattern.js';
 import RadialGradient from '../util/RadialGradient.js';
 import PixelComparisonTestUtils from './PixelComparisonTestUtils.js';
+import { range } from 'lodash-es';
 
 QUnit.module( 'PixelComparison' );
 
@@ -1219,7 +1220,7 @@ if ( PixelComparisonTestUtils.platformSupportsPixelComparisonTests() ) {
     ( scene, display ) => {
       scene.addChild( new GridBox( {
         spacing: 5,
-        rows: _.range( 0, 6 ).map( i => _.range( 0, 6 ).map( j => {
+        rows: range( 0, 6 ).map( i => range( 0, 6 ).map( j => {
           return new Rectangle( 0, 0, 20, 20, { fill: colors[ ( i + j ) % 10 ] } );
         } ) ),
         x: 10,
@@ -1238,7 +1239,7 @@ if ( PixelComparisonTestUtils.platformSupportsPixelComparisonTests() ) {
       scene.addChild( new GridBox( {
         xSpacing: 5,
         ySpacing: 2,
-        rows: _.range( 0, 6 ).map( i => _.range( 0, 6 ).map( j => {
+        rows: range( 0, 6 ).map( i => range( 0, 6 ).map( j => {
           return new Rectangle( 0, 0, 20, 20, { fill: colors[ ( i + j ) % 10 ] } );
         } ) ),
         x: 10,
@@ -1257,7 +1258,7 @@ if ( PixelComparisonTestUtils.platformSupportsPixelComparisonTests() ) {
       scene.addChild( new GridBox( {
         xSpacing: [ 0, 5, 10, 5, 0 ],
         ySpacing: [ 5, 0, 10, 0, 5 ],
-        rows: _.range( 0, 6 ).map( i => _.range( 0, 6 ).map( j => {
+        rows: range( 0, 6 ).map( i => range( 0, 6 ).map( j => {
           return new Rectangle( 0, 0, 20, 20, { fill: colors[ ( i + j ) % 10 ] } );
         } ) ),
         x: 10,
@@ -1276,7 +1277,7 @@ if ( PixelComparisonTestUtils.platformSupportsPixelComparisonTests() ) {
       scene.addChild( new GridBox( {
         xSpacing: [ 0, 5, 10, 5, 0 ],
         ySpacing: [ 5, 0, 10, 0, 5 ],
-        rows: _.range( 0, 6 ).map( i => _.range( 0, 6 ).map( j => {
+        rows: range( 0, 6 ).map( i => range( 0, 6 ).map( j => {
           return new Rectangle( 0, 0, 20, 20, { fill: colors[ ( i + j ) % 10 ], visible: i % 2 === 0 && j % 2 === 0 } );
         } ) ),
         x: 10,

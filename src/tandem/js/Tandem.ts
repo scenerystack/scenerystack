@@ -18,16 +18,17 @@ import PhetioIDUtils from './PhetioIDUtils.js';
 import type PhetioObject from './PhetioObject.js';
 import TandemConstants from './TandemConstants.js';
 import tandemNamespace from './tandemNamespace.js';
+import { camelCase, endsWith, hasIn } from 'lodash-es';
 
 // constants
 // Tandem can't depend on joist, so cannot use packageJSON module
-const packageJSON = _.hasIn( window, 'phet.chipper.packageObject' ) ? phet.chipper.packageObject : { name: 'placeholder' };
+const packageJSON = hasIn( window, 'phet.chipper.packageObject' ) ? phet.chipper.packageObject : { name: 'placeholder' };
 
 const PHET_IO_ENABLED = isPhetioEnabled;
 const PRINT_MISSING_TANDEMS = PHET_IO_ENABLED && phet.preloads.phetio.queryParameters.phetioPrintMissingTandems;
 
 // Validation defaults to true, but can be overridden to be false in package.json.
-const IS_VALIDATION_DEFAULT = _.hasIn( packageJSON, 'phet.phet-io.validation' ) ? !!packageJSON.phet[ 'phet-io' ].validation : true;
+const IS_VALIDATION_DEFAULT = hasIn( packageJSON, 'phet.phet-io.validation' ) ? !!packageJSON.phet[ 'phet-io' ].validation : true;
 
 // The default value for validation can be overridden with a query parameter ?phetioValidation={true|false}.
 const IS_VALIDATION_QUERY_PARAMETER_SPECIFIED = QueryStringMachine.containsKey( 'phetioValidation' );
@@ -513,7 +514,7 @@ class Tandem {
                               name === OPTIONAL_TANDEM_NAME ||
                               name === TEST_TANDEM_NAME ||
                               name === PhetioIDUtils.GENERAL_COMPONENT_NAME ||
-                              _.endsWith( name, Tandem.SCREEN_TANDEM_NAME_SUFFIX );
+                              endsWith( name, Tandem.SCREEN_TANDEM_NAME_SUFFIX );
         assert && assert( allowedOnRoot, `tandem name not allowed on root: "${name}"; perhaps try putting it under general or global` );
       }
 
@@ -524,7 +525,7 @@ class Tandem {
   /**
    * The root tandem for a simulation
    */
-  public static readonly ROOT: Tandem = new Tandem.RootTandem( null, _.camelCase( packageJSON.name ) );
+  public static readonly ROOT: Tandem = new Tandem.RootTandem( null, camelCase( packageJSON.name ) );
 
   /**
    * Many simulation elements are nested under "general". This tandem is for elements that exists in all sims. For a

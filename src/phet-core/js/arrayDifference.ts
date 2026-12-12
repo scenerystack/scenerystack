@@ -8,7 +8,7 @@
 
 import affirm from '../../perennial-alias/js/browser-and-node/affirm.js';
 import phetCore from './phetCore.js';
-import _ from '../../sherpa/js/lodash.js';
+import { uniq } from 'lodash-es';
 
 /**
  * Given two arrays, find the items that are only in one of them (mutates the aOnly/bOnly/inBoth parameters)
@@ -37,8 +37,8 @@ import _ from '../../sherpa/js/lodash.js';
  * @returns - Returns the value of aOnly (the classic definition of difference)
  */
 function arrayDifference<T>( a: T[], b: T[], aOnly?: T[], bOnly?: T[], inBoth?: T[] ): T[] {
-  affirm( Array.isArray( a ) && _.uniq( a ).length === a.length, 'a is not an array of unique items' );
-  affirm( Array.isArray( b ) && _.uniq( b ).length === b.length, 'b is not an array of unique items' );
+  affirm( Array.isArray( a ) && uniq( a ).length === a.length, 'a is not an array of unique items' );
+  affirm( Array.isArray( b ) && uniq( b ).length === b.length, 'b is not an array of unique items' );
 
   aOnly = aOnly || [];
   bOnly = bOnly || [];

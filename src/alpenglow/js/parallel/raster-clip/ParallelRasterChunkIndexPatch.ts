@@ -16,6 +16,7 @@ import type { ParallelStorageArray } from '../ParallelStorageArray.js';
 import type { RasterClippedChunk } from './RasterClippedChunk.js';
 import type { RasterChunk } from './RasterChunk.js';
 import type { RasterCompleteChunk } from './RasterCompleteChunk.js';
+import { range } from 'lodash-es';
 
 export class ParallelRasterChunkIndexPatch {
   public static async dispatch(
@@ -58,7 +59,7 @@ export class ParallelRasterChunkIndexPatch {
         }
       }
     }, () => ( {
-      reduces: new ParallelWorkgroupArray( _.range( 0, workgroupSize ).map( () => RasterSplitReduceData.INDETERMINATE ), RasterSplitReduceData.INDETERMINATE ),
+      reduces: new ParallelWorkgroupArray( range( 0, workgroupSize ).map( () => RasterSplitReduceData.INDETERMINATE ), RasterSplitReduceData.INDETERMINATE ),
       baseIndices: new ParallelWorkgroupArray( [ 0, 0 ], 0 )
     } ), [ chunkIndexMap, chunkIndices, reducibleChunks, completeChunks, clippedChunks ], workgroupSize );
 

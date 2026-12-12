@@ -5,11 +5,11 @@
  *
  * Should include the following CSS/script references:
  *
- * <link rel="stylesheet" href="../../sherpa/lib/codemirror-5.52.2.min.css">
- * <link rel="stylesheet" href="../../sherpa/lib/codemirror-5.52.2.monokai.min.css">
+ * <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.52.2/codemirror.min.css">
+ * <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.52.2/theme/monokai.min.css">
  *
- * <script src="../../sherpa/lib/codemirror-5.52.2.min.js"></script>
- * <script src="../../sherpa/lib/codemirror-5.52.2.javascript.min.js"></script>
+ * <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.52.2/codemirror.min.js"></script>
+ * <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.52.2/mode/javascript/javascript.min.js"></script>
  *
  * AND the scenery-sandbox.css
  *

@@ -12,6 +12,7 @@ import { type IOTypeName } from '../phet-io-types.js';
 import tandemNamespace from '../tandemNamespace.js';
 import IOType, { type AnyIOType } from './IOType.js';
 import StateSchema, { type CoreRecord, type StateObject } from './StateSchema.js';
+import { assign } from 'lodash-es';
 
 type SchemaOrientedIOTypeOptions<T, Schema extends Record<string, AnyIOType>> = Validator<T> & {
 
@@ -30,7 +31,7 @@ export default class SchemaOrientedIOType<T extends CoreRecord<Schema>, Schema e
       valueType: Object
     }, providedOptions );
 
-    super( typeName, _.assign(
+    super( typeName, assign(
       {},
       options,
       {

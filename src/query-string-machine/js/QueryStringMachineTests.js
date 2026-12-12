@@ -7,6 +7,8 @@
  */
 
 
+import { uniq } from 'lodash-es';
+
 QUnit.module( 'QueryStringMachine' );
 
 // assert shadows window.assert
@@ -273,7 +275,7 @@ QUnit.test( 'public query parameters should be graceful', assert => {
     isValidValue: function( value ) {
 
       // screen indices cannot be duplicated
-      return value === null || ( value.length === _.uniq( value ).length );
+      return value === null || ( value.length === uniq( value ).length );
     },
     public: true
   };
@@ -309,7 +311,7 @@ QUnit.test( 'public query parameters should be graceful', assert => {
     isValidValue: function( value ) {
 
       // screen indices cannot be duplicated
-      return value === null || ( value.length === _.uniq( value ).length );
+      return value === null || ( value.length === uniq( value ).length );
     },
     public: true
   };

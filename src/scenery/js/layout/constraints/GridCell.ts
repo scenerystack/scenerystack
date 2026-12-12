@@ -18,6 +18,7 @@ import type LayoutProxy from '../../layout/LayoutProxy.js';
 import MarginLayoutCell from '../../layout/constraints/MarginLayoutCell.js';
 import Node from '../../nodes/Node.js';
 import scenery from '../../scenery.js';
+import { range } from 'lodash-es';
 
 const GRID_CELL_KEYS = [
   ...GRID_CONFIGURABLE_OPTION_KEYS,
@@ -208,7 +209,7 @@ export default class GridCell extends GridConfigurable( MarginLayoutCell ) {
   public getIndices( orientation: Orientation ): number[] {
     const position = this.position.get( orientation );
     const size = this.size.get( orientation );
-    return _.range( position, position + size );
+    return range( position, position + size );
   }
 }
 

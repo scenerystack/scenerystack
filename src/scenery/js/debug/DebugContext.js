@@ -14,6 +14,7 @@
  */
 
 import scenery from '../scenery.js';
+import { reduce } from 'lodash-es';
 
 // used to serialize arguments so that it displays exactly like the call would be executed
 function s( value ) {
@@ -37,7 +38,7 @@ function command( name, args ) {
     log( `${name}()` );
   }
   else {
-    log( `${name}( ${_.reduce( args, ( memo, arg ) => {
+    log( `${name}( ${reduce( args, ( memo, arg ) => {
       if ( memo.length > 0 ) {
         return `${memo}, ${s( arg )}`;
       }

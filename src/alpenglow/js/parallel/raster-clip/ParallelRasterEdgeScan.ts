@@ -21,6 +21,7 @@ import { ParallelWorkgroupArray } from '../ParallelWorkgroupArray.js';
 import { ParallelKernel } from '../ParallelKernel.js';
 import { ParallelUtils } from '../ParallelUtils.js';
 import { ParallelExecutor } from '../ParallelExecutor.js';
+import { range } from 'lodash-es';
 
 const nanVector = new Vector2( NaN, NaN );
 
@@ -185,7 +186,7 @@ export class ParallelRasterEdgeScan {
         }
       }
     }, () => ( {
-      reduces: new ParallelWorkgroupArray( _.range( 0, workgroupSize ).map( () => RasterSplitReduceData.INDETERMINATE ), RasterSplitReduceData.INDETERMINATE ),
+      reduces: new ParallelWorkgroupArray( range( 0, workgroupSize ).map( () => RasterSplitReduceData.INDETERMINATE ), RasterSplitReduceData.INDETERMINATE ),
       baseIndices: new ParallelWorkgroupArray( [ 0, 0 ], 0 )
     } ), [ clippedChunks, edgeClips, edgeReduces0, edgeReduces1, edgeReduces2, reducibleEdges, completeEdges, chunkIndices, debugEdgeScan ], workgroupSize );
 

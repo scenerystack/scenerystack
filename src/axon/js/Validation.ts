@@ -36,6 +36,7 @@ import optionize from '../../phet-core/js/optionize.js';
 import type IntentionalAny from '../../phet-core/js/types/IntentionalAny.js';
 import type { AnyIOType } from '../../tandem/js/types/IOType.js';
 import axon from './axon.js';
+import { includes, isEqual, omit, some } from 'lodash-es';
 
 const TYPEOF_STRINGS = [ 'string', 'number', 'boolean', 'function' ];
 
@@ -195,7 +196,7 @@ export default class Validation {
       }
 
       // Make sure each validValue matches the other rules, if any.
-      const validatorWithoutValidValues = _.omit( validator, 'validValues' );
+      const validatorWithoutValidValues = omit( validator, 'validValues' );
       if ( Validation.containsValidatorKey( validatorWithoutValidValues ) ) {
         for ( let i = 0; i < validator.validValues.length; i++ ) {
           const validValue = validator.validValues[ i ];
@@ -253,7 +254,7 @@ export default class Validation {
 
     // {string} valueType must be one of the primitives in TYPEOF_STRINGS, for typeof comparison
     if ( typeof valueType === 'string' ) {
-      if ( !_.includes( TYPEOF_STRINGS, valueType ) ) {
+      if ( !includes( TYPEOF_STRINGS, valueType ) ) {
         return `valueType not a supported primitive types: ${valueType}`;
       }
     }
@@ -316,7 +317,7 @@ export default class Validation {
       if ( Array.isArray( valueType ) ) {
 
         // Only one should be valid, so error out if none of them returned valid (valid=null)
-        if ( !_.some( valueType.map( ( typeInArray: ValueType ) => !Validation.getValueTypeValidationError( value, typeInArray, validator.validationMessage ) ) ) ) {
+        if ( !some( valueType.map( ( typeInArray: ValueType ) => !Validation.getValueTypeValidationError( value, typeInArray, validator.validationMessage ) ) ) ) {
           return this.combineErrorMessages(
             `value not valid for any valueType in ${valueType.toString().substring( 0, 100 )}, value: ${value}`,
             validator.validationMessage );
@@ -451,7 +452,7 @@ export default class Validation {
       return a === b; // Reference equality as a null/undefined fallback
     }
     if ( valueComparisonStrategy === 'lodashDeep' ) {
-      return _.isEqual( a, b );
+      return isEqual( a, b );
     }
     else {
       return valueComparisonStrategy( a, b );

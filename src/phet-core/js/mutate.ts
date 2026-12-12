@@ -7,7 +7,7 @@
  */
 
 import affirm from '../../perennial-alias/js/browser-and-node/affirm.js';
-import _ from '../../sherpa/js/lodash.js';
+import { each } from 'lodash-es';
 import phetCore from './phetCore.js';
 
 /**
@@ -33,7 +33,7 @@ function mutate( target: object, orderedKeys: string[], options?: object ): void
   affirm( Object.getPrototypeOf( options ) === Object.prototype,
     'Extra prototype on options object is a code smell' );
 
-  _.each( orderedKeys, key => {
+  each( orderedKeys, key => {
 
     // See https://github.com/phetsims/scenery/issues/580 for more about passing undefined.
     // @ts-expect-error

@@ -18,6 +18,7 @@
 import affirm from '../../perennial-alias/js/browser-and-node/affirm.js';
 import DerivedProperty, { type UnknownDerivedProperty } from './DerivedProperty.js';
 import { isTReadOnlyProperty, TReadOnlyProperty } from './TReadOnlyProperty.js';
+import { uniq } from 'lodash-es';
 
 // Overloads for better DX
 function derivedMap<K, V>(
@@ -29,7 +30,7 @@ function derivedMap<K, V>(
   const m: TReadOnlyProperty<V>[] = Array.from( map.values() ).filter( value => isTReadOnlyProperty<V>( value ) );
 
   // Allow multiple keys to point to the same value
-  const uniqueDependencies = _.uniq( m );
+  const uniqueDependencies = uniq( m );
 
   return DerivedProperty.deriveAny( [ key, ...uniqueDependencies ], () => {
 

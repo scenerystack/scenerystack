@@ -27,6 +27,7 @@
 
 import Bounds2 from './Bounds2.js';
 import dot from './dot.js';
+import { each } from 'lodash-es';
 
 export default class BinPacker {
 
@@ -79,7 +80,7 @@ export default class BinPacker {
     function binTree( bin: Bin ): void {
       result += `${padding + bin.toString()}\n`;
       padding = `${padding}  `;
-      _.each( bin.children, binTree );
+      each( bin.children, binTree );
       padding = padding.substring( 2 );
     }
 

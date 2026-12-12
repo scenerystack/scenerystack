@@ -13,9 +13,10 @@ import inheritance from '../../../../phet-core/js/inheritance.js';
 import memoize from '../../../../phet-core/js/memoize.js';
 import scenery from '../../scenery.js';
 import SelfDrawable from '../../display/SelfDrawable.js';
+import { includes } from 'lodash-es';
 
 const ImageStatefulDrawable = memoize( type => {
-  assert && assert( _.includes( inheritance( type ), SelfDrawable ) );
+  assert && assert( includes( inheritance( type ), SelfDrawable ) );
 
   return class extends type {
     /**

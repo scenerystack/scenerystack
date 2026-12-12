@@ -11,6 +11,7 @@ import { EmptySelfOptions } from '../../../phet-core/js/optionize.js';
 import WrappedAudioBuffer from '../WrappedAudioBuffer.js';
 import SoundClip, { SoundClipOptions } from './SoundClip.js';
 import SoundGenerator, { SoundGeneratorOptions } from './SoundGenerator.js';
+import { some } from 'lodash-es';
 
 export type SoundAndOptions = {
   sound: WrappedAudioBuffer;
@@ -56,7 +57,7 @@ class CompositeSoundClip extends SoundGenerator {
   }
 
   public get isPlaying(): boolean {
-    return _.some( this.soundClips, soundClip => soundClip.isPlaying );
+    return some( this.soundClips, soundClip => soundClip.isPlaying );
   }
 
   public override setOutputLevel( outputLevel: number, timeConstant: number ): void {

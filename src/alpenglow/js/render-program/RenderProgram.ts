@@ -17,6 +17,7 @@ import type { RenderInstruction } from './RenderInstruction.js';
 import type { RenderPath } from './RenderPath.js';
 import type { RenderPathBoolean } from './RenderPathBoolean.js';
 import { RenderProgramNeeds } from './RenderProgramNeeds.js';
+import { every } from 'lodash-es';
 
 // Output should be chained (the `output` parameter should be returned, for convenience)
 export type RenderEvaluator = ( context: RenderEvaluationContext, output: Vector4 ) => Vector4;
@@ -151,7 +152,7 @@ export abstract class RenderProgram {
     return this === other || (
       this.getName() === other.getName() &&
       this.children.length === other.children.length &&
-      _.every( this.children, ( child, i ) => child.equals( other.children[ i ] ) ) &&
+      every( this.children, ( child, i ) => child.equals( other.children[ i ] ) ) &&
       this.equalsTyped( other as this ) // If they have the same name, should be the same type(!)
     );
   }

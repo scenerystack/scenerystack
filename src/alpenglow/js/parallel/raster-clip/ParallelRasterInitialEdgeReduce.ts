@@ -14,6 +14,7 @@ import { RasterSplitReduceData } from './RasterSplitReduceData.js';
 import { ParallelWorkgroupArray } from '../ParallelWorkgroupArray.js';
 import { ParallelKernel } from '../ParallelKernel.js';
 import { ParallelExecutor } from '../ParallelExecutor.js';
+import { range } from 'lodash-es';
 
 export class ParallelRasterInitialEdgeReduce {
   public static async dispatch(
@@ -65,7 +66,7 @@ export class ParallelRasterInitialEdgeReduce {
         await edgeReduces.set( context, context.workgroupId.x, value );
       }
     }, () => ( {
-      reduces: new ParallelWorkgroupArray( _.range( 0, workgroupSize ).map( () => RasterSplitReduceData.INDETERMINATE ), RasterSplitReduceData.INDETERMINATE )
+      reduces: new ParallelWorkgroupArray( range( 0, workgroupSize ).map( () => RasterSplitReduceData.INDETERMINATE ), RasterSplitReduceData.INDETERMINATE )
     } ), [ clippedChunks, edgeClips, debugFullEdgeReduces, edgeReduces ], workgroupSize );
 
     await ( new ParallelExecutor( kernel ).dispatch( Math.ceil( numEdgeClips / workgroupSize ) ) );

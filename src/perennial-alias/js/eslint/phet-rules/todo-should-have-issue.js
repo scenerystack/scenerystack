@@ -7,14 +7,15 @@
  */
 
 const process = require( 'process' );
-const path = require( 'path' );
 const fs = require( 'fs' );
 
 const issueShorthandRegex = /#(\d+)/;
 const githubURLRegex = /https:\/\/github.com\/phetsims\/[-\w]+\/issues\/\d+/;
 const shortcutURLRegex = /https:\/\/app.shortcut.com\/phetsims\/story\/\d+/;
-const filename = 'issuesFromTODOs.txt';
-const todoIssuesFilepath = path.resolve( __dirname, `../../../../../../simstack/dist/eslint/${filename}` );
+
+// A tool that wants a list of the issues that TO-DOs name sets this environment variable to the path of a file, and
+// each issue is appended to it.
+const todoIssuesFilepath = process.env.saveTODOIssues;
 
 // Match a comment line containing a TO-DO
 const containsTODO = string => string.includes( 'TODO' );
@@ -107,7 +108,7 @@ module.exports = {
                   message: `TODO should have an issue: ${comment.value}`
                 } );
               }
-              else if ( process.env.saveTODOIssues ) {
+              else if ( todoIssuesFilepath ) {
                 let url = null;
                 const urlMatch = comment.value.match( githubURLRegex );
                 if ( urlMatch ) {

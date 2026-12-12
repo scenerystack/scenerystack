@@ -10,11 +10,12 @@ import TinyEmitter from '../../../axon/js/TinyEmitter.js';
 import TinyProperty from '../../../axon/js/TinyProperty.js';
 import Node from '../nodes/Node.js';
 import scenery from '../scenery.js';
+import { every } from 'lodash-es';
 
 const valueComparisonStrategy = ( a: Set<Node>, b: Set<Node> ): boolean => {
 
   // Don't fire notifications if it hasn't changed.
-  return a.size === b.size && _.every( [ ...a ], node => b.has( node ) );
+  return a.size === b.size && every( [ ...a ], node => b.has( node ) );
 };
 
 export default class AncestorNodesProperty extends TinyProperty<Set<Node>> {

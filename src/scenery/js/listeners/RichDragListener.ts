@@ -50,6 +50,7 @@ import type { PressListenerCallback, PressListenerDOMEvent, PressListenerEvent, 
 import Node from '../nodes/Node.js';
 import scenery from '../scenery.js';
 import { KeyboardDragListenerDOMEvent } from './KeyboardDragListener.js';
+import { merge as lodashMerge } from 'lodash-es';
 
 type SelfOptions = AllDragListenerOptions<DragListener | KeyboardDragListener, PressListenerDOMEvent | KeyboardDragListenerDOMEvent> & {
 
@@ -344,7 +345,7 @@ export default class RichDragListener implements TInputListener {
     const overlap = keys1.filter( k => keys2.includes( k ) );
     assert && assert( overlap.length === 0, 'The forwarding listeners have overlapping keys.' );
 
-    return _.merge( forwardDragListener, forwardKeyboardDragListener );
+    return lodashMerge( forwardDragListener, forwardKeyboardDragListener );
   }
 }
 

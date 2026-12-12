@@ -27,6 +27,7 @@ import ButtonNode, { type ButtonNodeOptions } from './ButtonNode.js';
 import type RadioButtonInteractionState from './RadioButtonInteractionState.js';
 import { type TButtonAppearanceStrategyOptions } from './TButtonAppearanceStrategy.js';
 import type TButtonAppearanceStrategy from './TButtonAppearanceStrategy.js';
+import { omit, pick } from 'lodash-es';
 
 // constants
 const VERTICAL_HIGHLIGHT_GRADIENT_LENGTH = 7; // In screen coords, which are roughly pixels.
@@ -148,8 +149,8 @@ export default class RectangularButton extends ButtonNode {
     // Create the rectangular part of the button.
     const buttonBackground = new Path( null );
 
-    const boundsRequiredOptionKeys = _.pick( options, Node.REQUIRES_BOUNDS_OPTION_KEYS );
-    options = _.omit( options, Node.REQUIRES_BOUNDS_OPTION_KEYS ) as typeof options;
+    const boundsRequiredOptionKeys = pick( options, Node.REQUIRES_BOUNDS_OPTION_KEYS );
+    options = omit( options, Node.REQUIRES_BOUNDS_OPTION_KEYS ) as typeof options;
 
     super( buttonModel, buttonBackground, interactionStateProperty, options );
 

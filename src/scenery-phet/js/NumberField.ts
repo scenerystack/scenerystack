@@ -116,6 +116,7 @@ import { DIGIT_GROUP_SEPARATOR, groupDigits } from './NumberFormatting.js';
 import sceneryPhet from './sceneryPhet.js';
 import SceneryPhetFluent from './SceneryPhetFluent.js';
 import StandaloneTextInputElement from './StandaloneTextInputElement.js';
+import { isEmpty } from 'lodash-es';
 
 type SelfOptions = {
 
@@ -628,7 +629,7 @@ export default class NumberField extends Voicing( NumberDisplay ) {
       max: this.formatValue( this.constraint.range.max )
     } ) );
 
-    affirm( options.soundGenerator === undefined || _.isEmpty( options.valueChangeSoundGeneratorOptions ),
+    affirm( options.soundGenerator === undefined || isEmpty( options.valueChangeSoundGeneratorOptions ),
       'valueChangeSoundGeneratorOptions should only be provided when using the default sound generator' );
 
     const ownsSoundGenerator = options.soundGenerator === undefined;

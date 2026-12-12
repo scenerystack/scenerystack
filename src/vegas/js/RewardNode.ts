@@ -28,6 +28,7 @@ import CanvasNode, { CanvasNodeOptions } from '../../scenery/js/nodes/CanvasNode
 import Node from '../../scenery/js/nodes/Node.js';
 import TransformTracker from '../../scenery/js/util/TransformTracker.js';
 import phetioStateSetEmitter from '../../tandem/js/phetioStateSetEmitter.js';
+import { find, uniq } from 'lodash-es';
 
 // constants
 const DEBUG_CANVAS_NODE_BOUNDS = false; // shows a gray rectangle for the CanvasNode to help ensure that its bounds are accurate
@@ -137,7 +138,7 @@ export default class RewardNode extends CanvasNode {
     ], 150 );
 
     // For each unique Node, cache its rasterized image.
-    this.cachedImages = _.uniq( this.nodes ).map( node => {
+    this.cachedImages = uniq( this.nodes ).map( node => {
 
       const cachedImage: CachedImage = {
         image: null,
@@ -257,7 +258,7 @@ export default class RewardNode extends CanvasNode {
       this.rewardImages = this.nodes.map( node => {
 
         // Find the cachedImage that corresponds to the node
-        const cachedImage = _.find( this.cachedImages, cachedImage => cachedImage.node === node )!;
+        const cachedImage = find( this.cachedImages, cachedImage => cachedImage.node === node )!;
 
         const reward: RewardImage = {
           cachedImage: cachedImage,

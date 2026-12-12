@@ -18,6 +18,7 @@ import Vector2 from './Vector2.js';
 import { arePointsCollinear } from './util/arePointsCollinear.js';
 import { linear } from './util/linear.js';
 import { lineLineIntersection } from './util/lineLineIntersection.js';
+import { sortBy } from 'lodash-es';
 
 class CompletePiecewiseLinearFunction {
 
@@ -242,7 +243,7 @@ class CompletePiecewiseLinearFunction {
    * Returns a sorted list of the input numbers, ensuring no duplicates within a specified epsilon value
    */
   private static sortedUniqueEpsilon( numbers: number[], epsilon = 1e-10 ): number[] {
-    numbers = _.sortBy( numbers );
+    numbers = sortBy( numbers );
 
     for ( let i = 0; i < numbers.length - 1; i++ ) {
       if ( Math.abs( numbers[ i ] - numbers[ i + 1 ] ) < epsilon ) {

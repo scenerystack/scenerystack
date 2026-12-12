@@ -17,6 +17,7 @@ import { ParallelWorkgroupArray } from '../ParallelWorkgroupArray.js';
 import { ParallelExecutor } from '../ParallelExecutor.js';
 import { RasterSplitReduceData } from './RasterSplitReduceData.js';
 import type { ParallelStorageArray } from '../ParallelStorageArray.js';
+import { range } from 'lodash-es';
 
 export class ParallelRasterEdgeIndexPatch {
   public static async dispatch(
@@ -54,7 +55,7 @@ export class ParallelRasterEdgeIndexPatch {
         ) );
       }
     }, () => ( {
-      reduces: new ParallelWorkgroupArray( _.range( 0, workgroupSize ).map( () => RasterSplitReduceData.INDETERMINATE ), RasterSplitReduceData.INDETERMINATE ),
+      reduces: new ParallelWorkgroupArray( range( 0, workgroupSize ).map( () => RasterSplitReduceData.INDETERMINATE ), RasterSplitReduceData.INDETERMINATE ),
       baseIndices: new ParallelWorkgroupArray( [ 0, 0 ], 0 )
     } ), [ chunkIndexMap, chunkIndices, edges ], workgroupSize );
 

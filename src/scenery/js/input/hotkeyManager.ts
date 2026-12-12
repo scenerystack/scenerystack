@@ -37,6 +37,7 @@ import type Hotkey from '../input/Hotkey.js';
 import type { AllowedKeysString } from '../input/KeyDescriptor.js';
 import type Node from '../nodes/Node.js';
 import scenery from '../scenery.js';
+import { uniq } from 'lodash-es';
 
 const arrayComparator = <Key>( a: Key[], b: Key[] ): boolean => {
   return a.length === b.length && a.every( ( element, index ) => element === b[ index ] );
@@ -98,7 +99,7 @@ class HotkeyManager {
       // Always include global hotkeys. Use a set since we might have duplicates.
       hotkeys.push( ...globalHotkeys );
 
-      return _.uniq( hotkeys );
+      return uniq( hotkeys );
     }, {
       // We want to not over-notify, so we compare the sets directly
       valueComparisonStrategy: arrayComparator
@@ -204,7 +205,7 @@ class HotkeyManager {
     // Update modifierKeys and whether each hotkey is currently pressed. This is how hotkeys can have their state change
     // from either themselves (or other hotkeys with modifier keys) being added/removed from enabledHotkeys.
     this.enabledHotkeysProperty.link( ( newHotkeys, oldHotkeys ) => {
-      this.modifierKeys = _.uniq( [
+      this.modifierKeys = uniq( [
         ...metaEnglishKeys,
 
         // enabledHotkeysProperty is recomputed when the keyDescriptorProperty changes, so we can rely on the current

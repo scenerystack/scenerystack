@@ -65,6 +65,7 @@ import faucetVerticalPipe_png from '../images/faucetVerticalPipe_png.js';
 import sceneryPhet from './sceneryPhet.js';
 import SceneryPhetFluent from './SceneryPhetFluent.js';
 import SoundDragListener from './SoundDragListener.js';
+import { omit, pick } from 'lodash-es';
 
 // constants
 const DEBUG_ORIGIN = false; // when true, draws a red dot at the origin (bottom-center of the spout)
@@ -190,9 +191,9 @@ export default class FaucetNode extends AccessibleSlider( Node, 0 ) {
       SHOOTER_WINDOW_BOUNDS.maxX - SHOOTER_WINDOW_BOUNDS.minX, SHOOTER_WINDOW_BOUNDS.maxY - SHOOTER_WINDOW_BOUNDS.minY,
       { fill: 'rgb(107,107,107)' } );
 
-    const boundsRequiredOptionKeys = _.pick( options, Node.REQUIRES_BOUNDS_OPTION_KEYS );
+    const boundsRequiredOptionKeys = pick( options, Node.REQUIRES_BOUNDS_OPTION_KEYS );
 
-    super( _.omit( options, Node.REQUIRES_BOUNDS_OPTION_KEYS ) );
+    super( omit( options, Node.REQUIRES_BOUNDS_OPTION_KEYS ) );
 
     // rendering order
     this.addChild( shooterWindowNode );

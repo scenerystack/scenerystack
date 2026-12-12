@@ -33,6 +33,7 @@ import { u32S } from './wgsl/WGSLString.js';
 import { Routine } from './compute/Routine.js';
 import { Procedure } from './compute/Procedure.js';
 import { BufferLogger } from './compute/BufferLogger.js';
+import { range } from 'lodash-es';
 
 // eslint-disable-next-line phet/bad-sim-text
 const random = new Random();
@@ -65,7 +66,7 @@ export class GPUProfiling {
     const workgroupSize = 256;
     const inputSize = workgroupSize * workgroupSize * ( workgroupSize - 3 ) - 27 * 301;
 
-    const u32Numbers = _.range( 0, inputSize ).map( () => random.nextInt( 1000000 ) );
+    const u32Numbers = range( 0, inputSize ).map( () => random.nextInt( 1000000 ) );
 
     await GPUProfiling.loopingTest( [
       deviceContext => GPUProfiling.getRadixProfiler( deviceContext, u32Numbers, {
@@ -112,7 +113,7 @@ export class GPUProfiling {
     console.log( 'profiling' );
     const quantity = 1000;
     for ( let i = 1; i <= quantity; i++ ) {
-      const profilerOrder = random.shuffle( _.range( 0, profilers.length ) );
+      const profilerOrder = random.shuffle( range( 0, profilers.length ) );
       for ( const profilerIndex of profilerOrder ) {
         await profilers[ profilerIndex ].addResult();
       }

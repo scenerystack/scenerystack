@@ -17,6 +17,7 @@ import { GLOBAL_INDEXABLE_DEFAULTS, GlobalIndexable, LOCAL_INDEXABLE_DEFAULTS, L
 import { conditionalIfWGSL } from './conditionalIfWGSL.js';
 import { commentWGSL } from './commentWGSL.js';
 import { unrollWGSL } from './unrollWGSL.js';
+import { identity } from 'lodash-es';
 
 export type loadMultipleWGSLOptions<T> = {
 
@@ -88,7 +89,7 @@ export const loadMultipleWGSL = <T>(
   assert && assert( inputAccessOrder === 'blocked' || inputAccessOrder === 'striped' );
 
   assert && assert( inputOrder !== 'striped' || inputAccessOrder !== 'blocked', 'Do not use blocked order on striped data' );
-  assert && assert( [ loadExpression, loadStatements ].filter( _.identity ).length === 1,
+  assert && assert( [ loadExpression, loadStatements ].filter( identity ).length === 1,
     'Must provide exactly one of loadExpression or loadStatements' );
 
   const outerDeclarations: WGSLStatements[] = [];

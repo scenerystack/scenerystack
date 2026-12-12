@@ -12,6 +12,7 @@ import { QueryStringMachine } from '../../query-string-machine/js/QueryStringMac
 import type HomeScreen from './HomeScreen.js';
 import { type AnyScreen } from './Screen.js';
 import selectScreens, { type ScreenReturnType } from './selectScreens.js';
+import { isEqual, noop, uniq } from 'lodash-es';
 
 // test screen constants. Since these are tests, it is actually more valuable to typecast instead of making these actual screens.
 const a = 'a' as unknown as AnyScreen;
@@ -46,7 +47,7 @@ const getQueryParameterValues = ( queryString: string ) => {
       },
       defaultValue: null,
       isValidValue: function( value ) {
-        return value === null || ( value.length === _.uniq( value ).length && value.length > 0 );
+        return value === null || ( value.length === uniq( value ).length && value.length > 0 );
       },
       public: true
     }
@@ -80,7 +81,7 @@ const testValidScreenSelector = ( queryString: string, allSimScreens: AnyScreen[
     QueryStringMachine.containsKeyForString( 'initialScreen', queryString ),
     queryParameterValues.screens,
     QueryStringMachine.containsKeyForString( 'screens', queryString ),
-    _.noop,
+    noop,
     () => hs
   );
 
@@ -91,12 +92,12 @@ const testValidScreenSelector = ( queryString: string, allSimScreens: AnyScreen[
     formatMessage( 'homeScreen', expectedResult, result, description ) );
   assert.ok( result.initialScreen === expectedResult.initialScreen,
     formatMessage( 'initialScreen', expectedResult, result, description ) );
-  assert.ok( _.isEqual( result.selectedSimScreens, expectedResult.selectedSimScreens ),
+  assert.ok( isEqual( result.selectedSimScreens, expectedResult.selectedSimScreens ),
     formatMessage( 'selectedSimScreens', expectedResult, result, description ) );
-  assert.ok( _.isEqual( result.screens, expectedResult.screens ),
+  assert.ok( isEqual( result.screens, expectedResult.screens ),
     formatMessage( 'screens', expectedResult, result, description ) );
 
-  assert.ok( _.isEqual( result.allScreensCreated, expectedResult.allScreensCreated ),
+  assert.ok( isEqual( result.allScreensCreated, expectedResult.allScreensCreated ),
     formatMessage( 'allScreensCreated', expectedResult, result, description ) );
 };
 
@@ -255,7 +256,7 @@ QUnit.test( 'invalid selectScreens (with assertions)', async assert => {
         QueryStringMachine.containsKeyForString( 'initialScreen', queryString ),
         queryParameterValues.screens,
         QueryStringMachine.containsKeyForString( 'screens', queryString ),
-        _.noop,
+        noop,
         () => hs
       );
     }, `expected error for invalid selectScreens test ${description}` );

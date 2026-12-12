@@ -36,6 +36,7 @@ import type TAttachableInputListener from '../input/TAttachableInputListener.js'
 import type TInputListener from '../input/TInputListener.js';
 import scenery from '../scenery.js';
 import Trail from '../util/Trail.js';
+import { includes, indexOf } from 'lodash-es';
 
 export class Intent extends EnumerationValue {
   // listener attached to the pointer will be used for dragging
@@ -205,7 +206,7 @@ export default abstract class Pointer {
     assert && assert( attach === undefined || typeof attach === 'boolean',
       'If provided, the attach parameter should be a boolean value' );
 
-    assert && assert( !_.includes( this._listeners, listener ),
+    assert && assert( !includes( this._listeners, listener ),
       'Attempted to add an input listener that was already added' );
 
     this._listeners.push( listener );
@@ -227,7 +228,7 @@ export default abstract class Pointer {
 
     assert && assert( listener, 'A listener must be provided' );
 
-    const index = _.indexOf( this._listeners, listener );
+    const index = indexOf( this._listeners, listener );
     assert && assert( index !== -1, 'Could not find the input listener to remove' );
 
     // If this listener is our attached listener, also detach it

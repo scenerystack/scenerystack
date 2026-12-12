@@ -13,6 +13,7 @@ import { getArrayType, I32Order, U32Order, U32ReverseOrder, Vec2uLexicographical
 import { u32S } from '../../wgsl/WGSLString.js';
 import { Routine } from '../../compute/Routine.js';
 import { Procedure } from '../../compute/Procedure.js';
+import { range } from 'lodash-es';
 
 QUnit.module( 'MergeSimpleModuleTests' );
 
@@ -56,8 +57,8 @@ const testMergeSimpleModule = <T>( options: MergeSimpleModuleTestOptions<T> ) =>
 
     const procedure = new Procedure( routine ).bindRemainingBuffers();
 
-    const inputAValues = _.range( 0, options.inputASize ).map( () => options.order.type.generateRandom( true ) ).sort( options.order.compare );
-    const inputBValues = _.range( 0, options.inputBSize ).map( () => options.order.type.generateRandom( true ) ).sort( options.order.compare );
+    const inputAValues = range( 0, options.inputASize ).map( () => options.order.type.generateRandom( true ) ).sort( options.order.compare );
+    const inputBValues = range( 0, options.inputBSize ).map( () => options.order.type.generateRandom( true ) ).sort( options.order.compare );
     const expectedValues = [ ...inputAValues, ...inputBValues ].sort( options.order.compare );
     const actualValues = await procedure.standaloneExecute( deviceContext, { a: inputAValues, b: inputBValues } );
 

@@ -20,6 +20,7 @@ import PhetioIDUtils from '../../tandem/js/PhetioIDUtils.js';
 import joist from './joist.js';
 import type Sim from './Sim.js';
 import TemporalCounter from './TemporalCounter.js';
+import { max, min, sum } from 'lodash-es';
 
 /////////////////////////////////
 // TODO: Duplication alert! MK doesn't want to import from phet-io into joist, so we will just duplicate the type for now. https://github.com/phetsims/joist/issues/553
@@ -143,16 +144,16 @@ class EngagementMetrics {
         startTimestamp: this.startTimestamp!,
 
         // number of seconds since startTimestamp
-        elapsedTime: _.sum( screens.map( screen => screen.totalTime ) ),
+        elapsedTime: sum( screens.map( screen => screen.totalTime ) ),
 
         // number of seconds in which "engagement" occurred
-        engagedTime: _.sum( screens.map( screen => screen.engagedTime ) ),
+        engagedTime: sum( screens.map( screen => screen.engagedTime ) ),
 
         // the timestamp of the first time the sim is engaged with
-        firstEngagementTimestamp: _.min( screens.map( screen => screen.firstTimestamp ) )!,
+        firstEngagementTimestamp: min( screens.map( screen => screen.firstTimestamp ) )!,
 
         // current time of the sim
-        currentTimestamp: _.max( screens.map( screen => screen.lastTimestamp ) )!
+        currentTimestamp: max( screens.map( screen => screen.lastTimestamp ) )!
       },
       screens: screens.map( screen => screen.getData() )
     };

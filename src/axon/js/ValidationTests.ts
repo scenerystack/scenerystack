@@ -18,6 +18,7 @@ import Emitter from './Emitter.js';
 import Property from './Property.js';
 import validate from './validate.js';
 import Validation, { type Validator } from './Validation.js';
+import { noop } from 'lodash-es';
 
 // constants
 const ASSERTIONS_TRUE = { assertions: true };
@@ -127,11 +128,11 @@ QUnit.test( 'Test valueType: {Array.<number|null|string|function|EnumerationDepr
     'number and string do not validate null' );
   window.assert && assert.throws( () => validate( undefined, { valueType: [ 'number', 'string' ] } ),
     'number and string do not validate undefined' );
-  window.assert && assert.throws( () => validate( _.noop, { valueType: [ 'number', 'string' ] } ),
+  window.assert && assert.throws( () => validate( noop, { valueType: [ 'number', 'string' ] } ),
     'number and string do not validate undefined' );
 
   const Birds = EnumerationDeprecated.byKeys( [ 'ROBIN', 'JAY', 'WREN' ] );
-  window.assert && assert.throws( () => validate( _.noop, { valueType: [ Birds, 'string' ] } ),
+  window.assert && assert.throws( () => validate( noop, { valueType: [ Birds, 'string' ] } ),
     'number and string do not validate undefined' );
 } );
 

@@ -10,14 +10,15 @@
 import IntentionalAny from '../../../phet-core/js/types/IntentionalAny.js';
 import tandemNamespace from '../tandemNamespace.js';
 import IOType from './IOType.js';
+import { noop, stubTrue } from 'lodash-es';
 
 const DynamicMarkerIO = new IOType<IntentionalAny, object>( 'DynamicMarkerIO', {
   supertype: IOType.ObjectIO,
-  applyState: _.noop,
+  applyState: noop,
   toStateObject: () => {
     return {}; // empty object just as a placeholder
   },
-  isValidValue: _.stubTrue, // accepts any type.
+  isValidValue: stubTrue, // accepts any type.
   documentation: 'PhET-iO Type used as a place holder for dynamic elements to be created when set for state.'
 } );
 

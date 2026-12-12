@@ -27,6 +27,7 @@ import phetioStateSetEmitter from './phetioStateSetEmitter.js';
 import Tandem from './Tandem.js';
 import tandemNamespace from './tandemNamespace.js';
 import IOType, { AnyIOType } from './types/IOType.js';
+import { hasIn } from 'lodash-es';
 
 // constants
 const DEFAULT_CONTAINER_SUFFIX = 'Group';
@@ -262,7 +263,7 @@ class PhetioGroup<T extends PhetioObject, P extends IntentionalAny[] = []> exten
    * (PhetioGroupIO)
    */
   public createIndexedElement( index: number, argsForCreateFunction: P, fromStateSetting = false ): T {
-    assert && this.supportsDynamicState && _.hasIn( window, 'phet.joist.sim' ) &&
+    assert && this.supportsDynamicState && hasIn( window, 'phet.joist.sim' ) &&
     assert && isSettingPhetioStateProperty.value && this.isPhetioInstrumented() && assert( fromStateSetting,
       'dynamic elements should only be created by the state engine when setting state.' );
 

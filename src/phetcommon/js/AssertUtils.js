@@ -15,6 +15,7 @@ import Property from '../../axon/js/Property.js';
 import ReadOnlyProperty from '../../axon/js/ReadOnlyProperty.js';
 import Range from '../../dot/js/Range.js';
 import EnumerationDeprecated from '../../phet-core/js/EnumerationDeprecated.js';
+import { every } from 'lodash-es';
 
 const AssertUtils = {
 
@@ -167,10 +168,10 @@ const AssertUtils = {
    */
   assertArrayOf( array, type ) {
     if ( typeof type === 'string' ) {
-      assert && AssertUtils.assertArray( array, array => _.every( array, element => typeof element === type ) );
+      assert && AssertUtils.assertArray( array, array => every( array, element => typeof element === type ) );
     }
     else {
-      assert && AssertUtils.assertArray( array, array => _.every( array, element => element instanceof type ) );
+      assert && AssertUtils.assertArray( array, array => every( array, element => element instanceof type ) );
     }
   },
 

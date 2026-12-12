@@ -28,6 +28,7 @@
 
 import dot from './dot.js';
 import Vector2 from './Vector2.js';
+import { each, indexOf, sortBy } from 'lodash-es';
 
 /**
  * counter-clockwise turn if > 0, clockwise turn if < 0, collinear if === 0.
@@ -55,7 +56,7 @@ const ConvexHull2 = {
     // find the point 'p' with the lowest y value
     let minY = Number.POSITIVE_INFINITY;
     let p: Vector2 | null = null;
-    _.each( points, point => {
+    each( points, point => {
       if ( point.y <= minY ) {
         // if two points have the same y value, take the one with the lowest x
         if ( point.y === minY && p ) {
@@ -71,17 +72,17 @@ const ConvexHull2 = {
     } );
 
     // sorts the points by their angle. Between 0 and PI
-    points = _.sortBy( points, point => {
+    points = sortBy( points, point => {
       return point.minus( p! ).angle;
     } );
 
     // remove p from points (relies on the above statement making a defensive copy)
-    points.splice( _.indexOf( points, p ), 1 );
+    points.splice( indexOf( points, p ), 1 );
 
     // our result array
     const result: Vector2[] = [ p! ];
 
-    _.each( points, point => {
+    each( points, point => {
       // ignore points equal to our starting point
       if ( p!.x === point.x && p!.y === point.y ) { return; }
 

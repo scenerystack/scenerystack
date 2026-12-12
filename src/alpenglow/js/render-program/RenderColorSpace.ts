@@ -16,6 +16,7 @@ import { RenderLinearSRGBToSRGB } from './RenderLinearSRGBToSRGB.js';
 import { RenderOklabToLinearSRGB } from './RenderOklabToLinearSRGB.js';
 import type { RenderProgram } from './RenderProgram.js';
 import { RenderSRGBToLinearSRGB } from './RenderSRGBToLinearSRGB.js';
+import { identity } from 'lodash-es';
 
 export class RenderColorSpace {
   protected constructor(
@@ -39,8 +40,8 @@ export class RenderColorSpace {
     'XYZ',
     false,
     true,
-    _.identity,
-    _.identity,
+    identity,
+    identity,
     RenderColor.xyzToLinear,
     RenderColor.linearToXYZ
   );
@@ -58,12 +59,12 @@ export class RenderColorSpace {
     false,
     RenderColor.sRGBToLinear,
     RenderColor.linearToSRGB,
-    _.identity,
-    _.identity,
+    identity,
+    identity,
     renderProgram => new RenderSRGBToLinearSRGB( renderProgram ),
     renderProgram => new RenderLinearSRGBToSRGB( renderProgram ),
-    _.identity,
-    _.identity
+    identity,
+    identity
   );
   public static readonly premultipliedSRGB = new RenderColorSpace(
     'srgb',
@@ -71,12 +72,12 @@ export class RenderColorSpace {
     false,
     RenderColor.sRGBToLinear,
     RenderColor.linearToSRGB,
-    _.identity,
-    _.identity,
+    identity,
+    identity,
     renderProgram => new RenderSRGBToLinearSRGB( renderProgram ),
     renderProgram => new RenderLinearSRGBToSRGB( renderProgram ),
-    _.identity,
-    _.identity
+    identity,
+    identity
   );
   public static readonly linearSRGB = new RenderColorSpace(
     'srgb',
@@ -84,12 +85,12 @@ export class RenderColorSpace {
     true,
     RenderColor.sRGBToLinear,
     RenderColor.linearToSRGB,
-    _.identity,
-    _.identity,
+    identity,
+    identity,
     renderProgram => new RenderSRGBToLinearSRGB( renderProgram ),
     renderProgram => new RenderLinearSRGBToSRGB( renderProgram ),
-    _.identity,
-    _.identity
+    identity,
+    identity
   );
   public static readonly premultipliedLinearSRGB = new RenderColorSpace(
     'srgb',
@@ -97,12 +98,12 @@ export class RenderColorSpace {
     true,
     RenderColor.sRGBToLinear,
     RenderColor.linearToSRGB,
-    _.identity,
-    _.identity,
+    identity,
+    identity,
     renderProgram => new RenderSRGBToLinearSRGB( renderProgram ),
     renderProgram => new RenderLinearSRGBToSRGB( renderProgram ),
-    _.identity,
-    _.identity
+    identity,
+    identity
   );
 
   public static readonly displayP3 = new RenderColorSpace(
@@ -165,12 +166,12 @@ export class RenderColorSpace {
     // TODO: hmmm, we don't really have the "linear oklab" concept here
     RenderColor.oklabToLinear,
     RenderColor.linearToOklab,
-    _.identity,
-    _.identity,
+    identity,
+    identity,
     renderProgram => new RenderOklabToLinearSRGB( renderProgram ),
     renderProgram => new RenderLinearSRGBToOklab( renderProgram ),
-    _.identity,
-    _.identity
+    identity,
+    identity
   );
   public static readonly premultipliedOklab = new RenderColorSpace(
     'oklab',
@@ -179,12 +180,12 @@ export class RenderColorSpace {
     // TODO: hmmm, we don't really have the "linear oklab" concept here
     RenderColor.oklabToLinear,
     RenderColor.linearToOklab,
-    _.identity,
-    _.identity,
+    identity,
+    identity,
     renderProgram => new RenderOklabToLinearSRGB( renderProgram ),
     renderProgram => new RenderLinearSRGBToOklab( renderProgram ),
-    _.identity,
-    _.identity
+    identity,
+    identity
   );
 }
 

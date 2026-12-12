@@ -19,6 +19,7 @@ import type PhetioObject from '../PhetioObject.js';
 import TandemConstants from '../TandemConstants.js';
 import tandemNamespace from '../tandemNamespace.js';
 import StateSchema, { APIStateKeys, CompositeSchema, CompositeStateObjectType } from './StateSchema.js';
+import { concat, keys, merge as lodashMerge, noop, pick, some } from 'lodash-es';
 
 // constants
 const VALIDATE_OPTIONS_FALSE = { validateValidator: false };
@@ -288,7 +289,7 @@ export default class IOType<T = never, StateType extends SelfStateType = never, 
     this.fuzzElement = options.fuzzElement;
 
     // Validation
-    this.validator = _.pick( options, Validation.VALIDATOR_KEYS );
+    this.validator = pick( options, Validation.VALIDATOR_KEYS );
     this.validator.validationMessage = this.validator.validationMessage || `Validation failed IOType Validator: ${this.typeName}`;
 
     this.defaultDeserializationMethod = options.defaultDeserializationMethod;
@@ -347,7 +348,7 @@ export default class IOType<T = never, StateType extends SelfStateType = never, 
         assert && this.events && this.events.forEach( event => {
 
           // Make sure events are not listed again
-          assert && assert( !_.some( typeHierarchy, t => t.events.includes( event ) ), `IOType should not declare event that parent also has: ${event}` );
+          assert && assert( !some( typeHierarchy, t => t.events.includes( event ) ), `IOType should not declare event that parent also has: ${event}` );
         } );
 
         if ( this.stateSchema?.apiStateKeys ) {
@@ -410,7 +411,7 @@ export default class IOType<T = never, StateType extends SelfStateType = never, 
          // its validValues.
          !( API_STATE_NESTED_COUNT > 1 && this.apiStateKeysProvided() )
     ) {
-      resolvedStateObject = _.pick( stateObject, this.getAllAPIStateKeys() ) as StateType;
+      resolvedStateObject = pick( stateObject, this.getAllAPIStateKeys() ) as StateType;
     }
     else {
       resolvedStateObject = stateObject;
@@ -469,7 +470,7 @@ export default class IOType<T = never, StateType extends SelfStateType = never, 
     }
 
     if ( this.stateSchema && this.stateSchema.isComposite() ) {
-      return _.merge( superStateObject, this.stateSchema.defaultToStateObject( coreObject ) ) as StateType;
+      return lodashMerge( superStateObject, this.stateSchema.defaultToStateObject( coreObject ) ) as StateType;
     }
     else {
       return superStateObject as StateType;
@@ -515,14 +516,14 @@ export default class IOType<T = never, StateType extends SelfStateType = never, 
    * Return all the metadata defaults (for the entire IOType hierarchy)
    */
   public getAllMetadataDefaults(): Partial<PhetioElementMetadata> {
-    return _.merge( {}, this.supertype ? this.supertype.getAllMetadataDefaults() : {}, this.metadataDefaults );
+    return lodashMerge( {}, this.supertype ? this.supertype.getAllMetadataDefaults() : {}, this.metadataDefaults );
   }
 
   /**
    * Return all the data defaults (for the entire IOType hierarchy)
    */
   public getAllDataDefaults(): Record<string, unknown> {
-    return _.merge( {}, this.supertype ? this.supertype.getAllDataDefaults() : {}, this.dataDefaults );
+    return lodashMerge( {}, this.supertype ? this.supertype.getAllDataDefaults() : {}, this.dataDefaults );
   }
 
   /**
@@ -555,7 +556,7 @@ export default class IOType<T = never, StateType extends SelfStateType = never, 
    * Return all the apiStateKeys (for the entire IOType hierarchy) in one array.
    */
   public getAllAPIStateKeys(): APIStateKeys {
-    return _.concat( ...this.getAllAPIStateKeyValues().map( x => x || [] ) );
+    return concat( ...this.getAllAPIStateKeyValues().map( x => x || [] ) );
   }
 
   /**
@@ -645,7 +646,7 @@ export default class IOType<T = never, StateType extends SelfStateType = never, 
 
     // Enumerate the methods specific to the type (not for supertype).
     const methods: Methods = {};
-    const methodNames = _.keys( this.methods );
+    const methodNames = keys( this.methods );
 
     // iterate over each method
     for ( let i = 0; i < methodNames.length; i++ ) {
@@ -727,7 +728,7 @@ IOType.ObjectIO = new IOType<PhetioObject, null>( TandemConstants.OBJECT_IO_TYPE
     throw new Error( 'ObjectIO.fromStateObject should not be called' );
   },
   stateObjectToCreateElementArguments: () => [],
-  applyState: _.noop,
+  applyState: noop,
   metadataDefaults: TandemConstants.PHET_IO_OBJECT_METADATA_DEFAULTS,
   dataDefaults: {
     initialState: DEFAULT_STATE

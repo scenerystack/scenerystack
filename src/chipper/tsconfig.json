@@ -17,7 +17,7 @@
   "files": [],
   "references": [
     {
-      "path": "./tsconfig/buildtools/tsconfig.json"
+      "path": "./js/tsconfig.json"
     },
     {
       "path": "./js/browser/tsconfig.json"

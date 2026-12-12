@@ -2,5 +2,5 @@
 
 // @author Jonathan Olson (PhET Interactive Simulations)
 
-import mermaid from '../../sherpa/mermaid/mermaid.esm.min.mjs'; // eslint-disable-line phet/default-import-match-filename
+import mermaid from 'https://unpkg.com/mermaid@10/dist/mermaid.esm.min.mjs'; // eslint-disable-line phet/default-import-match-filename
 mermaid.initialize( { startOnLoad: true } );

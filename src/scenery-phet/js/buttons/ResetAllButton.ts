@@ -23,6 +23,7 @@ import sceneryPhet from '../sceneryPhet.js';
 import SceneryPhetConstants from '../SceneryPhetConstants.js';
 import SceneryPhetFluent from '../SceneryPhetFluent.js';
 import ResetButton, { ResetButtonOptions } from './ResetButton.js';
+import { uniq } from 'lodash-es';
 
 type SelfOptions = {
 
@@ -176,7 +177,7 @@ export default class ResetAllButton extends ResetButton {
       }
     }
 
-    return _.uniq( screenViews );
+    return uniq( screenViews );
   }
 
   public override dispose(): void {

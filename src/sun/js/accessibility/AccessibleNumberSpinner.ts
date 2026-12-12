@@ -45,6 +45,7 @@ import type Node from '../../../scenery/js/nodes/Node.js';
 import DelayedMutate from '../../../scenery/js/util/DelayedMutate.js';
 import SunStrings from '../SunStrings.js';
 import AccessibleValueHandler, { type AccessibleValueHandlerOptions, type TAccessibleValueHandler } from './AccessibleValueHandler.js';
+import { uniq } from 'lodash-es';
 
 // Exported for the same reason as the AccessibleValueHandler option keys.
 export const ACCESSIBLE_NUMBER_SPINNER_OPTIONS = [
@@ -276,7 +277,7 @@ const AccessibleNumberSpinner = <SuperType extends Constructor<Node>>( Type: Sup
    */
   AccessibleNumberSpinnerClass.prototype._mutatorKeys = ACCESSIBLE_NUMBER_SPINNER_OPTIONS.concat( AccessibleNumberSpinnerClass.prototype._mutatorKeys );
 
-  assert && assert( AccessibleNumberSpinnerClass.prototype._mutatorKeys.length === _.uniq( AccessibleNumberSpinnerClass.prototype._mutatorKeys ).length, 'duplicate mutator keys in AccessibleNumberSpinner' );
+  assert && assert( AccessibleNumberSpinnerClass.prototype._mutatorKeys.length === uniq( AccessibleNumberSpinnerClass.prototype._mutatorKeys ).length, 'duplicate mutator keys in AccessibleNumberSpinner' );
 
   return AccessibleNumberSpinnerClass;
 };

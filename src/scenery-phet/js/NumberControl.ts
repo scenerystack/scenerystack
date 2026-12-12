@@ -49,6 +49,7 @@ import NumberDisplay, { NumberDisplayOptions } from './NumberDisplay.js';
 import NumberField, { type NumberFieldOptions } from './NumberField.js';
 import PhetFont from './PhetFont.js';
 import sceneryPhet from './sceneryPhet.js';
+import { find, includes, isEmpty, noop } from 'lodash-es';
 
 // constants
 const SPECIFIC_COMPONENT_CALLBACK_OPTIONS = [
@@ -258,8 +259,8 @@ export default class NumberControl extends WidthSizable( Node ) {
       useRichText: false,
 
       // General Callbacks
-      startCallback: _.noop, // called when interaction begins, default value set in validateCallbacks()
-      endCallback: _.noop, // called when interaction ends, default value set in validateCallbacks()
+      startCallback: noop, // called when interaction begins, default value set in validateCallbacks()
+      endCallback: noop, // called when interaction ends, default value set in validateCallbacks()
 
       delta: 1,
 
@@ -311,14 +312,14 @@ export default class NumberControl extends WidthSizable( Node ) {
     };
 
     assert && assert(
-      initialOptions.soundGenerator === DEFAULT_SOUND || _.isEmpty( initialOptions.valueChangeSoundGeneratorOptions ),
+      initialOptions.soundGenerator === DEFAULT_SOUND || isEmpty( initialOptions.valueChangeSoundGeneratorOptions ),
       'options should only be supplied when using default sound generator'
     );
 
     // If no sound generator was provided, create one using the default configuration.
     if ( initialOptions.soundGenerator === DEFAULT_SOUND ) {
       let valueChangeSoundGeneratorOptions = initialOptions.valueChangeSoundGeneratorOptions;
-      if ( _.isEmpty( initialOptions.valueChangeSoundGeneratorOptions ) ) {
+      if ( isEmpty( initialOptions.valueChangeSoundGeneratorOptions ) ) {
 
         // If no options were provided for the ValueChangeSoundGenerator, use a default where a sound will be produced
         // for every valid value set by this control.
@@ -630,7 +631,7 @@ export default class NumberControl extends WidthSizable( Node ) {
     assert && assert( options.sliderOptions.minorTickSpacing !== undefined );
     if ( options.sliderOptions.minorTickSpacing! > 0 ) {
       for ( let minorTickValue = numberRange.min; minorTickValue <= numberRange.max; ) {
-        if ( !_.find( majorTicks, majorTick => majorTick.value === minorTickValue ) ) {
+        if ( !find( majorTicks, majorTick => majorTick.value === minorTickValue ) ) {
           this.slider.addMinorTick( minorTickValue );
         }
         minorTickValue += options.sliderOptions.minorTickSpacing!;
@@ -998,7 +999,7 @@ function validateCallbacks( options: NumberControlOptions ): void {
  */
 function specificCallbackKeysInOptions( options: Record<string, unknown> ): boolean {
   const optionKeys = Object.keys( options );
-  const intersection = SPECIFIC_COMPONENT_CALLBACK_OPTIONS.filter( x => _.includes( optionKeys, x ) );
+  const intersection = SPECIFIC_COMPONENT_CALLBACK_OPTIONS.filter( x => includes( optionKeys, x ) );
   return intersection.length > 0;
 }
 

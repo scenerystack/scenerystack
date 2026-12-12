@@ -37,6 +37,7 @@ import { SingularValueDecomposition } from '../../../dot/js/Matrix.js';
 import Vector2 from '../../../dot/js/Vector2.js';
 import Vector4 from '../../../dot/js/Vector4.js';
 import kite from '../kite.js';
+import { flatten, sortBy, uniqWith } from 'lodash-es';
 
 // Determinant of a 2x2 matrix
 const getDet2 = ( a: Complex, b: Complex, c: Complex, d: Complex ) => {
@@ -93,7 +94,7 @@ const getTranspose = ( matrix: Complex[] ): Complex[] => {
 
 // If checkLast=false, we won't provide rows that have a zero in the first two entries
 const getNonzeroRow = ( matrix: Complex[], checkLast = false ): Complex[] => {
-  return _.sortBy( [ matrix.slice( 0, 3 ), matrix.slice( 3, 6 ), matrix.slice( 6, 9 ) ], row => {
+  return sortBy( [ matrix.slice( 0, 3 ), matrix.slice( 3, 6 ), matrix.slice( 6, 9 ) ], row => {
     return -( row[ 0 ].magnitude + row[ 1 ].magnitude + ( checkLast ? row[ 2 ].magnitude : 0 ) );
   } )[ 0 ];
 };
@@ -519,7 +520,7 @@ const intersectConicMatrices = ( a: Matrix3, b: Matrix3 ): ConicMatrixIntersecti
     return { degenerateConicMatrices: [], intersectionCollections: [], points: [], lines: [] };
   }
 
-  const uniqueLambdas = _.uniqWith( potentialLambdas, ( a, b ) => a.equals( b ) );
+  const uniqueLambdas = uniqWith( potentialLambdas, ( a, b ) => a.equals( b ) );
 
   const degenerateConicMatrices = uniqueLambdas.map( lambda => {
     return [
@@ -575,7 +576,7 @@ const intersectConicMatrices = ( a: Matrix3, b: Matrix3 ): ConicMatrixIntersecti
   return {
     points: result,
     degenerateConicMatrices: degenerateConicMatrices,
-    lines: _.flatten( lineCollections ),
+    lines: flatten( lineCollections ),
     intersectionCollections: intersectionCollections
   };
 };

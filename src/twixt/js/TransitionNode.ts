@@ -14,6 +14,7 @@ import optionize from '../../phet-core/js/optionize.js';
 import StrictOmit from '../../phet-core/js/types/StrictOmit.js';
 import Node, { NodeOptions } from '../../scenery/js/nodes/Node.js';
 import Transition, { DissolveTransitionOptions, SlideTransitionOptions, WipeTransitionOptions } from './Transition.js';
+import { includes } from 'lodash-es';
 
 type SelfOptions = {
   // Optionally may have initial content
@@ -83,7 +84,7 @@ class TransitionNode extends Node {
       cachedNode.visible = cachedNode === this.fromContent;
     }
 
-    if ( this.fromContent && !_.includes( this.cachedNodes, this.fromContent ) ) {
+    if ( this.fromContent && !includes( this.cachedNodes, this.fromContent ) ) {
       this.addChild( this.fromContent );
     }
 
@@ -249,7 +250,7 @@ class TransitionNode extends Node {
     this.toContent = content;
 
     if ( content ) {
-      if ( _.includes( this.cachedNodes, content ) ) {
+      if ( includes( this.cachedNodes, content ) ) {
         content.visible = true;
       }
       else {
@@ -280,13 +281,13 @@ class TransitionNode extends Node {
       this.transition = null;
 
       if ( this.fromContent ) {
-        if ( _.includes( this.cachedNodes, this.fromContent ) ) {
+        if ( includes( this.cachedNodes, this.fromContent ) ) {
           this.fromContent.visible = false;
         }
         else {
           this.removeChild( this.fromContent );
         }
-        assert && assert( this.hasChild( this.fromContent ) === _.includes( this.cachedNodes, this.fromContent ),
+        assert && assert( this.hasChild( this.fromContent ) === includes( this.cachedNodes, this.fromContent ),
           'Should have removed the child if it is not included in our cachedNodes' );
       }
 

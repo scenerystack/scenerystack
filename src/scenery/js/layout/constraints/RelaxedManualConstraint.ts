@@ -12,6 +12,7 @@ import LayoutConstraint from '../../layout/constraints/LayoutConstraint.js';
 import LayoutProxy from '../../layout/LayoutProxy.js';
 import Node from '../../nodes/Node.js';
 import scenery from '../../scenery.js';
+import { every } from 'lodash-es';
 
 // Turns a tuple of things into a tuple of LayoutProxies/null
 type LayoutProxyMap<T> = {
@@ -30,7 +31,7 @@ export default class RelaxedManualConstraint<T extends Node[]> extends LayoutCon
   private readonly layoutCallback: LayoutCallback<T>;
 
   public constructor( ancestorNode: Node, nodes: T, layoutCallback: LayoutCallback<T> ) {
-    assert && assert( Array.isArray( nodes ) && _.every( nodes, node => node instanceof Node ) );
+    assert && assert( Array.isArray( nodes ) && every( nodes, node => node instanceof Node ) );
 
     super( ancestorNode );
 
@@ -58,7 +59,7 @@ export default class RelaxedManualConstraint<T extends Node[]> extends LayoutCon
   public override layout(): void {
     super.layout();
 
-    assert && assert( _.every( this.nodes, node => !node.isDisposed ) );
+    assert && assert( every( this.nodes, node => !node.isDisposed ) );
 
     // If a cell is disconnected, pass in null
     const proxies = this.cells.map( cell => cell.isConnected() ? cell.proxy : null );

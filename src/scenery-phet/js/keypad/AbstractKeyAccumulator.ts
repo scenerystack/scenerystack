@@ -11,6 +11,7 @@ import Property from '../../../axon/js/Property.js';
 import ReadOnlyProperty from '../../../axon/js/ReadOnlyProperty.js';
 import sceneryPhet from '../sceneryPhet.js';
 import KeyID, { KeyIDValue } from './KeyID.js';
+import { clone } from 'lodash-es';
 
 abstract class AbstractKeyAccumulator {
 
@@ -92,7 +93,7 @@ abstract class AbstractKeyAccumulator {
   protected handleClearOnNextKeyPress( keyID: KeyIDValue ): KeyIDValue[] {
     let proposedArray: KeyIDValue[];
     if ( !this.getClearOnNextKeyPress() || keyID === KeyID.BACKSPACE ) {
-      proposedArray = _.clone( this.accumulatedKeysProperty.get() );
+      proposedArray = clone( this.accumulatedKeysProperty.get() );
     }
     else {
       proposedArray = [];

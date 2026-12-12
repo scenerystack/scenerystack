@@ -11,6 +11,7 @@ import IOTypeCache from '../IOTypeCache.js';
 import tandemNamespace from '../tandemNamespace.js';
 import IOType, { AnyIOType } from './IOType.js';
 import StateSchema from './StateSchema.js';
+import { identity } from 'lodash-es';
 
 // Cache each parameterized IOType so that it is only created once
 const cache = new IOTypeCache<AnyIOType, readonly string[]>();
@@ -31,8 +32,8 @@ const StringUnionIO = <ParameterType extends readonly string[]>( unionValues: Pa
       isValidValue: instance => unionValues.includes( instance ),
 
       // serializing strings here
-      toStateObject: _.identity,
-      fromStateObject: _.identity,
+      toStateObject: identity,
+      fromStateObject: identity,
 
       // TODO: This is the only place that has IO suffix in StateSchema.asValue, see https://github.com/phetsims/tandem/issues/306
       stateSchema: StateSchema.asValue<ParameterType[number], ParameterType[number]>( `StringUnionIO<${typeName}>`, {

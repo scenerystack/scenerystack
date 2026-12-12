@@ -20,6 +20,7 @@ import sceneryPhet from '../../../sceneryPhet.js';
 import GroupSelectModel from '../model/GroupSelectModel.js';
 import GroupSelectView, { GroupSelectViewOptions } from './GroupSelectView.js';
 import SortCueArrowNode from './SortCueArrowNode.js';
+import { noop } from 'lodash-es';
 
 type SelfOptions<ItemModel> = {
 
@@ -80,7 +81,7 @@ export default class GroupSortInteractionView<ItemModel, ItemNode extends Node> 
       SelfOptions<ItemModel>,
       ParentOptions<ItemModel, ItemNode>>()( {
       numberKeyMapper: null,
-      onSort: _.noop,
+      onSort: noop,
       sortStep: 1,
       shiftSortStep: 2,
       pageSortStep: Math.ceil( providedOptions.sortingRangeProperty.value.getLength() / 5 ),

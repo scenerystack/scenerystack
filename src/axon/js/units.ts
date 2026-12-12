@@ -11,6 +11,7 @@
  */
 
 import axon from './axon.js';
+import { includes } from 'lodash-es';
 
 const UnitsValues = [
   '1/(cm*M)', // molar absorptivity
@@ -108,7 +109,7 @@ const units = {
   values: UnitsValues,
 
   isValidUnits: function( unit: string ): boolean {
-    return _.includes( units.values, unit );
+    return includes( units.values, unit );
   }
 };
 

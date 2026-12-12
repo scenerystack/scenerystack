@@ -41,6 +41,7 @@ import Drawable from '../display/Drawable.js';
 import Renderer from '../display/Renderer.js';
 import scenery from '../scenery.js';
 import Stitcher from '../display/Stitcher.js';
+import { indexOf } from 'lodash-es';
 
 // Returns whether the consecutive {Drawable}s 'a' and 'b' should be put into separate blocks
 function hasGapBetweenDrawables( a, b ) {
@@ -660,7 +661,7 @@ class GreedyStitcher extends Stitcher {
    * @param {Block} block
    */
   useBlock( block ) {
-    this.useBlockAtIndex( block, _.indexOf( this.reusableBlocks, block ) );
+    this.useBlockAtIndex( block, indexOf( this.reusableBlocks, block ) );
   }
 
   /**

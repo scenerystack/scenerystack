@@ -15,6 +15,7 @@ import { BufferArraySlot } from '../../compute/BufferArraySlot.js';
 import { u32S } from '../../wgsl/WGSLString.js';
 import { Routine } from '../../compute/Routine.js';
 import { Procedure } from '../../compute/Procedure.js';
+import { range } from 'lodash-es';
 
 QUnit.module( 'RadixSortModuleTests' );
 
@@ -66,7 +67,7 @@ const testRadixSortModule = <T>( options: RadixSortModuleTestOptions<T> ) => {
 
     const procedure = new Procedure( routine ).bindRemainingBuffers();
 
-    const inputValues = _.range( 0, options.inputSize ).map( () => options.order.type.generateRandom( options.fullSize ) );
+    const inputValues = range( 0, options.inputSize ).map( () => options.order.type.generateRandom( options.fullSize ) );
 
     const expectedValues: T[] = inputValues.slice().sort( options.order.compare );
     const actualValues = await procedure.standaloneExecute( deviceContext, inputValues );

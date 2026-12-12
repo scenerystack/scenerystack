@@ -19,6 +19,7 @@
 import axon from './axon.js';
 import { HasDispose } from './Disposable.js';
 import type { TReadOnlyProperty } from './TReadOnlyProperty.js';
+import { identity, uniq, without } from 'lodash-es';
 
 // Shorthand to make the type definitions more legible
 type ROP<T> = TReadOnlyProperty<T>;
@@ -96,8 +97,8 @@ export default class Multilink<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12
 
     this.dependencies = dependencies;
 
-    assert && assert( dependencies.every( _.identity ), 'dependencies should all be truthy' );
-    assert && assert( dependencies.length === _.uniq( dependencies ).length, 'duplicate dependencies' );
+    assert && assert( dependencies.every( identity ), 'dependencies should all be truthy' );
+    assert && assert( dependencies.length === uniq( dependencies ).length, 'duplicate dependencies' );
 
     this.dependencyListeners = new Map();
 
@@ -118,7 +119,7 @@ export default class Multilink<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12
         // All other dependencies should undefer (taking deferred value) before this dependency notifies. This is
         // crucial to prevent this Multilink callback from firing with intermediate (buggy) states before all dependencies
         // have taken their final value.
-        phetioDependencies: _.without( dependencies, dependency )
+        phetioDependencies: without( dependencies, dependency )
       } );
     } );
 

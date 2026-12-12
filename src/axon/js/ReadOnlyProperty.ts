@@ -33,6 +33,7 @@ import { Unit, unitToString, unitToStringOrNull } from './Unit.js';
 import units, { type Units } from './units.js';
 import validate from './validate.js';
 import Validation, { type Validator, type ValueComparisonStrategy } from './Validation.js';
+import { pick } from 'lodash-es';
 
 // constants
 const VALIDATE_OPTIONS_FALSE = { validateValidator: false };
@@ -215,7 +216,7 @@ export default class ReadOnlyProperty<T> extends PhetioObject implements TReadOn
     this.hasDeferredValue = false;
     this.phetioValueType = options.phetioValueType;
 
-    this.valueValidator = _.pick( options, Validation.VALIDATOR_KEYS );
+    this.valueValidator = pick( options, Validation.VALIDATOR_KEYS );
     this.valueValidator.validationMessage = this.valueValidator.validationMessage || 'Property value not valid';
 
     if ( this.valueValidator.phetioType ) {

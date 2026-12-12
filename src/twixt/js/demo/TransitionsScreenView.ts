@@ -27,6 +27,7 @@ import Tandem from '../../../tandem/js/Tandem.js';
 import Easing from '../Easing.js';
 import TransitionNode from '../TransitionNode.js';
 import EasingComboBox from './EasingComboBox.js';
+import { chunk, range as lodashRange } from 'lodash-es';
 
 export default class TransitionsScreenView extends ScreenView {
 
@@ -86,7 +87,7 @@ export default class TransitionsScreenView extends ScreenView {
     } );
 
     // Create rows of buttons.
-    const transitionButtonRows = _.chunk( transitionButtons, 4 ).map( children => {
+    const transitionButtonRows = chunk( transitionButtons, 4 ).map( children => {
       return new HBox( {
         children: children,
         spacing: 10
@@ -125,7 +126,7 @@ function createSomething( bounds: Bounds2 ): Node {
   }
 
   function randomString(): string {
-    return _.range( 0, 7 )
+    return lodashRange( 0, 7 )
       .map( () => String.fromCharCode( dotRandom.nextIntBetween( 65, 122 ) ) )
       .join( '' );
   }

@@ -13,6 +13,7 @@ import merge from '../../../phet-core/js/merge.js';
 import Segment, { KiteLine, Arc } from '../segments/Segment.js';
 import kite from '../kite.js';
 import { lineLineIntersection } from '../../../dot/js/util/lineLineIntersection.js';
+import { every } from 'lodash-es';
 
 const DEFAULT_OPTIONS = {
   lineWidth: 1,
@@ -82,7 +83,7 @@ export default class LineStyles {
     assert && assert( this.lineJoin === 'miter' || this.lineJoin === 'round' || this.lineJoin === 'bevel',
       `Invalid lineJoin: ${this.lineJoin}` );
     assert && assert( Array.isArray( this.lineDash ), `lineDash should be an array: ${this.lineDash}` );
-    assert && assert( _.every( this.lineDash, dash => ( typeof dash === 'number' ) && isFinite( dash ) && dash >= 0 ),
+    assert && assert( every( this.lineDash, dash => ( typeof dash === 'number' ) && isFinite( dash ) && dash >= 0 ),
       `Every lineDash should be a non-negative finite number: ${this.lineDash}` );
     assert && assert( typeof this.lineDashOffset === 'number', `lineDashOffset should be a number: ${this.lineDashOffset}` );
     assert && assert( isFinite( this.lineDashOffset ), `lineDashOffset should be a finite number: ${this.lineDashOffset}` );

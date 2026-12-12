@@ -28,11 +28,11 @@ import Node, { type RendererType } from '../../scenery/js/nodes/Node.js';
 import Plane from '../../scenery/js/nodes/Plane.js';
 import scenery from '../../scenery/js/scenery.js';
 import Utils from '../../scenery/js/util/Utils.js';
-import '../../sherpa/lib/game-up-camera-1.0.0.js';
 import Tandem from '../../tandem/js/Tandem.js';
 import DynamicStringTest from './DynamicStringTest.js';
 import joist from './joist.js';
 import type PreferencesModel from './preferences/PreferencesModel.js';
+import { noop } from 'lodash-es';
 
 type SelfOptions = {
   webgl?: boolean;
@@ -110,8 +110,8 @@ export default class SimDisplay extends Display {
       // @ts-expect-error - it isn't yet clear how to define objects to window just yet
       window.open = function() {
         return {
-          focus: _.noop,
-          blur: _.noop
+          focus: noop,
+          blur: noop
         };
       };
     }

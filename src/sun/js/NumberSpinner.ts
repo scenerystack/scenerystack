@@ -34,6 +34,7 @@ import Tandem from '../../tandem/js/Tandem.js';
 import AccessibleNumberSpinner, { ACCESSIBLE_NUMBER_SPINNER_OPTIONS, type AccessibleNumberSpinnerOptions } from './accessibility/AccessibleNumberSpinner.js';
 import { ACCESSIBLE_VALUE_HANDLER_OPTIONS } from './accessibility/AccessibleValueHandler.js';
 import ArrowButton, { type ArrowButtonOptions } from './buttons/ArrowButton.js';
+import { omit, pick } from 'lodash-es';
 
 type NumberSpinnerArrowsPosition =
   'leftRight' | // arrow buttons on left and right of value
@@ -250,10 +251,10 @@ export default class NumberSpinner extends Node {
 
     // The display is the accessible element in both modes, so the accessible options given to this Node are its. The
     // pick narrows to those keys, which the type of a key list cannot express, so it is asserted by the cast.
-    const displayAccessibleOptions = _.pick( options, DISPLAY_ACCESSIBLE_OPTION_KEYS ) as Partial<AccessibleNumberDisplayOptions>;
+    const displayAccessibleOptions = pick( options, DISPLAY_ACCESSIBLE_OPTION_KEYS ) as Partial<AccessibleNumberDisplayOptions>;
     const displayTandem = options.tandem.createTandem( 'numberDisplay' );
 
-    const fieldAccessibleOptions = _.pick( options, FIELD_ACCESSIBLE_OPTION_KEYS ) as Partial<NumberFieldOptions>;
+    const fieldAccessibleOptions = pick( options, FIELD_ACCESSIBLE_OPTION_KEYS ) as Partial<NumberFieldOptions>;
 
     const numberFieldOptions = combineOptions<NumberFieldOptions>( {
       keyboardStep: options.deltaValue,
@@ -406,8 +407,8 @@ export default class NumberSpinner extends Node {
     // This Node takes only its own options. The display's accessible options were passed on above, and the forwarded
     // ones are applied after the forwarding is installed. Options that require valid bounds also wait.
     const deferredKeys = [ ...Node.REQUIRES_BOUNDS_OPTION_KEYS, ...FORWARDED_OPTION_KEYS ];
-    const deferredOptions = _.pick( options, deferredKeys );
-    super( _.omit( options, [ ...deferredKeys, ...DISPLAY_ACCESSIBLE_OPTION_KEYS, 'valueProperty', 'enabledRangeProperty', 'onInput' ] ) );
+    const deferredOptions = pick( options, deferredKeys );
+    super( omit( options, [ ...deferredKeys, ...DISPLAY_ACCESSIBLE_OPTION_KEYS, 'valueProperty', 'enabledRangeProperty', 'onInput' ] ) );
 
     this.numberDisplay = numberDisplay;
 

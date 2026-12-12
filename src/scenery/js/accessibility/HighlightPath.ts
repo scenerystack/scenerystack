@@ -22,6 +22,7 @@ import scenery from '../scenery.js';
 import Color from '../util/Color.js';
 import type TPaint from '../util/TPaint.js';
 import Trail from '../util/Trail.js';
+import { pick } from 'lodash-es';
 
 // constants
 // default inner and outer strokes for the focus highlight
@@ -124,7 +125,7 @@ class HighlightPath extends Path {
     this._innerHighlightColor = options.innerStroke;
     this._outerHighlightColor = options.outerStroke;
 
-    const pathOptions = _.pick( options, Object.keys( Path.DEFAULT_PATH_OPTIONS ) ) as PathOptions;
+    const pathOptions = pick( options, Object.keys( Path.DEFAULT_PATH_OPTIONS ) ) as PathOptions;
 
     // Path cannot take null for lineWidth.
     this.innerLineWidth = options.innerLineWidth;

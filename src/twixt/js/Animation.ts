@@ -32,6 +32,7 @@ import TinyEmitter from '../../axon/js/TinyEmitter.js';
 import optionize from '../../phet-core/js/optionize.js';
 import AnimationTarget, { AnimationTargetOptions } from './AnimationTarget.js';
 import { clamp } from '../../dot/js/util/clamp.js';
+import { map, sum } from 'lodash-es';
 
 type SelfOptions<TargetTypes, TargetObjectTypes extends { [K in keyof TargetTypes]: unknown }> = {
   // Can be provided instead of setValue/property/object, and it contains an array of config-style objects that allows
@@ -199,7 +200,7 @@ class Animation<SelfType = unknown, SelfObjectType = unknown, TargetTypes = unkn
       return new AnimationTarget( config ); // TODO #3: strip out the irrelevant config when using config arg
     } );
 
-    assert && assert( +( config.duration !== null ) + _.sum( _.map( this.targets,
+    assert && assert( +( config.duration !== null ) + sum( map( this.targets,
       target => target.hasPreferredDuration() ? 1 : 0
     ) ) === 1, 'Exactly one duration/speed option should be used.' );
 

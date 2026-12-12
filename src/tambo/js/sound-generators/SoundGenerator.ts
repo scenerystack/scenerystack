@@ -21,6 +21,7 @@ import soundConstants from '../soundConstants.js';
 import SoundLevelEnum from '../SoundLevelEnum.js';
 import soundEventEmitter from '../soundEventEmitter.js';
 import soundManager from '../soundManager.js';
+import { without } from 'lodash-es';
 
 // constants
 const DEFAULT_TIME_CONSTANT = soundConstants.DEFAULT_PARAM_CHANGE_TIME_CONSTANT;
@@ -184,7 +185,7 @@ abstract class SoundGenerator extends EnabledComponent {
    */
   public disconnect( audioParam: AudioParam | AudioNode ): void {
     this.mainGainNode.disconnect( audioParam as AudioNode );
-    this.connectionList = _.without( this.connectionList, audioParam );
+    this.connectionList = without( this.connectionList, audioParam );
   }
 
   /**

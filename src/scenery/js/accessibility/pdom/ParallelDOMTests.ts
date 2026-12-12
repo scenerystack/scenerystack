@@ -10,7 +10,7 @@ import BooleanProperty from '../../../../axon/js/BooleanProperty.js';
 import DerivedProperty from '../../../../axon/js/DerivedProperty.js';
 import Property from '../../../../axon/js/Property.js';
 import StringProperty from '../../../../axon/js/StringProperty.js';
-import { html } from '../../../../sherpa/lib/lit-core-3.3.1.min.js';
+import { html } from 'lit';
 import Utterance from '../../../../utterance-queue/js/Utterance.js';
 import Display from '../../display/Display.js';
 import Circle from '../../nodes/Circle.js';
@@ -21,6 +21,7 @@ import ParallelDOM, { AccessibleNameBehaviorFunction, AccessibleParagraphBehavio
 import PDOMFuzzer from './PDOMFuzzer.js';
 import PDOMPeer from './PDOMPeer.js';
 import PDOMUtils from './PDOMUtils.js';
+import { includes, isEqual } from 'lodash-es';
 
 // constants
 const TEST_INNER_CONTENT = 'Test Inner Content Here please^&*. Thanks you so very mucho.';
@@ -1141,10 +1142,10 @@ function testAssociationAttributeBySetters( assert: Assert, attribute: Associati
   // test getters and setters
   const m = new Node( options );
   rootNode.addChild( m );
-  assert.ok( _.isEqual( m[ associationsArrayName ], options[ associationsArrayName ] ), 'test association object getter' );
+  assert.ok( isEqual( m[ associationsArrayName ], options[ associationsArrayName ] ), 'test association object getter' );
   m[ associationRemovalFunction ]( randomAssociationObject );
   options[ associationsArrayName ].splice( options[ associationsArrayName ].indexOf( randomAssociationObject ), 1 );
-  assert.ok( _.isEqual( m[ associationsArrayName ], options[ associationsArrayName ] ), 'test association object getter after removal' );
+  assert.ok( isEqual( m[ associationsArrayName ], options[ associationsArrayName ] ), 'test association object getter after removal' );
 
   m[ associationsArrayName ] = [];
   assert.ok( getPrimarySiblingElementByNode( m ).getAttribute( attribute ) === null, 'clear with setter' );
@@ -1608,10 +1609,10 @@ QUnit.test( 'accessibleVisible', assert => {
   const divAChildren = divA.childNodes;
   const divEChildren = divE.childNodes;
 
-  assert.ok( _.includes( divAChildren, buttonB ), 'button B should be an immediate child of div A' );
-  assert.ok( _.includes( divAChildren, divE ), 'div E should be an immediate child of div A' );
-  assert.ok( _.includes( divAChildren, buttonG2 ), 'button G2 should be an immediate child of div A' );
-  assert.ok( _.includes( divEChildren, buttonG1 ), 'button G1 should be an immediate child of div E' );
+  assert.ok( includes( divAChildren, buttonB ), 'button B should be an immediate child of div A' );
+  assert.ok( includes( divAChildren, divE ), 'div E should be an immediate child of div A' );
+  assert.ok( includes( divAChildren, buttonG2 ), 'button G2 should be an immediate child of div A' );
+  assert.ok( includes( divEChildren, buttonG1 ), 'button G1 should be an immediate child of div E' );
 
   // make node B invisible for accessibility - it should should visible, but hidden from screen readers
   b.accessibleVisible = false;

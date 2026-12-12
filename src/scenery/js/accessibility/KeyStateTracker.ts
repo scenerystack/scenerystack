@@ -23,6 +23,7 @@ import EnglishStringToCodeMap, { eventCodeToEnglishString } from '../accessibili
 import EventIO from '../input/EventIO.js';
 import KeyboardUtils from '../accessibility/KeyboardUtils.js';
 import scenery from '../scenery.js';
+import { intersection } from 'lodash-es';
 
 // Type describing the state of a single key in the KeyState.
 type KeyStateInfo = {
@@ -378,7 +379,7 @@ class KeyStateTracker {
         keysToCheck = KeyboardUtils.MODIFIER_KEY_TO_CODE_MAP.get( initialKey )!;
       }
 
-      if ( _.intersection( keyStateKeys, keysToCheck ).length === 0 ) {
+      if ( intersection( keyStateKeys, keysToCheck ).length === 0 ) {
         onlyKeyListDown = false;
       }
     }

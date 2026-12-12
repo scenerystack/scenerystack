@@ -20,6 +20,7 @@ import LayoutProxy from '../../layout/LayoutProxy.js';
 import MarginLayoutCell from '../../layout/constraints/MarginLayoutCell.js';
 import Node from '../../nodes/Node.js';
 import scenery from '../../scenery.js';
+import { every } from 'lodash-es';
 
 // Position changes smaller than this will be ignored
 const CHANGE_POSITION_THRESHOLD = 1e-9;
@@ -99,7 +100,7 @@ export default class NodeLayoutConstraint extends LayoutConstraint {
    */
   protected filterLayoutCells<Cell extends MarginLayoutCell>( cells: Cell[] ): Cell[] {
     // We'll check to make sure cells are disposed in a common place, so it's not duplicated
-    assert && assert( _.every( cells, cell => !cell.node.isDisposed ), 'A cell\'s node should not be disposed when layout happens' );
+    assert && assert( every( cells, cell => !cell.node.isDisposed ), 'A cell\'s node should not be disposed when layout happens' );
 
     return cells.filter( cell => {
       return cell.isConnected() && cell.proxy.bounds.isValid() && ( !this.excludeInvisible || cell.node.visible );

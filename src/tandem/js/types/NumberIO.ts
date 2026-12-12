@@ -10,11 +10,12 @@
 import tandemNamespace from '../tandemNamespace.js';
 import IOType from './IOType.js';
 import StateSchema from './StateSchema.js';
+import { identity } from 'lodash-es';
 
 const NumberIO = new IOType<number, number>( 'NumberIO', {
   valueType: 'number',
   documentation: 'PhET-iO Type for Javascript\'s number primitive type',
-  toStateObject: _.identity,
+  toStateObject: identity,
   fromStateObject: stateObject => stateObject,
   stateSchema: StateSchema.asValue<number, number>( 'number', {
     isValidValue: ( value: number ) => ( typeof value === 'number' && !isNaN( value ) && value !== Number.POSITIVE_INFINITY && value !== Number.NEGATIVE_INFINITY )

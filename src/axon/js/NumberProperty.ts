@@ -22,6 +22,7 @@ import Property, { type PropertyOptions } from './Property.js';
 import ReadOnlyProperty, { type ReadOnlyPropertyState } from './ReadOnlyProperty.js';
 import type TRangedProperty from './TRangedProperty.js';
 import validate from './validate.js';
+import { assignIn } from 'lodash-es';
 
 const VALID_INTEGER = { valueType: 'number', isValidValue: ( v: number ) => v % 1 === 0, validationMessage: 'Should be a valid integer' };
 const VALID_NON_NAN = { isValidValue: ( v: number ) => !isNaN( v ), validationMessage: 'Should not be NaN' };
@@ -221,7 +222,7 @@ export default class NumberProperty extends Property<number> implements TRangedP
   public override toStateObject<StateType>(): NumberPropertySelfState & ReadOnlyPropertyState<StateType> {
     const parentStateObject = super.toStateObject<StateType>();
 
-    return _.assignIn( {
+    return assignIn( {
       numberType: this.numberType,
       range: Range.RangeIO.toStateObject( this.rangeProperty.value ),
       rangePhetioID: this.rangeProperty && this.rangeProperty.isPhetioInstrumented() ? this.rangeProperty.tandem.phetioID : null

@@ -20,6 +20,7 @@ import { CompositeModule } from '../../compute/CompositeModule.js';
 import { Module } from '../../compute/Module.js';
 import { ExecutionContext } from '../../compute/ExecutionContext.js';
 import { ceilDivideConstantDivisorWGSL } from '../../wgsl/gpu/ceilDivideConstantDivisorWGSL.js';
+import { uniq } from 'lodash-es';
 
 type SelfOptions<T> = {
   // NOTE: Can be in-place of input and output point to the same slot
@@ -114,7 +115,7 @@ export class ScanModule<T> extends CompositeModule<number> {
         module.execute( context, inputSize );
       };
 
-      slots = _.uniq( [ options.input, options.output ] );
+      slots = uniq( [ options.input, options.output ] );
       internalSlots = [];
     }
     else if ( numStages === 2 ) {
@@ -188,7 +189,7 @@ export class ScanModule<T> extends CompositeModule<number> {
         upperScanModule.execute( context, inputSize );
       };
 
-      slots = _.uniq( [ options.input, options.output, reductionSlot ] );
+      slots = uniq( [ options.input, options.output, reductionSlot ] );
       internalSlots = [ reductionSlot ];
     }
     else if ( numStages === 3 ) {
@@ -299,7 +300,7 @@ export class ScanModule<T> extends CompositeModule<number> {
         // context.u32Numbers( options.output ).then( histogram => console.log( `scanned histogram`, histogram ) ).catch( e => { throw e; } );
       };
 
-      slots = _.uniq( [ options.input, options.output, reductionSlot, doubleReductionSlot ] );
+      slots = uniq( [ options.input, options.output, reductionSlot, doubleReductionSlot ] );
       internalSlots = [ reductionSlot, doubleReductionSlot ];
     }
     else {

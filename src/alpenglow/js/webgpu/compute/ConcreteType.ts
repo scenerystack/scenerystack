@@ -13,6 +13,7 @@ import Vector4 from '../../../../dot/js/Vector4.js';
 import { alpenglow } from '../../alpenglow.js';
 import { decimalS, i32S, u32S, wgsl, WGSLExpression, WGSLExpressionBool, WGSLExpressionI32, WGSLExpressionT, WGSLExpressionU32, wgslJoin, WGSLStatements, WGSLType, WGSLVariableName } from '../wgsl/WGSLString.js';
 import { ByteEncoder } from './ByteEncoder.js';
+import { range } from 'lodash-es';
 
 // eslint-disable-next-line phet/bad-sim-text
 const random = new Random();
@@ -175,7 +176,7 @@ export const getArrayType = <T>( type: ConcreteType<T>, size: number, outOfRange
 
     equalsWGSL( a: WGSLExpressionT, b: WGSLExpressionT ): WGSLExpressionBool {
       // TODO: this is excessive... we should just do a loop? I guess we need it as an expression?
-      return wgslJoin( ' && ', _.range( 0, size ).map( i => {
+      return wgslJoin( ' && ', range( 0, size ).map( i => {
         return type.equalsWGSL( wgsl`${a}[ ${u32S( i )} ]`, wgsl`${b}[ ${u32S( i )} ]` );
       } ) );
     },
@@ -200,7 +201,7 @@ export const getArrayType = <T>( type: ConcreteType<T>, size: number, outOfRange
 
     valueType: wgsl`array<${type.valueType}, ${decimalS( size )}>`,
     writeU32s( storeStatement: StoreStatementCallback, value: WGSLExpression ): WGSLStatements {
-      return wgslJoin( '\n', _.range( 0, size ).map( i => {
+      return wgslJoin( '\n', range( 0, size ).map( i => {
         return type.writeU32s(
           ( offset, u32expr ) => storeStatement( wgsl`( ${offset} + ${u32S( i * u32sPerElement )} )`, u32expr ),
           wgsl`${value}[ ${u32S( i )} ]`
@@ -212,7 +213,7 @@ export const getArrayType = <T>( type: ConcreteType<T>, size: number, outOfRange
     wgslSize: size * roundUp( type.wgslAlign, type.wgslSize ),
 
     generateRandom( fullSize = false ): T[] {
-      return _.range( 0, size ).map( () => type.generateRandom( fullSize ) );
+      return range( 0, size ).map( () => type.generateRandom( fullSize ) );
     },
 
     toDebugString( value: T[] ): string {
@@ -254,7 +255,7 @@ export const getVariableLengthArrayType = <T>( type: ConcreteType<T>, maxSize: n
 
     equalsWGSL( a: WGSLExpressionT, b: WGSLExpressionT ): WGSLExpressionBool {
       // TODO: this is excessive... we should just do a loop? I guess we need it as an expression?
-      return wgslJoin( ' && ', _.range( 0, maxSize ).map( i => {
+      return wgslJoin( ' && ', range( 0, maxSize ).map( i => {
         return type.equalsWGSL( wgsl`${a}[ ${u32S( i )} ]`, wgsl`${b}[ ${u32S( i )} ]` );
       } ) );
     },
@@ -280,7 +281,7 @@ export const getVariableLengthArrayType = <T>( type: ConcreteType<T>, maxSize: n
 
     valueType: wgsl`array<${type.valueType}>`,
     writeU32s( storeStatement: StoreStatementCallback, value: WGSLExpression ): WGSLStatements {
-      return wgslJoin( '\n', _.range( 0, maxSize ).map( i => {
+      return wgslJoin( '\n', range( 0, maxSize ).map( i => {
         return type.writeU32s(
           ( offset, u32expr ) => storeStatement( wgsl`( ${offset} + ${u32S( i * u32sPerElement )} )`, u32expr ),
           wgsl`${value}[ ${u32S( i )} ]`
@@ -292,7 +293,7 @@ export const getVariableLengthArrayType = <T>( type: ConcreteType<T>, maxSize: n
     wgslSize: maxSize * roundUp( type.wgslAlign, type.wgslSize ),
 
     generateRandom( fullSize = false ): T[] {
-      return _.range( 0, maxSize ).map( () => type.generateRandom( fullSize ) );
+      return range( 0, maxSize ).map( () => type.generateRandom( fullSize ) );
     },
 
     toDebugString( value: T[] ): string {

@@ -12,6 +12,7 @@ import { webgpu } from '../WebGPUAPI.js';
 import type { BufferLogger } from './BufferLogger.js';
 import { ByteEncoder } from './ByteEncoder.js';
 import { roundSymmetric } from '../../../../dot/js/util/roundSymmetric.js';
+import { range, sum } from 'lodash-es';
 
 export class TimestampLogger {
 
@@ -147,8 +148,8 @@ export class TimestampLoggerResult {
 
     // TODO: check timestampNames in assertions?
 
-    const timestamps = _.range( 0, results[ 0 ].timestamps.length ).map( i => {
-      return _.sum( results.map( result => result.timestamps[ i ] ) ) / results.length;
+    const timestamps = range( 0, results[ 0 ].timestamps.length ).map( i => {
+      return sum( results.map( result => result.timestamps[ i ] ) ) / results.length;
     } );
 
     return new TimestampLoggerResult( timestamps, results[ 0 ].timestampNames );

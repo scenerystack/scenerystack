@@ -39,6 +39,7 @@ import IOType from '../../tandem/js/types/IOType.js';
 import { type ResolvedResponse } from '../../utterance-queue/js/ResponsePacket.js';
 import Utterance, { type TAlertable } from '../../utterance-queue/js/Utterance.js';
 import ExpandCollapseButton, { type ExpandCollapseButtonOptions } from './ExpandCollapseButton.js';
+import { omit } from 'lodash-es';
 
 export type AccordionBoxFocusHighlightTarget = 'accordionBox' | 'expandCollapseButton';
 
@@ -531,7 +532,7 @@ export default class AccordionBox extends Sizable( Node ) {
     };
     this.expandedProperty.link( expandedPropertyObserver, { disposer: this } );
 
-    this.mutate( _.omit( options, 'cursor' ) );
+    this.mutate( omit( options, 'cursor' ) );
 
     // reset things that are owned by AccordionBox
     this.resetAccordionBox = () => {

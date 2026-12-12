@@ -18,6 +18,7 @@ import Text from '../../../scenery/js/nodes/Text.js';
 import Tandem from '../../../tandem/js/Tandem.js';
 import CarouselComboBox from '../CarouselComboBox.js';
 import sunQueryParameters from '../sunQueryParameters.js';
+import { find, sortBy } from 'lodash-es';
 
 // constants
 const COMBO_BOX_ITEM_FONT = new PhetFont( 14 );
@@ -92,13 +93,13 @@ class DemosScreenView extends ScreenView {
     this.addChild( demosParent );
 
     // Sort the demos by label, so that they appear in the combo box in alphabetical order
-    demos = _.sortBy( demos, demo => {
+    demos = sortBy( demos, demo => {
       return demo.label;
     } );
 
     // The initial demo that is selected, allow grace for query parameter support
     const selectedDemo = options.selectedDemoLabel ?
-                         _.find( demos, demo => demo.label === options.selectedDemoLabel ) || demos[ 0 ] :
+                         find( demos, demo => demo.label === options.selectedDemoLabel ) || demos[ 0 ] :
                          demos[ 0 ];
 
     // {Property.<Demo>} the demo that is currently selected

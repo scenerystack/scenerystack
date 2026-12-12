@@ -9,6 +9,7 @@
 import optionize from '../../../phet-core/js/optionize.js';
 import scenery from '../scenery.js';
 import Utils from '../util/Utils.js';
+import { each } from 'lodash-es';
 
 export type ShaderProgramOptions = {
   // (vertex) attribute names in the shader source
@@ -93,11 +94,11 @@ export default class ShaderProgram {
     this.attributeLocations = {}; // map name => attribute location for program
     this.activeAttributes = {}; // map name => boolean (enabled)
 
-    _.each( this.attributeNames, attributeName => {
+    each( this.attributeNames, attributeName => {
       this.attributeLocations[ attributeName ] = this.gl.getAttribLocation( this.program, attributeName );
       this.activeAttributes[ attributeName ] = true; // default to enabled
     } );
-    _.each( this.uniformNames, uniformName => {
+    each( this.uniformNames, uniformName => {
       this.uniformLocations[ uniformName ] = this.gl.getUniformLocation( this.program, uniformName )!;
     } );
 
@@ -114,7 +115,7 @@ export default class ShaderProgram {
     this.gl.useProgram( this.program );
 
     // enable the active attributes
-    _.each( this.attributeNames, attributeName => {
+    each( this.attributeNames, attributeName => {
       if ( this.activeAttributes[ attributeName ] ) {
         this.enableVertexAttribArray( attributeName );
       }
@@ -141,7 +142,7 @@ export default class ShaderProgram {
 
     this.used = false;
 
-    _.each( this.attributeNames, attributeName => {
+    each( this.attributeNames, attributeName => {
       if ( this.activeAttributes[ attributeName ] ) {
         this.disableVertexAttribArray( attributeName );
       }

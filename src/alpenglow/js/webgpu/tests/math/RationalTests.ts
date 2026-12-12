@@ -40,6 +40,7 @@ import { equals_cross_mul_q128WGSL } from '../../wgsl/math/equals_cross_mul_q128
 import { ratio_test_q128WGSL } from '../../wgsl/math/ratio_test_q128WGSL.js';
 import { reduce_q128WGSL } from '../../wgsl/math/reduce_q128WGSL.js';
 import { intersect_line_segmentsWGSL } from '../../wgsl/math/intersect_line_segmentsWGSL.js';
+import { range } from 'lodash-es';
 
 QUnit.module( 'RationalTests' );
 
@@ -350,7 +351,7 @@ testNumeric( 'abs_i64', U32Type, U32Type, [
 testNumeric( 'left_shift_u64', U32Type, U32Type, [
   ...nToU32s( 0xf9fe432c7aca8bfan )
 ], [
-  ...( _.range( 0, 64 ).map( n => {
+  ...( range( 0, 64 ).map( n => {
     return nToU32s( 0xf9fe432c7aca8bfan << BigInt( n ) );
   } ) ).flat()
 ], 64, wgsl`
@@ -364,7 +365,7 @@ testNumeric( 'left_shift_u64', U32Type, U32Type, [
 testNumeric( 'right_shift_u64', U32Type, U32Type, [
   ...nToU32s( 0xf9fe432c7aca8bfan )
 ], [
-  ...( _.range( 0, 64 ).map( n => {
+  ...( range( 0, 64 ).map( n => {
     return nToU32s( 0xf9fe432c7aca8bfan >> BigInt( n ) );
   } ) ).flat()
 ], 64, wgsl`

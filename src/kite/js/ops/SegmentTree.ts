@@ -16,6 +16,7 @@ import cleanArray from '../../../phet-core/js/cleanArray.js';
 import Pool from '../../../phet-core/js/Pool.js';
 import kite from '../kite.js';
 import Edge from './Edge.js';
+import { repeat } from 'lodash-es';
 
 let globalId = 1;
 const scratchArray: Edge[] = [];
@@ -98,7 +99,7 @@ export default abstract class SegmentTree<T> implements SegmentInfo<T> {
     let string = '';
 
     ( function recurse( node: SegmentNode<T> ) {
-      string += `${_.repeat( '  ', spacing )}${node.toString()}\n`;
+      string += `${repeat( '  ', spacing )}${node.toString()}\n`;
       spacing++;
       if ( node.hasChildren() ) {
         recurse( node.left! );

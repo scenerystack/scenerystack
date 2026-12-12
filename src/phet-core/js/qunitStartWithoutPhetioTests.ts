@@ -7,7 +7,7 @@
  */
 
 import affirm from '../../perennial-alias/js/browser-and-node/affirm.js';
-import _ from '../../sherpa/js/lodash.js';
+import { hasIn } from 'lodash-es';
 
 affirm( QUnit, 'QUnit global needed to start QUnit' );
 
@@ -17,7 +17,7 @@ export const qunitStartImplementation = ( ready: VoidFunction ): void => {
   const start = () => {
 
     // Uncomment for a debugger whenever a test fails
-    if ( _.hasIn( window, 'phet.chipper.queryParameters' ) && phet.chipper.queryParameters.debugger ) {
+    if ( hasIn( window, 'phet.chipper.queryParameters' ) && phet.chipper.queryParameters.debugger ) {
       QUnit.log( context => { if ( !context.result ) { debugger; }} ); // eslint-disable-line no-debugger
     }
 

@@ -32,6 +32,7 @@ import RectangularPushButton, { type RectangularPushButtonOptions } from './butt
 import { type ComboBoxItemNoNode } from './ComboBox.js';
 import ComboBoxListBox from './ComboBoxListBox.js';
 import SunConstants from './SunConstants.js';
+import { find, includes } from 'lodash-es';
 
 // constants
 const ALIGN_VALUES = [ 'left', 'center', 'right' ] as const;
@@ -111,9 +112,9 @@ export default class ComboBoxButton<T> extends RectangularPushButton {
       accessibleNameBehavior: ACCESSIBLE_NAME_BEHAVIOR
     }, providedOptions );
 
-    assert && assert( _.includes( ALIGN_VALUES, options.align ),
+    assert && assert( includes( ALIGN_VALUES, options.align ),
       `invalid align: ${options.align}` );
-    assert && assert( _.includes( ARROW_DIRECTION_VALUES, options.arrowDirection ),
+    assert && assert( includes( ARROW_DIRECTION_VALUES, options.arrowDirection ),
       `invalid arrowDirection: ${options.arrowDirection}` );
 
     // To improve readability
@@ -132,7 +133,7 @@ export default class ComboBoxButton<T> extends RectangularPushButton {
     // Do not transform ComboBoxItem.node because it is shared with ComboBoxListItemNode.
 
 
-    const matchingItem = _.find( items, item => item.value === property.value )!;
+    const matchingItem = find( items, item => item.value === property.value )!;
     const index = items.indexOf( matchingItem );
     assert && assert( index >= 0, 'Current value of property is not in list of items', property.value );
     const itemNodeWrapper = new Node( {
@@ -247,7 +248,7 @@ export default class ComboBoxButton<T> extends RectangularPushButton {
     let voicingPatternstringProperty: TReadOnlyProperty<string> | null = null;
 
     const itemProperty = new DerivedProperty( [ property ], value => {
-      const item = _.find( items, item => item.value === value )!;
+      const item = find( items, item => item.value === value )!;
       assert && assert( item, `no item found for value: ${value}` );
       return item;
     } );

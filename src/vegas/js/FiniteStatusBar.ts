@@ -35,6 +35,7 @@ import ScoreDisplayLabeledNumber from './ScoreDisplayLabeledNumber.js';
 import { TScoreDisplayNode } from './TScoreDisplayNode.js';
 import VegasFluent from './VegasFluent.js';
 import VegasStrings from './VegasStrings.js';
+import { maxBy, noop } from 'lodash-es';
 
 type SelfOptions = {
 
@@ -240,7 +241,7 @@ export default class FiniteStatusBar extends StatusBar {
       baseColor: PhetColorScheme.BUTTON_YELLOW,
       xMargin: 10,
       yMargin: 8,
-      listener: _.noop,
+      listener: noop,
       maxWidth: 0.2 * ( layoutBounds.width - ( 2 * options.xMargin ) ), // use 20% of available width
       soundPlayer: sharedSoundPlayers.get( 'goBack' ),
       tandem: options.tandem.createTandem( 'startOverButton' ),
@@ -249,7 +250,7 @@ export default class FiniteStatusBar extends StatusBar {
 
     // Add a vertical strut so that barNode will be the correct height when we show/hide the timer.
     // See https://github.com/phetsims/vegas/issues/80
-    const maxHeightLeftChildren = _.maxBy( leftChildren, child => child.height )!.height;
+    const maxHeightLeftChildren = maxBy( leftChildren, child => child.height )!.height;
     leftChildren.push( new VStrut( maxHeightLeftChildren ) );
 
     // Nodes on the left end of the bar

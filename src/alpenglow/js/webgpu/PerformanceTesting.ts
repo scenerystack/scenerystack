@@ -15,6 +15,7 @@ import { u32S } from './wgsl/WGSLString.js';
 import { Routine } from './compute/Routine.js';
 import { Procedure } from './compute/Procedure.js';
 import { toFixed } from '../../../dot/js/util/toFixed.js';
+import { range, sum } from 'lodash-es';
 
 export class PerformanceTesting {
   public static async loopRadixSortTest(
@@ -27,7 +28,7 @@ export class PerformanceTesting {
     // const inputSize = workgroupSize * workgroupSize * ( 6 ) - 27 * 301;
     // const inputSize = workgroupSize * workgroupSize * ( workgroupSize - 3 ) - 27 * 301;
     // eslint-disable-next-line phet/bad-sim-text
-    const uintNumbers = new Uint32Array( _.range( 0, inputSize ).map( () => Math.floor( Math.random() * 1000000 ) ) );
+    const uintNumbers = new Uint32Array( range( 0, inputSize ).map( () => Math.floor( Math.random() * 1000000 ) ) );
 
     const device = ( await DeviceContext.getDevice() )!;
     const deviceContext = new DeviceContext( device );
@@ -96,7 +97,7 @@ export class PerformanceTesting {
         const elapsed = now - startTime;
         startTime = now;
         elapsedTimes.push( elapsed );
-        console.log( toFixed( elapsed, 0 ), elapsedTimes.length > 1 ? toFixed( _.sum( elapsedTimes.slice( 1 ) ) / elapsedTimes.slice( 1 ).length, 0 ) : 0 );
+        console.log( toFixed( elapsed, 0 ), elapsedTimes.length > 1 ? toFixed( sum( elapsedTimes.slice( 1 ) ) / elapsedTimes.slice( 1 ).length, 0 ) : 0 );
       }
 
       // TODO: maybe avoid the await on the first frame?

@@ -17,6 +17,7 @@ import optionize, { combineOptions } from '../../../phet-core/js/optionize.js';
 import PressListener, { type PressListenerOptions } from '../../../scenery/js/listeners/PressListener.js';
 import PhetioObject from '../../../tandem/js/PhetioObject.js';
 import Tandem from '../../../tandem/js/Tandem.js';
+import { noop, reduce } from 'lodash-es';
 
 type SelfOptions = {
 
@@ -90,8 +91,8 @@ export default class ButtonModel extends EnabledComponent {
   public constructor( providedOptions?: ButtonModelOptions ) {
 
     const options = optionize<ButtonModelOptions, SelfOptions, EnabledComponentOptions>()( {
-      startCallback: _.noop,
-      endCallback: _.noop,
+      startCallback: noop,
+      endCallback: noop,
 
       // phet-io
       tandem: Tandem.REQUIRED,
@@ -212,7 +213,7 @@ export default class ButtonModel extends EnabledComponent {
     // assign a new Multilink (for disposal), and make sure that the button looks pressed when any of the
     // PressListeners created by this ButtonModel look pressed.
     this.looksPressedMultilink = Multilink.multilinkAny( looksPressedProperties, ( ...args: boolean[] ) => {
-      this.looksPressedProperty.value = _.reduce( args, ( sum: boolean, newValue: boolean ) => sum || newValue, false );
+      this.looksPressedProperty.value = reduce( args, ( sum: boolean, newValue: boolean ) => sum || newValue, false );
     } );
 
     const overOrFocusedProperties = this.listeners.map( listener => listener.isOverOrFocusedProperty );
@@ -221,7 +222,7 @@ export default class ButtonModel extends EnabledComponent {
     // PressListeners created by this ButtonModel look over. Note that this cannot be an arrow function
     // because its implementation relies on arguments.
     this.overOrFocusedMultilink = Multilink.multilinkAny( overOrFocusedProperties, ( ...args: boolean[] ) => {
-      this.isOverOrFocusedProperty.value = _.reduce( args, ( sum: boolean, newValue: boolean ) => sum || newValue, false );
+      this.isOverOrFocusedProperty.value = reduce( args, ( sum: boolean, newValue: boolean ) => sum || newValue, false );
     } );
 
     return pressListener;

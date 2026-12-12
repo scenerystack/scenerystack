@@ -21,6 +21,7 @@ import NumberIO from '../../../tandem/js/types/NumberIO.js';
 import scenery from '../scenery.js';
 import type TPaint from '../util/TPaint.js';
 import type TColor from './TColor.js';
+import { range, sum } from 'lodash-es';
 
 type FormatParser = {
   regexp: RegExp;
@@ -718,16 +719,16 @@ export default class Color {
     const blues = colors.map( color => Math.pow( color.b / 255, GAMMA ) );
     const alphas = colors.map( color => Math.pow( color.a, GAMMA ) );
 
-    const alphaSum = _.sum( alphas );
+    const alphaSum = sum( alphas );
 
     if ( alphaSum === 0 ) {
       return new Color( 0, 0, 0, 0 );
     }
 
     // blending of pixels, weighted by alphas
-    const red = _.sum( _.range( 0, colors.length ).map( i => reds[ i ] * alphas[ i ] ) ) / alphaSum;
-    const green = _.sum( _.range( 0, colors.length ).map( i => greens[ i ] * alphas[ i ] ) ) / alphaSum;
-    const blue = _.sum( _.range( 0, colors.length ).map( i => blues[ i ] * alphas[ i ] ) ) / alphaSum;
+    const red = sum( range( 0, colors.length ).map( i => reds[ i ] * alphas[ i ] ) ) / alphaSum;
+    const green = sum( range( 0, colors.length ).map( i => greens[ i ] * alphas[ i ] ) ) / alphaSum;
+    const blue = sum( range( 0, colors.length ).map( i => blues[ i ] * alphas[ i ] ) ) / alphaSum;
     const alpha = alphaSum / colors.length; // average of alphas
 
     return new Color(

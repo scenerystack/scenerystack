@@ -24,9 +24,10 @@ import Color from '../../util/Color.js';
 import PaintObserver from '../../display/PaintObserver.js';
 import scenery from '../../scenery.js';
 import SelfDrawable from '../../display/SelfDrawable.js';
+import { includes } from 'lodash-es';
 
 const PaintableStatefulDrawable = memoize( type => {
-  assert && assert( _.includes( inheritance( type ), SelfDrawable ) );
+  assert && assert( includes( inheritance( type ), SelfDrawable ) );
 
   return class extends type {
     /**

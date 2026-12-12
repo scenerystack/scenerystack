@@ -17,6 +17,7 @@ import RectangularRadioButtonGroup from '../../buttons/RectangularRadioButtonGro
 import Checkbox from '../../Checkbox.js';
 import Panel from '../../Panel.js';
 import VerticalAquaRadioButtonGroup from '../../VerticalAquaRadioButtonGroup.js';
+import { map } from 'lodash-es';
 
 const BUTTON_FONT = new Font( { size: 16 } );
 
@@ -34,7 +35,7 @@ export default function demoRadioButtons( layoutBounds: Bounds2 ): Node {
   const rectangularRadioButtonValues = [ 'One', 'Two', 'Three', 'Four' ];
   const rectangularRadioButtonProperty = new Property( rectangularRadioButtonValues[ 0 ] );
   rectangularRadioButtonProperty.lazyLink( value => console.log( `rectangularRadioButtonProperty.value = ${value}` ) );
-  const radioButtonContent = _.map( rectangularRadioButtonValues, stringValue => {
+  const radioButtonContent = map( rectangularRadioButtonValues, stringValue => {
     return {
       value: stringValue,
       createNode: () => new Text( stringValue, { font: BUTTON_FONT } ),
@@ -62,7 +63,7 @@ export default function demoRadioButtons( layoutBounds: Bounds2 ): Node {
   const aquaRadioButtonValues = [ 'Small', 'Medium', 'Large' ];
   const aquaRadioButtonProperty = new Property( aquaRadioButtonValues[ 0 ] );
   aquaRadioButtonProperty.lazyLink( value => console.log( `aquaRadioButtonProperty.value = ${value}` ) );
-  const aquaRadioButtonGroupContent = _.map( aquaRadioButtonValues, stringValue => {
+  const aquaRadioButtonGroupContent = map( aquaRadioButtonValues, stringValue => {
     return {
       value: stringValue,
       createNode: () => new Text( stringValue, { font: BUTTON_FONT } ),

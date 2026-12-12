@@ -193,6 +193,7 @@ import Node from '../nodes/Node.js';
 import scenery from '../scenery.js';
 import Trail from '../util/Trail.js';
 import { TARGET_SUBSTITUTE_KEY } from './eventSerialization.js';
+import { each, noop } from 'lodash-es';
 
 const ArrayIOPointerIO = ArrayIO( Pointer.PointerIO );
 
@@ -287,7 +288,7 @@ export default class Input extends PhetioObject {
 
   public static readonly InputIO = new IOType<Input, InputState>( 'InputIO', {
     valueType: Input,
-    applyState: _.noop,
+    applyState: noop,
     toStateObject: ( input: Input ) => {
       return {
         pointers: ArrayIOPointerIO.toStateObject( input.pointers )
@@ -841,7 +842,7 @@ export default class Input extends PhetioObject {
    * If excludePointer is provided, it will NOT be interrupted along with the others
    */
   public interruptPointers( excludePointer: Pointer | null = null ): void {
-    _.each( this.pointers, pointer => {
+    each( this.pointers, pointer => {
       if ( pointer !== excludePointer ) {
         pointer.interruptAll();
       }

@@ -13,6 +13,7 @@ import NumberIO from '../../tandem/js/types/NumberIO.js';
 import dot from './dot.js';
 import { clamp } from './util/clamp.js';
 import { roundSymmetric } from './util/roundSymmetric.js';
+import { reduce } from 'lodash-es';
 
 const ADDING_ACCUMULATOR = ( vector: Vector3, nextVector: Vector3 ) => {
   return vector.add( nextVector );
@@ -365,7 +366,7 @@ export default class Vector3 implements TPoolable {
    * Take a component-based mean of all vectors provided.
    */
   public static average( vectors: Vector3[] ): Vector3 {
-    const added = _.reduce( vectors, ADDING_ACCUMULATOR, new Vector3( 0, 0, 0 ) );
+    const added = reduce( vectors, ADDING_ACCUMULATOR, new Vector3( 0, 0, 0 ) );
     return added.divideScalar( vectors.length );
   }
 

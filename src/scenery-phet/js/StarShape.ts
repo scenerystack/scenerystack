@@ -9,6 +9,7 @@
 import Shape from '../../kite/js/Shape.js';
 import optionize from '../../phet-core/js/optionize.js';
 import sceneryPhet from './sceneryPhet.js';
+import { times } from 'lodash-es';
 
 type SelfOptions = {
 
@@ -41,7 +42,7 @@ export default class StarShape extends Shape {
     const numSegments = 2 * options.numberStarPoints; // number of segments
 
     // start at the top and proceed clockwise
-    _.times( numSegments, i => {
+    times( numSegments, i => {
       const angle = i / numSegments * Math.PI * 2 - Math.PI / 2;
       const radius = i % 2 === 0 ? options.outerRadius : options.innerRadius;
 

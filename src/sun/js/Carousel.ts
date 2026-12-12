@@ -63,6 +63,7 @@ import type GroupItemOptions from './GroupItemOptions.js';
 import { getGroupItemNodes } from './GroupItemOptions.js';
 import type PageControl from './PageControl.js';
 import SunStrings from './SunStrings.js';
+import { range as lodashRange, sortBy } from 'lodash-es';
 
 const DEFAULT_ARROW_SIZE = new Dimension2( 20, 7 );
 
@@ -715,7 +716,7 @@ export default class Carousel extends Node {
 
   // The order of alignBoxes might be tweaked in scrollingNode's children. We need to respect this order
   public getVisibleAlignBoxes(): AlignBox[] {
-    return _.sortBy( this.alignBoxes.filter( alignBox => alignBox.visible ), alignBox => this.scrollingNode.children.indexOf( alignBox ) );
+    return sortBy( this.alignBoxes.filter( alignBox => alignBox.visible ), alignBox => this.scrollingNode.children.indexOf( alignBox ) );
   }
 }
 
@@ -782,7 +783,7 @@ class CarouselConstraint extends LayoutConstraint {
     const visibleChildren = this.carousel.getVisibleAlignBoxes();
 
     // Add separators between the visible children
-    const range = visibleChildren.length >= 2 ? _.range( 1, visibleChildren.length ) : [];
+    const range = visibleChildren.length >= 2 ? lodashRange( 1, visibleChildren.length ) : [];
     this.separatorLayer!.children = range.map( index => {
 
       // Find the location between adjacent nodes

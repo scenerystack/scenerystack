@@ -14,9 +14,6 @@
     "requirejsNamespace": "SCENERY",
     "buildStandalone": true,
     "requiresLodash": true,
-    "preload": [
-      "scenerystack/src/sherpa/lib/linebreak-1.1.0.js"
-    ],
     "supportsOutputJS": true
   }
 }

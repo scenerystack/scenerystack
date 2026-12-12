@@ -18,6 +18,7 @@ import type { NodeOptions } from '../../nodes/Node.js';
 import Rectangle from '../../nodes/Rectangle.js';
 import scenery from '../../scenery.js';
 import TPaint from '../../util/TPaint.js';
+import { identity } from 'lodash-es';
 
 type CreateCellBackground = ( gridCell: GridCell ) => Node | null;
 type SelfOptions = {
@@ -70,7 +71,7 @@ export default class GridBackgroundNode extends Node {
   }
 
   private update(): void {
-    this.children = this.constraint.displayedCells.map( this.createCellBackground ).filter( _.identity ) as Node[];
+    this.children = this.constraint.displayedCells.map( this.createCellBackground ).filter( identity ) as Node[];
   }
 
   /**

@@ -10,6 +10,7 @@
 
 import TinyEmitter from '../../../axon/js/TinyEmitter.js';
 import scenery from '../scenery.js';
+import { each } from 'lodash-es';
 
 class Fittability {
   /**
@@ -247,7 +248,7 @@ class Fittability {
       if ( !this.selfFittable ) {
         subtreeUnfittableCount++;
       }
-      _.each( this.instance.children, instance => {
+      each( this.instance.children, instance => {
         if ( instance.fittability.subtreeUnfittableCount > 0 ) {
           subtreeUnfittableCount++;
         }

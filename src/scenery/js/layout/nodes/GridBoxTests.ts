@@ -25,6 +25,7 @@ import Rectangle from '../../nodes/Rectangle.js';
 import PixelComparisonTestUtils from '../../tests/PixelComparisonTestUtils.js';
 import LayoutTestUtils from '../LayoutTestUtils.js';
 import GridBox from '../nodes/GridBox.js';
+import { isEqual } from 'lodash-es';
 
 const RECT_WIDTH = LayoutTestUtils.RECT_WIDTH;
 const RECT_HEIGHT = LayoutTestUtils.RECT_HEIGHT;
@@ -209,8 +210,8 @@ QUnit.test( 'Line/Cell getters', assert => {
   assert.equal( grid8.getRowOfNode( d ), 1, 'getRowOfNode' );
   assert.equal( grid8.getColumnOfNode( d ), 1, 'getColumnOfNode' );
 
-  assert.ok( _.isEqual( grid8.getNodesInRow( grid8.getRowOfNode( d ) ), [ c, d, e ] ), 'getNodesInRow' );
-  assert.ok( _.isEqual( grid8.getNodesInColumn( grid8.getColumnOfNode( d ) ), [ b, d ] ), 'getNodesInColumn' );
+  assert.ok( isEqual( grid8.getNodesInRow( grid8.getRowOfNode( d ) ), [ c, d, e ] ), 'getNodesInRow' );
+  assert.ok( isEqual( grid8.getNodesInColumn( grid8.getColumnOfNode( d ) ), [ b, d ] ), 'getNodesInColumn' );
 } );
 
 QUnit.test( 'Grow', assert => {

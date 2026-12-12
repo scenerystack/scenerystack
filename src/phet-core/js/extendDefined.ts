@@ -11,10 +11,10 @@
  */
 
 import phetCore from './phetCore.js';
-import _ from '../../sherpa/js/lodash.js';
+import { each } from 'lodash-es';
 
 function extendDefined<T>( obj: T, ...sources: Array<T | undefined> ): T {
-  _.each( sources, source => {
+  each( sources, source => {
     if ( source ) {
       for ( const prop in source ) {
         const descriptor = Object.getOwnPropertyDescriptor( source, prop );

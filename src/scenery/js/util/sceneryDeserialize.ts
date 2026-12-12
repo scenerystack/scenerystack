@@ -30,6 +30,7 @@ import LinearGradient from '../util/LinearGradient.js';
 import Paint from '../util/Paint.js';
 import Pattern from '../util/Pattern.js';
 import RadialGradient from '../util/RadialGradient.js';
+import { includes } from 'lodash-es';
 
 const sceneryDeserialize = ( value: { type: string; [ key: string ]: IntentionalAny } ): IntentionalAny => {
   const nodeTypes = [
@@ -94,7 +95,7 @@ const sceneryDeserialize = ( value: { type: string; [ key: string ]: Intentional
 
     return paint;
   }
-  else if ( _.includes( nodeTypes, value.type ) ) {
+  else if ( includes( nodeTypes, value.type ) ) {
     let node: IntentionalAny;
 
     const setup = value.setup;

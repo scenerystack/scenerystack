@@ -10,6 +10,7 @@ import tandemNamespace from '../tandemNamespace.js';
 import IOType from './IOType.js';
 import StateSchema from './StateSchema.js';
 import ValueIO from './ValueIO.js';
+import { identity } from 'lodash-es';
 
 export type ObjectIOState = Record<string, IntentionalAny>;
 const noExtraPrototype = ( object: object ) => Object.getPrototypeOf( object ) === Object.prototype;
@@ -18,7 +19,7 @@ const ObjectLiteralIO = new IOType<object, ObjectIOState>( 'ObjectLiteralIO', {
   isValidValue: noExtraPrototype,
   supertype: ValueIO,
   stateSchema: StateSchema.asValue<ObjectIOState, ObjectIOState>( 'object', { valueType: Object, isValidValue: noExtraPrototype } ),
-  toStateObject: _.identity
+  toStateObject: identity
 } );
 
 tandemNamespace.register( 'ObjectLiteralIO', ObjectLiteralIO );

@@ -26,6 +26,7 @@ import TextBounds from '../util/TextBounds.js';
 import Trail from '../util/Trail.js';
 import TrailPointer from '../util/TrailPointer.js';
 import Utils from '../util/Utils.js';
+import { each, map } from 'lodash-es';
 
 QUnit.module( 'Trail' );
 
@@ -112,7 +113,7 @@ QUnit.test( 'Canvas 2D Context and Features', assert => {
     'strokeRect',
     'strokeStyle'
   ];
-  _.each( neededMethods, method => {
+  each( neededMethods, method => {
     assert.ok( context[ method ] !== undefined, `context.${method}` );
   } );
 } );
@@ -216,7 +217,7 @@ QUnit.test( 'Trail eachTrailBetween', assert => {
     currentTrail = currentTrail.next();
   }
 
-  assert.equal( 13, trails.length, `Trails: ${_.map( trails, trail => trail.toString() ).join( '\n' )}` );
+  assert.equal( 13, trails.length, `Trails: ${map( trails, trail => trail.toString() ).join( '\n' )}` );
 
   for ( let i = 0; i < trails.length; i++ ) {
     for ( let j = i; j < trails.length; j++ ) {
@@ -227,7 +228,7 @@ QUnit.test( 'Trail eachTrailBetween', assert => {
       const trailString = `${i},${j} ${trails[ i ].toString()} to ${trails[ j ].toString()}`;
       assert.ok( inclusiveList[ 0 ].equals( trails[ i ] ), `inclusive start on ${trailString} is ${inclusiveList[ 0 ].toString()}` );
       assert.ok( inclusiveList[ inclusiveList.length - 1 ].equals( trails[ j ] ), `inclusive end on ${trailString}is ${inclusiveList[ inclusiveList.length - 1 ].toString()}` );
-      assert.equal( inclusiveList.length, j - i + 1, `inclusive length on ${trailString} is ${inclusiveList.length}, ${_.map( inclusiveList, trail => trail.toString() ).join( '\n' )}` );
+      assert.equal( inclusiveList.length, j - i + 1, `inclusive length on ${trailString} is ${inclusiveList.length}, ${map( inclusiveList, trail => trail.toString() ).join( '\n' )}` );
 
       if ( i < j ) {
         const exclusiveList = [];
@@ -921,10 +922,10 @@ QUnit.test( 'Line stroked bounds', assert => {
     'square'
   ];
 
-  _.each( positions, position => {
+  each( positions, position => {
     line.mutate( position );
     // line.setLine( position.x1, position.y1, position.x2, position.y2 );
-    _.each( caps, cap => {
+    each( caps, cap => {
       line.lineCap = cap;
 
       assert.ok( line.bounds.equalsEpsilon( line.getShape().getStrokedShape( line.getLineStyles() ).bounds, 0.0001 ),

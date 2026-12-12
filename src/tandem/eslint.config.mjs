@@ -8,9 +8,11 @@
  */
 
 import browserEslintConfig from '../perennial-alias/js/eslint/config/browser.eslint.config.mjs';
+import noLodashGlobalEslintConfig from '../perennial-alias/js/eslint/config/no-lodash-global.eslint.config.mjs';
 
 export default [
   ...browserEslintConfig,
+  ...noLodashGlobalEslintConfig,
   {
     rules: {
       'phet/bad-sim-text': 'error'

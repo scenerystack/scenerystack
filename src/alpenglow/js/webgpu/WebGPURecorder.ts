@@ -9,6 +9,7 @@
 import arrayRemove from '../../../phet-core/js/arrayRemove.js';
 import IntentionalAny from '../../../phet-core/js/types/IntentionalAny.js';
 import { alpenglow } from '../alpenglow.js';
+import { uniq } from 'lodash-es';
 
 export class WebGPURecorder {
 
@@ -273,7 +274,7 @@ export class WebGPURecorder {
   }
 
   public static createNameMap( objects: IntentionalAny[] ): Map<IntentionalAny, string> {
-    objects = _.uniq( objects );
+    objects = uniq( objects );
 
     const prefixTotalCountMap = new Map<string, number>();
     objects.forEach( obj => {
@@ -438,7 +439,7 @@ export class WebGPUCommandList {
       } );
     } );
 
-    return _.uniq( objects );
+    return uniq( objects );
   }
 
   public getObjects(): IntentionalAny[] {
@@ -446,7 +447,7 @@ export class WebGPUCommandList {
     const unboundObjects = this.getUnboundObjects( declaredObjects );
 
     // uniq for sanity check
-    return _.uniq( [ ...unboundObjects, ...declaredObjects ] );
+    return uniq( [ ...unboundObjects, ...declaredObjects ] );
   }
 
   public getNameMap(): Map<IntentionalAny, string> {

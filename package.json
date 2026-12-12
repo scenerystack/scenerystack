@@ -22,6 +22,7 @@
   "scripts": {
     "build": "npx tsx js/build.ts",
     "raw-source": "npm --prefix tests/raw-source start",
+    "playgrounds": "vite --config tests/playgrounds/vite.config.js",
     "generate-documentation": "npx tsx js/docs/generate-documentation.ts",
     "copy-to-community": "cp dist/scenerystack.* ../community/docs/lib/"
   },
@@ -203,37 +204,48 @@
     }
   },
   "dependencies": {
+    "@fluent/bundle": "^0.18.0",
+    "@fluent/syntax": "^0.19.0",
     "base64-js": "^1.5.1",
     "big.js": "^6.2.2",
     "file-saver": "^2.0.5",
     "flatqueue": "^2.0.3",
-    "@fluent/bundle": "^0.18.0",
-    "@fluent/syntax": "^0.19.0",
     "he": "~1.1.0",
     "himalaya": "^1.1.0",
     "linebreak-ts": "~1.0.2",
     "lit": "~3.3.1",
     "lodash": "~4.17.12",
+    "lodash-es": "~4.17.21",
     "paper": "~0.12.17",
     "seedrandom": "~2.4.2",
-    "text-encoder-lite": "~2.0.0",
-    "three": "0.137.0"
+    "text-encoder-lite": "~2.0.0"
+  },
+  "peerDependencies": {
+    "three": ">=0.104.0"
+  },
+  "peerDependenciesMeta": {
+    "three": {
+      "optional": true
+    }
   },
   "//": "DO NOT STUFF GRUNT IN HERE",
   "devDependencies": {
+    "@rollup/plugin-commonjs": "^28.0.2",
+    "@rollup/plugin-node-resolve": "^16.0.0",
+    "@rollup/plugin-terser": "^0.4.4",
     "@types/file-saver": "^2.0.7",
-    "@types/lodash": "~4.17.12",
     "@types/he": "~1.1.0",
+    "@types/lodash": "~4.17.12",
+    "@types/lodash-es": "~4.17.12",
     "@types/paper": "~0.12.3",
     "@types/seedrandom": "~2.4.2",
     "@types/three": "~0.137.0",
-    "typescript": "~5.7.2",
-    "rollup": "^4.30.1",
     "madge": "^8.0.0",
-    "@rollup/plugin-node-resolve": "^16.0.0",
-    "@rollup/plugin-commonjs": "^28.0.2",
-    "@rollup/plugin-terser": "^0.4.4",
     "rimraf": "^6.0.1",
-    "tsx": "~4.19.1"
+    "rollup": "^4.30.1",
+    "three": "0.137.0",
+    "tsx": "~4.19.1",
+    "typescript": "~5.7.2",
+    "vite": "^5.4.21"
   }
 }

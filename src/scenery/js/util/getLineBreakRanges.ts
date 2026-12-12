@@ -10,6 +10,7 @@
 import Range from '../../../dot/js/Range.js';
 import optionize from '../../../phet-core/js/optionize.js';
 import scenery from '../scenery.js';
+import { LineBreaker } from 'linebreak-ts';
 
 export type GetLineBreaksOptions = {
   // Line breaks can be "required" or "optional". If this is true, ranges will only be given for required line breaks.
@@ -31,6 +32,7 @@ const getLineBreakRanges = ( str: string, providedOptions?: GetLineBreaksOptions
   const lineBreaker = new LineBreaker( str );
 
   // Make it iterable (this was refactored out, but the typing was awkward)
+  // @ts-expect-error - the package's types do not say that a LineBreaker can be made iterable
   lineBreaker[ Symbol.iterator ] = () => {
     return {
       next() {
@@ -46,6 +48,7 @@ const getLineBreakRanges = ( str: string, providedOptions?: GetLineBreaksOptions
   };
 
   let lastIndex = 0;
+  // @ts-expect-error - made iterable above
   for ( const brk of lineBreaker ) {
     const index = brk.position;
 

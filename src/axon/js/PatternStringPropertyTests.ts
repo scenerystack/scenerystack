@@ -10,6 +10,7 @@ import stripEmbeddingMarks from '../../phet-core/js/stripEmbeddingMarks.js';
 import Tandem from '../../tandem/js/Tandem.js';
 import PatternStringProperty from './PatternStringProperty.js';
 import TinyProperty from './TinyProperty.js';
+import { sum } from 'lodash-es';
 
 QUnit.module( 'PatternStringProperty' );
 
@@ -171,7 +172,7 @@ QUnit.test( 'Map (non-value)', assert => {
   }, {
     tandem: Tandem.OPT_OUT,
     maps: {
-      sum: ( values: number[] ) => _.sum( values )
+      sum: ( values: number[] ) => sum( values )
     }
   } );
 

@@ -2,20 +2,15 @@
 
 /**
  * An entry point for the Fluent library. In the browser-and-node directory, it lets Fluent be used by
- * both simulation code and during the grunt modulify process. Follow tsconfig-dependencies.json to see
- * how Fluent code is referenced for typescript. See the README in the sherpa/lib/fluent directory
- * for more information on how Fluent is set up for PhET simulations.
+ * both simulation code and during the grunt modulify process. Fluent comes from the
+ * @fluent/bundle and @fluent/syntax npm packages.
  *
  * @author Jesse Greenberg (PhET Interactive Simulations)
  */
 
 import IntentionalAny from '../../../phet-core/js/types/IntentionalAny.js';
-import { Pattern } from '../../../sherpa/lib/fluent/fluent-bundle-0.18.0/src/ast.js';
-import { FluentBundle } from '../../../sherpa/lib/fluent/fluent-bundle-0.18.0/src/bundle.js';
-import { FluentResource } from '../../../sherpa/lib/fluent/fluent-bundle-0.18.0/src/resource.js';
-import { Entry, Message, Pattern as SyntaxPattern, Resource } from '../../../sherpa/lib/fluent/fluent-syntax-0.19.0/src/ast.js';
-import { FluentParser } from '../../../sherpa/lib/fluent/fluent-syntax-0.19.0/src/parser.js';
-import { Visitor } from '../../../sherpa/lib/fluent/fluent-syntax-0.19.0/src/visitor.js';
+import { FluentBundle, FluentResource } from '@fluent/bundle';
+import { Entry, FluentParser, Message, Pattern as SyntaxPattern, Resource, Visitor } from '@fluent/syntax';
 
 class FluentLibrary {
 
@@ -130,7 +125,7 @@ ${junk.content}
 export class FluentVisitor extends Visitor {
   public readonly usedTermNames = new Set<string>();
   public readonly usedMessageNames = new Set<string>();
-  public readonly usedTerms = new Set<Pattern>();
+  public readonly usedTerms = new Set<FluentBundlePattern>();
   public readonly foundJunk = new Set<string>();
   public readonly declaredTerms = new Set<string>();
 
@@ -167,7 +162,57 @@ export class FluentVisitor extends Visitor {
 
 export default FluentLibrary;
 export { FluentBundle, FluentResource };
-export type { Pattern as FluentBundlePattern }; // Exported as FluentBundlePattern because there is already a Pattern and FluentPattern in SceneryStack
+// The pattern type of @fluent/bundle, which the package does not export
+export type FluentBundlePattern = string | ComplexPattern;
+type ComplexPattern = Array<PatternElement>;
+type PatternElement = string | Expression;
+type Expression = SelectExpression | VariableReference | TermReference | MessageReference | FunctionReference | Literal;
+type SelectExpression = {
+  type: 'select';
+  selector: Expression;
+  variants: Array<Variant>;
+  star: number;
+};
+type VariableReference = {
+  type: 'var';
+  name: string;
+};
+type TermReference = {
+  type: 'term';
+  name: string;
+  attr: string | null;
+  args: Array<Expression | NamedArgument>;
+};
+type MessageReference = {
+  type: 'mesg';
+  name: string;
+  attr: string | null;
+};
+type FunctionReference = {
+  type: 'func';
+  name: string;
+  args: Array<Expression | NamedArgument>;
+};
+type Variant = {
+  key: Literal;
+  value: FluentBundlePattern;
+};
+type NamedArgument = {
+  type: 'narg';
+  name: string;
+  value: Literal;
+};
+type Literal = StringLiteral | NumberLiteral;
+type StringLiteral = {
+  type: 'str';
+  value: string;
+};
+type NumberLiteral = {
+  type: 'num';
+  value: number;
+  precision: number;
+};
+ // Exported as FluentBundlePattern because there is already a Pattern and FluentPattern in SceneryStack
 export type { Message };
 export { FluentParser };
 export { Visitor };

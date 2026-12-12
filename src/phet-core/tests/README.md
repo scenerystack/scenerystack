@@ -1,3 +1,4 @@
 # phet-core Tests
 
-Visit phet-core/phet-core-tests.html to run the phet-core-specific unit tests
+tests/playground.html will load much of the code into the global namespaces so code can be manually tested via the
+console. Serve it with `npm run playgrounds` from the SceneryStack project, see [tests/playgrounds](../../../tests/playgrounds/README.md).

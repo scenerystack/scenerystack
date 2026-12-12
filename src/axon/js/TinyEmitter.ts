@@ -14,10 +14,11 @@ import type IntentionalAny from '../../phet-core/js/types/IntentionalAny.js';
 import axon from './axon.js';
 import type TEmitter from './TEmitter.js';
 import { type TEmitterListener, type TEmitterParameter } from './TEmitter.js';
+import { hasIn } from 'lodash-es';
 
 // constants
-const listenerOrder = _.hasIn( window, 'phet.chipper.queryParameters' ) && phet.chipper.queryParameters.listenerOrder;
-const listenerLimit = _.hasIn( window, 'phet.chipper.queryParameters' ) && phet.chipper.queryParameters.listenerLimit;
+const listenerOrder = hasIn( window, 'phet.chipper.queryParameters' ) && phet.chipper.queryParameters.listenerOrder;
+const listenerLimit = hasIn( window, 'phet.chipper.queryParameters' ) && phet.chipper.queryParameters.listenerLimit;
 
 const EMIT_CONTEXT_MAX_LENGTH = 1000;
 

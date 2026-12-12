@@ -23,6 +23,7 @@ import LayoutJustification from '../../layout/LayoutJustification.js';
 import Node from '../../nodes/Node.js';
 import { NodeLayoutAvailableConstraintOptions, default as NodeLayoutConstraint } from '../../layout/constraints/NodeLayoutConstraint.js';
 import scenery from '../../scenery.js';
+import { includes, sum } from 'lodash-es';
 
 const FLOW_CONSTRAINT_OPTION_KEYS = [
   ...FLOW_CONFIGURABLE_OPTION_KEYS,
@@ -223,7 +224,7 @@ export default class FlowConstraint extends FlowConfigurable( NodeLayoutConstrai
 
     // Given our wrapped lines, what is our minimum size we could take up?
     const minimumCurrentSize: number = Math.max( ...lines.map( line => line.getMinimumSize( this.spacing ) ) );
-    const minimumCurrentOppositeSize = _.sum( lines.map( line => line.size ) ) + ( lines.length - 1 ) * this.lineSpacing;
+    const minimumCurrentOppositeSize = sum( lines.map( line => line.size ) ) + ( lines.length - 1 ) * this.lineSpacing;
 
     // Used for determining our "minimum" size for preferred sizes... if wrapping is enabled, we can be smaller than
     // current minimums
@@ -241,7 +242,7 @@ export default class FlowConstraint extends FlowConfigurable( NodeLayoutConstrai
 
     // Primary-direction layout
     lines.forEach( line => {
-      const minimumContent = _.sum( line.cells.map( cell => cell.getMinimumSize( orientation ) ) );
+      const minimumContent = sum( line.cells.map( cell => cell.getMinimumSize( orientation ) ) );
       const spacingAmount = this.spacing * ( line.cells.length - 1 );
       let spaceRemaining = size - minimumContent - spacingAmount;
 
@@ -257,7 +258,7 @@ export default class FlowConstraint extends FlowConfigurable( NodeLayoutConstrai
         return cell.effectiveGrow !== 0 && cell.size < cell.getMaximumSize( orientation ) - 1e-7;
       } ) ).length ) {
         // Total sum of "grow" values in cells that could potentially grow
-        const totalGrow = _.sum( growableCells.map( cell => cell.effectiveGrow ) );
+        const totalGrow = sum( growableCells.map( cell => cell.effectiveGrow ) );
         const amountToGrow = Math.min(
           // Smallest amount that any of the cells couldn't grow past (note: proportional to effectiveGrow)
           Math.min( ...growableCells.map( cell => ( cell.getMaximumSize( orientation ) - cell.size ) / cell.effectiveGrow ) ),
@@ -450,7 +451,7 @@ export default class FlowConstraint extends FlowConfigurable( NodeLayoutConstrai
   public insertCell( index: number, cell: FlowCell ): void {
     assert && assert( index >= 0 );
     assert && assert( index <= this.cells.length );
-    assert && assert( !_.includes( this.cells, cell ) );
+    assert && assert( !includes( this.cells, cell ) );
 
     cell.orientation = this.orientation;
 
@@ -462,7 +463,7 @@ export default class FlowConstraint extends FlowConfigurable( NodeLayoutConstrai
   }
 
   public removeCell( cell: FlowCell ): void {
-    assert && assert( _.includes( this.cells, cell ) );
+    assert && assert( includes( this.cells, cell ) );
 
     arrayRemove( this.cells, cell );
     this.removeNode( cell.node );

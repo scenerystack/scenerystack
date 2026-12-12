@@ -16,6 +16,7 @@
  */
 
 import { optionize3 } from '../../phet-core/js/optionize.js';
+import { camelCase } from 'lodash-es';
 
 // constants
 const NAME_KEY = 'NAME';
@@ -120,7 +121,7 @@ class ResponsePatternCollection {
     if ( includeHint ) { key = key.concat( HINT_KEY.concat( '_' ) ); }
 
     // convert to camel case and trim any underscores at the end of the string
-    return _.camelCase( key );
+    return camelCase( key );
   }
 
   // Default order and punctuation for Voicing responses.

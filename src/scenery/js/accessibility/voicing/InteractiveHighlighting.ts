@@ -26,6 +26,7 @@ import DelayedMutate from '../../util/DelayedMutate.js';
 import Trail from '../../util/Trail.js';
 import { Highlight } from '../Highlight.js';
 import { isInteractiveHighlighting } from './isInteractiveHighlighting.js';
+import { uniq } from 'lodash-es';
 
 // constants
 // option keys for InteractiveHighlighting, each of these will have a setter and getter and values are applied with mutate()
@@ -822,7 +823,7 @@ const InteractiveHighlighting = <SuperType extends Constructor<Node>>( Type: Sup
   InteractiveHighlightingClass.prototype._mutatorKeys = INTERACTIVE_HIGHLIGHTING_OPTIONS.concat( InteractiveHighlightingClass.prototype._mutatorKeys );
 
   assert && assert( InteractiveHighlightingClass.prototype._mutatorKeys.length ===
-                    _.uniq( InteractiveHighlightingClass.prototype._mutatorKeys ).length,
+                    uniq( InteractiveHighlightingClass.prototype._mutatorKeys ).length,
     'duplicate mutator keys in InteractiveHighlighting' );
 
   return InteractiveHighlightingClass;

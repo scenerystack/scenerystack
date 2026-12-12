@@ -51,6 +51,7 @@ import PhetButton from './PhetButton.js';
 import { type AnyScreen } from './Screen.js';
 import type Sim from './Sim.js';
 import Line from '../../scenery/js/nodes/Line.js';
+import { maxBy } from 'lodash-es';
 
 // constants
 // for layout of the NavigationBar, used in the following way:
@@ -258,10 +259,10 @@ class NavigationBar extends Node {
 
       // Layout out screen buttons horizontally, with equal distance between their centers
       // Make sure each button is at least a minimum size, so they don't get too close together, see #279
-      const maxScreenButtonWidth = Math.max( MINIMUM_SCREEN_BUTTON_WIDTH, _.maxBy( screenButtons, button => {
+      const maxScreenButtonWidth = Math.max( MINIMUM_SCREEN_BUTTON_WIDTH, maxBy( screenButtons, button => {
         return button.width;
       } )!.width );
-      const maxScreenButtonHeight = _.maxBy( screenButtons, button => button.height )!.height;
+      const maxScreenButtonHeight = maxBy( screenButtons, button => button.height )!.height;
 
       const screenButtonMap = new Map<AnyScreen, Node>();
       screenButtons.forEach( screenButton => {

@@ -19,6 +19,7 @@ import stripEmbeddingMarks from '../../../../phet-core/js/stripEmbeddingMarks.js
 import IntentionalAny from '../../../../phet-core/js/types/IntentionalAny.js';
 import PDOMSiblingStyle from '../../accessibility/pdom/PDOMSiblingStyle.js';
 import scenery from '../../scenery.js';
+import { includes } from 'lodash-es';
 
 type CreateElementOptions = {
 
@@ -223,7 +224,7 @@ function trimLeft( string: string ): string {
  * Returns whether the tagName supports innerHTML or textContent in PhET.
  */
 function tagNameSupportsContent( tagName: string ): boolean {
-  return !_.includes( ELEMENTS_WITHOUT_CLOSING_TAG, tagName.toUpperCase() );
+  return !includes( ELEMENTS_WITHOUT_CLOSING_TAG, tagName.toUpperCase() );
 }
 
 // Input types whose keyboard interaction Scenery routes itself. Every other input type takes typed text.
@@ -397,7 +398,7 @@ const PDOMUtils = {
         continue;
       }
 
-      if ( !_.includes( FORMATTING_TAGS, subString ) ) {
+      if ( !includes( FORMATTING_TAGS, subString ) ) {
         onlyFormatting = false;
       }
     }
@@ -470,7 +471,7 @@ const PDOMUtils = {
    * see https://stackoverflow.com/questions/1599660/which-html-elements-can-receive-focus
    */
   tagIsDefaultFocusable( tagName: string ): boolean {
-    return _.includes( DEFAULT_FOCUSABLE_TAGS, tagName.toUpperCase() );
+    return includes( DEFAULT_FOCUSABLE_TAGS, tagName.toUpperCase() );
   },
 
   /**
@@ -489,7 +490,7 @@ const PDOMUtils = {
     }
 
     // if element is for formatting, skip over it - required since IE gives these tabindex="0"
-    if ( _.includes( FORMATTING_TAGS, domElement.tagName ) ) {
+    if ( includes( FORMATTING_TAGS, domElement.tagName ) ) {
       return false;
     }
 

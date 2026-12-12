@@ -20,6 +20,7 @@ import type IntentionalAny from '../../phet-core/js/types/IntentionalAny.js';
 import type PickOptional from '../../phet-core/js/types/PickOptional.js';
 import { getPDOMFocusedNode } from '../../scenery/js/accessibility/pdomFocusProperty.js';
 import Node, { type NodeOptions } from '../../scenery/js/nodes/Node.js';
+import { get } from 'lodash-es';
 
 type SelfOptions = {
 
@@ -110,7 +111,7 @@ const Popupable = <SuperType extends Constructor<Node>>( Type: SuperType, option
         layoutBounds: null,
         focusOnShowNode: null,
         focusOnHideNode: null,
-        disableModals: _.get( window, 'phet.chipper.queryParameters.disableModals' ) || false,
+        disableModals: get( window, 'phet.chipper.queryParameters.disableModals' ) || false,
         isShowingPropertyOptions: {}
       }, providedOptions );
 

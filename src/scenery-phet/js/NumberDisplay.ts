@@ -35,6 +35,7 @@ import MathSymbols from './MathSymbols.js';
 import { getFormattedAccessibleNumber, getFormattedNumberDependencies, getFormattedVisualNumber } from './NumberFormatting.js';
 import PhetFont from './PhetFont.js';
 import sceneryPhet from './sceneryPhet.js';
+import { includes, omit, uniq } from 'lodash-es';
 
 // constants
 const DEFAULT_FONT = new PhetFont( 20 );
@@ -194,9 +195,9 @@ export default class NumberDisplay extends Node {
     }
 
     // Set default alignments and validate
-    assert && assert( _.includes( ALIGN_VALUES, options.align ), `invalid align: ${options.align}` );
+    assert && assert( includes( ALIGN_VALUES, options.align ), `invalid align: ${options.align}` );
     const noValueAlign = options.noValueAlign ?? options.align;
-    assert && assert( _.includes( ALIGN_VALUES, noValueAlign ), `invalid noValueAlign: ${noValueAlign}` );
+    assert && assert( includes( ALIGN_VALUES, noValueAlign ), `invalid noValueAlign: ${noValueAlign}` );
     assert && assert( options.textOptions, 'did you accidentally set textOptions to null?' );
 
     const numberFormatterDependencies = options.numberFormatterDependencies.slice();
@@ -253,13 +254,13 @@ export default class NumberDisplay extends Node {
     }
 
     // determine the widest value
-    const minStringProperty = DerivedProperty.deriveAny( _.uniq( numberFormatterDependencies ), () => {
+    const minStringProperty = DerivedProperty.deriveAny( uniq( numberFormatterDependencies ), () => {
       return valueToString( displayRange.min, options.noValueString, numberFormatter );
     } );
-    const maxStringProperty = DerivedProperty.deriveAny( _.uniq( numberFormatterDependencies ), () => {
+    const maxStringProperty = DerivedProperty.deriveAny( uniq( numberFormatterDependencies ), () => {
       return valueToString( displayRange.max, options.noValueString, numberFormatter );
     } );
-    const noValueStringProperty = DerivedProperty.deriveAny( _.uniq( numberFormatterDependencies ), () => {
+    const noValueStringProperty = DerivedProperty.deriveAny( uniq( numberFormatterDependencies ), () => {
       return valueToString( null, options.noValueString, numberFormatter );
     } );
 
@@ -283,7 +284,7 @@ export default class NumberDisplay extends Node {
     const accessibleValueStringProperty = new StringProperty( '' );
 
     const valueStringProperty = DerivedProperty.deriveAny(
-      _.uniq( [
+      uniq( [
         numberProperty,
         noValuePropertyPattern.visualPatternProperty,
         valuePropertyPattern.visualPatternProperty,
@@ -345,7 +346,7 @@ export default class NumberDisplay extends Node {
 
     // Manually set maxWidth later, adjusting it to the width of the longest string if it's null
     longestStringsProperty.link( longestStrings => {
-      const demoTexts = longestStrings.map( str => new ValueTextConstructor( str, _.omit( valueTextOptions, 'tandem' ) ) );
+      const demoTexts = longestStrings.map( str => new ValueTextConstructor( str, omit( valueTextOptions, 'tandem' ) ) );
       const maxWidth = Math.max( ...demoTexts.map( text => text.width ) );
 
       // NOTE: We're doing some crazy maxWidth stuff here. Seems like we're checking line wrapping potentially (by

@@ -12,7 +12,14 @@
   <!-- Before loading other things (that might error), create hooks to report errors/loads for continuous testing -->
   <script src="../../chipper/js/browser/sim-tests/pageload-connector.js"></script>
 
-  <script src="../../sherpa/lib/lodash-4.17.4.min.js"></script>
+  <!-- Each library adds itself to this namespace as it loads -->
+  <script>
+    window.phet = window.phet || {};
+  </script>
+
+  <!-- Defines the assert global, which the library source expects -->
+  <script src="../../assert/js/assert.js"></script>
+
 
 
   <style>
@@ -24,23 +31,21 @@
 </head>
 <body>
 
-<!-- SceneryStack, from the published npm package. It is loaded here rather than in the head because it needs document.body -->
-<script src="https://unpkg.com/scenerystack@3.0.0/dist/scenerystack.umd.min.js"></script>
-<script>
-  // This page uses the namespaces of the older standalone builds
-  window.phet = window.phet || {};
-  [ 'scenery', 'dot', 'kite', 'axon', 'phetCore' ].forEach( name => { window.phet[ name ] = window.scenerystack; } );
+<!-- The library source. Each module adds its library to the phet namespace, such as phet.scenery. The scripts below
+     are modules too, so that they run after this one. -->
+<script type="module">
+  import '../../scenery/js/main.js';
+  import '../../phet-core/js/main.js';
+  import '../../axon/js/main.js';
+  import '../../dot/js/main.js';
+  import '../../kite/js/main.js';
+  import '../../utterance-queue/js/main.js';
+  import * as lodash from '../../../node_modules/lodash-es/lodash.js';
 
-  // The older builds turned assertions on and off through this global
-  window.assertions = window.assertions || {
-    enableAssert: window.scenerystack.enableAssert,
-    disableAssert: window.scenerystack.disableAssert,
-    enableAssertSlow: window.scenerystack.enableAssertSlow,
-    disableAssertSlow: window.scenerystack.disableAssertSlow
-  };
+  window._ = lodash;
 </script>
 <div id="hello-world-scene" style="width: 400px; height: 400px;"></div>
-<script type="text/javascript">
+<script type="module">
   // Create a Node as the root of our tree (it can contain children)
   const scene = new phet.scenery.Node();
 

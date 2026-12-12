@@ -26,6 +26,7 @@ import IntentionalAny from '../../../phet-core/js/types/IntentionalAny.js';
 import { IOTypeName } from '../phet-io-types.js';
 import tandemNamespace from '../tandemNamespace.js';
 import { type AnyIOType } from './IOType.js';
+import { mapValues } from 'lodash-es';
 
 /**
  * This is the primary functionality of the StateSchema class. An IOType can be provided a composite schema like so:
@@ -306,7 +307,7 @@ export default class StateSchema<T, SelfStateType> {
    */
   public getStateSchemaAPI(): string | CompositeSchemaAPI {
     if ( this.isComposite() ) {
-      return _.mapValues( this.compositeSchema, value => value.typeName );
+      return mapValues( this.compositeSchema, value => value.typeName );
     }
     else {
       return this.displayString;

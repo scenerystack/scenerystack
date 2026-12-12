@@ -38,6 +38,7 @@ import PhetioAction from '../../tandem/js/PhetioAction.js';
 import PhetioObject from '../../tandem/js/PhetioObject.js';
 import Tandem from '../../tandem/js/Tandem.js';
 import Utterance, { type TAlertable } from '../../utterance-queue/js/Utterance.js';
+import { includes } from 'lodash-es';
 
 // constants
 const DEFAULT_SIZE = new Dimension2( 60, 30 );
@@ -288,7 +289,7 @@ export default class ToggleSwitch<T> extends Voicing( Node ) {
       // but still support presses in the track to toggle the value.
       canStartPress: event => {
         if ( event && ( event.type === 'move' || event.type === 'enter' ) ) {
-          return _.includes( event.trail.nodes, thumbNode );
+          return includes( event.trail.nodes, thumbNode );
         }
         else {
           return true;

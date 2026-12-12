@@ -11,6 +11,7 @@ import BooleanProperty from '../../../../../axon/js/BooleanProperty.js';
 import NumberProperty from '../../../../../axon/js/NumberProperty.js';
 import TModel from '../../../../../joist/js/TModel.js';
 import BoxOfBalls from './BoxOfBalls.js';
+import { times } from 'lodash-es';
 
 class SimLikeComponentsModel implements TModel {
 
@@ -37,12 +38,12 @@ class SimLikeComponentsModel implements TModel {
     this.numberOfBallsProperty.link( desiredNumberOfBalls => {
       const numberBallsInBox = this.boxOfBalls.balls.lengthProperty.get();
       if ( desiredNumberOfBalls > numberBallsInBox ) {
-        _.times( desiredNumberOfBalls - numberBallsInBox, () => {
+        times( desiredNumberOfBalls - numberBallsInBox, () => {
           this.boxOfBalls.addRandomBall();
         } );
       }
       else if ( desiredNumberOfBalls < numberBallsInBox ) {
-        _.times( numberBallsInBox - desiredNumberOfBalls, () => {
+        times( numberBallsInBox - desiredNumberOfBalls, () => {
           this.boxOfBalls.removeABall();
         } );
       }
