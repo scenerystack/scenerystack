@@ -61,6 +61,7 @@ import { writeDependencies } from './writeDependencies.js';
 import { excludedSourcePaths } from './data/excludedSourcePaths.js';
 import ChipperStringUtils from '../src/chipper/js/common/ChipperStringUtils.js';
 import { createFluentEntryMap, getFluentInternalReferences } from '../src/chipper/js/modulify/getFluentInternalReferences.js';
+import { DEVELOPMENT_FLAGS, findDevelopmentChecks, stripDevelopmentChecks } from '../src/chipper/js/build-system/developmentChecks.js';
 
 type Repo = string;
 
@@ -676,65 +677,10 @@ type NumberLiteral = {
           // const kindOf = ( node: ts.Node ) => ts.SyntaxKind[ node.kind ];
 
           if ( removeAssertions ) {
-            const sourceAST = ts.createSourceFile(
-              srcPath,
-              modifiedContent,
-              ts.ScriptTarget.ESNext,
-              true
-            );
 
-            const isAssertIdentifier = ( node: ts.Node ): boolean => {
-              return ts.isIdentifier( node ) && ( node.text === 'assert' || node.text === 'assertSlow' || node.text === 'affirm' || node.text === 'sceneryLog' );
-            };
-
-            const isAssertAmpersands = ( node: ts.Node ): boolean => {
-              return ts.isBinaryExpression( node ) &&
-                     node.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken &&
-                     ( isAssertNode( node.left ) || isAssertAmpersands( node.right ) ); // support assert && something && something-else
-            };
-
-            const isAssertNode = ( node: ts.Node ): boolean => {
-              return isAssertIdentifier( node ) || isAssertAmpersands( node );
-            };
-
-            const isAssertIf = ( node: ts.Node ): boolean => {
-              return ts.isIfStatement( node ) && isAssertNode( node.expression );
-            };
-
-            const assertionNodes: ts.Node[] = [];
-
-            const recur = ( node: ts.Node ) => {
-              if ( isAssertAmpersands( node ) || isAssertIf( node ) ) {
-                assertionNodes.push( node );
-              }
-              // Don't recurse into the children of an assertion (we will strip it)
-              else {
-                for ( const child of node.getChildren() ) {
-                  recur( child );
-                }
-              }
-            };
-            recur( sourceAST.getChildren()[ 0 ] );
-
-            // Strip out assertions
-            for ( const assertionNode of assertionNodes.reverse() ) {
-              const replacement = ts.isExpressionStatement( assertionNode.parent ) ? '' : ( ts.isIfStatement( assertionNode.parent ) && ts.isIfStatement( assertionNode ) ? ' if ( false ) {}' : 'false' );
-
-              // We need to exclude ts-expect-error
-              const needsFullStart = modifiedContent.slice( assertionNode.getFullStart(), assertionNode.getEnd() ).includes( '@ts-expect-error' );
-
-              const start = needsFullStart ? assertionNode.getFullStart() : assertionNode.getStart();
-              const end = assertionNode.getEnd();
-
-              if ( end - start < replacement.length ) {
-                throw new Error( 'cannot maintain source map compatibility' );
-              }
-
-              // Replace with same-length things so source maps will still work
-              const paddedReplacement = _.repeat( ' ', end - start - replacement.length ) + replacement;
-
-              modifiedContent = modifiedContent.slice( 0, start ) + paddedReplacement + modifiedContent.slice( end );
-            }
+            // Calls to affirm stay until after tsc, because the type checker needs their narrowing. See
+            // stripProductionOutput.
+            modifiedContent = stripDevelopmentChecks( modifiedContent, srcPath, { flags: PRODUCTION_FALSE_FLAGS, affirm: false } );
 
             if ( modifiedContent.includes( 'sceneryLog && ' ) ) {
               throw new Error( 'failed to strip sceneryLog' );
@@ -1564,6 +1510,43 @@ const tscRun = async ( production: boolean ): Promise<void> => {
   }
 };
 
+// The flags that are false in the production variant. Code that they guard is removed from it.
+const PRODUCTION_FALSE_FLAGS = [ ...DEVELOPMENT_FLAGS, 'sceneryLog' ];
+
+/**
+ * Removes the development-only checks that are still in dist/prod after tsc, which are the calls to affirm, and then
+ * fails the build if any development-only check is left. The edits keep every position, so the source maps still fit.
+ * The rule is in chipper's developmentChecks.ts, and is the one that sim builds use.
+ */
+const stripProductionOutput = (): void => {
+  console.log( 'stripping development-only checks from dist/prod' );
+
+  const survivors: string[] = [];
+
+  const visit = ( directory: string ): void => {
+    for ( const entry of fs.readdirSync( directory, { withFileTypes: true } ) ) {
+      const file = path.join( directory, entry.name );
+      if ( entry.isDirectory() ) {
+        visit( file );
+      }
+      else if ( file.endsWith( '.js' ) ) {
+        const original = fs.readFileSync( file, 'utf8' );
+        const stripped = stripDevelopmentChecks( original, file );
+        if ( stripped !== original ) {
+          fs.writeFileSync( file, stripped );
+        }
+        findDevelopmentChecks( stripped, file ).forEach( check => survivors.push( `${file}:${check.line}: ${check.text}` ) );
+      }
+    }
+  };
+  visit( 'dist/prod' );
+
+  if ( survivors.length > 0 ) {
+    console.error( `development-only checks are still in the production output:${os.EOL}${survivors.join( os.EOL )}` );
+    process.exit( 1 );
+  }
+};
+
 const rollupRun = async () => {
   // Use rollup for bundles
   console.log( 'running rollup' );
@@ -1605,6 +1588,9 @@ const madgeRun = async () => {
 
   // tsc files into ./dist/prod/
   await tscRun( true );
+
+  // affirm calls, and a check that no development-only check is left
+  stripProductionOutput();
 
   // copy "development version" into ./src/
   // NOTE: do this last, since it will leave the assertions/namespaces untouched
