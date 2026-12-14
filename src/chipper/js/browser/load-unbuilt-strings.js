@@ -218,7 +218,7 @@
   const rootURL = new URL( '../../../../../', document.currentScript.src ).href;
 
   // English strings are in each repo, and translations are in babel. Repo locations are relative to the root.
-  const babelURL = `${rootURL}simstack/sim-tooling/babel`;
+  const babelURL = `${rootURL}scenerystack/babel`;
   const repoLocations = {};
   phet.chipper.stringRepos.forEach( data => {
     repoLocations[ data.repo ] = data.location;

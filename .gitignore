@@ -1,7 +1,7 @@
 # Everything the build makes, see js/build.ts
 /build/
 
-# A clone of the translated strings, for building outside totality, see js/build.ts
+# The clone of the translated strings that npm ci makes, see js/syncBabel.mjs
 /babel/
 /dist/
 

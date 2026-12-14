@@ -13,8 +13,8 @@
  * repos, starting from the hand-written files in stub-src/, and build/dist/ holds the compiled output. The build
  * works from inside build/. See https://github.com/phetsims/totality/issues/821
  *
- * The build also reads babel, the translated strings, which is a clone of its own. See findBabelDirectory for where it
- * looks, or pass --babel=<path>.
+ * The build also reads babel, the translated strings, which `npm ci` clones into babel/. See findBabelDirectory, or
+ * pass --babel=<path>.
  *
  * Use local references to build/ for testing.
  *
@@ -82,14 +82,9 @@ const BABEL_OPTION = '--babel=';
 
 /**
  * Finds babel, the public repository of translated strings at https://github.com/phetsims/babel. It is data that the
- * build reads, and is not part of this project, so it is a clone of its own. The build looks, in order, at the path
- * given with --babel=, where a checkout of totality keeps it, a clone inside this project (which git ignores), and a
- * clone beside this project. It says nothing about where it looked unless it finds none, since most who build
- * scenerystack have no checkout of totality.
- *
- * The first of those places, ../simstack/sim-tooling/babel, is the one to recommend, because it is the only one the
- * development server's pages also read translated strings from (see load-unbuilt-strings.js). Without babel those
- * pages run in English only, but this build cannot run. See https://github.com/phetsims/totality/issues/838
+ * build reads, and is not part of this project, so it is a clone of its own: `npm ci` in this project clones it into
+ * babel/ (see syncBabel.mjs), which git ignores. Pass --babel=<path> to use a clone somewhere else. See
+ * https://github.com/phetsims/totality/issues/904
  *
  * @returns the absolute path of the babel clone
  */
@@ -97,24 +92,12 @@ const findBabelDirectory = (): string => {
   const hasBabel = ( directory: string ) => fs.existsSync( path.join( directory, 'localeData.json' ) );
 
   const option = process.argv.find( arg => arg.startsWith( BABEL_OPTION ) );
-  if ( option ) {
-    const directory = path.resolve( option.slice( BABEL_OPTION.length ) );
-    if ( !hasBabel( directory ) ) {
-      throw new Error( `${BABEL_OPTION}${directory} is not a clone of babel: it has no localeData.json` );
-    }
-    return directory;
+  const directory = option ? path.resolve( option.slice( BABEL_OPTION.length ) ) : path.join( PROJECT_DIRECTORY, 'babel' );
+  if ( !hasBabel( directory ) ) {
+    throw new Error( option ? `${BABEL_OPTION}${directory} is not a clone of babel: it has no localeData.json` :
+                     `The build needs babel, the translated strings, in ${directory}. Run npm ci here, which clones it, or say where a clone is with ${BABEL_OPTION}<path>` );
   }
-
-  const candidates = [
-    path.join( PROJECT_DIRECTORY, '../simstack/sim-tooling/babel' ),
-    path.join( PROJECT_DIRECTORY, 'babel' ),
-    path.join( PROJECT_DIRECTORY, '../babel' )
-  ];
-  const found = candidates.find( hasBabel );
-  if ( !found ) {
-    throw new Error( `The build needs babel, the translated strings. Clone it where the development server also finds it, with\n  git clone https://github.com/phetsims/babel.git ${candidates[ 0 ]}\nor say where a clone is with ${BABEL_OPTION}<path>` );
-  }
-  return found;
+  return directory;
 };
 
 // The translated strings, relative to the build directory, with forward slashes
@@ -134,6 +117,12 @@ const enterBuildDirectory = (): void => {
     fs.mkdirSync( path.dirname( path.join( BUILD_DIRECTORY, file ) ), { recursive: true } );
     fs.copyFileSync( path.join( PROJECT_DIRECTORY, file ), path.join( BUILD_DIRECTORY, file ) );
   }
+
+  // The project's postinstall clones babel for development. The published package must not run it, nor can the build
+  // directory, which has no copy of the script.
+  const packageJSON = JSON.parse( fs.readFileSync( path.join( BUILD_DIRECTORY, 'package.json' ), 'utf8' ) );
+  delete packageJSON.scripts.postinstall;
+  fs.writeFileSync( path.join( BUILD_DIRECTORY, 'package.json' ), `${JSON.stringify( packageJSON, null, 2 )}\n` );
 
   // tsconfig.json finds perennial's base configuration and type declarations in the repos, which are one directory
   // further from the build directory than they are from the project.

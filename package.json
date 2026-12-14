@@ -20,6 +20,7 @@
     "url": "https://github.com/scenerystack/scenerystack.git"
   },
   "scripts": {
+    "postinstall": "node js/syncBabel.mjs",
     "build": "npx tsx js/build.ts",
     "raw-source": "npm --prefix tests/raw-source start",
     "playgrounds": "vite --config tests/playgrounds/vite.config.js",
