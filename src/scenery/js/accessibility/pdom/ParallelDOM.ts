@@ -2928,10 +2928,10 @@ export default class ParallelDOM extends PhetioObject {
   }
 
   /**
-   * Appends Nodes to the end of this Node's pdomOrder, so that they are traversed after everything already in it.
+   * Appends Node(s) to the end of this Node's pdomOrder, so that they are traversed after everything already in it.
    *
-   * If there is no pdomOrder yet, a null placeholder is created first, so that the appended Nodes come after the
-   * default order of children rather than ahead of it.
+   * If there is no pdomOrder yet, a null placeholder is created first, so that the appended Node(s) come after the
+   * default order of children rather than ahead of them.
    */
   public pdomOrderAppend( nodes: Node | Node[] ): void {
     const pdomOrder = this.getPDOMOrder() || [];
@@ -2943,6 +2943,16 @@ export default class ParallelDOM extends PhetioObject {
     }
 
     this.spliceIntoPDOMOrder( pdomOrder, nodes, pdomOrder.length );
+  }
+
+  /**
+   * Prepends Node(s) to the beginning of this Node's pdomOrder, so that they are traversed before everything already
+   * in it. Unlike pdomOrderAppend, we don't need to do anything special if the pdomOrder doesn't exist yet. Nodes
+   * that are not explicitly in the pdomOrder will automatically be placed after the provided Node(s).
+   */
+  public pdomOrderPrepend( nodes: Node | Node[] ): void {
+    const pdomOrder = this.getPDOMOrder() || [];
+    this.spliceIntoPDOMOrder( pdomOrder, nodes, 0 );
   }
 
   /**

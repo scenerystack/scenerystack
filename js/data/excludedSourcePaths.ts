@@ -32,7 +32,6 @@ export const excludedSourcePaths = [
   'perennial-alias/bin',
   'perennial-alias/data',
   'perennial-alias/doc',
-  'perennial-alias/logs',
   'perennial-alias/tsconfig',
   'perennial-alias/views',
   'perennial-alias/js/build-server',

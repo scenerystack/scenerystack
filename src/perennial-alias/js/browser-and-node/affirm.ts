@@ -4,7 +4,8 @@
  * Like assert.js, with the following differences:
  *
  * 1. Can be used in browser/node/both code
- * 2. Calls are stripped out during the babel step, without another guard
+ * 2. Calls are removed from production builds without another guard: a build finds them from the import of this
+ *    module. See chipper/js/build-system/developmentChecks.ts
  * 3. Adds an `asserts` type to the predicate, which is a TypeScript feature that allows the type checker to
  *    understand that the predicate is true after the call to affirm.
  *
