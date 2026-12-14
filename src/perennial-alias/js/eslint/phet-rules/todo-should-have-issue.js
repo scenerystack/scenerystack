@@ -35,7 +35,7 @@ const hasIssueLink = string => {
  *
  * // TO DO (purposefully misspelled) - Do something helpful
  * // See https://github.com/phetsims/chipper/issues/X
- *
+ *=
  * @param {Comment[]} comments
  * @param {number} index
  * @returns {boolean}
