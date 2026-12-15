@@ -307,9 +307,14 @@ export default class TinyEmitter<T extends TEmitterParameter[] = []> implements 
         break;
       }
 
-      // Mark copies as 'guarded' so that it will use the original listeners when emit started and not the modified
-      // list.
-      emitContext.listenerArray.push( ...this.listeners );
+      // Mark copies as 'guarded' so that it will use the original listeners when emit started and not the modified list.
+      // Copy with a loop rather than push( ...this.listeners ): spreading the Set into one call's argument list throws
+      // "Maximum call stack size exceeded" once there are roughly 100k listeners, which animationFrameTimer reaches
+      // when PhET-iO state is set for a sim with thousands of dynamic elements.
+      // See https://github.com/phetsims/natural-selection/issues/378
+      for ( const listener of this.listeners ) {
+        emitContext.listenerArray.push( listener );
+      }
       emitContext.hasListenerArray = true;
     }
   }
