@@ -7,8 +7,8 @@
  * Each case names a filename, because the rule's subject is where a file sits and where its specifier lands. The
  * project directory is given as an option, laid out as it is in totality, beside a simstack project.
  *
- * cd perennial-alias
- * sage run node_modules/qunit/bin/qunit.js js/test/perennial-tests.js
+ * cd projects/simstack/sim-tooling/tests
+ * npm run test-perennial
  *
  * @author Sam Reid (PhET Interactive Simulations)
  */

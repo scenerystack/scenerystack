@@ -7,8 +7,8 @@
  * The rule reads the strings file of the repo that owns the module, so the monorepo root is a temporary directory
  * holding one sim with a strings file, and each case names a file inside it.
  *
- * cd perennial-alias
- * sage run node_modules/qunit/bin/qunit.js js/test/perennial-tests.js
+ * cd projects/simstack/sim-tooling/tests
+ * npm run test-perennial
  *
  * @author Sam Reid (PhET Interactive Simulations)
  */

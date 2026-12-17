@@ -6,8 +6,8 @@
  * file of every edge case found so far and requires the result to be byte-identical to what IntelliJ IDEA's formatter
  * produced from the same input with PhET's code style, which is the standard the rule exists to reproduce.
  *
- * cd perennial-alias
- * sage run node_modules/qunit/bin/qunit.js js/test/perennial-tests.js
+ * cd projects/simstack/sim-tooling/tests
+ * npm run test-perennial
  *
  * @author Sam Reid (PhET Interactive Simulations)
  */

@@ -6,10 +6,6 @@
     "type": "git",
     "url": "https://github.com/phetsims/kite.git"
   },
-  "devDependencies": {
-    "@types/pegjs": "^0.10.6",
-    "pegjs": "~0.7.0"
-  },
   "phet": {
     "supportedBrands": [
       "phet"

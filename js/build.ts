@@ -124,12 +124,11 @@ const enterBuildDirectory = (): void => {
   delete packageJSON.scripts.postinstall;
   fs.writeFileSync( path.join( BUILD_DIRECTORY, 'package.json' ), `${JSON.stringify( packageJSON, null, 2 )}\n` );
 
-  // tsconfig.json finds perennial's base configuration and type declarations in the repos, which are one directory
-  // further from the build directory than they are from the project.
+  // tsconfig.json finds perennial's base configuration in the repos, which are one directory further from the build
+  // directory than they are from the project. The type declarations it lists are in node_modules, which is linked
+  // into the build directory below, so those paths need no change.
   const tsconfig = fs.readFileSync( path.join( PROJECT_DIRECTORY, 'tsconfig.json' ), 'utf8' );
-  const buildTsconfig = tsconfig
-    .replaceAll( '"./src/perennial-alias/tsconfig/', `"${SOURCE_DIRECTORY}/perennial-alias/tsconfig/` )
-    .replaceAll( '"src/perennial-alias/node_modules/', `"${SOURCE_DIRECTORY}/perennial-alias/node_modules/` );
+  const buildTsconfig = tsconfig.replaceAll( '"./src/perennial-alias/tsconfig/', `"${SOURCE_DIRECTORY}/perennial-alias/tsconfig/` );
   if ( buildTsconfig === tsconfig ) {
     throw new Error( 'tsconfig.json no longer names perennial as the build expects; update enterBuildDirectory' );
   }
@@ -1365,7 +1364,7 @@ const tscRun = async ( production: boolean ): Promise<void> => {
   }
 
   await runOrExit( 'node', [
-    `${SOURCE_DIRECTORY}/perennial-alias/node_modules/typescript/bin/tsc`,
+    'node_modules/typescript/bin/tsc',
     ...( production ? [] : [ '--project', 'tsconfig.dev.json' ] )
   ], 'tsc failed' );
 };

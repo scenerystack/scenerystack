@@ -4,8 +4,8 @@
  * Tests for the no-scenerystack-barrel-in-library lint rule: a file of a SceneryStack library may not import from the
  * barrel, 'scenerystack', and every other file may.
  *
- * cd perennial-alias
- * sage run node_modules/qunit/bin/qunit.js js/test/perennial-tests.js
+ * cd projects/simstack/sim-tooling/tests
+ * npm run test-perennial
  *
  * @author Sam Reid (PhET Interactive Simulations)
  */

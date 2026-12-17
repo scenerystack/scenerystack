@@ -1,6 +1,7 @@
 /*
- * NOTE: Generated from svgPath.pegjs using PEG.js, with added kite namespace and require.js compatibility.
- * See svgPath.pegjs for more documentation, or run 'grunt generate-svg-path-parser' to regenerate.
+ * NOTE: Generated from svgPath.pegjs using PEG.js 0.7.0, then converted by hand to an ES module that registers with
+ * the kite namespace. Nothing regenerates it, so a change to the grammar in svgPath.pegjs needs the matching change
+ * made here by hand.
  */
 
 import kite from '../kite.js';

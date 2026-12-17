@@ -1,8 +1,9 @@
 
 /*
- * Grammar syntax for parsing SVG path strings using PEG.js. After being processed (grunt generate-svg-path-parser),
- * it will generate svgPath.js in the same directory, which will be able to parse SVG paths into a Shape. This is done
- * by using the embedded JS snippets here to mutate a Shape according to the commands that need to be run.
+ * Grammar syntax for parsing SVG path strings using PEG.js. svgPath.js in the same directory was generated from it
+ * with PEG.js 0.7.0, and parses SVG paths into a Shape. This is done by using the embedded JS snippets here to mutate
+ * a Shape according to the commands that need to be run. Nothing regenerates svgPath.js, so a change here needs the
+ * matching change made there by hand.
  *
  * @author Jonathan Olson (PhET Interactive Simulations)
  */

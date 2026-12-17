@@ -4,8 +4,8 @@
  * Tests for the scenerystack-barrel-import-form lint rule: code outside the SceneryStack project imports from the
  * barrel, 'scenerystack', by name only.
  *
- * cd perennial-alias
- * sage run node_modules/qunit/bin/qunit.js js/test/perennial-tests.js
+ * cd projects/simstack/sim-tooling/tests
+ * npm run test-perennial
  *
  * @author Sam Reid (PhET Interactive Simulations)
  */

@@ -133,9 +133,6 @@ export const excludedSourcePaths = [
   'utterance-queue/js/utterance-queue-tests.',
   'vegas/js/vegas-tests.',
 
-  // kite task code
-  'kite/js/tasks',
-
   // Unneeded mains
   'alpenglow/js/main.',
   'alpenglow/js/alpenglow-main.',

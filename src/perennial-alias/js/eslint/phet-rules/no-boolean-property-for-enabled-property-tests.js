@@ -5,8 +5,8 @@
  * 'enabledProperty' is an EnabledProperty, while other names, DerivedProperties and Properties passed in from elsewhere
  * are allowed.
  *
- * cd perennial-alias
- * sage run node_modules/qunit/bin/qunit.js js/test/perennial-tests.js
+ * cd projects/simstack/sim-tooling/tests
+ * npm run test-perennial
  *
  * @author Agustín Vallejo (PhET Interactive Simulations)
  */
