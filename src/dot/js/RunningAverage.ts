@@ -10,37 +10,39 @@
 import dot from './dot.js';
 
 class RunningAverage {
+
+  // number of points to average
+  private readonly windowSize: number;
+
+  // Used circularly.
+  private readonly samples: number[];
+
+  // We add/subtract samples in a circular array pattern using this index.
+  private sampleIndex = 0;
+
+  // Total sum of the samples within the window (not yet divided by number of samples)
+  private total = 0;
+
+  // number of samples received so far
+  private numSamples = 0;
+
   /**
-   * @param {number} windowSize - number of points to average
+   * @param windowSize - number of points to average
    */
-  constructor( windowSize ) {
+  public constructor( windowSize: number ) {
 
     assert && assert( windowSize > 0, 'window size must be positive' );
 
-    // @private {number}
     this.windowSize = windowSize;
-
-    // @private {number[]} - Used circularly.
-    this.samples = new Array( windowSize );
-
-    // @private {number} - We add/subtract samples in a circular array pattern using this index.
-    this.sampleIndex = 0;
-
-    // @private {number} - Total sum of the samples within the window (not yet divided by number of samples)
-    this.total = 0;
-
-    // @private {number} - number of samples received so far
-    this.numSamples = 0;
+    this.samples = new Array<number>( windowSize );
 
     this.clear();
   }
 
-
   /**
    * Clear the running average.
-   * @public
    */
-  clear() {
+  public clear(): void {
     this.total = 0;
     this.numSamples = 0;
 
@@ -52,33 +54,23 @@ class RunningAverage {
 
   /**
    * Gets the current value of the running average.
-   * @public
-   *
-   * @returns {number}
    */
-  getRunningAverage() {
+  public getRunningAverage(): number {
     return this.total / this.numSamples;
   }
 
   /**
    * Returns whether the number of samples is at least as large as the window size (the buffer is full).
-   * @public
-   *
-   * @returns {boolean}
    */
-  isSaturated() {
+  public isSaturated(): boolean {
     return this.numSamples >= this.windowSize;
   }
 
   /**
    * Add a data point to the average and return the new running average.
-   * @public
-   *
-   * @param {number} sample
-   * @returns {number}
    */
-  updateRunningAverage( sample ) {
-    assert && assert( typeof sample === 'number' && isFinite( sample ) );
+  public updateRunningAverage( sample: number ): number {
+    assert && assert( isFinite( sample ) );
 
     // Limit at the window size
     this.numSamples = Math.min( this.windowSize, this.numSamples + 1 );
