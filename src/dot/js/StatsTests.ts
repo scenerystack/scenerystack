@@ -14,12 +14,15 @@ QUnit.test( 'median', assert => {
 
   if ( window.assert ) {
     assert.throws( () => {
+      // @ts-expect-error INTENTIONAL, this is purposefully failing typescript checks for testing
       Stats.median( [ 'test' ] );
     } );
     assert.throws( () => {
+      // @ts-expect-error INTENTIONAL, this is purposefully failing typescript checks for testing
       Stats.median( 'hi' );
     } );
     assert.throws( () => {
+      // @ts-expect-error INTENTIONAL, this is purposefully failing typescript checks for testing
       Stats.median( [ 45, 'test' ] );
     } );
   }
@@ -40,12 +43,15 @@ QUnit.test( 'Quartiles', assert => {
 
   if ( window.assert ) {
     assert.throws( () => {
+      // @ts-expect-error INTENTIONAL, this is purposefully failing typescript checks for testing
       Stats.getBoxPlotValues( [ 'test' ] );
     } );
     assert.throws( () => {
+      // @ts-expect-error INTENTIONAL, this is purposefully failing typescript checks for testing
       Stats.getBoxPlotValues( 'hi' );
     } );
     assert.throws( () => {
+      // @ts-expect-error INTENTIONAL, this is purposefully failing typescript checks for testing
       Stats.getBoxPlotValues( [ 45, 'test' ] );
     } );
 

@@ -6,29 +6,45 @@
  * @author Michael Barlow (PhET Interactive Simulations)
  */
 
-import merge from '../../phet-core/js/merge.js';
+import optionize from '../../phet-core/js/optionize.js';
+import IntentionalAny from '../../phet-core/js/types/IntentionalAny.js';
 import dot from './dot.js';
 import Range from './Range.js';
 
-class OpenRange extends Range {
-  /**
-   * @param {number} min - the minimum value of the range
-   * @param {number} max - the maximum value of the range
-   * @param {Object} [options]
-   */
-  constructor( min, max, options ) {
+type SelfOptions = {
 
-    options = merge( {
+  // interval open at minimum value (excludes the min in comparisons)
+  openMin?: boolean;
+
+  // interval open at maximum value (excludes the max in comparisons)
+  openMax?: boolean;
+};
+
+export type OpenRangeOptions = SelfOptions;
+
+class OpenRange extends Range {
+
+  // interval open at minimum value (excludes the min in comparisons)
+  public readonly openMin: boolean;
+
+  // interval open at maximum value (excludes the max in comparisons)
+  public readonly openMax: boolean;
+
+  /**
+   * @param min - the minimum value of the range
+   * @param max - the maximum value of the range
+   * @param [providedOptions]
+   */
+  public constructor( min: number, max: number, providedOptions?: OpenRangeOptions ) {
+
+    const options = optionize<OpenRangeOptions, SelfOptions>()( {
       openMin: true,
       openMax: true
-    }, options );
+    }, providedOptions );
 
     super( min, max );
 
-    // @public (read-only) - interval open at minimum value (excludes the min in comparisons)
     this.openMin = options.openMin;
-
-    // @public (read-only) - interval open at maximum value (excludes the max in comparisons)
     this.openMax = options.openMax;
 
     // if the interval is open, ensure that the min is strictly less than the max
@@ -36,80 +52,58 @@ class OpenRange extends Range {
     assert && assert( min < max, 'must instantiate OpenRange with min strictly less than max' );
   }
 
-
   /**
    * OpenRange override for setMin.
-   * @public
-   * @override
-   * @param  {number} min
    */
-  setMin( min ) {
-    assert && assert( min < this._max, 'min must be strictly less than max for OpenRange' );
+  public override setMin( min: number ): void {
+    assert && assert( min < this.max, 'min must be strictly less than max for OpenRange' );
     super.setMin( min );
   }
 
   /**
    * OpenRange override for setMax.
-   * @public
-   * @override
-   * @param  {number} max
    */
-  setMax( max ) {
-    assert && assert( max > this._min, 'max must be strictly greater than min for OpenRange' );
+  public override setMax( max: number ): void {
+    assert && assert( max > this.min, 'max must be strictly greater than min for OpenRange' );
     super.setMax( max );
   }
 
   /**
    * OpenRange override for setMinMax. Ensures that min is strictly less than max.
-   * @override
-   * @public
-   * @param  {number} min
-   * @param  {number} max
    */
-  setMinMax( min, max ) {
+  public override setMinMax( min: number, max: number ): this {
     assert && assert( min < max, 'min must be strictly less than max in OpenRange' );
-    super.setMinMax( min, max );
+    return super.setMinMax( min, max );
   }
 
   /**
    * Determines if this range contains the value
-   * @public
-   * @param {number} value
-   * @returns {boolean}
    */
-  contains( value ) {
+  public override contains( value: number ): boolean {
     return ( this.openMin ? value > this.min : value >= this.min ) &&
            ( this.openMax ? value < this.max : value <= this.max );
   }
 
   /**
    * Does this range contain the specified range?
-   * @public
-   * @param {Range} range
-   * @returns {boolean}
    */
-  containsRange( range ) {
+  public override containsRange( range: Range ): boolean {
     return ( this.openMin ? this.min < range.min : this.min <= range.min ) &&
            ( this.openMax ? this.max > range.max : this.max >= range.max );
   }
 
   /**
    * Determine if this range overlaps (intersects) with another range
-   * @public
-   * @param {Range} range
-   * @returns {boolean}
    */
-  intersects( range ) {
+  public override intersects( range: Range ): boolean {
     return ( this.openMax ? this.max > range.min : this.max >= range.min ) &&
            ( this.openMin ? range.max > this.min : range.max >= this.min );
   }
 
   /**
    * Converts the attributes of this range to a string
-   * @public
-   * @returns {string}
    */
-  toString() {
+  public override toString(): string {
     const leftBracket = this.openMin ? '(' : '[';
     const rightBracket = this.openMax ? ')' : ']';
     return `[Range ${leftBracket}min:${this.min} max:${this.max}${rightBracket}]`;
@@ -118,26 +112,20 @@ class OpenRange extends Range {
   /**
    * TODO: how will this function in an open range scenario? https://github.com/phetsims/dot/issues/96
    * Constrains a value to the range.
-   * @public
-   * @param {number} value
-   * @returns {number}
    */
-  constrainValue( value ) {
+  public override constrainValue( value: number ): number {
     return Math.min( Math.max( value, this.min ), this.max );
   }
 
   /**
    * Determines if this range is equal to other range.
-   * @public
-   * @param {Range} other
-   * @returns {boolean}
    */
-  equals( other ) {
+  public override equals( other: IntentionalAny ): boolean {
     return other instanceof Range &&
            this.min === other.min &&
            this.max === other.max &&
-           this.openMin === other.openMin &&
-           this.openMax === other.openMax;
+           this.openMin === ( other as OpenRange ).openMin &&
+           this.openMax === ( other as OpenRange ).openMax;
   }
 }
 

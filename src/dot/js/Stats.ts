@@ -8,15 +8,25 @@
 
 import dot from './dot.js';
 
+export type BoxPlotValues = {
+  q1: number;
+  median: number;
+  q3: number;
+};
+
+export type BoxPlotLimits = {
+  lowerLimit: number;
+  upperLimit: number;
+};
+
 const Stats = {
 
   /**
    * Inspired by https://stackoverflow.com/questions/30893443/highcharts-boxplots-how-to-get-five-point-summary
-   * @param {Array.<number>} numbers
-   * @param {number} percentile
-   * @returns {number|null}
+   * NOTE: This sorts the provided array in place.
+   * @returns null if the array is empty
    */
-  getPercentile( numbers, percentile ) {
+  getPercentile( numbers: number[], percentile: number ): number | null {
     assert && assert( Array.isArray( numbers ) );
     assert && numbers.forEach( n => assert && assert( typeof n === 'number' ) );
 
@@ -26,7 +36,7 @@ const Stats = {
 
     numbers.sort( ( a, b ) => a - b );
     const index = ( percentile / 100 ) * numbers.length;
-    let result = null;
+    let result: number;
 
     // for integers
     if ( Math.floor( index ) === index ) {
@@ -42,35 +52,32 @@ const Stats = {
 
   /**
    * Get the median from an unsorted array of numbers
-   * @public
    *
-   * @param {Array.<number>} numbers - (un)sorted array
-   * @returns {number|null} - null if array is empty
+   * @param numbers - (un)sorted array
+   * @returns null if array is empty
    */
-  median( numbers ) {
+  median( numbers: number[] ): number | null {
     return Stats.getPercentile( numbers, 50 );
   },
 
   /**
    * see https://www.whatissixsigma.net/box-plot-diagram-to-identify-outliers/ for formulas
-   * @param {Array.<number>} numbers
-   * @returns {{q1:number, median:number, q3:number}} -
    */
-  getBoxPlotValues( numbers ) {
+  getBoxPlotValues( numbers: number[] ): BoxPlotValues {
     assert && assert( numbers.length >= 4, 'need at least 4 values to calculate quartiles' );
+
+    // The percentiles are non-null because the array is non-empty.
     return {
-      q1: Stats.getPercentile( numbers, 25 ),
-      median: Stats.getPercentile( numbers, 50 ),
-      q3: Stats.getPercentile( numbers, 75 )
+      q1: Stats.getPercentile( numbers, 25 )!,
+      median: Stats.getPercentile( numbers, 50 )!,
+      q3: Stats.getPercentile( numbers, 75 )!
     };
   },
 
   /**
    * Get the limits for a data set
-   * @param {Array.<number>} numbers
-   * @returns {Object}
    */
-  getBoxPlotLimits( numbers ) {
+  getBoxPlotLimits( numbers: number[] ): BoxPlotLimits {
     assert && assert( Array.isArray( numbers ) );
     assert && assert( numbers.length >= 4, 'need at least 4 values to calculate data limits' );
     assert && numbers.forEach( n => assert && assert( typeof n === 'number' ) );

@@ -7,41 +7,53 @@
  */
 
 import dot from './dot.js';
+import Ray3 from './Ray3.js';
+import Vector3 from './Vector3.js';
+
+export type Sphere3Intersection = {
+
+  // distance to the intersection point
+  distance: number;
+
+  // the intersection point
+  hitPoint: Vector3;
+
+  // the normal vector on the sphere at the point of intersection (points outwards from the sphere by convention)
+  normal: Vector3;
+
+  // whether the ray intersects the sphere from the outside (true) or from the inside (false)
+  fromOutside: boolean;
+};
 
 class Sphere3 {
+
+  // The location of the center of the sphere
+  public center: Vector3;
+
+  // The radius of the sphere
+  public radius: number;
+
   /**
-   *
-   * @param {Vector3} center  - The center of the sphere
-   * @param {number} radius - The radius of the sphere
+   * @param center - The center of the sphere
+   * @param radius - The radius of the sphere
    */
-  constructor( center, radius ) {
-
-    // @public {Vector3} - The location of the center of the sphere
+  public constructor( center: Vector3, radius: number ) {
     this.center = center;
-
-    // @public {number} -  the radius of the sphere
     this.radius = radius;
 
     assert && assert( radius >= 0, 'the radius of a sphere should be positive' );
   }
 
-
   /**
    * Determines if a ray (a half-line) intersects this sphere.
-   * A successful intersection returns the result the closest intersection in the form { distance, hitPoint, normal, fromOutside },
-   * distance: {number} distance to the intersection point
-   * hitPoint: {Vector3} the intersection point
-   * normal: {Vector3} the normal vector on the sphere at the point of intersection. (the normal vector points outwards the sphere by convention)
-   * fromOutside: {boolean} is the ray half-line intersecting the sphere from the outside of a sphere or from the inside.
+   * A successful intersection returns the closest intersection, see Sphere3Intersection.
    *
    * Returns null if the ray misses the sphere
    *
-   * @public
-   * @param {Ray3} ray - The ray to intersect with the sphere
-   * @param {number} epsilon - A small varying-point value to be used to handle intersections tangent to the sphere
-   * @returns {{ distance: number, hitPoint: Vector3, normal, fromOutside: boolean }| null}
+   * @param ray - The ray to intersect with the sphere
+   * @param epsilon - A small varying-point value to be used to handle intersections tangent to the sphere
    */
-  intersect( ray, epsilon ) {
+  public intersect( ray: Ray3, epsilon: number ): Sphere3Intersection | null {
     const raydir = ray.direction;
     const pos = ray.position;
     const centerToRay = pos.minus( this.center );
@@ -98,18 +110,15 @@ class Sphere3 {
   }
 
   /**
-   *
    * Returns the intersections of a ray with a sphere. There will be 0 or 2 intersections, with
    * the "proper" intersection first, if applicable (closest in front of the ray).
    * Note that this method makes the implicit assumptions that the ray's origin does not lie inside the sphere.
    *
-   * @public
-   * @param {Ray3} ray - The ray to intersect with the sphere
-   * @param {number} epsilon - A small varying-point value to be used to handle intersections tangent to the sphere
-   * @returns {Array.<{distance:number, hitPoint:Vector3, normal:Vector3, fromOutside:boolean }>| null} -  An array of intersection
-   *                                                                         results like { distance, hitPoint, normal, fromOutside }.
+   * @param ray - The ray to intersect with the sphere
+   * @param epsilon - A small varying-point value to be used to handle intersections tangent to the sphere
+   * @returns An array of intersection results, empty if the ray misses the sphere.
    */
-  intersections( ray, epsilon ) {
+  public intersections( ray: Ray3, epsilon: number ): Sphere3Intersection[] {
     const raydir = ray.direction;
     const pos = ray.position;
     const centerToRay = pos.minus( this.center );
