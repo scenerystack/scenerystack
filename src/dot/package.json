@@ -6,10 +6,6 @@
     "type": "git",
     "url": "https://github.com/phetsims/dot.git"
   },
-  "devDependencies": {
-    "esprima": "~2.7.0",
-    "js-beautify": "~1.5.10"
-  },
   "phet": {
     "supportedBrands": [
       "phet"
