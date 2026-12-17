@@ -4,8 +4,7 @@
 /* eslint-disable phet/todo-should-have-issue */
 
 /**
- * Write documentation into the community docs system (assuming it is
- * checked out as a sibling to this repo).
+ * Write documentation into the community docs system, in the community directory of this project.
  *
  * @author Jonathan Olson (PhET Interactive Simulations)
  */
@@ -73,8 +72,8 @@ export const generateSceneryStackDocumentation = async (): Promise<void> => {
     const jsModule = module.replace( /\.ts$/, '.js' );
     const tsModule = module.replace( /\.js$/, '.ts' );
 
-    const jsExists = fs.existsSync( `./src/${jsModule}` );
-    const tsExists = fs.existsSync( `./src/${tsModule}` );
+    const jsExists = fs.existsSync( `./build/src/${jsModule}` );
+    const tsExists = fs.existsSync( `./build/src/${tsModule}` );
 
     if ( jsExists === tsExists ) {
       throw new Error( `JS/TS not found or both found for ${jsModule} and ${tsModule}` );
@@ -84,7 +83,7 @@ export const generateSceneryStackDocumentation = async (): Promise<void> => {
   };
 
   const loadModuleAsString = ( module: Module ): string => {
-    return fs.readFileSync( `./src/${resolveModule( module )}`, 'utf-8' );
+    return fs.readFileSync( `./build/src/${resolveModule( module )}`, 'utf-8' );
   };
 
   const getModulesFromExportMap = ( exportMap: ExportMap ): Module[] => {
@@ -351,8 +350,8 @@ export const generateSceneryStackDocumentation = async (): Promise<void> => {
     } );
 
     // Wipe directory and recreate
-    await rimraf( `../community/docs/reference/api/${entryPoint}` );
-    fs.mkdirSync( `../community/docs/reference/api/${entryPoint}`, { recursive: true } );
+    await rimraf( `community/docs/reference/api/${entryPoint}` );
+    fs.mkdirSync( `community/docs/reference/api/${entryPoint}`, { recursive: true } );
 
     for ( const module of modules ) {
 
@@ -368,10 +367,10 @@ export const generateSceneryStackDocumentation = async (): Promise<void> => {
 
       const markdown = docToMarkdown( docMap[ module ], moduleExportMap, entryPoint, pageName, wrapNameString, getURLForName );
 
-      fs.writeFileSync( `../community/docs/reference/api/${entryPoint}/${pageName}.md`, markdown );
+      fs.writeFileSync( `community/docs/reference/api/${entryPoint}/${pageName}.md`, markdown );
     }
 
-    const mkdocsYAML = fs.readFileSync( '../community/mkdocs.yml', 'utf-8' );
+    const mkdocsYAML = fs.readFileSync( 'community/mkdocs.yml', 'utf-8' );
 
     /*
       We will put the strings between these places:
@@ -394,13 +393,14 @@ export const generateSceneryStackDocumentation = async (): Promise<void> => {
 
     const newMkdocsYAML = mkdocsYAML.slice( 0, apiIndex + beforeString.length ) + navYAML + mkdocsYAML.slice( communityIndex );
 
-    fs.writeFileSync( '../community/mkdocs.yml', newMkdocsYAML );
-    fs.writeFileSync( '../community/docs/snippets/api-reference-snippets.md', apiSnippetsMarkdown );
+    fs.writeFileSync( 'community/mkdocs.yml', newMkdocsYAML );
+    fs.mkdirSync( 'community/docs/snippets', { recursive: true } );
+    fs.writeFileSync( 'community/docs/snippets/api-reference-snippets.md', apiSnippetsMarkdown );
 
     // Add these changed files
-    await execFileAsync( 'git', [ 'add', 'mkdocs.yml' ], { cwd: '../community' } );
-    await execFileAsync( 'git', [ 'add', 'docs/reference/api' ], { cwd: '../community' } );
-    await execFileAsync( 'git', [ 'add', 'docs/snippets/api-reference-snippets.md' ], { cwd: '../community' } );
+    await execFileAsync( 'git', [ 'add', 'mkdocs.yml' ], { cwd: 'community' } );
+    await execFileAsync( 'git', [ 'add', 'docs/reference/api' ], { cwd: 'community' } );
+    await execFileAsync( 'git', [ 'add', 'docs/snippets/api-reference-snippets.md' ], { cwd: 'community' } );
   }
 
   console.log( 'complete' );

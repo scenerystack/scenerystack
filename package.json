@@ -25,7 +25,7 @@
     "raw-source": "npm --prefix tests/raw-source start",
     "playgrounds": "vite --config tests/playgrounds/vite.config.js",
     "generate-documentation": "npx tsx js/docs/generate-documentation.ts",
-    "copy-to-community": "cp dist/scenerystack.* ../community/docs/lib/"
+    "copy-to-community": "cp build/dist/scenerystack.* community/docs/lib/"
   },
   "files": [
     "dist",
