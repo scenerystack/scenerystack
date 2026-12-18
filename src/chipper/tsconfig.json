@@ -1,29 +1,18 @@
 /**
- * This files demonstrates the pattern for a repo that has both browser and NodeJS code in it.
+ * chipper has code for three environments, and each has its own tsconfig.json with the compiler options of that
+ * environment. This one is for the files that run in Node, which the package build and simstack's build tools import.
+ * The files that run in a browser are checked by js/browser/tsconfig.json, and the files that run in both by
+ * js/browser-and-node/tsconfig.json.
  *
- * NOTE: we do not extend tsconfig-core.json. This is a composite just for referencing the individual typescript
- * sub-projects within this repo.
- *
- * NOTE: By default, TypeScript includes all files below the tsconfig.json location. However, we must override that to
- * blank it out, so that we can let each browser/node decide what they want to include.
- *
- * NOTE: We do not need to set "composite": true here because TypeScript is smart enough to recognize that setting with
- * "references" set and an empty list of "files".
+ * A directory with a tsconfig.json of its own is not listed here, so each file is in exactly one of the three.
  *
  * @author Michael Kauzmann (PhET Interactive Simulations)
  * @author Sam Reid (PhET Interactive Simulations)
  */
 {
-  "files": [],
-  "references": [
-    {
-      "path": "./js/tsconfig.json"
-    },
-    {
-      "path": "./js/browser/tsconfig.json"
-    },
-    {
-      "path": "./js/browser-and-node/tsconfig.json"
-    }
+  "extends": "../perennial-alias/tsconfig/tsconfig-node.json",
+  "include": [
+    "js/common/**/*",
+    "js/modulify/**/*"
   ]
 }

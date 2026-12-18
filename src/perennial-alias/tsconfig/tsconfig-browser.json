@@ -13,7 +13,14 @@
     /* Lets type checking find an npm package that library source imports by name, such as 'flatqueue', the way the
        bundlers do: in the node_modules above the importing file. The default for "module": "ES2020" does not look
        there. Code served one file at a time gets the same packages through npmImports.ts. */
-    "moduleResolution": "bundler"
+    "moduleResolution": "bundler",
+
+    // 'scenerystack' is the barrel of the SceneryStack libraries, which re-exports every public name of every library:
+    // import { Property } from 'scenerystack'. Relative to this file. See sceneryStackImports.ts in
+    // simstack's sim-tooling/build-tools/js/common and https://github.com/phetsims/totality/issues/849
+    "paths": {
+      "scenerystack": [ "../../index.ts" ]
+    }
   },
   "files": [
     "../js/browser-and-node/phet-types.d.ts",

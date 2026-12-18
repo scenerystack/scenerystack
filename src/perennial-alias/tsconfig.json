@@ -6,10 +6,5 @@
   ],
   "exclude": [
     "js/browser-and-node/**/*"
-  ],
-  "references": [
-    {
-      "path": "js/browser-and-node/tsconfig.json"
-    }
   ]
 }

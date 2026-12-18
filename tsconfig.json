@@ -7,6 +7,12 @@
 {
   "extends": "./src/perennial-alias/tsconfig/tsconfig-core.json",
   "compilerOptions": {
+
+    // This is the one project that emits: the build of the scenerystack package writes JavaScript and declarations.
+    // The shared configuration that this extends emits nothing.
+    "noEmit": false,
+    "composite": true,
+    "incremental": true,
     "rootDir": "./src",
     "outDir": "./dist/prod",
     "module": "nodenext",

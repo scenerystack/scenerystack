@@ -5,10 +5,5 @@
     "images/**/*",
     "mipmaps/**/*",
     "sounds/**/*"
-  ],
-  "references": [
-    {
-      "path": "../perennial-alias/tsconfig/buildjson/tsconfig.json"
-    }
   ]
 }

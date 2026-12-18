@@ -1,16 +1,8 @@
 {
   "extends": "../perennial-alias/tsconfig/tsconfig-browser.json",
-  // These files are for tests, and should be identical to those excluded by tsconfig-module.json
+  // Every file, with the tests, as browser code. tsconfig-module.json checks the files that are not tests again as code
+  // that also runs in Node.
   "include": [
-    "js/**/*Tests.*",
-    "js/**/*-tests.*"
-  ],
-  "references": [
-    {
-      "path": "./tsconfig-module.json"
-    },
-    {
-      "path": "../perennial-alias/tsconfig/buildjson/tsconfig.json"
-    }
+    "js/**/*"
   ]
 }

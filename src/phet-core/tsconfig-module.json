@@ -7,10 +7,5 @@
     // These files are for tests, and should be identical to those included by the top level config
     "js/**/*Tests.*",
     "js/**/*-tests.*"
-  ],
-  "references": [
-    {
-      "path": "../perennial-alias/js/browser-and-node/tsconfig.json"
-    }
   ]
 }

@@ -2,13 +2,5 @@
   "extends": "../../../perennial-alias/tsconfig/tsconfig-browser-and-node.json",
   "include": [
     "./**/*"
-  ],
-  "references": [
-    {
-      "path": "../../../perennial-alias/js/browser-and-node/tsconfig.json"
-    },
-    {
-      "path": "../../../phet-core/tsconfig-module.json"
-    }
   ]
 }

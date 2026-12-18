@@ -5,11 +5,6 @@
  * @author Michael Kauzmann (PhET Interactive Simulations)
  */{
   "extends": "../src/perennial-alias/tsconfig/tsconfig-node.json",
-  "references": [
-    {
-      "path": "../src/chipper/js/tsconfig.json"
-    }
-  ],
   "compilerOptions": {
     "lib": [
       "es2023",

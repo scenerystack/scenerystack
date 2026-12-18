@@ -1,8 +1,6 @@
 {
-  "files": [],
-  "references": [
-    {
-      "path": "./js/tsconfig.json"
-    }
+  "extends": "../perennial-alias/tsconfig/tsconfig-browser.json",
+  "include": [
+    "js/**/*"
   ]
 }
