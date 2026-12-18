@@ -19,4 +19,4 @@ See the [license](LICENSE)
 ### Contributing
 
 If you would like to contribute to this repo, please read
-our [contributing guidelines](https://github.com/phetsims/community/blob/main/CONTRIBUTING.md).
+our [contributing guidelines](https://github.com/phetsims/community/blob/main/CONTRIBUTING.md)
