@@ -49,7 +49,7 @@
   const packageSimFeatures = packagePhet.simFeatures ?? {};
 
   // The color profile used by default, if no colorProfiles are specified in package.json.
-  // NOTE: Duplicated in SceneryConstants.js since scenery does not include initialize-globals.js
+  // NOTE: Duplicated in SceneryConstants.ts since scenery does not include initialize-globals.js
   const DEFAULT_COLOR_PROFILE = 'default';
 
   const FALLBACK_LOCALE = 'en';
