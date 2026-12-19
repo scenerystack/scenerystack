@@ -8,7 +8,7 @@
   ],
   "homepage": "https://scenerystack.org/",
   "bugs": {
-    "url": "https://github.com/scenerystack/community/issues",
+    "url": "https://github.com/scenerystack/scenerystack/issues",
     "email": "scenerstackjs@colorado.edu"
   },
   "license": "MIT",

@@ -12,12 +12,7 @@ You'll find some good general advice in resources such as this [article from Fre
 
 ### 1. Code Contributions (Bug Fixes, Features, etc.)
 
-!!! warning ""
-    Please note that while the documentation and npm package can be found at `scenerystack/community` and `scenerystack/scenerystack`, respectively, the latest library repositories currently exist in the `phetsims` organization (e.g., `phetsims/scenery` or `phetsims/kite`).
-
-    Keep this in mind when submitting contributions and remember to check your current SceneryStack version against the latest on the `main` branches.
-
-Our ecosystem comprises various common code libraries, each housed in their respective repositories under [phetsims](https://github.com/orgs/phetsims/repositories?q=topic%3Ascenerystack+sort%3Aname-asc). Some libraries depend on others; for instance, `Sun` is built upon `Scenery` to design UI components.
+All of SceneryStack is in one repository, [scenerystack/scenerystack](https://github.com/scenerystack/scenerystack). Each library is a directory under `src/`, such as `src/scenery` or `src/kite`, and issues and pull requests for every library go to that repository. Some libraries depend on others; for instance, `Sun` is built upon `Scenery` to design UI components.
 
 !!! tip inline end ""
     Check out the [SceneryStack:Help Wanted](https://github.com/orgs/scenerystack/projects/4/views/1) board for some issues that are ready for contributions.
@@ -27,7 +22,7 @@ Get started with code contributions by following the [steps outlined below](#ste
 
 ### 2. Documentation Enhancements
 
-We welcome improvements to our documentation, including in the website repository [scenerystack/community](https://github.com/scenerystack/community). This includes:
+We welcome improvements to our documentation. The source is in the [`community/`](https://github.com/scenerystack/scenerystack/tree/main/community) directory, and a change to it follows the same [steps](#steps-for-code-contribution) as a change to the code. This includes:
 
 - Adding new tutorial documentation, API documentation for any library, library READMEs, and more
 - Refine or correct existing documentation
@@ -47,66 +42,73 @@ Contributing is streamlined with the following steps:
 
 ### 1. Make an Issue and Review Contribution Guidelines
 
-1. Start by raising an issue using the provided [BUG_REPORT_TEMPLATE](https://github.com/scenerystack/community/blob/main/.github/BUG_REPORT_TEMPLATE.md) or [FEATURE_REQUEST_TEMPLATE](https://github.com/scenerystack/community/blob/main/.github/FEATURE_REQUEST_TEMPLATE.md) in the appropriate repository.
-   - Unsure about the right repository? Ask on the [Discussion forum](https://github.com/orgs/scenerystack/discussions).
+1. Start by [opening an issue](https://github.com/scenerystack/scenerystack/issues/new) in `scenerystack/scenerystack`, which tracks every library and this website.
+   - Unsure whether something is a bug, or how to describe it? Ask on the [Discussion forum](https://github.com/orgs/scenerystack/discussions).
 2. Familiarize yourself with the standard [CODE_OF_CONDUCT](CODE_OF_CONDUCT.md).
-3. Don't forget to sign the [Contributor License Agreement](./community/CLA.md) before diving in.
+3. Please sign the [Contributor License Agreement](./community/CLA.md) before diving in.
 
-### 2. Checkout SceneryStack and Make Changes
-
-1. Get the latest code for SceneryStack (see [Modifying SceneryStack](learn/modifying-scenerystack.md#getting-the-code) for more details):
-        ```sh
-        git clone https://github.com/scenerystack/scenerystack.git
-        ```
-2. Make your changes in the appropriate repository.
-3. Ensure that your changes are in sync with the latest changes in the `main` branch.
-4. Run tests to ensure that your changes don't break anything, include any testing you did in the PR description.
-5. Update the documentation if necessary (fork `scenerystack/community` and make changes there, submit pull request as outlined below).
-6. Make sure your code is well-documented and follows the [code style guide](./info-sync/coding-conventions.md).
-
-### 3. Submit a Pull Request
+### 2. Fork SceneryStack and Make Changes
 
 1. **Fork the repository on GitHub**:
-    - Go to the original repository on GitHub.
+    - Go to [scenerystack/scenerystack](https://github.com/scenerystack/scenerystack).
     - Click the "Fork" button at the top right of the page.
     - This will create a copy of the repository under your GitHub account.
 
-!!! warning "Multiple-repository spanning contributions"
-    For contributions that span multiple repositories (e.g., `Scenery` and `Sun`), please [reach out to the maintainers](community/join.md) to verify compatibility and avoid any problems you might encounter in the process.
+2. **Clone your fork and install its dependencies** (see [Modifying SceneryStack](learn/modifying-scenerystack.md#getting-the-code) for more details):
 
-2. **Add your fork as a remote**:
-    - Open your terminal and navigate to the local clone of the repository.
-    - Add your fork as a new remote:
-          ```sh
-          git remote add fork https://github.com/<your-username>/<forked-repo>.git
-          ```
+    ```sh
+    git clone https://github.com/<your-username>/scenerystack.git
+    cd scenerystack
+    npm ci
+    ```
 
-3. **Push your local changes to your fork**:
-    - Push your local branch to your fork:
-          ```sh
-          git push fork <branch-name>
-          ```
+3. **Create a branch for your change**:
 
-4. **Create a pull request**:
-    - Go to your forked repository on GitHub.
+    ```sh
+    git switch -c <branch-name>
+    ```
+
+4. **Make your changes.** Each library's source is in `src/<library>/js/`, and this website is in `community/docs/`. Make sure your code is well-documented and follows the [code style guide](./info-sync/coding-conventions.md).
+
+5. **Check your changes by building SceneryStack**:
+
+    ```sh
+    npm run build
+    ```
+
+    The build type-checks every library, looks for circular imports and bundles the package, so it takes a while. It is the check to run before you open a pull request, and it succeeded if it ends without an error. Include any other testing you did in the pull request description.
+
+### 3. Submit a Pull Request
+
+1. **Commit your changes and push your branch to your fork**:
+
+    ```sh
+    git push -u origin <branch-name>
+    ```
+
+2. **Create a pull request**:
+    - Go to your fork on GitHub.
     - You should see a prompt to create a pull request for the recently pushed branch.
     - Click "Compare & pull request".
-    - Fill out the pull request form with a descriptive title and detailed description of your change using the provided [PULL_REQUEST_TEMPLATE](https://github.com/scenerystack/community/blob/main/.github/PULL_REQUEST_TEMPLATE.md).
+    - Check that the base repository is `scenerystack/scenerystack` and the base branch is `main`.
+    - Fill out the pull request form with a descriptive title and detailed description of your change. The form starts with our pull request template.
+    - Link your issue by its full URL, such as `https://github.com/scenerystack/scenerystack/issues/60`.
     - Submit the pull request.
 
-5. **Respond to feedback**:
+3. **Respond to feedback**:
     - A maintainer will review your pull request and may provide feedback.
-    - Make any necessary changes and push them to your fork:
-            ```sh
-            git push fork <branch-name>
-            ```
+    - Make any necessary changes, commit them, and push them to your fork:
 
-    - Due to the evolving nature of SceneryStack APIs, double check that your PR changes are still in sync with the latest changes.
+        ```sh
+        git push
+        ```
 
-6. **Merge the pull request**:
+    - If `main` has changed since you forked, use "Sync fork" on your fork's page on GitHub, then bring your branch up to date with `git pull --rebase origin main`.
+
+4. **Merge the pull request**:
     - Once your pull request is approved, it will be merged into the main branch of the original repository and your changes will be included in the next release of SceneryStack.
 
-Replace `<your-username>` with your GitHub username and `<forked-repo>` with the name of the forked repository. Replace `<branch-name>` with the name of the branch you are working on.
+Replace `<your-username>` with your GitHub username and `<branch-name>` with a short name for your change.
 
 Celebrate your contribution and post about it on the [Discussions forum](https://github.com/orgs/scenerystack/discussions)!
 

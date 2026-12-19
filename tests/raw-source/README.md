@@ -6,7 +6,7 @@ standard bundler does not provide is a numbered file in `workarounds/`, and the 
 
 ## Running it
 
-From `projects/scenerystack`:
+From `scenerystack/`:
 
 1. `npm run build` once, and again when the package's entry points change. The harness reads the generated entry
    points in `build/src` to turn demo-sim's `scenerystack/<entry>` imports into exact-file imports.

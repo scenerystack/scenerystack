@@ -3,7 +3,7 @@
 Runs the hand-written playground and example pages on the library source in `src/`, with nothing but this project: no package
 build, no transpiled output, and no scripts from a CDN.
 
-From `projects/scenerystack`, after `npm install`:
+From scenerystack, after `npm ci`:
 
 ```sh
 npm run playgrounds

@@ -13,7 +13,7 @@ import path from 'path';
 import { BARRELS, DEMO, GENERATED, HARNESS } from './paths.js';
 
 if ( !fs.existsSync( path.join( BARRELS, 'sim.ts' ) ) ) {
-  throw new Error( `${BARRELS} has no entry points; run "npm run build" in projects/scenerystack first` );
+  throw new Error( `${BARRELS} has no entry points; run "npm run build" in scenerystack/ first` );
 }
 if ( !fs.existsSync( path.join( HARNESS, 'node_modules/vite' ) ) ) {
   throw new Error( `Vite is not installed; run "npm install" in ${HARNESS} first` );
