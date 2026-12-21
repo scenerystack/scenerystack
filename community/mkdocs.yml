@@ -34,6 +34,10 @@ extra_javascript:
   - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
   - js/initialize-examples.js
 
+# Python that runs as the site is built
+hooks:
+  - hooks/generated_pages.py
+
 # Configuration
 theme:
   name: material
