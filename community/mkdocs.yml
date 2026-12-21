@@ -51,7 +51,8 @@ theme:
     - navigation.footer
     - navigation.indexes
     - navigation.instant
-    # - navigation.prune
+    # Without this, every page holds the whole navigation, which is about 300 KB a page with the API pages
+    - navigation.prune
     # - navigation.sections
     - navigation.tabs
     - navigation.tabs.sticky
