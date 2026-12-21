@@ -11,3 +11,8 @@
 
 # Ignoring "env" directories at the moment, but this may not be appropriate generally
 *env*/
+
+# Written by "npm run generate-documentation" when the site is built, see https://github.com/phetsims/totality/issues/927
+/mkdocs.generated.yml
+/docs/reference/api/
+/docs/snippets/api-reference-snippets.md
