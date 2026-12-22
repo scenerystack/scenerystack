@@ -13,6 +13,7 @@ import Color from '../util/Color.js';
 import Display from '../display/Display.js';
 import Node from '../nodes/Node.js';
 import type { RendererType } from '../nodes/Node.js';
+import Utils from '../util/Utils.js';
 
 const TESTED_RENDERERS: RendererType[] = [ 'canvas', 'svg', 'dom', 'webgl' ];
 
@@ -211,6 +212,9 @@ const PixelComparisonTestUtils = {
 
   /**
    * Like pixelTest, but for multiple listeners ({string[]}). Don't override the renderer on the scene.
+   *
+   * WebGL tests are skipped where WebGL is not supported. Scenery would fall back to Canvas there, so they would pass
+   * without testing WebGL. See https://github.com/phetsims/totality/issues/900.
    */
   multipleRendererTest: (
     name: string,
@@ -223,8 +227,14 @@ const PixelComparisonTestUtils = {
     for ( let i = 0; i < renderers.length; i++ ) {
       ( () => {
         const renderer = renderers[ i ];
+        const testName = `${name} (${renderer})`;
 
-        PixelComparisonTestUtils.pixelTest( `${name} (${renderer})`, ( scene, display, asyncCallback ) => {
+        if ( renderer === 'webgl' && !Utils.isWebGLSupported ) {
+          QUnit.skip( testName );
+          return;
+        }
+
+        PixelComparisonTestUtils.pixelTest( testName, ( scene, display, asyncCallback ) => {
           scene.renderer = renderer;
           setup( scene, display, asyncCallback );
         }, dataURL, threshold, !!isAsync );

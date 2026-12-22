@@ -530,7 +530,10 @@ QUnit.test( 'Correct bounds on rectangle', assert => {
 } );
 
 QUnit.test( 'Consistent and precise bounds range on Text', assert => {
-  const textBounds = Utils.canvasAccurateBounds( context => { context.fillText( 'test string', 0, 0 ); } );
+
+  // The default initialScale of 1/16 shrinks this text to less than a pixel tall, and Chromium on Linux may then draw
+  // nothing, which leaves the bounds infinite. See https://github.com/phetsims/totality/issues/900.
+  const textBounds = Utils.canvasAccurateBounds( context => { context.fillText( 'test string', 0, 0 ); }, { initialScale: 1 } );
   assert.ok( textBounds.isConsistent, textBounds.toString() );
 
   // precision of 0.001 (or lower given different parameters) is possible on non-Chome browsers (Firefox, IE9, Opera)
