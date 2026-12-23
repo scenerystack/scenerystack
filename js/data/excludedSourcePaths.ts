@@ -86,9 +86,6 @@ export const excludedSourcePaths = [
   'scenery/js/input/ButtonListener.',
   'scenery/js/input/DownUpListener.',
   'scenery/js/input/SimpleDragHandler.',
-  'scenery-phet/js/NextPreviousNavigationNode.',
-  'scenery-phet/js/NumberEntryControl.',
-  'scenery-phet/js/NumberKeypad.',
   'tambo/js/PeakDetectorAudioNode.',
   'tambo/js/peak-detector.js',
 
