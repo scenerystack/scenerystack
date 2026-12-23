@@ -14,7 +14,8 @@ import { QueryStringMachine as QueryStringMachineModule } from '../../../query-s
 
 declare global {
 
-  // Specify the correct type for lodash as a global object to work around the TS2686 warning in WebStorm/IntelliJ
+  // Only some PhET-iO wrapper pages and test pages load lodash as a global. Other source imports from lodash-es, which
+  // no-lodash-global.eslint.config.mjs enforces. Specify the correct type to work around the TS2686 warning in WebStorm/IntelliJ
   // See https://github.com/phetsims/chipper/issues/1402
   const _: typeof lodash;
 

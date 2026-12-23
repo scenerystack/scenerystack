@@ -26,7 +26,7 @@ export const phetSimBrowserGlobalsObject = {
   QueryStringMachine: 'readonly',
   Fluent: 'readonly',
 
-  _: 'readonly', // underscore, lodash
+  _: 'readonly', // lodash, on the wrapper and test pages that load it. See no-lodash-global.eslint.config.mjs
   $: 'readonly' // jQuery
 };
 
