@@ -92,8 +92,6 @@ import './filters/Saturate.js';
 import './filters/Sepia.js';
 import './input/BatchedDOMEvent.js';
 import './input/BrowserEvents.js';
-import './input/ButtonListener.js';
-import './input/DownUpListener.js';
 import './input/Input.js';
 import './input/Mouse.js';
 import './input/Pen.js';

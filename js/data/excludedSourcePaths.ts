@@ -83,8 +83,6 @@ export const excludedSourcePaths = [
   'scenery/js/layout/LayoutTestUtils.',
 
   // deprecated and unused internally
-  'scenery/js/input/ButtonListener.',
-  'scenery/js/input/DownUpListener.',
   'tambo/js/PeakDetectorAudioNode.',
   'tambo/js/peak-detector.js',
 
