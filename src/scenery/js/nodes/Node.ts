@@ -6218,12 +6218,12 @@ class Node extends ParallelDOM {
     return this; // allow chaining
   }
 
-  protected override initializePhetioObject( baseOptions: Partial<PhetioObjectOptions>, config: NodeOptions ): void {
+  protected override initializePhetioObject( baseOptions: Partial<PhetioObjectOptions>, providedOptions: NodeOptions ): void {
 
     // Track this, so we only override our visibleProperty once.
     const wasInstrumented = this.isPhetioInstrumented();
 
-    super.initializePhetioObject( baseOptions, config );
+    super.initializePhetioObject( baseOptions, providedOptions );
 
     if ( Tandem.PHET_IO_ENABLED && !wasInstrumented && this.isPhetioInstrumented() ) {
 
@@ -6237,7 +6237,7 @@ class Node extends ParallelDOM {
           phetioReadOnly: this.phetioReadOnly,
           tandem: this.tandem.createTandem( VISIBLE_PROPERTY_TANDEM_NAME ),
           phetioDocumentation: 'Controls whether the Node will be visible (and interactive).'
-        }, config.visiblePropertyOptions ) )
+        }, providedOptions.visiblePropertyOptions ) )
       );
 
       this._enabledProperty.initializePhetio( this, ENABLED_PROPERTY_TANDEM_NAME, () => new EnabledProperty( this.enabled, combineOptions<EnabledPropertyOptions>( {
@@ -6247,7 +6247,7 @@ class Node extends ParallelDOM {
           phetioDocumentation: 'Sets whether the node is enabled. This will set whether input is enabled for this Node and ' +
                                'most often children as well. It will also control and toggle the "disabled look" of the node.',
           tandem: this.tandem.createTandem( ENABLED_PROPERTY_TANDEM_NAME )
-        }, config.enabledPropertyOptions ) )
+        }, providedOptions.enabledPropertyOptions ) )
       );
 
       this._inputEnabledProperty.initializePhetio( this, INPUT_ENABLED_PROPERTY_TANDEM_NAME, () => new Property( this.inputEnabled, combineOptions<PropertyOptions<boolean>>( {
@@ -6258,7 +6258,7 @@ class Node extends ParallelDOM {
           phetioValueType: BooleanIO,
           phetioFeatured: true, // Since this property is opt-in, we typically only opt-in when it should be featured
           phetioDocumentation: 'Sets whether the element will have input enabled, and hence be interactive.'
-        }, config.inputEnabledPropertyOptions ) )
+        }, providedOptions.inputEnabledPropertyOptions ) )
       );
     }
   }

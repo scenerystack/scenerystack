@@ -109,7 +109,7 @@ export default class Font extends PhetioObject {
   private readonly _font: string;
 
   public constructor( providedOptions?: FontOptions ) {
-    assert && assert( providedOptions === undefined || ( typeof providedOptions === 'object' && Object.getPrototypeOf( providedOptions ) === Object.prototype ),
+    assert && assert( providedOptions === undefined || Object.getPrototypeOf( providedOptions ) === Object.prototype,
       'options, if provided, should be a raw object' );
 
     const options = optionize<FontOptions, SelfOptions, PhetioObjectOptions>()( {
@@ -142,9 +142,6 @@ export default class Font extends PhetioObject {
       phetioType: Font.FontIO
     }, providedOptions );
 
-    assert && assert( typeof options.weight === 'string' || typeof options.weight === 'number', 'Font weight should be specified as a string or number' );
-    assert && assert( typeof options.size === 'string' || typeof options.size === 'number', 'Font size should be specified as a string or number' );
-
     super( options );
 
     this._style = options.style;
@@ -156,18 +153,16 @@ export default class Font extends PhetioObject {
     this._family = options.family;
 
     // sanity checks to prevent errors in interpretation or in the font shorthand usage
-    assert && assert( typeof this._style === 'string' && includes( VALID_STYLES, this._style ),
+    assert && assert( includes( VALID_STYLES, this._style ),
       'Font style must be one of "normal", "italic", or "oblique"' );
-    assert && assert( typeof this._variant === 'string' && includes( VALID_VARIANTS, this._variant ),
+    assert && assert( includes( VALID_VARIANTS, this._variant ),
       'Font variant must be "normal" or "small-caps"' );
-    assert && assert( typeof this._weight === 'string' && includes( VALID_WEIGHTS, this._weight ),
+    assert && assert( includes( VALID_WEIGHTS, this._weight ),
       'Font weight must be one of "normal", "bold", "bolder", "lighter", "100", "200", "300", "400", "500", "600", "700", "800", or "900"' );
-    assert && assert( typeof this._stretch === 'string' && includes( VALID_STRETCHES, this._stretch ),
+    assert && assert( includes( VALID_STRETCHES, this._stretch ),
       'Font stretch must be one of "normal", "ultra-condensed", "extra-condensed", "condensed", "semi-condensed", "semi-expanded", "expanded", "extra-expanded", or "ultra-expanded"' );
-    assert && assert( typeof this._size === 'string' && !includes( [ '0', '1', '2', '3', '4', '5', '6', '7', '8', '9' ], this._size[ this._size.length - 1 ] ),
+    assert && assert( !includes( [ '0', '1', '2', '3', '4', '5', '6', '7', '8', '9' ], this._size[ this._size.length - 1 ] ),
       'Font size must be either passed as a number (not a string, interpreted as px), or must contain a suffix for percentage, absolute or relative units, or an explicit size constant' );
-    assert && assert( typeof this._lineHeight === 'string' );
-    assert && assert( typeof this._family === 'string' );
 
     // Initialize the shorthand font property
     this._font = this.computeShorthand();
@@ -282,7 +277,6 @@ export default class Font extends PhetioObject {
    * values in this object.
    */
   public copy( options?: FontOptions ): Font {
-    // TODO: get merge working in typescript https://github.com/phetsims/scenery/issues/1581
     return new Font( combineOptions<FontOptions>( {
       style: this._style,
       variant: this._variant,

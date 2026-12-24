@@ -242,12 +242,12 @@ export default class Text extends Paintable( Node ) {
   /**
    * See documentation and comments in Node.initializePhetioObject
    */
-  protected override initializePhetioObject( baseOptions: Partial<PhetioObjectOptions>, config: TextOptions ): void {
+  protected override initializePhetioObject( baseOptions: Partial<PhetioObjectOptions>, providedOptions: TextOptions ): void {
 
     // Track this, so we only override our stringProperty once.
     const wasInstrumented = this.isPhetioInstrumented();
 
-    super.initializePhetioObject( baseOptions, config );
+    super.initializePhetioObject( baseOptions, providedOptions );
 
     if ( Tandem.PHET_IO_ENABLED && !wasInstrumented && this.isPhetioInstrumented() ) {
       this._stringProperty.initializePhetio( this, Text.STRING_PROPERTY_TANDEM_NAME, () => {
@@ -258,7 +258,7 @@ export default class Text extends Paintable( Node ) {
             tandem: this.tandem.createTandem( Text.STRING_PROPERTY_TANDEM_NAME ),
             phetioDocumentation: 'Property for the displayed text'
 
-          }, config.stringPropertyOptions ) );
+          }, providedOptions.stringPropertyOptions ) );
         }
       );
     }
