@@ -1,6 +1,6 @@
 ---
 title: Sliders
-components: [ Slider, WavelengthSlider ]
+components: [ Slider ]
 accessible-patterns: AccessibleSlider
 parent: true
 category: sliders

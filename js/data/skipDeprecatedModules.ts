@@ -11,8 +11,6 @@
 export const skipDeprecatedModules = [
   'phet-core/js/EnumerationDeprecated.',
   'phet-core/js/Poolable.',
-  'scenery-phet/js/SpectrumSlider.',
-  'scenery-phet/js/WavelengthSlider.',
   'tappi/js/VibrationManageriOS.',
 
   // not ready yet
