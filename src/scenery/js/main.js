@@ -99,7 +99,6 @@ import './input/Mouse.js';
 import './input/Pen.js';
 import './input/Pointer.js';
 import './input/SceneryEvent.js';
-import './input/SimpleDragHandler.js';
 import './input/Touch.js';
 import './layout/constraints/AlignGroup.js';
 import './layout/constraints/FlowCell.js';

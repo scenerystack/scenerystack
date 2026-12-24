@@ -440,7 +440,7 @@ an UI and Display made for visual testing and debugging.
 
     var square = new phet.scenery.Rectangle( 0, 0, 60, 60, { fill: 'blue', cursor: 'pointer', x: -30, y: 90 } );
     scene.addChild( square );
-    square.addInputListener( new phet.scenery.SimpleDragHandler( {
+    square.addInputListener( new phet.scenery.DragListener( {
       start: function() { console.log( 'start' ); },
       end: function() { console.log( 'end' ); },
       drag: function() { console.log( 'drag' ); }
@@ -686,7 +686,6 @@ an UI and Display made for visual testing and debugging.
     const Pen = scenery.Pen;
     const Pointer = scenery.Pointer;
     const SceneryEvent = scenery.SceneryEvent;
-    const SimpleDragHandler = scenery.SimpleDragHandler;
     const Touch = scenery.Touch;
     const AlignBox = scenery.AlignBox;
     const AlignGroup = scenery.AlignGroup;
