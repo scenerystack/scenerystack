@@ -43,6 +43,7 @@ const entryPoints = [
   'joist',
   'kite',
   'mobius',
+  'mobius-sim',
   'nitroglycerin',
   'perennial',
   'phet-core',

@@ -123,6 +123,11 @@
       "import": "./dist/prod/mobius.js",
       "default": "./dist/prod/mobius.js"
     },
+    "./mobius-sim": {
+      "development": "./dist/dev/mobius-sim.js",
+      "import": "./dist/prod/mobius-sim.js",
+      "default": "./dist/prod/mobius-sim.js"
+    },
     "./nitroglycerin": {
       "development": "./dist/dev/nitroglycerin.js",
       "import": "./dist/prod/nitroglycerin.js",

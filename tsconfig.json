@@ -53,6 +53,7 @@
     "src/joist.ts",
     "src/kite.ts",
     "src/mobius.ts",
+    "src/mobius-sim.ts",
     "src/nitroglycerin.ts",
     "src/perennial.ts",
     "src/phet-core.ts",

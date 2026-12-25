@@ -309,6 +309,7 @@ export default stringRepos;` );
     joist: [],
     kite: [],
     mobius: [],
+    'mobius-sim': [],
     nitroglycerin: [],
     perennial: [],
     'phet-core': [],
@@ -826,13 +827,18 @@ export default stringRepos;` );
       if ( simRequiredPaths.includes( entry.path ) ) {
         entry.requiresSim = true;
 
-        if ( !exportEntries.sim.includes( entry ) ) {
-          exportEntries.sim.push( entry );
+        // mobius imports three.js, an optional peer dependency of the package. Its sim exports get an entry point of their
+        // own, so that a simulation without 3D can import scenerystack/sim without installing three.js.
+        // See https://github.com/phetsims/totality/issues/969
+        const simNamespace = entry.path.startsWith( path.join( 'src', 'mobius' ) + path.sep ) ? 'mobius-sim' : 'sim';
+
+        if ( !exportEntries[ simNamespace ].includes( entry ) ) {
+          exportEntries[ simNamespace ].push( entry );
         }
 
         // More complicated removal
         for ( const exportNamespace of Object.keys( exportEntries ) ) {
-          if ( exportNamespace !== 'sim' && exportEntries[ exportNamespace ].includes( entry ) ) {
+          if ( exportNamespace !== simNamespace && exportEntries[ exportNamespace ].includes( entry ) ) {
             exportEntries[ exportNamespace ].splice( exportEntries[ exportNamespace ].indexOf( entry ), 1 );
           }
         }
