@@ -12,6 +12,58 @@
 - **Breaking:** The `Locale` type is now an alias for `string` instead of a union of locale codes, and it is exported from `scenerystack/perennial` instead of `scenerystack/joist`. `PerennialLocale` is removed; use `Locale`.
 - **Breaking:** `PerennialStringMap` renamed to `FlatStringMap`.
 - **Breaking:** `PerennialSim` renamed to `SimName`.
+- **Breaking:** The options and methods of `AccessibleValueHandler`, used by sliders and number spinners, lose their `pdom` prefix:
+    - `pdomCreateAriaValueText` renamed to `createAriaValueText`
+    - `pdomCreateContextResponseAlert` renamed to `createContextResponseAlert`
+    - `pdomDependencies` renamed to `descriptionDependencies`, and `setPDOMDependencies()`/`getPDOMDependencies()` to `setDescriptionDependencies()`/`getDescriptionDependencies()`
+    - `pdomMapPDOMValue` renamed to `mapPDOMValue`
+    - `pdomMapValue` renamed to `mapPropertyValue`
+    - `pdomRepeatEqualValueText` renamed to `repeatEqualValueText`
+- **Breaking:** `Node.pdomVisible`/`pdomVisibleProperty` renamed to `accessibleVisible`/`accessibleVisibleProperty`, and the `DisplayedTrailsProperty` option `requirePDOMVisible` to `requireAccessibleVisible`
+- **Breaking:** `Node.addAccessibleResponse()` is no longer public. Use the method for the kind of response: `addAccessibleObjectResponse()`, `addAccessibleContextResponse()`, `addAccessibleHelpResponse()` or `addAccessibleOtherResponse()`. `Alerter.addAccessibleResponse()` renamed to `addAccessibleContextResponse()`
+- **Breaking:** `Utterance.alertStableDelay` renamed to `alertDelay`
+- **Breaking:** `HotkeyData.keyboardHelpDialogPDOMLabelStringProperty` renamed to `accessibleKeyboardHelpDialogDescriptionStringProperty`
+- **Breaking:** A global `HotkeyData` on a letter, number or punctuation key must include the Alt key, so that it works with screen readers and does not collide with typing. Set `allowGlobalWithoutAlt: true` to opt out
+- **Breaking:** `HighlightPath` group focus colors no longer have light and dark versions. Use `INNER_GROUP_FOCUS_COLOR` and `OUTER_GROUP_FOCUS_COLOR`
+- **Breaking:** `ScreenView` option `includePDOMNodes` renamed to `includeAccessibleSectionNodes`
+- **Breaking:** `PreferencesControl` options `allowDescriptionStretch` and `headingControl` replaced with `widthMode`
+- **Breaking:** `TBrand.additionalLicenseStatement` removed. Use `license` and `licenseWithoutLinks`
+- **Breaking:** `Unit` and `PhetUnit` string names changed: `visualStandaloneStringProperty` renamed to `visualSymbolStringProperty`, and `visualPatternStringProperty` to `visualSymbolPatternStringProperty`. `PhetUnit` now requires both, with `accessibleSymbolStringProperty` and `accessiblePattern`
+- **Breaking:** `AccessibleListNode` replaced with `AccessibleList`. Pass the result of `AccessibleList.createTemplateProperty()` to the `accessibleTemplate` option of a Node. `AccessibleListItem` is now a class
+- **Breaking:** `StepButton` takes its direction as the first constructor argument instead of the `direction` option
+- **Breaking:** `PlayControlButton` options `startPlayingAccessibleName`/`endPlayingAccessibleName` replaced with `accessibleNameOff`/`accessibleNameOn`
+- **Breaking:** `ZoomButtonGroup` options `accessibleNameZoomIn`, `accessibleHelpTextZoomIn`, `accessibleNameZoomOut` and `accessibleHelpTextZoomOut` moved into `zoomInButtonOptions` and `zoomOutButtonOptions`, as `accessibleName` and `accessibleHelpText`
+- **Breaking:** `GroupSelectView` options `grabbedAccessibleContextResponse`/`releasedAccessibleContextResponse` renamed to `grabbedAccessibleObjectResponse`/`releasedAccessibleObjectResponse`
+- **Breaking:** `ConductivityTesterNode` option `batteryDCell_pngScale` renamed to `batteryScale`
+- **Breaking:** `AccordionBox` option `headingTagName` replaced with `headingLevel`, a number from 1 to 6
+- **Breaking:** `ToggleSwitch` option `accessibleSwitch` replaced with `accessibleRoleConfiguration`, which is `'switch'` or `'button'`
+- **Breaking:** Momentary button options `accessibleContextResponseValueOn`/`accessibleContextResponseValueOff` renamed to `accessibleContextResponseOn`/`accessibleContextResponseOff`
+- **Breaking:** Sticky toggle button option `soundPlayer` replaced with `valueUpSoundPlayer` and `valueDownSoundPlayer`
+- **Breaking:** `RewardDialog` option `keepGoingButtonListener` replaced with `dismissListener`
+- **Breaking:** `LevelSelectionButton` option `iconToScoreDisplayYSpace` replaced with `vBoxOptions.spacing`
+
+### Removed
+
+- **Breaking:** `DerivedProperty.toFixedProperty()`. Use a `DerivedProperty` with `toFixed` from `scenerystack/dot`
+- **Breaking:** `Node.positionInPDOM` and `Node.pdomTransformSourceNode`
+- **Breaking:** `AccordionBox` options `accessibleHelpTextExpanded` and `voicingHintResponseExpanded`. Describe the contents of the box instead
+- **Breaking:** `GrabReleaseCueNode` options `spaceKeyWidth` and `keyHeight`
+- **Breaking:** `batteryDCell_png`. Use `BatteryNode`
+- **Breaking:** `phetioCompareAPIs`, `isInitialStateCompatible` and `PhetioCompareAPIsOptions` from `scenerystack/chipper`, and the types `Repo` and `Dependencies` from `scenerystack/perennial`
+
+### Added
+
+- Add `NumberField`, a `NumberDisplay` whose value can be typed, with `KeypadOverlay` for touch input. `NumberControl` and `NumberSpinner` use it with the option `useNumberField`
+- Add `Keypad` option `keysInTraversalOrder`, which makes each key its own button. The default, `false`, is deprecated
+- Add `NumberDisplay` options `showUnits` and `minBackgroundHeight`
+- Add `Node.accessibleTemplate` for custom accessible content written as a lit template, and `Node.accessibleFocusObjectResponse` for a response spoken on focus
+- Add `Utterance` option `interruptible`
+- Add `AccordionBox` option `focusHighlightTarget`
+- Add `BatteryNode`, `KeyboardCueNode`, `MultiColumnKeyboardHelpContent`, `HomeEndKeyboardListener` and `AttachmentKeyboardListener`
+- Add game components to `scenerystack/vegas`: `VegasScreenNode`, `LevelSelectionScreenNode`, `ChallengeScreenNode`, `RewardScreenNode`, `ProblemDistribution`, and buttons such as `CheckButton`, `NextButton` and `TryAgainButton`
+- Add `ToggleSwitchPreferencesControl`
+- Add more units for `PhetUnit`, such as `feetUnit`, `litersPerSecondPerMeterSquaredUnit` and `microsecondsUnit`
+- Add `lerp` to `scenerystack/dot`
 
 ## [3.0.0] - 2025-09-08
 
