@@ -261,6 +261,7 @@ addToMapIfDefined( 'units_cubicFeetPerSecond_symbol', 'units.cubicFeetPerSecond.
 addToMapIfDefined( 'units_cubicFeetPerSecondPerFootSquared_symbol', 'units.cubicFeetPerSecondPerFootSquared.symbolStringProperty' );
 addToMapIfDefined( 'units_litersPerSecondPerMeterSquared_symbol', 'units.litersPerSecondPerMeterSquared.symbolStringProperty' );
 addToMapIfDefined( 'units_metersSquared_symbol', 'units.metersSquared.symbolStringProperty' );
+addToMapIfDefined( 'units_pounds_symbol', 'units.pounds.symbolStringProperty' );
 addToMapIfDefined( 'units_poundsPerCubicFoot_symbol', 'units.poundsPerCubicFoot.symbolStringProperty' );
 addToMapIfDefined( 'units_poundsPerSquareInch_symbol', 'units.poundsPerSquareInch.symbolStringProperty' );
 addToMapIfDefined( 'numberField_keypad_enter', 'numberField.keypad.enterStringProperty' );
@@ -553,6 +554,8 @@ addToMapIfDefined( 'a11y_units_litersPerSecondPerMeterSquared_symbol', 'a11y.uni
 addToMapIfDefined( 'a11y_units_litersPerSecondPerMeterSquared_pattern', 'a11y.units.litersPerSecondPerMeterSquared.patternStringProperty' );
 addToMapIfDefined( 'a11y_units_metersSquared_symbol', 'a11y.units.metersSquared.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_metersSquared_pattern', 'a11y.units.metersSquared.patternStringProperty' );
+addToMapIfDefined( 'a11y_units_pounds_symbol', 'a11y.units.pounds.symbolStringProperty' );
+addToMapIfDefined( 'a11y_units_pounds_pattern', 'a11y.units.pounds.patternStringProperty' );
 addToMapIfDefined( 'a11y_units_poundsPerCubicFoot_symbol', 'a11y.units.poundsPerCubicFoot.symbolStringProperty' );
 addToMapIfDefined( 'a11y_units_poundsPerCubicFoot_pattern', 'a11y.units.poundsPerCubicFoot.patternStringProperty' );
 addToMapIfDefined( 'a11y_units_poundsPerSquareInch_symbol', 'a11y.units.poundsPerSquareInch.symbolStringProperty' );
@@ -1126,6 +1129,10 @@ const SceneryPhetFluent = {
     metersSquared: {
       symbolStringProperty: get( SceneryPhetStrings, 'units.metersSquared.symbolStringProperty' ),
       symbolPatternStringProperty: get( SceneryPhetStrings, 'units.metersSquared.symbolPatternStringProperty' )
+    },
+    pounds: {
+      symbolStringProperty: get( SceneryPhetStrings, 'units.pounds.symbolStringProperty' ),
+      symbolPatternStringProperty: get( SceneryPhetStrings, 'units.pounds.symbolPatternStringProperty' )
     },
     poundsPerCubicFoot: {
       symbolStringProperty: get( SceneryPhetStrings, 'units.poundsPerCubicFoot.symbolStringProperty' ),
@@ -1735,6 +1742,10 @@ const SceneryPhetFluent = {
       metersSquared: {
         symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_metersSquared_symbol', get( SceneryPhetStrings, 'a11y.units.metersSquared.symbolStringProperty' ) ),
         pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_metersSquared_pattern', get( SceneryPhetStrings, 'a11y.units.metersSquared.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
+      },
+      pounds: {
+        symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_pounds_symbol', get( SceneryPhetStrings, 'a11y.units.pounds.symbolStringProperty' ) ),
+        pattern: new FluentPattern<{ value: number | 'one' | number | 'other' | TReadOnlyProperty<number | 'one' | number | 'other'> }>( fluentSupport.bundleProperty, 'a11y_units_pounds_pattern', get( SceneryPhetStrings, 'a11y.units.pounds.patternStringProperty' ), [{"name":"value","variants":[{"type":"number","value":"one"},{"type":"number","value":"other"}]}] )
       },
       poundsPerCubicFoot: {
         symbolStringProperty: new FluentConstant( fluentSupport.bundleProperty, 'a11y_units_poundsPerCubicFoot_symbol', get( SceneryPhetStrings, 'a11y.units.poundsPerCubicFoot.symbolStringProperty' ) ),

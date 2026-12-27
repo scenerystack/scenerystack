@@ -439,6 +439,9 @@ units:
   metersSquared:
     symbol:        m<sup>2</sup>
     symbolPattern: '{{value}} m<sup>2</sup>'
+  pounds:
+    symbol:        lb
+    symbolPattern: '{{value}} lb'
   poundsPerCubicFoot:
     symbol:        lb/ft<sup>3</sup>
     symbolPattern: '{{value}} lb/ft<sup>3</sup>'
@@ -1276,6 +1279,13 @@ a11y:
                { $value ->
                  [one] { $value } square meter
                  *[other] { $value } square meters
+               }
+    pounds:
+      symbol: pounds
+      pattern: |-
+               { $value ->
+                 [one] { $value } pound
+                 *[other] { $value } pounds
                }
     poundsPerCubicFoot:
       symbol: pounds per cubic foot

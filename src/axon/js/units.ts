@@ -52,6 +52,7 @@ const UnitsValues = [
   'L',
   'L/(m^2\u00b7s)', // L/(m^2·s), liters/second per meter squared
   'L/s',
+  'lb', // pounds
   'lb/ft^3', // pounds/cubic foot
   'm', // meters
   'm^2', // meters squared

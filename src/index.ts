@@ -1925,6 +1925,7 @@ export { picometersPerSecondSquaredUnit } from './scenery-phet/js/units/picomete
 export { picometersPerSecondUnit } from './scenery-phet/js/units/picometersPerSecondUnit.js';
 export { picometersUnit } from './scenery-phet/js/units/picometersUnit.js';
 export { picosecondsUnit } from './scenery-phet/js/units/picosecondsUnit.js';
+export { poundsUnit } from './scenery-phet/js/units/poundsUnit.js';
 export { poundsPerCubicFootUnit } from './scenery-phet/js/units/poundsPerCubicFootUnit.js';
 export { poundsPerSquareInchUnit } from './scenery-phet/js/units/poundsPerSquareInchUnit.js';
 export { radiansPerSecondSquaredUnit } from './scenery-phet/js/units/radiansPerSecondSquaredUnit.js';

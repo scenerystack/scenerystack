@@ -1209,6 +1209,14 @@
         "value": "{{value}} m<sup>2</sup>"
       }
     },
+    "pounds": {
+      "symbol": {
+        "value": "lb"
+      },
+      "symbolPattern": {
+        "value": "{{value}} lb"
+      }
+    },
     "poundsPerCubicFoot": {
       "symbol": {
         "value": "lb/ft<sup>3</sup>"
@@ -2405,6 +2413,14 @@
         },
         "pattern": {
           "value": "{ $value ->\n  [one] { $value } square meter\n  *[other] { $value } square meters\n}"
+        }
+      },
+      "pounds": {
+        "symbol": {
+          "value": "pounds"
+        },
+        "pattern": {
+          "value": "{ $value ->\n  [one] { $value } pound\n  *[other] { $value } pounds\n}"
         }
       },
       "poundsPerCubicFoot": {

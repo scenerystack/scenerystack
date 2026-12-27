@@ -544,6 +544,10 @@ type StringsType = {
       'symbolStringProperty': LocalizedStringProperty;
       'symbolPatternStringProperty': LocalizedStringProperty;
     };
+    'pounds': {
+      'symbolStringProperty': LocalizedStringProperty;
+      'symbolPatternStringProperty': LocalizedStringProperty;
+    };
     'poundsPerCubicFoot': {
       'symbolStringProperty': LocalizedStringProperty;
       'symbolPatternStringProperty': LocalizedStringProperty;
@@ -1125,6 +1129,10 @@ type StringsType = {
         'patternStringProperty': LocalizedStringProperty;
       };
       'metersSquared': {
+        'symbolStringProperty': LocalizedStringProperty;
+        'patternStringProperty': LocalizedStringProperty;
+      };
+      'pounds': {
         'symbolStringProperty': LocalizedStringProperty;
         'patternStringProperty': LocalizedStringProperty;
       };
