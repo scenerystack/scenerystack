@@ -33,3 +33,7 @@ Each library's source is in `src/<library>/js/`, such as `src/scenery/js/`. Make
 `npm run build` again.
 
 [scenerystack.org](https://scenerystack.org) has more information about each library.
+
+## Contributing
+
+Issues and pull requests are welcome in this repository. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to make one.

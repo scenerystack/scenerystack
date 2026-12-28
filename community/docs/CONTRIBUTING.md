@@ -106,7 +106,7 @@ Contributing is streamlined with the following steps:
     - If `main` has changed since you forked, use "Sync fork" on your fork's page on GitHub, then bring your branch up to date with `git pull --rebase origin main`.
 
 4. **Merge the pull request**:
-    - Once your pull request is approved, it will be merged into the main branch of the original repository and your changes will be included in the next release of SceneryStack.
+    - Once your pull request is approved, a maintainer will squash merge it into the `main` branch of `scenerystack/scenerystack`, as one commit with you as its author. Your changes will be included in the next release of SceneryStack.
 
 Replace `<your-username>` with your GitHub username and `<branch-name>` with a short name for your change.
 
