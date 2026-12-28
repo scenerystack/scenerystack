@@ -2340,15 +2340,15 @@ export default class Display {
     img.src = `data:image/svg+xml;base64,${base64}`;
   }
 
-  /**
-   * Returns true when NO nodes in the subtree are disposed.
-   */
   private static assertSubtreeDisposed( node: Node ): void {
     assert && assert( !node.isDisposed, 'Disposed nodes should not be included in a scene graph to display.' );
 
     if ( assert ) {
-      for ( let i = 0; i < node.children.length; i++ ) {
-        Display.assertSubtreeDisposed( node.children[ i ] );
+
+      // Avoid copying children arrays, see https://github.com/phetsims/totality/issues/987
+      const children = node._children;
+      for ( let i = 0; i < children.length; i++ ) {
+        Display.assertSubtreeDisposed( children[ i ] );
       }
     }
   }
