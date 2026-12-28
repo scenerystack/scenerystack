@@ -16,7 +16,6 @@
 const fs = require( 'fs' );
 const os = require( 'os' );
 const path = require( 'path' );
-const qunit = require( 'qunit' );
 const { RuleTester } = require( 'eslint' );
 const parser = require( '@typescript-eslint/parser' );
 const noPartialStringPath = require( './no-partial-string-path' );
@@ -38,6 +37,9 @@ fs.writeFileSync( path.join( root, 'my-sim', 'my-sim-strings_en.json' ), JSON.st
 const viewFile = path.join( root, 'my-sim', 'js', 'view', 'MyNode.ts' );
 const FLUENT_IMPORT = 'import MySimFluent from \'../MySimFluent.js\';\n';
 const STRINGS_IMPORT = 'import MySimStrings from \'../MySimStrings.js\';\n';
+
+// The instance the test runner sets. Requiring 'qunit' here would load SceneryStack's own copy, whose tests never run.
+const qunit = QUnit;
 
 qunit.module( 'no-partial-string-path' );
 

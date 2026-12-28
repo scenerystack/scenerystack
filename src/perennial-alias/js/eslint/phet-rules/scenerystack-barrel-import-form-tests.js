@@ -11,7 +11,6 @@
  */
 
 const path = require( 'path' );
-const qunit = require( 'qunit' );
 const { RuleTester } = require( 'eslint' );
 const parser = require( '@typescript-eslint/parser' );
 const scenerystackBarrelImportForm = require( './scenerystack-barrel-import-form' );
@@ -25,6 +24,9 @@ const demo = path.join( root, 'scenerystack', 'demos', 'demo-sim', 'src', 'main.
 const sim = path.join( root, 'simstack', 'sims', 'my-sim', 'js', 'MyScreen.ts' );
 
 const errors = [ { messageId: 'form' } ];
+
+// The instance the test runner sets. Requiring 'qunit' here would load SceneryStack's own copy, whose tests never run.
+const qunit = QUnit;
 
 qunit.module( 'scenerystack-barrel-import-form' );
 

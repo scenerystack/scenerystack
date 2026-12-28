@@ -11,13 +11,15 @@
  * @author Agustín Vallejo (PhET Interactive Simulations)
  */
 
-const qunit = require( 'qunit' );
 const { RuleTester } = require( 'eslint' );
 const parser = require( '@typescript-eslint/parser' );
 const noBooleanPropertyForEnabledProperty = require( './no-boolean-property-for-enabled-property' );
 
 const languageOptions = { parser: parser, ecmaVersion: 2022, sourceType: 'module' };
 const errors = [ { messageId: 'useEnabledProperty' } ];
+
+// The instance the test runner sets. Requiring 'qunit' here would load SceneryStack's own copy, whose tests never run.
+const qunit = QUnit;
 
 qunit.module( 'no-boolean-property-for-enabled-property' );
 

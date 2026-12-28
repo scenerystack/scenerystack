@@ -14,7 +14,6 @@
 /* eslint-disable no-template-curly-in-string */
 
 const path = require( 'path' );
-const qunit = require( 'qunit' );
 const { RuleTester } = require( 'eslint' );
 const parser = require( '@typescript-eslint/parser' );
 const noScenerystackBarrelInLibrary = require( './no-scenerystack-barrel-in-library' );
@@ -27,6 +26,9 @@ const options = [ { projectDirectory: path.join( root, 'scenerystack' ) } ];
 const library = path.join( root, 'scenerystack', 'src', 'joist', 'js', 'Sim.ts' );
 const demo = path.join( root, 'scenerystack', 'demos', 'demo-sim', 'src', 'main.ts' );
 const sim = path.join( root, 'simstack', 'sims', 'my-sim', 'js', 'MyScreen.ts' );
+
+// The instance the test runner sets. Requiring 'qunit' here would load SceneryStack's own copy, whose tests never run.
+const qunit = QUnit;
 
 qunit.module( 'no-scenerystack-barrel-in-library' );
 

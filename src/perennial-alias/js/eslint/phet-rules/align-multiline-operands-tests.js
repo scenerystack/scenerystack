@@ -14,12 +14,14 @@
 
 const fs = require( 'fs' );
 const path = require( 'path' );
-const qunit = require( 'qunit' );
 const { ESLint, RuleTester } = require( 'eslint' );
 const parser = require( '@typescript-eslint/parser' );
 const alignMultilineOperands = require( './align-multiline-operands' );
 
 const languageOptions = { parser: parser, ecmaVersion: 2022, sourceType: 'module' };
+
+// The instance the test runner sets. Requiring 'qunit' here would load SceneryStack's own copy, whose tests never run.
+const qunit = QUnit;
 
 qunit.module( 'align-multiline-operands' );
 

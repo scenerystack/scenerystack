@@ -17,7 +17,6 @@
 /* eslint-disable no-template-curly-in-string */
 
 const path = require( 'path' );
-const qunit = require( 'qunit' );
 const { RuleTester } = require( 'eslint' );
 const parser = require( '@typescript-eslint/parser' );
 const noImportOutsideScenerystack = require( './no-import-outside-scenerystack' );
@@ -32,6 +31,9 @@ const build = path.join( root, 'scenerystack', 'js', 'build.ts' );
 const sim = path.join( root, 'simstack', 'sims', 'my-sim', 'js', 'MyScreen.ts' );
 
 const ENGINE = '../../../../simstack/phet-io/phet-io/js/phetioEngine.js';
+
+// The instance the test runner sets. Requiring 'qunit' here would load SceneryStack's own copy, whose tests never run.
+const qunit = QUnit;
 
 qunit.module( 'no-import-outside-scenerystack' );
 
