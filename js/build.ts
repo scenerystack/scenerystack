@@ -1302,22 +1302,6 @@ export default ${stringModuleName};
 
     fs.writeFileSync( stringModulePath, content, 'utf8' );
   }
-
-  // type=module compatibility ... lots of very hacky things for vite build to work, since the detection code in each
-  // library seems to go absolutely haywire.
-  const patch = ( file: string, before: string, after: string ) => {
-    const qsm = fs.readFileSync( file, 'utf-8' );
-    if ( !qsm.includes( before ) ) {
-      console.error( `could not find ${before} in ${file}` );
-    }
-    fs.writeFileSync( file, qsm.replace( before, after ) );
-  };
-  // TODO: move patches up above
-  patch(
-    './src/scenery/js/util/rich-text/richTextContentToString.ts',
-    '// @ts-expect-error - we should get a string from this',
-    ''
-  );
 };
 
 const conditionalLog = ( string: string ) => {
