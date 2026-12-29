@@ -23,42 +23,10 @@ The [PhET Development Overview](../../../simstack/docs/phet-info/doc/phet-develo
 most complete guide to PhET Simulation Development. This guide includes how to obtain simulation code and its
 dependencies, notes about architecture & design, how to test and build the sims, as well as other important information.
 
-### To check out and build the code
+### Building
 
-Our processes depend on [Node.js](http://nodejs.org/) and [Grunt](http://gruntjs.com/). It's highly recommended to
-install Node.js and then grunt with `npm install -g grunt-cli`.
-
-(1) Clone the simulation and its dependencies:
-
-```
-git clone https://github.com/phetsims/assert.git
-git clone https://github.com/phetsims/axon.git
-git clone https://github.com/phetsims/chipper.git
-git clone https://github.com/phetsims/dot.git
-git clone https://github.com/phetsims/kite.git
-git clone https://github.com/phetsims/perennial.git perennial-alias
-git clone https://github.com/phetsims/phet-core.git
-git clone https://github.com/phetsims/phetcommon.git
-git clone https://github.com/phetsims/scenery.git
-git clone https://github.com/phetsims/tandem.git
-git clone https://github.com/phetsims/utterance-queue.git
-```
-
-(2) Install dev dependencies:
-
-```
-cd chipper
-npm install
-cd ../perennial-alias
-npm install
-cd ../scenery
-npm install
-```
-
-(3) Build scenery
-
-Ensure you're in the kite directory and run `grunt --lint=false --report-media=false`. This will output files under
-the `build/` directory
+scenery is one of the libraries in SceneryStack and is built as part of it. See
+[Building from Source](../../README.md#building-from-source).
 
 ### License
 
@@ -67,4 +35,4 @@ MIT license, see [LICENSE](LICENSE)
 ### Contributing
 
 If you would like to contribute to this repo, please read
-our [contributing guidelines](https://github.com/phetsims/community/blob/main/CONTRIBUTING.md).
+our [contributing guidelines](../../CONTRIBUTING.md).

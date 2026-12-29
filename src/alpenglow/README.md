@@ -10,12 +10,12 @@ MIT license, see [LICENSE](LICENSE)
 ### Contributing
 
 If you would like to contribute to this repo, please read
-our [contributing guidelines](https://github.com/phetsims/community/blob/main/CONTRIBUTING.md).
+our [contributing guidelines](../../CONTRIBUTING.md).
 
 ### Viewing Plan and Documentation
 
-Go to http://localhost/alpenglow/doc/ (or an equivalent) to browse, where the document root is the directory with all of
-the repositories checked out.
+Serve the SceneryStack `src/` directory, or a directory above it, with any static file server, and open
+`alpenglow/index.html` in a browser.
 
 ### Running (experimental) Thimbleberry WGSL benchmarks
 
