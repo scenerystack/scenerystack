@@ -31,7 +31,7 @@ Here you will find a list of coding exercises that are designed to provide insig
 Look at the way the first magnet was created in the simulation. How should you go about displaying a second one that
 shares the same logic? You will frequently find yourself instantiating multiple objects of the same class in PhET sims.
 Keeping the code organized, and minimizing repetition is something to consider. Remember to read
-through [The Model-View coding pattern](../../info-sync/software-design-patterns.md#model-view-controller-mvc).
+through [Model and view](../design-patterns.md#model-and-view).
 
 <details><summary>Hint</summary>Look into `MagnetsScreenView.js` to see how the magnet is added to the screen. There will be a model field for the magnet, so you'll have to work your way around that in `MagnetsModel.js`...</details>
 
@@ -60,10 +60,8 @@ again, you should refer to Sun's implementation of Sliders as a starting point t
 
 ### 5. Options
 
-Add an option to the ball constructor to control its color. Read through
-the [Javascript Options](../../info-sync/software-design-patterns.md#options-and-config-javascript)
-design pattern, if you're using JS. Keep in mind that the Javascript options pattern is different
-than [the TypeScript options pattern](../../info-sync/software-design-patterns.md#options-typescript).
+Add an option to the ball constructor to control its color. Read about
+[options](../design-patterns.md#options), which covers both TypeScript and JavaScript.
 
 <details><summary>Hint</summary> You can look into `ShadedSphereNodeOptions` to know what options you can play with.</details>
 

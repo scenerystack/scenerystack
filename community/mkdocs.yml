@@ -167,6 +167,7 @@ nav:
       - Scenery Application: learn/scenery-application.md
       - Standalone Library: learn/standalone-library.md
     - Guides:
+      - Design Patterns: learn/design-patterns.md
       - Scenery Basics: learn/scenery-basics.md
       - Scenery Layout: learn/scenery-layout.md
       - Dynamic Text Layout: learn/dynamic-text-layout.md
@@ -177,7 +178,6 @@ nav:
 #      - Shapes: learn/shapes.md
       - Translation and Localization: learn/translation-and-localization.md
 #      - Animation: learn/animation.md
-#      - Best Practices: learn/best-practices.md
       - Modifying SceneryStack: learn/modifying-scenerystack.md
       - UI Components: learn/ui-components.md
     - Accessibility:
@@ -201,7 +201,6 @@ nav:
     # mkdocs.generated.yml. See js/docs/generateSceneryStackDocumentation.ts
 ### AUTO-GENERATE BELOW
 ### AUTO-GENERATE ABOVE
-    - Software Design Patterns: info-sync/software-design-patterns.md
     - Libraries: reference/scenerystack_list.md
     - Scenery Implementation Notes: reference/scenery-implementation-notes.md
   - Community:

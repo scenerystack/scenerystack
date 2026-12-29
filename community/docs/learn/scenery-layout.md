@@ -89,9 +89,7 @@ positioning information for the child.
 
 It is recommended to view assorted PhET simulations and libraries for examples to see how layout is used in practice.
 
-TODO: fix layout exemplar link
-
-There are a [number of examples](./examples/scenery-layout.md) that show layout in action with
+There are a [number of examples](./examples/scenery-layout-examples.md) that show layout in action with
 assorted [UI Components](./ui-components.md).
 
 All of the code examples here are editable. You can change the code and see the results immediately.

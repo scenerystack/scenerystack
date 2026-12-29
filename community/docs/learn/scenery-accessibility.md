@@ -167,7 +167,7 @@ the [Input.js documentation](https://github.com/phetsims/scenery/blob/main/js/in
 node using `Node.removeInputListener()`.
 
 Additionally, specifying a `"label"` tag name for the **label sibling** will automatically set the `for` attribute,
-ensuring a proper **Accessible Name**. See [this section](#accessible-name) for more details on accessible naming in the
+ensuring a proper **Accessible Name**. See [this section](#a-note-about-accessible-name) for more details on accessible naming in the
 PDOM.
 
 ## Focus
@@ -235,7 +235,7 @@ the [ParallelDOM.js source code](https://github.com/phetsims/scenery/blob/main/j
 
 The **Accessible Name** of an element is how assistive technologies (AT) identify it within the browser's accessibility
 tree. Understanding this concept is **critical** for creating an accessible PDOM. While a deep dive into this topic is
-beyond the scope of this document, you can refer to [background reading](#accessible-name-link) for more details.
+beyond the scope of this document, you can refer to [background reading](#background-information) for more details.
 
 Below is an overview of the different ways to set an **Accessible Name** using the Scenery PDOM API.
 

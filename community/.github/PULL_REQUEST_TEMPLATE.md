@@ -45,7 +45,7 @@ Selecting the right category helps maintainers prioritize and organize.
 
 - [ ] I’ve read the [Contribution Guide](https://scenerystack.org/CONTRIBUTING/) and agree to follow it.
 - [ ] I've created an issue for this PR and linked it above.
-- [ ] My code follows the [project’s style guidelines](https://scenerystack.org/info-sync/coding-conventions/).
+- [ ] My code matches the style of nearby code.
 - [ ] I ran all existing tests and added new tests if applicable.
       - [ ] Lint process passed (`npm run lint`)
       - [ ] Tests passed (`npm run test`)

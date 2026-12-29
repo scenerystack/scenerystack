@@ -60,7 +60,7 @@ To get started or learn more about including SceneryStack as a library, see the 
 
 ## SceneryStack Architecture
 
-SceneryStack is built for a **model-view architecture** that separates the data (model) from the presentation (view). Learn more about the Model-View-Controller (MVC) pattern in the [Best Practices](./best-practices.md) guide.
+SceneryStack is built for a **model-view architecture** that separates the data (model) from the presentation (view). Learn more about the Model-View-Controller (MVC) pattern in the [Design Patterns](design-patterns.md) guide.
 
 Internally, SceneryStack is divided into a number of modules that handle different aspects of the framework. This
 higher-level organization shows up in the typical form of imports. For example, to import a Scenery [Display], you would
@@ -167,6 +167,6 @@ As soon as you can, start tinkering with SceneryStack and building projects to b
 
     1. A good place to start with JavaScript is [*Eloquent JavaScript*](https://eloquentjavascript.net/) -- if you are not familiar with the language it has many quirks. It would be worth your time to go through as much of this resource as possible, but certainly the first 11 chapters or so.
        1. Other helpful resources are: [*Effective JavaScript* by Dave Herman](http://effectivejs.com/) (Chapters 1-3) and [Idiomatic JavaScript](https://github.com/rwaldron/idiomatic.js/).
-    2. SceneryStack libraries are heavily based on MVC (model view controller) patterns, so probably a good idea to familiarize yourself with this general idea. See [Software Design Patterns](../info-sync/software_design_patterns.md#model-view-controller-mvc) for more.
+    2. SceneryStack libraries are heavily based on MVC (model view controller) patterns, so probably a good idea to familiarize yourself with this general idea. See [Design Patterns](design-patterns.md) for more.
     3. Familiarize yourself with version control, specifically [Git](https://www.freecodecamp.org/news/gitting-things-done-book/).
     4. As mentioned above, we have also switched to using TypeScript (with over 70% of SceneryStack code now converted) - so you might want to look at the power of that language, which works with JavaScript but has a lot of advantages. Some developers ordered and read this book *Effective TypeScript* ([amazon link](https://www.amazon.com/Effective-TypeScript-Specific-Ways-Improve-dp-1492053740/dp/1492053740/)).

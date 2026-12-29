@@ -68,7 +68,7 @@ Contributing is streamlined with the following steps:
     git switch -c <branch-name>
     ```
 
-4. **Make your changes.** Each library's source is in `src/<library>/js/`, and this website is in `community/docs/`. Make sure your code is well-documented and follows the [code style guide](./info-sync/coding-conventions.md).
+4. **Make your changes.** Each library's source is in `src/<library>/js/`, and this website is in `community/docs/`. Make sure your code is well-documented and matches the style of nearby code.
 
 5. **Check your changes by building SceneryStack**:
 

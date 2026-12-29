@@ -40,10 +40,6 @@ project will be created under a directory with the same name as the picked proje
 
 - A [community-created guide from HNM Simulations](https://nm.mathforcollege.com/nmsims/HNM%20Simulations%20Documentation/_book/) provides a lot of helpful tips, though information is outdated and does not include steps for using the npm package.
 
-### PhET Resources
-
-- It may be helpful to check out the [Code Review Checklist](../reference/code_checklist.md) used by PhET Simulation developers before publishing a simulation. It contains a lot of checks and extra resources which should help improve the quality of your simulation!
-
 ### Accessibility and Inclusive Features
 
 - SceneryStack is designed to support rich and inclusive multimodal interaction, including the architecture to build robust alternative input and screen reader access when used in conjunction with an [Interactive Description Design Framework](https://www.coursera.org/learn/description-design-for-interactive-learning-resources).

@@ -166,6 +166,10 @@ ${paddedBody}
   const wrapNamesIn = ( string: string ): string => {
     const matches = Array.from( string.matchAll( /\w+/g ) );
 
+    // Escape brackets in the type, so that Markdown doesn't read "[K in keyof T]: [Name](URL)" as a link definition,
+    // which would drop it from the page.
+    const escapeType = ( section: string ) => escapeChars( section ).replace( /\[/g, '&#91;' );
+
     let result = '';
     let lastIndex = 0;
 
@@ -173,14 +177,14 @@ ${paddedBody}
       const matchIndex = match.index;
       const word = match[ 0 ];
 
-      result += escapeChars( string.slice( lastIndex, matchIndex ) );
+      result += escapeType( string.slice( lastIndex, matchIndex ) );
       result += wrapNameString( word );
 
       lastIndex = matchIndex + word.length;
     }
 
     // After last match
-    result += escapeChars( string.slice( lastIndex ) );
+    result += escapeType( string.slice( lastIndex ) );
 
     return result;
   };
