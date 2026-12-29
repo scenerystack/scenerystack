@@ -14,7 +14,7 @@
     "generatedUnitTests": true
   },
   "devDependencies": {
-    "lodash": "~4.17.21"
+    "lodash": "~4.18.1"
   },
   "//": "lodash is for the node files that the package build imports, js/common/ and js/modulify/. Sim build tooling is in simstack/sim-tooling/build-tools"
 }
