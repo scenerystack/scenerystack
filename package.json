@@ -26,7 +26,8 @@
     "playgrounds": "vite --config tests/playgrounds/vite.config.js",
     "generate-documentation": "npx tsx js/docs/generate-documentation.ts",
     "prepare:site": "node js/docs/prepareSite.mjs",
-    "dev:site": "npm run prepare:site && node js/docs/serveSite.mjs"
+    "dev:site": "npm run prepare:site && node js/docs/serveSite.mjs",
+    "build:site": "mkdocs --version && npm run build && npm run generate-documentation && npm run prepare:site && cd community && mkdocs build --strict -f mkdocs.generated.yml"
   },
   "files": [
     "dist",

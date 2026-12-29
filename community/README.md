@@ -1,93 +1,94 @@
-# <img src="/docs/assets/scenerystack-square.png" width="50"> SceneryStack Community Website Repository
+# <img src="docs/assets/scenerystack-square.png" width="50"> SceneryStack Website
 
 [![Website](https://img.shields.io/badge/scenerystack-website-blue)](https://scenerystack.org)
 [![Discussions](https://img.shields.io/github/discussions/scenerystack/community)](https://github.com/orgs/scenerystack/discussions)
 [![Matrix chat](https://img.shields.io/badge/chat-matrix-green)](https://matrix.to/#/##scenerystack:matrix.org)
 ![GitHub](https://img.shields.io/github/license/scenerystack/community)
 
-## Website for the SceneryStack developer community
+This directory holds the source of [scenerystack.org](https://scenerystack.org/). The site is built with
+[MkDocs](https://www.mkdocs.org/) and the [Material theme](https://squidfunk.github.io/mkdocs-material/).
 
-This repository houses the documentation and files necessary to build the [SceneryStack](http://scenerystack.org/) website.
+- `docs/` holds the pages, with their scripts and styles.
+- `mkdocs.yml` holds the navigation, plugins and theme settings.
+- The API pages, the library bundles and the bicycle demo are generated. git ignores them.
 
-SceneryStack is an HTML5 development framework for creating multimodal, accessible web interactives. The [PhET Project](https://phet.colorado.edu/) uses many or all of these libraries when creating an educational interactive simulation. SceneryStack offers libraries suitable for general web interactive development, as well as those specifically tailored to STEM interactive simulations.
+To suggest a change, see the [Contribution Guide](./docs/CONTRIBUTING.md).
 
-See below for instructions on editing or contributing to the SceneryStack documentation:
+## Set up
 
-## MkDocs
-
-The documentation uses Mkdocs and is statically deployed with a pre-configured plugin (mkdocs-gh-deploy) for Mkdocs to GitHub Pages.
-
-The built website is created on the `gh-pages` branch.
-
-`mkdocs.yml` is a required file and sets up the navigation tree, plugins, and theme for the website.
-
-## MkDocs Theme
-
-This build makes heavy use of the MkDocs theme, [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/setup/). Use the "Setup" and "Reference" pages to add customized content. Many thanks to squidfunk for creating and offering up so much of the theme for all to use!
-
-## Preview the site with interactive examples
-
-From the SceneryStack root (the parent of `community/`), set up the site once with a Python 3.13 virtual environment active.
+Run every command from the SceneryStack root, which is the parent of `community/`. You need Node.js and Python 3.13.
+Create a virtual environment outside the repository and activate it, then install the dependencies.
 
 ```sh
-npm ci
+python3.13 -m venv ~/scenerystack-site
+source ~/scenerystack-site/bin/activate
 python -m pip install -r community/requirements.txt
+npm ci
+```
+
+On Windows, activate it with `source ~/scenerystack-site/Scripts/activate` in Git Bash. Activate it again in each new
+terminal.
+
+## Preview your changes
+
+Build the library and the API pages once.
+
+```sh
 npm run build
 npm run generate-documentation
 ```
 
-Run `npm run dev:site` with that environment active. After MkDocs finishes building, open the preview URL
-(usually `http://127.0.0.1:4173/`). Vite serves the bicycle frames directly so only the parent page connects
-to MkDocs for live reload. The first build can take a few minutes.
-
-- Edit pages, JavaScript and CSS in `community/docs/` to see changes in the browser.
-- For live edits to the bicycle itself, follow the [demo instructions](../demos/accessible-interaction-demo/README.md).
-  Restart `dev:site` to rebuild the embedded demo.
-- After changing the library, rebuild it and restart `dev:site`. Regenerate the documentation for API changes.
-
-`npm run prepare:site` runs automatically at preview startup. It copies the local bundles, editor assets and licenses
-and builds the demo. To produce static files in `community/site/`, run the following from the SceneryStack root.
+Then start the preview. After MkDocs finishes building, open the preview URL (usually `http://127.0.0.1:4173/`). The first
+build can take a few minutes.
 
 ```sh
-npm run prepare:site
-cd community
-mkdocs build -f mkdocs.generated.yml
+npm run dev:site
 ```
 
-## How to make changes in the legacy `scenerystack/community` repository
+- Edit pages, JavaScript and CSS in `community/docs/` to see changes in the browser.
+- After a change to `mkdocs.yml` or the API, run `npm run generate-documentation` and restart `dev:site`.
+- After a change to the library, rebuild it and restart `dev:site`.
+- For live edits to the bicycle itself, follow the [demo instructions](../demos/accessible-interaction-demo/README.md).
+  Restart `dev:site` to rebuild the embedded demo.
 
-**Commiting to the docs branch will kick off GitHub Pages to run a deploy Action, automatically build, and push to the gh-pages branch. (see [workflow](./.github/workflows/page-deploy.yml))**
+`dev:site` serves the bicycle frames directly, so that only the parent page connects to MkDocs for live reload.
 
-### GitHub Website
+## Build the site
 
-Make changes directly through GitHub with direct edits (maintainers) or fork the repo, make changes and submit a pull request (new contributors).
+This builds everything from scratch into `community/site/`, just as it is published. It takes about five minutes, and fails
+if MkDocs has any warning, such as a broken link.
 
-(See [Contributing Guidelines](./docs/CONTRIBUTING.md))
+```sh
+npm run build:site
+```
 
-### General Mkdocs Setup and Workflow
+To look at the result, serve it at the root of a local address. The interactive examples need that.
 
-Here are some steps for using Mkdocs in your local dev environment. NOTE: if you are not a maintainer, you will need to make a [pull request](./docs/CONTRIBUTING.md) and wait for review before it can be deployed.
+```sh
+python -m http.server 8080 --bind 127.0.0.1 --directory community/site
+```
 
-To edit (and optionally deploy) to the documentation website from a local machine (same steps GitHub Actions does):
+## Publish the site
 
-- From community: `cd community/`
-- Install Python3 (3.13 last supported at deploy)
-  - install `pip`
-  - install a virtual environment in community with `venv` (TODO: perhaps we should use `uv` instead)
-    - `python -m venv .venv` . . . Then:
-      - Git bash on Windows: `source .venv/Scripts/activate`
-      - UNIX: `source .venv/bin/activate`\
-      - You should now have a `community/.venv/` 
-- Create a new virtual environment
-  - e.g., `python -m venv ss_env`
-- Install module requirements using `pip install -r requirements.txt`.
-- run `mkdocs serve` to locally host the directory and preview changes in real-time in your browser (command will provide a local server link to open). `mkdocs serve --dirtyreload` will run much faster, but will only update changed pages (which can break some plugins).
-- Commit and push changes to `docs` branch
-  - `git add .`
-  - `git commit -m "your commit message"`
-  - `git push origin docs`
-- If deploying from your local machine: run `mkdocs gh-deploy` and it will automatically build and push to the `gh-pages` branch and kick off a workflow for GitHub Pages to run a deploy Action.
+A maintainer publishes the site by hand, using the [Website workflow](../.github/workflows/website.yml) in the public
+repository. Nothing publishes it automatically, including a new release. The site always comes from a release, never from
+`main`, so that it describes the version people install from npm.
+
+1. Under Actions, choose Website, then "Run workflow". Select the release tag, or the release branch to correct the
+   documentation between releases. Leave "publish" unchecked.
+2. When the run finishes, download the `github-pages` artifact and extract the `artifact.tar` inside it into an empty
+   directory. Serve that directory as described above, and look through the site. GitHub keeps the artifact for a week.
+3. Run the workflow again on the same tag or branch with "publish" checked.
+4. Check [scenerystack.org](https://scenerystack.org/), including an interactive example.
+
+To test the build of any other branch, do only the first two steps.
+
+The repository needs these settings once:
+
+1. Under Settings, Pages, set the source to GitHub Actions and the custom domain to `scenerystack.org`.
+2. Under Settings, Environments, `github-pages`, allow the release tags and release branches to deploy, and remove `main`.
+   By default, GitHub allows only `main`.
 
 ## License
 
-The libraries contained within [SceneryStack](http://scenerystack.org/) are licensed through the MIT License and freely available for use/reuse by anyone, including the `scenerystack/community` repository.
+The libraries contained within [SceneryStack](http://scenerystack.org/) are licensed through the MIT License and freely available for use/reuse by anyone.
