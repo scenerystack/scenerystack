@@ -1,4 +1,4 @@
-import '/lib/beautify-html-1.15.1.min.js';
+import '/lib/js-beautify/beautify-html.js';
 
 export const beautifyPDOM = pdomHTML => {
   let html = html_beautify( pdomHTML, {

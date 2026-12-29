@@ -16,7 +16,7 @@ export class View extends Node {
     } );
 
     model.cyclist.isPointingRightProperty.lazyLink( isPointingRight => {
-      cyclistNode.addAccessibleResponse( \`The cyclist is now pointing to the \${isPointingRight ? 'right' : 'left'}\` );
+      cyclistNode.addAccessibleContextResponse( \`The cyclist is now pointing to the \${isPointingRight ? 'right' : 'left'}\` );
     } );
 
     new Multilink( [
@@ -69,7 +69,7 @@ export class View extends Node {
       trackSize: new Dimension2( 200, 5 ),
       accessibleName: 'Acceleration',
       accessibleHelpText: 'Adjust the acceleration of the cyclist',
-      pdomCreateAriaValueText: value => \`\${toFixed( value / 2, 1 )} meters per second squared\`,
+      createAriaValueText: value => \`\${toFixed( value / 2, 1 )} meters per second squared\`,
       thumbTouchAreaYDilation: 7
     } );
     
@@ -78,7 +78,7 @@ export class View extends Node {
       listener: () => {
         model.stop();
 
-        stopButton.addAccessibleResponse( 'The cyclist has stopped' );
+        stopButton.addAccessibleContextResponse( 'The cyclist has stopped' );
       },
       accessibleName: 'Stop',
       accessibleHelpText: 'Stop all motion of the cyclist'

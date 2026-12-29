@@ -1,5 +1,5 @@
-@import url("./codemirror-5.52.2.min.css");
-@import url("./codemirror-5.52.2.monokai.min.css");
+@import url("../lib/codemirror/codemirror.css");
+@import url("../lib/codemirror/monokai.css");
 
 .exampleScene {
   position: relative;

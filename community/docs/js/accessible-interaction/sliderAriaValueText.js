@@ -15,7 +15,7 @@ export class View extends Node {
       trackSize: new Dimension2( 200, 5 ),
       accessibleName: 'Acceleration',
       accessibleHelpText: 'Adjust the acceleration of the cyclist',
-      pdomCreateAriaValueText: value => \`\${toFixed( value / 2, 1 )} meters per second squared\`
+      createAriaValueText: value => \`\${toFixed( value / 2, 1 )} meters per second squared\`
     } );
     /*END*/
     

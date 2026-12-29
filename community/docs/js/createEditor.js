@@ -1,7 +1,5 @@
-import '/lib/codemirror-5.52.2.min.js';
-import '/lib/codemirror-5.52.2.javascript.min.js';
-import '/lib/codemirror-5.52.2.xml.min.js';
-import '/lib/codemirror-5.52.2.htmlmixed.min.js';
+import '/lib/codemirror/codemirror.js';
+import '/lib/codemirror/javascript.js';
 
 // asyncRun is ( text: string ) => Promise<void>
 export const createEditor = ( initialJS, asyncRun ) => {

@@ -40,6 +40,16 @@ const display = new Display(rootNode, {
 // We'll add the automatically-created DOM element to the body.
 document.body.appendChild(display.domElement);
 
+// In an iframe, let the browser scroll the surrounding page before Scenery can cancel the wheel event.
+// Keep pinch-to-zoom and modified wheel gestures available to the pan and zoom example.
+if (window !== window.parent) {
+  window.addEventListener("wheel", event => {
+    if (!event.ctrlKey && !event.metaKey) {
+      event.stopPropagation();
+    }
+  }, { capture: true, passive: true });
+}
+
 // Attach event listeners to the DOM.
 display.initializeEvents();
 

@@ -11,9 +11,10 @@ The end result will look and behave like this:
 It is possible to tab into the controls in the view, and manipulate fully with the keyboard. It has the *interactive highlights*
 feature enabled, and provides a significant amount of information to screen reader users (as discussed below).
 
-The [accessible-interaction-demo repository](https://github.com/scenerystack/accessible-interaction-demo) contains all of
-the code for this tutorial. **The code samples below can be edited directly** (and will update the demo above each sample),
-but the repository can also be cloned and run locally, replacing src/View.ts with the code below.
+**Edit the code samples below** to update the demo above each sample. To run the tutorial locally, clone
+[SceneryStack](https://github.com/scenerystack/scenerystack) and run `npm ci` and `npm run build` at its root.
+Then open [`demos/accessible-interaction-demo`](https://github.com/scenerystack/scenerystack/tree/main/demos/accessible-interaction-demo),
+run `npm ci` and `npm start` there, and edit `src/View.ts` to see your changes in the browser.
 
 ## Setting up the View
 
@@ -54,7 +55,7 @@ Also note that the Parallel DOM will update dynamically based on the scene graph
 of the slider will be updated in the Parallel DOM as the slider is moved.
 
 This raw value is not very useful to screen readers, so we'll want to customize this. The [HSlider] mixes in the type
-[AccessibleValueHandler] (via [AccessibleSlider]), which provides `pdomCreateAriaValueText`:
+[AccessibleValueHandler] (via [AccessibleSlider]), which provides `createAriaValueText`:
 
 <iframe id="sliderAriaValueText" style="height: 270px; width: 100%; border: none;" scrolling="no" src="/demos/accessible-interaction-demo/"></iframe>
 <div id="sliderAriaValueText-info"></div>
@@ -82,7 +83,7 @@ We can add a "stop" button to the view, which will stop the cyclist when pressed
 <div id="stopButton-info"></div>
 <script type="module" src="/js/accessible-interaction/stopButton.js"></script>
 
-In addition, we can provide an alert to screen reader users when an action changes state with `addAccessibleResponse`:
+In addition, we can provide an alert to screen reader users when an action changes state with `addAccessibleContextResponse`:
 
 <iframe id="buttonAlert" style="height: 270px; width: 100%; border: none;" scrolling="no" src="/demos/accessible-interaction-demo/"></iframe>
 <div id="buttonAlert-info"></div>

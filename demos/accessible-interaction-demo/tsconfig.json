@@ -5,6 +5,9 @@
     "skipLibCheck": true,
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
+    "paths": {
+      "scenerystack/*": ["../../build/dist/prod/*"]
+    },
     "noEmit": true,
     "strict": true
   },

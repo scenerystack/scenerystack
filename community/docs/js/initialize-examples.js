@@ -1,7 +1,11 @@
 document$.subscribe( async () => {
-  // console.log( 'reloading examples' );
+  // Pages with only an iframe (such as the homepage) do not need SceneryStack in the parent document.
+  const examples = document.querySelectorAll( '.sandbox-example[data-example]' );
+  if ( examples.length === 0 ) {
+    return;
+  }
 
-  document.querySelectorAll( '.sandbox-example[data-example]' ).forEach( async div => {
+  examples.forEach( async div => {
     if ( div.dataset.initialized ) {
       return;
     }

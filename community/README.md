@@ -25,7 +25,36 @@ The built website is created on the `gh-pages` branch.
 
 This build makes heavy use of the MkDocs theme, [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/setup/). Use the "Setup" and "Reference" pages to add customized content. Many thanks to squidfunk for creating and offering up so much of the theme for all to use!
 
-## How to Make Changes
+## Preview the site with interactive examples
+
+From the SceneryStack root (the parent of `community/`), set up the site once with a Python 3.13 virtual environment active.
+
+```sh
+npm ci
+python -m pip install -r community/requirements.txt
+npm run build
+npm run generate-documentation
+```
+
+Run `npm run dev:site` with that environment active. After MkDocs finishes building, open the preview URL
+(usually `http://127.0.0.1:4173/`). Vite serves the bicycle frames directly so only the parent page connects
+to MkDocs for live reload. The first build can take a few minutes.
+
+- Edit pages, JavaScript and CSS in `community/docs/` to see changes in the browser.
+- For live edits to the bicycle itself, follow the [demo instructions](../demos/accessible-interaction-demo/README.md).
+  Restart `dev:site` to rebuild the embedded demo.
+- After changing the library, rebuild it and restart `dev:site`. Regenerate the documentation for API changes.
+
+`npm run prepare:site` runs automatically at preview startup. It copies the local bundles, editor assets and licenses
+and builds the demo. To produce static files in `community/site/`, run the following from the SceneryStack root.
+
+```sh
+npm run prepare:site
+cd community
+mkdocs build -f mkdocs.generated.yml
+```
+
+## How to make changes in the legacy `scenerystack/community` repository
 
 **Commiting to the docs branch will kick off GitHub Pages to run a deploy Action, automatically build, and push to the gh-pages branch. (see [workflow](./.github/workflows/page-deploy.yml))**
 

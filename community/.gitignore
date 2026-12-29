@@ -2,6 +2,7 @@
 /site/
 /drafts/
 /build/
+/hooks/__pycache__/
 
 # dependencies in case we use npm later
 /node_modules/
@@ -16,3 +17,7 @@
 /mkdocs.generated.yml
 /docs/reference/api/
 /docs/snippets/api-reference-snippets.md
+
+# Generated website assets
+/docs/lib/
+/docs/demos/accessible-interaction-demo/
