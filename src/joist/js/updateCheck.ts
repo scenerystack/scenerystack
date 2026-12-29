@@ -17,35 +17,44 @@ import UpdateState from './UpdateState.js';
 
 // constants
 const simName = packageJSON.name;
-const simVersion = SimVersion.parse( packageJSON.version, phet.chipper.buildTimestamp );
 const requestProtocolString = ( document.location.protocol === 'https:' ? 'https:' : 'http:' );
 const TIMEOUT_MILLISECONDS = 15000; // How many ms before we time out (set to 'offline')
 
 class UpdateCheck {
   public readonly stateProperty: EnumerationProperty<UpdateState>;
   public latestVersion: SimVersion | null; // {SimVersion|null} will be filled in by check() if applicable
-  public readonly ourVersion: SimVersion; // (joist-internal) {SimVersion} version of the sim that is running
   private readonly timeoutCallback: () => void;
   public readonly areUpdatesChecked: boolean; // Whether we actually allow checking for updates, or showing any update-related UIs.
-  public updateURL: string; // The URL to be used for "New version available" clicks
+  private latestUpdateURL: string | null; // The URL that the website gave us for the latest version, if check() has received one
   private timeoutId: number; // Valid only if `state === UpdateState.CHECKING`, the timeout ID of our timeout listener
 
   public constructor() {
 
     this.stateProperty = new EnumerationProperty( UpdateState.UNCHECKED );
     this.latestVersion = null;
-    this.ourVersion = simVersion;
+    this.latestUpdateURL = null;
     this.timeoutCallback = this.timeout.bind( this );
 
     // If it's not PhET-branded OR if it is phet-io or in the phet-app, do not check for updates
     this.areUpdatesChecked = phet.chipper.brand === 'phet' && !phet.chipper.isApp && phet.chipper.queryParameters.yotta;
 
-    this.updateURL = `${'https://phet.colorado.edu/html-sim-update' +
-                        '?simulation='}${encodeURIComponent( simName )
-    }&version=${encodeURIComponent( simVersion.toString() )
-    }&buildTimestamp=${encodeURIComponent( `${phet.chipper.buildTimestamp}` )}`;
-
     this.timeoutId = -1;
+  }
+
+  // (joist-internal) The version of the sim that is running. This module also loads in SceneryStack applications that are
+  // not simulations and have no version, so read it only when it is needed, not when the module loads.
+  // See https://github.com/phetsims/totality/issues/911
+  public get ourVersion(): SimVersion {
+    return SimVersion.parse( packageJSON.version, phet.chipper.buildTimestamp );
+  }
+
+  // The URL to be used for "New version available" clicks
+  public get updateURL(): string {
+    return this.latestUpdateURL ||
+           `${'https://phet.colorado.edu/html-sim-update' +
+              '?simulation='}${encodeURIComponent( simName )
+           }&version=${encodeURIComponent( this.ourVersion.toString() )
+           }&buildTimestamp=${encodeURIComponent( `${phet.chipper.buildTimestamp}` )}`;
   }
 
   // Clears our timeout listener.
@@ -105,9 +114,7 @@ class UpdateCheck {
             this.stateProperty.value = UpdateState.OFFLINE;
           }
           else {
-            if ( this.updateURL ) {
-              this.updateURL = data.updateURL;
-            }
+            this.latestUpdateURL = data.updateURL;
             this.latestVersion = SimVersion.parse( data.latestVersion, data.buildTimestamp );
 
             // these `state` strings come from the website service, and should be kept in sync with
