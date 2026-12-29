@@ -21,6 +21,11 @@ export default defineConfig( {
   // The project is the root, so a page's URL is its path in the project
   root: PROJECT,
   appType: 'mpa',
+
+  // The demos and templates import the built npm package, which may not exist in a source checkout.
+  optimizeDeps: {
+    entries: [ 'src/*/tests/**/*.html', 'src/*/examples/**/*.html' ]
+  },
   plugins: [
     {
       // The source imports every module with a .js extension, including the ones written in TypeScript. Vite finds

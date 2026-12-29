@@ -17,8 +17,6 @@
   <script src="../../chipper/js/browser/sim-tests/pageload-connector.js"></script>
 
   <script src="../../assert/js/assert.js"></script>
-  <script src="https://unpkg.com/lodash@4.17.4/lodash.min.js"></script>
-
 
   <style>
     html, body {
@@ -139,12 +137,14 @@
 </div>
 
 <script type="module">
-  /*eslint-disable*/ // TODO: fix lint https://github.com/phetsims/chipper/issues/1405
-  import kite from '../../../../simstack/dist/js/scenerystack/src/kite/js/main.js';
-  import dot from '../../../../simstack/dist/js/scenerystack/src/dot/js/main.js';
+  import * as _ from 'lodash-es';
+  import '../js/main.js';
+  import '../../dot/js/main.js';
 
-  window.kite = kite;
-  window.dot = dot;
+  /*eslint-disable*/ // TODO: fix lint https://github.com/phetsims/chipper/issues/1405
+
+  window.kite = phet.kite;
+  window.dot = phet.dot;
 
   console.log( 'loaded' );
 

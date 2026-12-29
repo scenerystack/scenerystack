@@ -9,9 +9,7 @@
   <!-- Before loading other things (that might error), create hooks to report errors/loads for continuous testing -->
   <script src="../../chipper/js/browser/sim-tests/pageload-connector.js"></script>
 
-  <!-- LoDash and other deps -->
   <script src="../../assert/js/assert.js"></script>
-  <script src="https://unpkg.com/lodash@4.17.4/lodash.min.js"></script>
   <script src="../../query-string-machine/js/QueryStringMachine.js"></script>
   <script src="../../chipper/js/browser/initialize-globals.js"></script>
 
@@ -104,13 +102,14 @@
 <h1>Scenery Renderer Comparison</h1>
 
 <script type="module">
-  /*eslint-disable*/ // TODO: fix lint https://github.com/phetsims/chipper/issues/1405
+  import * as _ from 'lodash-es';
+  import '../js/main.js';
+  import '../../phet-core/js/main.js';
+  import '../../dot/js/main.js';
+  import '../../kite/js/main.js';
+  import ShaderProgram from '../js/util/ShaderProgram.js';
 
-  import scenery from '../../../../simstack/dist/js/scenerystack/src/scenery/js/main.js';
-  import phetCore from '../../../../simstack/dist/js/scenerystack/src/phet-core/js/main.js';
-  import dot from '../../../../simstack/dist/js/scenerystack/src/dot/js/main.js';
-  import kite from '../../../../simstack/dist/js/scenerystack/src/kite/js/main.js';
-  import ShaderProgram from '../../../../simstack/dist/js/scenerystack/src/scenery/js/util/ShaderProgram.js';
+  /*eslint-disable*/ // TODO: fix lint https://github.com/phetsims/chipper/issues/1405
 
   var scratchFloatArray = new Float32Array( 9 );
 

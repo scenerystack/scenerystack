@@ -9,10 +9,10 @@
 
   <title>EventTimer test</title>
 
-  <script src="https://unpkg.com/lodash@4.17.4/lodash.js"></script>
+  <script>
+    window.phet = window.phet || {};
+  </script>
   <script src="../../assert/js/assert.js"></script>
-
-
 </head>
 <body>
 <p>
@@ -20,9 +20,12 @@
   Middle: using UniformEventModel (uniformly random period between events)<br>
   Bottom: using PoissonEventModel (poisson process, exponential distribution between events)
 </p>
-<!-- eslint-disable --> <!--TODO: fix lint https://github.com/phetsims/chipper/issues/1405-->
 
 <script type="module">
+  import '../js/main.js';
+
+  /*eslint-disable*/ // TODO: fix lint https://github.com/phetsims/chipper/issues/1405
+
   /*---------------------------------------------------------------------------*
    * window.requestAnimationFrame polyfill, by Erik Moller (http://my.opera.com/emoller/blog/2011/12/20/requestanimationframe-for-smart-er-animating)
    * referenced by initial Paul Irish article at http://paulirish.com/2011/requestanimationframe-for-smart-animating/
@@ -51,9 +54,7 @@
     };
   }
 
-  import phetCore from '../../../../simstack/dist/js/scenerystack/src/phet-core/js/main.js';
-
-  window.phetCore = phetCore;
+  window.phetCore = phet.phetCore;
 
   var width = 512;
   var height = 256;

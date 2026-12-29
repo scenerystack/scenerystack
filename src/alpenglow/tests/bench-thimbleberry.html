@@ -1,17 +1,7 @@
 <!DOCTYPE html>
 <html>
-<!--
-  KNOWN BROKEN IN A STANDALONE SCENERYSTACK CHECKOUT, see https://github.com/phetsims/totality/issues/880
-
-  This page uses parts of alpenglow that the published package does not export, so it loads modules that the
-  simstack build tools transpile. It works only inside the totality monorepo with the simstack development server
-  running. The lint exemption below is for those imports.
-  It needs to be reworked to load SceneryStack source or a build of it directly.
--->
 <head>
-<!--  at alpenglow root, `npx vite serve ..`-->
-<!--  `open -a "Google Chrome Canary" --args --enable-dawn-features=allow_unsafe_apis --enable-webgpu-developer-features --disable-dawn-features=timestamp_quantization` -->
-<!--  go to http://localhost:5173/alpenglow/tests/bench-thimbleberry.html -->
+<!-- Run npm run playgrounds from scenerystack. See ../README.md for WebGPU flags. -->
   <meta charset="utf-8"/>
   <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -25,11 +15,7 @@
   <!-- Before loading other things (that might error), create hooks to report errors/loads for continuous testing -->
   <script src="../../chipper/js/browser/sim-tests/pageload-connector.js"></script>
 
-  <script src="https://unpkg.com/lodash@4.17.4/lodash.min.js"></script>
-
   <script src="../../assert/js/assert.js"></script>
-  <script src="../../../node_modules/paper/dist/paper-full.js"></script>
-  <script src="../../../node_modules/text-encoder-lite/text-encoder-lite.js"></script>
 
   <script type="text/javascript">
     window.assertions.enableAssert();
@@ -39,35 +25,20 @@
 <body>
 
 <script type="module">
-  // This page loads transpiled code from the simstack project's dist/, so it only works inside totality. See https://github.com/phetsims/totality/issues/880
-  /* eslint-disable phet/no-import-outside-scenerystack */
-  import '../../../../simstack/dist/js/scenerystack/src/scenery/js/main.js';
-  import '../../../../simstack/dist/js/scenerystack/src/alpenglow/js/main.js';
-  import '../../../../simstack/dist/js/scenerystack/src/phet-core/js/main.js';
-  import '../../../../simstack/dist/js/scenerystack/src/axon/js/main.js';
-  import '../../../../simstack/dist/js/scenerystack/src/dot/js/main.js';
-  import '../../../../simstack/dist/js/scenerystack/src/kite/js/main.js';
-  import '../../../../simstack/dist/js/scenerystack/src/utterance-queue/js/main.js';
-  import { // eslint-disable-line phet/single-line-import
-    benchRunner,
-    gpuTiming
-  } from 'thimbleberry';
-  import { // eslint-disable-line phet/single-line-import
-    BufferArraySlot,
-    getArrayType,
-    RadixSortModule,
-    BufferLogger,
-    Executor,
-    u32S,
-    U32Order,
-    Routine,
-    Procedure,
-    DeviceContext
-  } from '../../../../simstack/dist/js/scenerystack/src/alpenglow/js/imports.js';
+  import { range } from 'lodash-es';
+  import { benchRunner, gpuTiming } from 'thimbleberry';
+  import Random from '../../dot/js/Random.js';
+  import { BufferArraySlot } from '../js/webgpu/compute/BufferArraySlot.js';
+  import { BufferLogger } from '../js/webgpu/compute/BufferLogger.js';
+  import { getArrayType, U32Order } from '../js/webgpu/compute/ConcreteType.js';
+  import { DeviceContext } from '../js/webgpu/compute/DeviceContext.js';
+  import { Executor } from '../js/webgpu/compute/Executor.js';
+  import { Procedure } from '../js/webgpu/compute/Procedure.js';
+  import { Routine } from '../js/webgpu/compute/Routine.js';
+  import { RadixSortModule } from '../js/webgpu/modules/gpu/RadixSortModule.js';
+  import { u32S } from '../js/webgpu/wgsl/WGSLString.js';
 
-  console.log( 'loaded' );
-
-  const random = new phet.dot.Random();
+  const random = new Random();
 
   const getRadixSort = async ( device, numbers, options ) => {
     const separateComputePasses = options.separateComputePasses;
@@ -151,7 +122,7 @@
 
   ( async () => {
     const inputSize = 4000;
-    const uintNumbers = new Uint32Array( _.range( 0, inputSize ).map( () => random.nextInt( 0, 100 ) ) );
+    const uintNumbers = new Uint32Array( range( 0, inputSize ).map( () => random.nextInt( 0, 100 ) ) );
 
     await benchRunner( [
       // separate/combine true+false, false+false, false+true

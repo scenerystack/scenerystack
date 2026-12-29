@@ -15,8 +15,6 @@
   <!-- Before loading other things (that might error), create hooks to report errors/loads for continuous testing -->
   <script src="../../chipper/js/browser/sim-tests/pageload-connector.js"></script>
 
-  <script src="https://unpkg.com/lodash@4.17.4/lodash.min.js"></script>
-
   <script src="../../assert/js/assert.js"></script>
 
   <script type="text/javascript">
@@ -31,16 +29,14 @@
 <body>
 
 <script type="module">
-  // This page loads transpiled code from the simstack project's dist/, so it only works inside totality. See https://github.com/phetsims/totality/issues/880
-  /* eslint-disable phet/no-import-outside-scenerystack */
 
-import Node from '../../../../simstack/dist/js/scenerystack/src/scenery/js/nodes/Node.js';
-import HBox from '../../../../simstack/dist/js/scenerystack/src/scenery/js/layout/nodes/HBox.js';
-import Rectangle from '../../../../simstack/dist/js/scenerystack/src/scenery/js/nodes/Rectangle.js';
-import Text from '../../../../simstack/dist/js/scenerystack/src/scenery/js/nodes/Text.js';
-import Display from '../../../../simstack/dist/js/scenerystack/src/scenery/js/display/Display.js';
-import Grayscale from '../../../../simstack/dist/js/scenerystack/src/scenery/js/filters/Grayscale.js';
-import LinearGradient from '../../../../simstack/dist/js/scenerystack/src/scenery/js/util/LinearGradient.js';
+import Node from '../js/nodes/Node.js';
+import HBox from '../js/layout/nodes/HBox.js';
+import Rectangle from '../js/nodes/Rectangle.js';
+import Text from '../js/nodes/Text.js';
+import Display from '../js/display/Display.js';
+import Grayscale from '../js/filters/Grayscale.js';
+import LinearGradient from '../js/util/LinearGradient.js';
 
 const scene = new Node();
 const display = new Display( scene, {

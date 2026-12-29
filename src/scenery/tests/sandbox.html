@@ -10,20 +10,11 @@
   <!-- Before loading other things (that might error), create hooks to report errors/loads for continuous testing -->
   <script src="../../chipper/js/browser/sim-tests/pageload-connector.js"></script>
 
-  <script src="https://unpkg.com/lodash@4.17.4/lodash.min.js"></script>
-
   <script src="../../assert/js/assert.js"></script>
   <script src="../../../node_modules/paper/dist/paper-full.js"></script>
   <script src="../../../node_modules/text-encoder-lite/text-encoder-lite.js"></script>
   <script src="../../../node_modules/file-saver/dist/FileSaver.js"></script>
   <script src="../../query-string-machine/js/QueryStringMachine.js"></script>
-
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.52.2/codemirror.min.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.52.2/theme/monokai.min.css">
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.52.2/codemirror.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.52.2/mode/javascript/javascript.min.js"></script>
-
 
   <script type="text/javascript">
     window.assertions.enableAssert();
@@ -39,7 +30,7 @@
       padding: 0;
     }
 
-    .CodeMirror {
+    #code .CodeMirror {
       height: auto;
       border-radius: 5px;
     }
@@ -50,6 +41,7 @@
 
     #errors {
       border: 1px solid red;
+      white-space: pre-wrap;
     }
 
     #main {
@@ -62,7 +54,7 @@
 <body>
 
 <script>
-  /*eslint-disable*/ // TODO: fix lint https://github.com/phetsims/chipper/issues/1405
+  /* eslint-disable quotes, quote-props */
   window.phet = window.phet || {};
   window.phet.chipper = window.phet.chipper || {};
   window.phet.chipper.packageObject =
@@ -76,23 +68,25 @@
   window.phet.chipper.stringRepos = [
     {
       "repo": "joist",
+      "location": "src/joist",
       "requirejsNamespace": "JOIST"
     },
     {
       "repo": "scenery-phet",
+      "location": "src/scenery-phet",
       "requirejsNamespace": "SCENERY_PHET"
     },
     {
       "repo": "sun",
+      "location": "src/sun",
       "requirejsNamespace": "SUN"
     },
     {
       "repo": "tambo",
+      "location": "src/tambo",
       "requirejsNamespace": "TAMBO"
     }
   ];
-
-  window.phet.chipper.stringPath = '../';
 
   phet.chipper.locale = 'en';
 
@@ -103,13 +97,19 @@
 <script src="../../chipper/js/browser/load-unbuilt-strings.js"></script>
 
 <script type="module">
+  import CodeMirror from 'codemirror';
+  import 'codemirror/mode/javascript/javascript.js';
+  import 'codemirror/lib/codemirror.css';
+  import 'codemirror/theme/monokai.css';
+  import * as _ from 'lodash-es';
+  import '../js/main.js';
+  import '../../phet-core/js/main.js';
+  import '../../axon/js/main.js';
+  import '../../dot/js/main.js';
+  import '../../kite/js/main.js';
+  import '../../utterance-queue/js/main.js';
+
   /*eslint-disable*/ // TODO: fix lint https://github.com/phetsims/chipper/issues/1405
-  import scenery from '../../../../simstack/dist/js/scenerystack/src/scenery/js/main.js';
-  import phetCore from '../../../../simstack/dist/js/scenerystack/src/phet-core/js/main.js';
-  import axon from '../../../../simstack/dist/js/scenerystack/src/axon/js/main.js';
-  import dot from '../../../../simstack/dist/js/scenerystack/src/dot/js/main.js';
-  import kite from '../../../../simstack/dist/js/scenerystack/src/kite/js/main.js';
-  import utteranceQueue from '../../../../simstack/dist/js/scenerystack/src/utterance-queue/js/main.js';
 
   const options = QueryStringMachine.getAll( {
     script: {
@@ -164,6 +164,7 @@
     document.getElementById( 'run' ).style.display = 'none';
   }
 
+  window._ = _;
   _.extend( window, phet.utteranceQueue );
   _.extend( window, phet.phetCore );
   _.extend( window, phet.axon );
@@ -171,12 +172,12 @@
   _.extend( window, phet.kite );
   _.extend( window, phet.scenery );
 
-  window.scenery = scenery;
-  window.kite = kite;
-  window.dot = dot;
-  window.phetCore = phetCore;
-  window.axon = axon;
-  window.utteranceQueue = utteranceQueue;
+  window.scenery = phet.scenery;
+  window.kite = phet.kite;
+  window.dot = phet.dot;
+  window.phetCore = phet.phetCore;
+  window.axon = phet.axon;
+  window.utteranceQueue = phet.utteranceQueue;
 
   console.log( 'loaded' );
 
@@ -231,6 +232,9 @@
   display._domElement.id = 'display';
   displayContainerElement.appendChild( display._domElement );
 
+  // Use the same source URL as static imports so each module registers only once.
+  const modules = import.meta.glob( '../../*/js/**/*.{js,ts,tsx}' );
+
   window.run = async () => {
     const oldChildren = scene.children;
     scene.removeAllChildren();
@@ -243,13 +247,19 @@
     try {
       const attemptImports = async jsString => {
         for ( const line of jsString.split( /\r?\n/ ).map( line => line.trim() ).filter( line => line.startsWith( '// import ' ) ) ) {
-          const importItem = line.replace( '// import ', '' );
 
-          const bits = importItem.split( '/' );
-          const name = bits[ bits.length - 1 ];
+          // Accept paths such as dot/js/Vector2 and the project-prefixed paths in existing snippets.
+          const importItem = line.replace( '// import ', '' ).replace( /^scenerystack\/src\//, '' );
+
+          const name = importItem.split( '/' ).pop();
+          const path = `../../${importItem}`;
+          const load = modules[ `${path}.js` ] || modules[ `${path}.ts` ] || modules[ `${path}.tsx` ];
+          if ( !load ) {
+            throw new Error( `Unknown module: ${importItem}` );
+          }
 
           phetCore.asyncLoader?.reset();
-          window[ name ] = ( await import( `../../../../simstack/dist/js/${importItem}.js` ) ).default;
+          window[ name ] = ( await load() ).default;
         }
       };
       await attemptImports( js );
@@ -259,7 +269,7 @@
 
       const dataURI = `data:text/javascript;base64,${btoa( code )}`;
 
-      await import( dataURI );
+      await import( /* @vite-ignore */ dataURI );
 
       // On success
       window.history.pushState( '', '', `?script=${encodeURIComponent( js )}` );
@@ -271,7 +281,7 @@
       scene.opacity = 0.5;
 
       errorsContainerElement.style.display = 'block';
-      errorsContainerElement.innerHTML = `<pre>${e}</pre>`;
+      errorsContainerElement.textContent = e;
     }
   };
 

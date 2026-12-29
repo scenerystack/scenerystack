@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<!-- Copyright 2026, University of Colorado Boulder -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SceneryStack playgrounds</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --accent-color: light-dark(#1668b8, #7cbcff);
+      --border-color: light-dark(#dde2e8, #343a42);
+      --page-background: light-dark(#f5f7f9, #16191d);
+      --control-background: light-dark(white, #1f2328);
+    }
+
+    body {
+      margin: auto;
+      max-width: 1200px;
+      padding: 24px;
+      font: 16px/1.5 system-ui;
+      background: var(--page-background);
+    }
+
+    h1, p {
+      margin: 0 0 8px;
+    }
+
+    a {
+      color: var(--accent-color);
+    }
+
+    /* The filter input and the page links share one look. */
+    #filter-input, #page-list a {
+      padding: 12px 16px;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      background: var(--control-background);
+    }
+
+    #filter-input {
+      width: 100%;
+      font: inherit;
+      margin: 12px 0;
+    }
+
+    #page-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+      gap: 10px;
+    }
+
+    #page-list a {
+      text-decoration: none;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    #page-list a:hover, #page-list a:focus {
+      border-color: var(--accent-color);
+      text-decoration: underline;
+    }
+
+    .page-description {
+      display: block;
+      font-weight: 400;
+      color: CanvasText;
+    }
+  </style>
+</head>
+<body>
+<h1>SceneryStack playgrounds</h1>
+<p>Try code in the <a href="/src/scenery/tests/sandbox.html">Scenery sandbox</a> or open a playground to explore its
+  library in the developer console.</p>
+<form id="filter-form" role="search">
+  <input id="filter-input" type="search" aria-label="Filter pages"
+         placeholder="Filter by library or page, then press Enter" autofocus>
+</form>
+<main id="page-list"></main>
+<p id="no-matches-message" hidden>No matching pages.</p>
+<script type="module">
+
+  /**
+   * The home page of the playgrounds server. Lists every example and test page in the libraries, with a filter. The
+   * filter is kept in the URL, so a filtered list can be bookmarked or shared.
+   *
+   * @author Sam Reid (PhET Interactive Simulations)
+   */
+
+  // The query parameter that holds the filter text
+  const FILTER_QUERY_PARAMETER = 'filter';
+
+  // Matches the page links that the filter has not hidden
+  const VISIBLE_LINK_SELECTOR = 'a:not([hidden])';
+
+  // Descriptions for pages that need more than their library and directory, keyed by page path
+  const DESCRIPTION_OVERRIDES = {
+    '/src/alpenglow/tests/bench-thimbleberry.html': 'alpenglow · WebGPU · console output'
+  };
+
+  const filterForm = document.getElementById( 'filter-form' );
+  const filterInput = document.getElementById( 'filter-input' );
+  const pageList = document.getElementById( 'page-list' );
+  const noMatchesMessage = document.getElementById( 'no-matches-message' );
+
+  // Vite resolves this pattern when it serves the page, so it has to be a literal. Only the paths are used.
+  const pagePaths = Object.keys( import.meta.glob( '/src/*/{examples,tests}/**/*.html' ) );
+
+  /**
+   * Returns the rank of a page in the list, where a lower rank comes first: playgrounds, then examples, then tests.
+   */
+  const getSortRank = pagePath => {
+    if ( pagePath.endsWith( '/playground.html' ) ) {
+      return 0;
+    }
+    return pagePath.includes( '/examples/' ) ? 1 : 2;
+  };
+
+  /**
+   * Creates the link to one page, with its description below its name.
+   */
+  const createPageLink = pagePath => {
+
+    // A page path is /src/{library}/{examples|tests}/{name}.html, where the name may include subdirectories.
+    const [ library, directory, ...nameParts ] = pagePath.replace( /^\/src\//, '' ).replace( /\.html$/, '' ).split( '/' );
+    const name = nameParts.join( '/' );
+
+    const link = document.createElement( 'a' );
+    link.href = pagePath;
+    link.textContent = name === 'playground' ? `${library} playground` : name;
+
+    const description = document.createElement( 'small' );
+    description.className = 'page-description';
+    description.textContent = DESCRIPTION_OVERRIDES[ pagePath ] || `${library} · ${directory}`;
+    link.appendChild( description );
+
+    return link;
+  };
+
+  /**
+   * Shows the links whose path contains every word of the filter, and records the filter in the URL.
+   */
+  const updateFilter = () => {
+    const filter = filterInput.value;
+    const words = filter.toLowerCase().trim().split( /\s+/ );
+
+    for ( const link of pageList.children ) {
+      const pagePath = link.pathname.toLowerCase();
+      link.hidden = !words.every( word => pagePath.includes( word ) );
+    }
+    noMatchesMessage.hidden = !!pageList.querySelector( VISIBLE_LINK_SELECTOR );
+
+    // Replace the history entry instead of adding one, so that Back leaves the page instead of undoing a keystroke.
+    const query = filter ? `?${new URLSearchParams( { [ FILTER_QUERY_PARAMETER ]: filter } )}` : '';
+    history.replaceState( null, '', location.pathname + query );
+  };
+
+  pagePaths.sort( ( a, b ) => getSortRank( a ) - getSortRank( b ) || a.localeCompare( b ) );
+  pageList.replaceChildren( ...pagePaths.map( createPageLink ) );
+
+  filterInput.value = new URLSearchParams( location.search ).get( FILTER_QUERY_PARAMETER ) || '';
+  filterInput.addEventListener( 'input', updateFilter );
+
+  // Enter opens the first page that matches.
+  filterForm.addEventListener( 'submit', event => {
+    event.preventDefault();
+    pageList.querySelector( VISIBLE_LINK_SELECTOR )?.click();
+  } );
+
+  updateFilter();
+</script>
+</body>
+</html>

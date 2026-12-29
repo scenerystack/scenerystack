@@ -10,9 +10,10 @@ Test for https://github.com/phetsims/scenery/issues/644
 
   <title>Scenery Playground</title>
 
+  <script>
+    window.phet = window.phet || {};
+  </script>
   <script src="../../assert/js/assert.js"></script>
-  <script src="https://unpkg.com/lodash@4.17.4/lodash.min.js"></script>
-
   <script type="text/javascript">
     window.assertions.enableAssert();
   </script>
@@ -21,18 +22,20 @@ Test for https://github.com/phetsims/scenery/issues/644
 <body>
 
 <script type="module">
-  /*eslint-disable*/ // TODO: fix lint https://github.com/phetsims/chipper/issues/1405
-  import scenery from '../../../../simstack/dist/js/scenerystack/src/scenery/js/main.js';
-  import phetCore from '../../../../simstack/dist/js/scenerystack/src/phet-core/js/main.js';
-  import axon from '../../../../simstack/dist/js/scenerystack/src/axon/js/main.js';
-  import dot from '../../../../simstack/dist/js/scenerystack/src/dot/js/main.js';
-  import kite from '../../../../simstack/dist/js/scenerystack/src/kite/js/main.js';
+  import * as _ from 'lodash-es';
+  import '../js/main.js';
+  import '../../phet-core/js/main.js';
+  import '../../axon/js/main.js';
+  import '../../dot/js/main.js';
+  import '../../kite/js/main.js';
 
-  window.scenery = scenery;
-  window.kite = kite;
-  window.dot = dot;
-  window.phetCore = phetCore;
-  window.axon = axon;
+  /*eslint-disable*/ // TODO: fix lint https://github.com/phetsims/chipper/issues/1405
+
+  window.scenery = phet.scenery;
+  window.kite = phet.kite;
+  window.dot = phet.dot;
+  window.phetCore = phet.phetCore;
+  window.axon = phet.axon;
 
   window.scene = new scenery.Node();
 

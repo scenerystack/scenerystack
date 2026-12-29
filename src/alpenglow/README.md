@@ -20,11 +20,11 @@ Serve the SceneryStack `src/` directory, or a directory above it, with any stati
 ### Running (experimental) Thimbleberry WGSL benchmarks
 
 ```sh
-# Go to the alpenglow directory
-cd ../alpenglow
+# From the SceneryStack project root, after npm ci
+npm run playgrounds
 
 # (on macOS) open Chrome with the appropriate flags
 open -a "Google Chrome Canary" --args --enable-dawn-features=allow_unsafe_apis --enable-webgpu-developer-features --disable-dawn-features=timestamp_quantization
 
-# browse to http://localhost:5173/alpenglow/tests/bench-thimbleberry.html
+# browse to http://localhost:5173/src/alpenglow/tests/bench-thimbleberry.html
 ```
