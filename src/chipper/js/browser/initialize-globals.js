@@ -922,21 +922,6 @@
     },
 
     /**
-     * Indicates whether or not vibration is enabled, and which paradigm is enabled for testing. There
-     * are several "paradigms", which are different vibration output designs.  For temporary use
-     * while we investigate use of this feature. In the long run there will probably be only
-     * one design and it can be enabled/disabled with something more like `supportsVibration`.
-     *
-     * These are numbered, but type is string so default can be null, where all vibration is disabled.
-     *
-     * Used internally, though links are shared with collaborators and possibly in paper publications.
-     */
-    vibrationParadigm: {
-      type: 'string',
-      defaultValue: null
-    },
-
-    /**
      * Only relevant when the sim supports the Voicing feature. If true, Voicing object responses
      * are enabled by default.
      *

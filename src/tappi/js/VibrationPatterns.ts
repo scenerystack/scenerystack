@@ -7,9 +7,6 @@
  * @author Jesse Greenberg
  */
 
-import stepTimer from '../../axon/js/stepTimer.js';
-import VibrationManageriOS from './VibrationManageriOS.js';
-
 const VibrationPatterns = {
 
   // frequency patterns
@@ -34,22 +31,7 @@ const VibrationPatterns = {
   FLUTTER: [ 10, 10, 10, 10, 10, 20, 10, 20, 10, 20, 10, 20, 10, 20, 10, 50, 10, 50, 10, 50, 10, 50, 10, 50, 10, 70, 10, 70, 10, 70, 10 ],
   SLOW_DOWN: [ 70, 300, 70, 400, 100, 500, 200, 500 ],
   HEARTBEAT: [ 100, 100, 150, 1000 ],
-  QUICK_HEARTBEAT: [ 50, 50, 100, 700 ],
-
-  /**
-   * Request three rapid transient vibrations to indicate a successful UI interaction.
-   */
-  interactionSuccess: ( vibrationManager: VibrationManageriOS ): void => {
-    const resetVibrationInterval = 150; // ms
-    vibrationManager.vibrateTransient();
-    stepTimer.setTimeout( () => {
-      vibrationManager.vibrateTransient();
-
-      stepTimer.setTimeout( () => {
-        vibrationManager.vibrateTransient();
-      }, resetVibrationInterval );
-    }, resetVibrationInterval );
-  }
+  QUICK_HEARTBEAT: [ 50, 50, 100, 700 ]
 };
 
 export default VibrationPatterns;

@@ -2274,13 +2274,8 @@ export { default as ValueIO } from './tandem/js/types/ValueIO.js';
 export { default as VoidIO } from './tandem/js/types/VoidIO.js';
 
 // tappi
-export { default as ContinuousPatternVibrationController } from './tappi/js/ContinuousPatternVibrationController.js';
-export type { ContinuousPatternVibrationControllerOptions } from './tappi/js/ContinuousPatternVibrationController.js';
 export { default as TappiStrings } from './tappi/js/TappiStrings.js';
 export { default as VibrationPatterns } from './tappi/js/VibrationPatterns.js';
-export { default as VibrationTestEvent } from './tappi/js/tracking/VibrationTestEvent.js';
-export { default as VibrationTestEventRecorder } from './tappi/js/tracking/VibrationTestEventRecorder.js';
-export { default as VibrationTestInputListener } from './tappi/js/tracking/VibrationTestInputListener.js';
 export { Intensity, default as vibrationManager } from './tappi/js/vibrationManager.js';
 export { default as VibrationIndicator } from './tappi/js/view/VibrationIndicator.js';
 

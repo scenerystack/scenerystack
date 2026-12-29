@@ -12,6 +12,7 @@
 - **Breaking:** The `Locale` type is now an alias for `string` instead of a union of locale codes, and it is exported from `scenerystack/perennial` instead of `scenerystack/joist`. `PerennialLocale` is removed; use `Locale`.
 - **Breaking:** `PerennialStringMap` renamed to `FlatStringMap`.
 - **Breaking:** `PerennialSim` renamed to `SimName`.
+- **Breaking:** Removed deprecated code from `scenerystack/tappi`: `ContinuousPatternVibrationController`, `VibrationTestEvent`, `VibrationTestEventRecorder`, `VibrationTestInputListener` and `VibrationPatterns.interactionSuccess`, with the `vibrationParadigm` query parameter.
 - **Breaking:** The options and methods of `AccessibleValueHandler`, used by sliders and number spinners, lose their `pdom` prefix:
     - `pdomCreateAriaValueText` renamed to `createAriaValueText`
     - `pdomCreateContextResponseAlert` renamed to `createContextResponseAlert`
