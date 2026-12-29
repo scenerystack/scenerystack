@@ -12,17 +12,14 @@ Find important information about integrating accessibility into your SceneryStac
 
 Component-level accessibility information can be found within [`sun` UI components](https://github.com/phetsims/sun/tree/main/doc)). Much, but not all, of this is organized within the in-progress [PhET Style Guide, Binder :fontawesome-solid-arrow-up-right-from-square:](https://phetsims.github.io/binder/).
 
-### Helpful PhET Resources for Creating Accessible Features
-
-The following resources were created for use when implementing accessibility and Inclusive Features in PhET Interactive Simulations **but contain useful information for anyone looking to create similar features.**
+### Guides
 
 <div class="grid cards" markdown>
 
-- [Dynamic String Layout](../info-sync/dynamic-string-layout-quickstart.md)
-- [Interactive Highlights](../info-sync/interactive-highlights-quickstart-guide.md)
-- [Interactive Description for Screen Readers](../info-sync/interactive-description-technical-guide.md)
-- [Accessible Preferences Guidelines](../info-sync/accessible-preferences-quickstart-guide.md)
-- [Alternative Input](../info-sync/alternative-input-quickstart-guide.md)
+- [Keyboard Input](keyboard-input.md)
+- [Screen Reader Descriptions](screen-reader-descriptions.md)
+- [Highlights](highlights.md)
+- [Dynamic Text Layout](../learn/dynamic-text-layout.md)
 
 </div>
 

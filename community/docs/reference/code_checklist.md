@@ -303,7 +303,7 @@ various features, not all are always include. Ignore sections that do not apply.
 
 * [ ] Does the sim pass an accessibility fuzz test? (run with query parameters `fuzzBoard&ea`)
 * [ ] Does the sim use `ScreenView.pdomPlayAreaNode.pdomOrder` and `Screenview.pdomControlAreaNode.pdomOrder` to control
-  the traversal order and categorize Nodes in the PDOM? See alternative-input-quickstart-guide.md for more information.
+  the traversal order and categorize Nodes in the PDOM? See [Keyboard Input](../accessibility/keyboard-input.md) for more information.
 * [ ] Does this sim use specific keyboard shortcuts that overlap with global shortcuts? This includes the use of
   modifier keys like in <https://github.com/phetsims/ratio-and-proportion/issues/287>. **NOTE: There is currently no list
   of global shortcuts, and therefore no way to complete this checklist item.
@@ -314,7 +314,7 @@ various features, not all are always include. Ignore sections that do not apply.
 * [ ] Run the entire built sim HTML file through an [HTML validator](https://validator.w3.org/nu/#textarea), does the
   HTML pass?
 * [ ] If applicable, are good design patterns used for interactive description,
-  see [interactive-description-technical-guide.md](../info-sync/interactive_description_technical_guide.md)
+  see [Screen Reader Descriptions](../accessibility/screen-reader-descriptions.md)
 * [ ] Does resetting the simulation also reset the entire PDOM?
 * [ ] Make sure accessibility strings aren't being adjusted with ascii specific javascript methods like `toUpperCase()`.
   Remember that one day these strings will be translatable

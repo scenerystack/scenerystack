@@ -513,5 +513,4 @@ Mouse Highlighting is handled by the **`InteractiveHighlighting.js`** trait, whi
 
 ## Other Guides
 
-See our [Accessibility Guides](https://scenerystack.org/accessibility/a11y_guides/) for more information on accessibility in Scenery.
-This contains information from the [PhET Accessibility Team](https://phet.colorado.edu/en/about/accessibility), and may be relevant to your work.
+See our [Accessibility Guides](../accessibility/a11y_guides.md) for more information on accessibility in Scenery.

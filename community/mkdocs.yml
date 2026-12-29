@@ -169,6 +169,7 @@ nav:
     - Guides:
       - Scenery Basics: learn/scenery-basics.md
       - Scenery Layout: learn/scenery-layout.md
+      - Dynamic Text Layout: learn/dynamic-text-layout.md
       - Scenery Input: learn/scenery-input.md
       - Scenery Accessibility: learn/scenery-accessibility.md
       - Emitters and Properties: learn/emitters-and-properties.md
@@ -179,6 +180,11 @@ nav:
 #      - Best Practices: learn/best-practices.md
       - Modifying SceneryStack: learn/modifying-scenerystack.md
       - UI Components: learn/ui-components.md
+    - Accessibility:
+      - Accessibility Resources: accessibility/a11y_guides.md
+      - Keyboard Input: accessibility/keyboard-input.md
+      - Screen Reader Descriptions: accessibility/screen-reader-descriptions.md
+      - Highlights: accessibility/highlights.md
     - Tutorials:
       - Accessible Interaction: learn/tutorials/accessible-interaction.md
       # - Creating an Interactive Figure: learn/tutorials/creating-an-interactive-figure.md
@@ -196,7 +202,6 @@ nav:
 ### AUTO-GENERATE BELOW
 ### AUTO-GENERATE ABOVE
     - Software Design Patterns: info-sync/software-design-patterns.md
-    - Accessibility Resources: accessibility/a11y_guides.md
     - Libraries: reference/scenerystack_list.md
     - Scenery Implementation Notes: reference/scenery-implementation-notes.md
   - Community:
