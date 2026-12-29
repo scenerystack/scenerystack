@@ -1,7 +1,16 @@
 # SceneryStack Tests
 
-This will point to a local `file:../scenerystack` installation of SceneryStack, and will test some of the features not used by demos.
+These browser tests exercise the local SceneryStack package, including imports in a web worker.
 
-Use `npx vite` to run the tests locally.
+From the SceneryStack root, build the package before installing the tests so npm can link to `build/`.
 
-It will both print out console output on tests, but also allow hooks for perennial's `npm run scenerystack-test`.
+```sh
+npm ci
+npm run build
+cd tests
+npm ci
+npm start
+```
+
+Open the URL printed by Vite and check the QUnit results. Rebuild the package from the root after changing library
+source. To check the production bundle, run `npm run build` and then `npx vite preview` in `tests/`.

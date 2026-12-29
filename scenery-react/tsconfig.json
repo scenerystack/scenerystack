@@ -18,6 +18,7 @@
     /* Allow accessing UMD globals from modules. */
     "allowUmdGlobalAccess": true,
 
+    "noEmit": false,
     "emitDeclarationOnly": false,
 
     "jsx": "react",

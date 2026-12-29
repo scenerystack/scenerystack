@@ -4,10 +4,23 @@ An example of a simple SceneryStack simulation. Supports both Vite and Parcel fo
 
 ## Getting Started
 
-1. Clone this repository
-2. Run `npm install`
-3. Run `npm run vite-dev` or `npm run parcel-dev` to start the development server.
-4. Open your browser to `http://localhost:5174` or `http://localhost:1234` respectively to see the running simulation.
+From `demos/demo-sim/`, run `npm ci` to install the published SceneryStack package and the demo's tools.
+Run `npm run vite-dev` or `npm run parcel-dev` and open the URL printed by the development server.
+
+## Trying a local SceneryStack build
+
+From the SceneryStack root, run `npm ci` and `npm run build`. Then run these commands to try the local package
+without changing the demo's manifest or lockfile.
+
+```sh
+cd demos/demo-sim
+npm ci
+npm install --no-save ../../build
+npm run vite-dev
+```
+
+Rebuild SceneryStack after changing the library source. Run `npm ci` in the demo directory to switch back to the
+published package.
 
 ## Building
 
