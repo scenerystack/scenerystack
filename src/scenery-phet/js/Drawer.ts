@@ -15,7 +15,10 @@ import Shape from '../../kite/js/Shape.js';
 import InstanceRegistry from '../../phet-core/js/documentation/InstanceRegistry.js';
 import optionize, { combineOptions } from '../../phet-core/js/optionize.js';
 import StrictOmit from '../../phet-core/js/types/StrictOmit.js';
+import affirm from '../../perennial-alias/js/browser-and-node/affirm.js';
 import { PDOMValueType } from '../../scenery/js/accessibility/pdom/ParallelDOM.js';
+import PDOMPeer from '../../scenery/js/accessibility/pdom/PDOMPeer.js';
+import PDOMUtils from '../../scenery/js/accessibility/pdom/PDOMUtils.js';
 import InteractiveHighlightingPath, { InteractiveHighlightingPathOptions } from '../../scenery/js/accessibility/voicing/nodes/InteractiveHighlightingPath.js';
 import PressListener from '../../scenery/js/listeners/PressListener.js';
 import Node, { NodeOptions } from '../../scenery/js/nodes/Node.js';
@@ -62,6 +65,12 @@ type SelfOptions = {
 
   // The handle's help text while the drawer is closed, saying what opening it shows. Requires handleAccessibleName.
   handleAccessibleHelpTextClosed?: PDOMValueType;
+
+  // !null: the handle's button sits inside a heading of this level (1-6) in the PDOM, like the button of an
+  // AccordionBox, and the contents are a region labeled by the button. Requires handleAccessibleName. Use this instead
+  // of accessibleHeading, which adds a separate heading that repeats the button's name. accessibleHeading cannot wrap the
+  // button, because scenery does not support a heading with children.
+  handleHeadingLevel?: number | null;
 
   // sounds played when the user opens or closes the drawer with its handle, but not when openProperty is set otherwise
   openedSoundPlayer?: TSoundPlayer;
@@ -135,6 +144,7 @@ export default class Drawer extends Node {
       handleNodeOptions: {},
       handleAccessibleName: null,
       handleAccessibleHelpTextClosed: null,
+      handleHeadingLevel: null,
       openedSoundPlayer: nullSoundPlayer,
       closedSoundPlayer: nullSoundPlayer,
       grippyDotRadius: 1,
@@ -155,6 +165,11 @@ export default class Drawer extends Node {
       // NodeOptions
       tandem: Tandem.OPTIONAL
     }, provideOptions );
+
+    if ( options.handleHeadingLevel !== null ) {
+      affirm( PDOMUtils.isValidHeadingLevel( options.handleHeadingLevel ), `handleHeadingLevel must be between 1 and 6: ${options.handleHeadingLevel}` );
+      affirm( options.handleAccessibleName !== null, 'handleHeadingLevel requires handleAccessibleName' );
+    }
 
     // size of contents, adjusted for margins
     const CONTENTS_WIDTH = contentsNode.width + ( 2 * options.xMargin );
@@ -248,6 +263,37 @@ export default class Drawer extends Node {
       children: [ handleNode, backgroundNode, contentsNode, borderNode ]
     } );
 
+    // Structure for a handle inside a heading. These Nodes exist only for the PDOM and draw nothing.
+    let pdomHeadingNode: Node | null = null;
+    let pdomHelpTextNode: Node | null = null;
+    let pdomContentsNode: Node | null = null;
+    if ( options.handleHeadingLevel !== null ) {
+
+      // Hidden with the handle, so that a client who hides the handle does not leave an empty heading.
+      pdomHeadingNode = new Node( {
+        tagName: `h${options.handleHeadingLevel}`,
+        pdomOrder: [ handleNode ],
+        visibleProperty: handleNode.visibleProperty
+      } );
+
+      // The help text comes after the button, but outside of the heading.
+      pdomHelpTextNode = new Node( { visibleProperty: handleNode.visibleProperty } );
+
+      // The increment accounts for the handle's heading, so that headings in the contents are one level below it.
+      pdomContentsNode = new Node( {
+        tagName: 'div',
+        ariaRole: 'region',
+        accessibleHeadingIncrement: 2,
+        pdomOrder: [ contentsNode ],
+        ariaLabelledbyAssociations: [ {
+          otherNode: handleNode,
+          otherElementName: PDOMPeer.PRIMARY_SIBLING,
+          thisElementName: PDOMPeer.PRIMARY_SIBLING
+        } ]
+      } );
+      drawerNode.addChild( new Node( { children: [ pdomHeadingNode, pdomHelpTextNode, pdomContentsNode ] } ) );
+    }
+
     // wrap the drawer with a clipping area, to show/hide the container
     options.children = [ drawerNode ];
     options.clipArea = Shape.bounds( drawerNode.bounds );
@@ -280,7 +326,18 @@ export default class Drawer extends Node {
     // a handle in the PDOM says whether the drawer is open, and what opening it shows while it is closed
     const handlePDOMListener = ( open: boolean ) => {
       handleNode.setPDOMAttribute( 'aria-expanded', open );
-      handleNode.accessibleHelpText = open ? null : options.handleAccessibleHelpTextClosed;
+      const helpText = open ? null : options.handleAccessibleHelpTextClosed;
+      if ( pdomHelpTextNode ) {
+        pdomHelpTextNode.accessibleParagraph = helpText;
+      }
+      else {
+        handleNode.accessibleHelpText = helpText;
+      }
+
+      // The region is labeled by the handle, so it is not discoverable while the drawer is closed.
+      if ( pdomContentsNode ) {
+        pdomContentsNode.visible = open;
+      }
     };
     options.handleAccessibleName !== null && this.openProperty.link( handlePDOMListener );
 
@@ -337,6 +394,9 @@ export default class Drawer extends Node {
     this.disposeDrawer = () => {
       this.openProperty.unlink( openObserver );
       this.openProperty.hasListener( handlePDOMListener ) && this.openProperty.unlink( handlePDOMListener );
+      pdomHeadingNode?.dispose();
+      pdomHelpTextNode?.dispose();
+      pdomContentsNode?.dispose();
       handleNode.dispose();
 
       // will fail if clients haven't removed observers
