@@ -7,15 +7,6 @@
  */
 ( function() {
 
-  // The URL of this file, so that the splash image is found relative to it rather than to the page, which may be at any
-  // depth. There is no such URL when this file runs as a module, as in the SceneryStack build.
-  const scriptURL = document.currentScript?.src;
-
-  // Whether there is a splash image to show. In the SceneryStack build, this file also loads in applications that are not
-  // simulations. They never call init(), which provides the image, and must not get a splash screen or its listeners.
-  // See https://github.com/phetsims/totality/issues/911
-  const hasSplashImage = !!( window.PHET_SPLASH_DATA_URI || scriptURL );
-
   // Overall scale factor for the image + progress bar, matched empirically to desired size
   const SCALE_FACTOR = 1.0 / 4.0 * 1.042;
   const XML_NAMESPACE = 'http://www.w3.org/2000/svg';
@@ -183,12 +174,7 @@
   svg.appendChild( progressBarBackground );
   svg.appendChild( progressBarForeground );
 
-  // fade/glow the background of the loading bar
-  const phetSplashScreenAnimationInterval = hasSplashImage && setInterval( () => { // eslint-disable-line phet/bad-sim-text
-
-    // use browser toFixed because this is a preload
-    progressBarBackground.style[ 'stroke-width' ] = ( Math.sin( Date.now() / 1000 * 4 ) * 0.55 + 1 ).toFixed( 2 ); // eslint-disable-line phet/bad-sim-text
-  }, 16 );
+  let phetSplashScreenAnimationInterval;
 
   // After download is complete, stop the animation of the background
   window.phetSplashScreenDownloadComplete = function( brand ) {
@@ -210,20 +196,6 @@
   centerLogoAndProgressDiv.appendChild( splashImage );
   centerLogoAndProgressDiv.appendChild( svg );
 
-  // Load the splash screen image
-  if ( window.PHET_SPLASH_DATA_URI ) {
-
-    // For builds, this is substituted in the sim.html template.
-    splashImage.src = window.PHET_SPLASH_DATA_URI;
-  }
-  else if ( scriptURL ) {
-
-    // Identify the brand, phet if not given with a query parameter
-    const brandMatch = location.search.match( /brand=([^&]+)/ );
-    const brand = brandMatch ? decodeURIComponent( brandMatch[ 1 ] ) : 'phet';
-    splashImage.src = new URL( `../../../../simstack/sim-common/brand/${brand}/images/splash.svg`, scriptURL ).href;
-  }
-
   // Do not allow zoom from input on the splash screen.
   const preventZoom = event => event.preventDefault();
 
@@ -231,9 +203,23 @@
   // `gesturestart` is non-standard and specific to Apple, but prevents trackpad zooming gestures. Keyboard events are
   // OK because they will trigger 'resize' events and the splash screen/sim will adjust.
   const zoomEvents = [ 'wheel', 'touchstart', 'gesturestart' ];
-  hasSplashImage && zoomEvents.forEach( zoomEvent => window.addEventListener( zoomEvent, preventZoom, {
-    passive: false // non-passive to allow event.preventDefault()
-  } ) );
+
+  // The host supplies a URL or an embedded data URI. Applications that import SceneryStack without a splash image
+  // should neither start an animation nor intercept input. See https://github.com/phetsims/totality/issues/981
+  if ( window.PHET_SPLASH_DATA_URI ) {
+    splashImage.src = window.PHET_SPLASH_DATA_URI;
+
+    // Fade/glow the background of the loading bar.
+    phetSplashScreenAnimationInterval = setInterval( () => { // eslint-disable-line phet/bad-sim-text
+
+      // use browser toFixed because this is a preload
+      progressBarBackground.style[ 'stroke-width' ] = ( Math.sin( Date.now() / 1000 * 4 ) * 0.55 + 1 ).toFixed( 2 ); // eslint-disable-line phet/bad-sim-text
+    }, 16 );
+
+    zoomEvents.forEach( zoomEvent => window.addEventListener( zoomEvent, preventZoom, {
+      passive: false // non-passive to allow event.preventDefault()
+    } ) );
+  }
 
   window.phetSplashScreen = {
 
